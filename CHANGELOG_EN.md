@@ -17,6 +17,7 @@
 
 - fix: |Mailbox| Translate the mailbox expiry column in the admin and user lists into Spanish, Brazilian Portuguese, Japanese, and German
 - fix: |SMTP Proxy| Send `basic_password` as `x-custom-auth` when sending mail, so SMTP sends no longer fail with 401 when the worker sets `PASSWORDS`
+- fix: |Mailbox| With the default `ADDRESS_REGEX`, lowercase manually supplied address names (including API calls) before filtering, so `Alice` creates `alice@...` instead of `lice@...`; custom `ADDRESS_REGEX` rules are unchanged
 
 ### Improvements
 
