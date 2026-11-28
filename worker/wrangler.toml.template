@@ -155,6 +155,8 @@ ENABLE_AUTO_REPLY = false
 # REMOVE_ALL_ATTACHMENT = true
 # enable gzip compressed email storage in raw_blob column (run db_migration first)
 # ENABLE_MAIL_GZIP = true
+# store new mail larger than 1,000,000 bytes in raw_mail_chunks, below the D1 2 MB row limit (run db_migration first)
+# ENABLE_RAW_MAIL_CHUNKS = true
 # Per-run limit for built-in mail, sent-mail, and address cleanup tasks. Defaults to 3000, maximum 5000.
 # CLEANUP_BATCH_SIZE = 3000
 # Email extraction, automatically extract verification codes, auth links, etc.

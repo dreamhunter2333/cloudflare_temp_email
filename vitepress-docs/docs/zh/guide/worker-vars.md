@@ -113,6 +113,7 @@
 | `REMOVE_EXCEED_SIZE_ATTACHMENT` | 文本/JSON | 否       | 如果附件大小超过 2MB，则删除附件，邮件可能由于解析而丢失一些信息           | `false`         | `true`                     |
 | `REMOVE_ALL_ATTACHMENT`         | 文本/JSON | 否       | 移除所有附件，邮件可能由于解析而丢失一些信息                               | `false`         | `true`                     |
 | `ENABLE_MAIL_GZIP`              | 文本/JSON | 否       | 启用后新邮件将 Gzip 压缩存储到 `raw_blob` 字段，可节省 D1 数据库空间。已有明文 `raw` 数据自动兼容读取。**启用前请先执行数据库迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema` 或 `POST /admin/db_migration`），确保 `raw_blob` 列已创建。该功能会增加压缩/解压 CPU 开销，建议使用 Cloudflare Worker 付费 Plan 再开启。** | `false` | `true` |
+| `ENABLE_RAW_MAIL_CHUNKS`        | 文本/JSON | 否       | 启用后，原文（或 Gzip 压缩后）超过 1,000,000 字节的新邮件分片存入 `raw_mail_chunks` 表，避免超出 D1 单行 2MB 限制而无法保存。**仅启用此功能时需要执行数据库迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema` 或 `POST /admin/db_migration`）；迁移前即使开启也按原方式写入。** 关闭后新邮件恢复原有写入方式，已分片的邮件仍可正常读取 | `false` | `true` |
 | `CLEANUP_BATCH_SIZE`            | 数字      | 否       | 内置邮件、发件箱及地址清理任务的单次处理上限，有效范围 `1-5000`。较小值可降低单次 D1 压力，较大值可加快积压数据清理 | `3000` | `3000` |
 
 > [!NOTE]

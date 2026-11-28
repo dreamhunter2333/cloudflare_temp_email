@@ -106,9 +106,12 @@ const chunkRows = (db, mailId) => db.prepare(
    WHERE m.id = ? ORDER BY c.seq`,
 ).all(mailId);
 
+// Chunked writes are opt-in
+const CHUNKS_ON = { ENABLE_RAW_MAIL_CHUNKS: 'true' };
+
 const storeAndRead = async (t, raw, envOverrides = {}) => {
   const db = await createDb(t);
-  const env = { DB: createD1Mock(db), ...envOverrides };
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON, ...envOverrides };
   const storage = await loadStorage();
   const { success, meta } = await storage.storeRawMail(env, 'sender@test', 'user@test', '<id@test>', raw);
   assert.equal(success, true);
@@ -193,7 +196,7 @@ test('a failure while writing chunks stores neither the mail nor any chunk', asy
     BEGIN SELECT RAISE(ABORT, 'chunk write failed'); END`);
   const storage = await loadStorage();
   await assert.rejects(
-    storage.storeRawMail({ DB: createD1Mock(db) }, 'sender@test', 'user@test', null, mailOfSize(2_500_000)),
+    storage.storeRawMail({ DB: createD1Mock(db), ...CHUNKS_ON }, 'sender@test', 'user@test', null, mailOfSize(2_500_000)),
     /chunk write failed/,
   );
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM raw_mails').get().n, 0);
@@ -202,7 +205,7 @@ test('a failure while writing chunks stores neither the mail nor any chunk', asy
 
 test('every way of deleting mail also deletes its chunks', async (t) => {
   const db = await createDb(t);
-  const env = { DB: createD1Mock(db) };
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON };
   const storage = await loadStorage();
   const store = async (address) => (await storage.storeRawMail(
     env, 'sender@test', address, null, mailOfSize(2_100_000))).meta.last_row_id;
@@ -231,8 +234,8 @@ test('every way of deleting mail also deletes its chunks', async (t) => {
 test('mail lists read inline, gzip and chunked rows and hide storage columns', async (t) => {
   const db = await createDb(t);
   const storage = await loadStorage();
-  const plainEnv = { DB: createD1Mock(db) };
-  const gzipEnv = { DB: createD1Mock(db), ENABLE_MAIL_GZIP: 'true' };
+  const plainEnv = { DB: createD1Mock(db), ...CHUNKS_ON };
+  const gzipEnv = { DB: createD1Mock(db), ...CHUNKS_ON, ENABLE_MAIL_GZIP: 'true' };
   const mails = [
     [plainEnv, 'From: a\r\n\r\nsmall plain'],
     [gzipEnv, 'From: b\r\n\r\nsmall gzip'],
@@ -265,7 +268,7 @@ test('chunked writes wait until the chunk table exists, not just the column', as
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   const storage = await loadStorage();
   const raw = mailOfSize(1_500_000);
-  await storage.storeRawMail({ DB: createD1Mock(db) }, 'sender@test', 'user@test', null, raw);
+  await storage.storeRawMail({ DB: createD1Mock(db), ...CHUNKS_ON }, 'sender@test', 'user@test', null, raw);
   assert.deepEqual({ ...db.prepare('SELECT raw, raw_chunk_key FROM raw_mails').get() }, { raw, raw_chunk_key: null });
 });
 
@@ -273,13 +276,13 @@ test('chunk readiness is cached per database binding', async (t) => {
   // A deploy that only changes bindings may reuse the isolate with an unmigrated database
   const storage = await loadStorage();
   const migrated = await createDb(t);
-  await storage.storeRawMail({ DB: createD1Mock(migrated) }, 'sender@test', 'user@test', null, mailOfSize(1_500_000));
+  await storage.storeRawMail({ DB: createD1Mock(migrated), ...CHUNKS_ON }, 'sender@test', 'user@test', null, mailOfSize(1_500_000));
   assert.equal(migrated.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 2);
 
   const unmigrated = await createDb(t, `CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, message_id TEXT, source TEXT,
     address TEXT, raw TEXT, raw_blob BLOB, metadata TEXT, is_unread INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   const raw = mailOfSize(1_500_000);
-  await storage.storeRawMail({ DB: createD1Mock(unmigrated) }, 'sender@test', 'user@test', null, raw);
+  await storage.storeRawMail({ DB: createD1Mock(unmigrated), ...CHUNKS_ON }, 'sender@test', 'user@test', null, raw);
   assert.equal(unmigrated.prepare('SELECT raw FROM raw_mails').get().raw, raw);
 });
 
@@ -288,7 +291,7 @@ test('a list reads the chunks of ten mails per batch, never one query per mail',
   const storage = await loadStorage();
   const mock = createD1Mock(db);
   for (let i = 0; i < 25; i++) {
-    await storage.storeRawMail({ DB: mock }, 'sender@test', 'user@test', null, mailOfSize(1_000_100 + i));
+    await storage.storeRawMail({ DB: mock, ...CHUNKS_ON }, 'sender@test', 'user@test', null, mailOfSize(1_000_100 + i));
   }
   await storage.storeRawMail({ DB: mock }, 'sender@test', 'user@test', null, 'From: a\r\n\r\nsmall');
   const { results } = await mock.prepare('SELECT * FROM raw_mails ORDER BY id').all();
@@ -315,12 +318,12 @@ test('a list reads the chunks of ten mails per batch, never one query per mail',
     [...Array.from({ length: 25 }, (_, i) => 1_000_100 + i), Buffer.byteLength('From: a\r\n\r\nsmall')]);
 });
 
-test('before migration, large mail is still stored in one row', async (t) => {
+test('before migration, large mail is still stored in one row even with chunks enabled', async (t) => {
   const db = await createDb(t, `CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, message_id TEXT, source TEXT,
     address TEXT, raw TEXT, raw_blob BLOB, metadata TEXT, is_unread INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
   const storage = await loadStorage();
   const raw = mailOfSize(2_100_000);
-  const { success } = await storage.storeRawMail({ DB: createD1Mock(db) }, 'sender@test', 'user@test', null, raw);
+  const { success } = await storage.storeRawMail({ DB: createD1Mock(db), ...CHUNKS_ON }, 'sender@test', 'user@test', null, raw);
   assert.equal(success, true);
   assert.equal(db.prepare('SELECT raw FROM raw_mails').get().raw, raw);
 });
@@ -352,11 +355,42 @@ test('migration from v0.0.11 adds chunk storage and keeps existing mail and dele
     ({ table, from, to, on_delete }) => ({ table, from, to, on_delete })),
   [{ table: 'raw_mails', from: 'chunk_key', to: 'raw_chunk_key', on_delete: 'CASCADE' }]);
 
-  const env = { DB: createD1Mock(db) };
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON };
   const storage = await loadStorage();
   await storage.storeRawMail(env, 'sender@test', 'new@test', null, mailOfSize(2_100_000));
   const { results } = await env.DB.prepare('SELECT * FROM raw_mails ORDER BY id').all();
   assert.equal((await gzip.resolveRawEmailList(env.DB, results))[0].raw, 'old mail');
   db.exec('DELETE FROM raw_mails');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 0);
+});
+
+test('with ENABLE_RAW_MAIL_CHUNKS unset or false, a migrated database stores large mail in one row', async (t) => {
+  for (const flag of [undefined, 'false', false]) {
+    const raw = mailOfSize(2_100_000);
+    const { db, row, resolved } = await storeAndRead(t, raw, { ENABLE_RAW_MAIL_CHUNKS: flag });
+    assert.equal(row.raw, raw, `flag ${flag}`);
+    assert.equal(row.raw_chunk_key, null);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 0);
+    assert.equal(resolved, raw);
+  }
+});
+
+test('chunked mail stays readable after the flag is turned off, while new mail uses the old format', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const chunkedRaw = mailOfSize(2_100_000, '中');
+  const { meta } = await storage.storeRawMail(
+    { DB: createD1Mock(db), ...CHUNKS_ON }, 'sender@test', 'user@test', null, chunkedRaw);
+  assert.equal(chunkRows(db, meta.last_row_id).length, 3);
+
+  const offEnv = { DB: createD1Mock(db), ENABLE_RAW_MAIL_CHUNKS: 'false' };
+  const newRaw = mailOfSize(2_100_000);
+  await storage.storeRawMail(offEnv, 'sender@test', 'user@test', null, newRaw);
+  const { results } = await offEnv.DB.prepare('SELECT * FROM raw_mails ORDER BY id').all();
+  assert.deepEqual(results.map((row) => row.raw_chunk_key === null), [false, true]);
+  assert.equal(results[1].raw, newRaw);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 3);
+
+  assert.equal(await gzip.resolveRawEmail(offEnv.DB, results[0]), chunkedRaw);
+  assert.deepEqual((await gzip.resolveRawEmailList(offEnv.DB, results)).map((row) => row.raw), [chunkedRaw, newRaw]);
 });

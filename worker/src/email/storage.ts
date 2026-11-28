@@ -74,8 +74,10 @@ export const storeRawMail = async (
         values.push(1);
     }
     const content = rawBlob ?? raw;
-    // Before the database is migrated, large mail is stored in one row as before
-    const chunks = exceedsChunkSize(content) && await canStoreChunks(env)
+    // ENABLE_RAW_MAIL_CHUNKS only controls new writes: with it off, or before the database
+    // is migrated, large mail is stored in one row as before. Chunked mail is always readable.
+    const chunks = getBooleanValue(env.ENABLE_RAW_MAIL_CHUNKS)
+        && exceedsChunkSize(content) && await canStoreChunks(env)
         ? splitRawMail(content, RAW_MAIL_CHUNK_BYTES)
         : undefined;
     if (!chunks) {
