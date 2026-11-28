@@ -158,6 +158,15 @@ test.describe('User address pagination', () => {
       );
       expect(invalidOffsetRes.status()).toBe(400);
 
+      while (addresses.length < 101) {
+        const item = await createTestAddress(request, 'user-page-many');
+        addresses.push(item);
+        const bindRes = await request.post(`${WORKER_URL}/admin/users/bind_address`, {
+          data: { user_id: userId, address_id: item.address_id },
+        });
+        expect(bindRes.ok()).toBe(true);
+      }
+
       await seedTestMail(request, addresses[0].address, { subject: 'Bound mail' });
       await seedTestMail(request, outsider.address, { subject: 'Outsider mail' });
 
