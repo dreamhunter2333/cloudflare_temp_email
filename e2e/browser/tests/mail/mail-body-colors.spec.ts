@@ -1,5 +1,5 @@
 import { test, expect, request as apiRequest, type Locator } from '@playwright/test';
-import { FRONTEND_URL, createTestAddress, seedTestMail, deleteAddress } from '../../../fixtures/test-helpers';
+import { FRONTEND_URL, WORKER_URL, createTestAddress, seedTestMail, deleteAddress } from '../../../fixtures/test-helpers';
 
 const textContrast = (locator: Locator) => locator.evaluate(element => {
   const canvas = document.createElement('canvas');
@@ -29,6 +29,114 @@ const textContrast = (locator: Locator) => locator.evaluate(element => {
   }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
   const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
+});
+
+test('text/plain mail uses the dark reader', async ({ page }, testInfo) => {
+  const api = await apiRequest.newContext();
+  const mailbox = await createTestAddress(api, 'plain-body-colors');
+  try {
+    const response = await api.post(`${WORKER_URL}/__test/seed_mail`, {
+      data: {
+        address: mailbox.address,
+        raw: 'Subject: Plain text only\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nPlain body\r\n<b>Literal text</b>',
+      },
+    });
+    expect(response.ok()).toBe(true);
+    const multipart = await api.post(`${WORKER_URL}/__test/seed_mail`, {
+      data: {
+        address: mailbox.address,
+        raw: [
+          'Subject: Plain text with attachment', 'Content-Type: multipart/mixed; boundary=mix', '',
+          '--mix', 'Content-Type: text/plain', '', 'Plain multipart body',
+          '--mix', 'Content-Type: text/html', 'Content-Disposition: attachment; filename=notes.html',
+          '', '<p>Not an HTML body</p>', '--mix--',
+        ].join('\r\n'),
+      },
+    });
+    expect(multipart.ok()).toBe(true);
+    await page.setViewportSize({ width: 1360, height: 900 });
+    await page.addInitScript(() => {
+      if (window.top !== window) return;
+      localStorage.setItem('vueuse-color-scheme', 'dark');
+      localStorage.setItem('preferShowTextMail', 'false');
+      localStorage.setItem('useIframeShowMail', 'false');
+    });
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    const reader = page.locator('.mail-content-renderer');
+    await page.getByRole('listitem').filter({ hasText: 'Plain text only' }).click();
+    const text = reader.locator('pre.mail-text');
+    await expect(text).toHaveText('Plain body <b>Literal text</b>');
+    await expect(text.locator('b')).toHaveCount(0);
+    await expect(reader.locator('.mail-boundary, iframe.mail-iframe')).toHaveCount(0);
+    await expect(text).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    expect(await textContrast(text)).toBeGreaterThanOrEqual(4.5);
+    await reader.getByRole('button', { name: 'More actions' }).click();
+    await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Show (HTML|Text) Mail/ })).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('dark-plain-text.png'), animations: 'disabled' });
+    await page.keyboard.press('Escape');
+    await page.getByRole('listitem').filter({ hasText: 'Plain text with attachment' }).click();
+    await expect(text).toHaveText('Plain multipart body');
+    await expect(reader.locator('.mail-boundary, iframe.mail-iframe')).toHaveCount(0);
+  } finally {
+    try {
+      await deleteAddress(api, mailbox.jwt);
+    } finally {
+      await api.dispose();
+    }
+  }
+});
+
+test('the format switch requires both original body formats', async ({ page }, testInfo) => {
+  const api = await apiRequest.newContext();
+  const mailbox = await createTestAddress(api, 'body-formats');
+  try {
+    await seedTestMail(api, mailbox.address, { subject: 'Both formats', text: 'Plain body', html: '<p>HTML body</p>' });
+    const response = await api.post(`${WORKER_URL}/__test/seed_mail`, {
+      data: {
+        address: mailbox.address,
+        raw: [
+          'Subject: HTML with a text attachment', 'Content-Type: multipart/mixed; boundary=mix', '',
+          '--mix', 'Content-Type: text/html', '', '<p>HTML-only body</p>',
+          '--mix', 'Content-Type: text/plain', 'Content-Disposition: attachment; filename=notes.txt',
+          '', 'Not a plain-text body', '--mix--',
+        ].join('\r\n'),
+      },
+    });
+    expect(response.ok()).toBe(true);
+    await page.addInitScript(() => localStorage.setItem('preferShowTextMail', 'true'));
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+
+    const more = page.getByRole('button', { name: 'More actions' });
+    const formatSwitch = page.getByRole('button', { name: /Show (HTML|Text) Mail/ });
+    const text = page.locator('.mail-content .mail-text');
+    const html = page.locator('.mail-content .mail-html p');
+    await page.getByRole('listitem').filter({ hasText: 'Both formats' }).click();
+    await expect(text).toHaveText('Plain body');
+    await more.click();
+    await expect(formatSwitch).toHaveText('Show HTML Mail');
+    await expect(formatSwitch).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('dual-format-menu.png'), animations: 'disabled' });
+    await formatSwitch.click();
+    await expect(html).toHaveText('HTML body');
+    await more.click();
+    await expect(formatSwitch).toHaveText('Show Text Mail');
+    await formatSwitch.click();
+    await expect(text).toHaveText('Plain body');
+
+    await page.getByRole('listitem').filter({ hasText: 'HTML with a text attachment' }).click();
+    await expect(html).toHaveText('HTML-only body');
+    await expect(text).toHaveCount(0);
+    await more.click();
+    await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
+    await expect(formatSwitch).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('html-only-menu.png'), animations: 'disabled' });
+  } finally {
+    await deleteAddress(api, mailbox.jwt);
+    await api.dispose();
+  }
 });
 
 for (const [fallback, colorScheme] of [
