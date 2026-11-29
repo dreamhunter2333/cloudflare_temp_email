@@ -15,6 +15,7 @@
 
 ### Bug Fixes
 
+- fix: |邮箱| 只有纯文本正文的邮件直接按纯文本显示，避免暗色模式出现白底；仅当邮件同时带纯文本和 HTML 正文时显示切换按钮
 - fix: |邮箱| 补齐管理后台和用户邮箱列表中过期时间列的西班牙语、巴西葡萄牙语、日语和德语文案
 - fix: |SMTP 代理| 发信时携带 `basic_password` 作为 `x-custom-auth`，修复 Worker 设置 `PASSWORDS` 后 SMTP 发信返回 401 的问题
 
