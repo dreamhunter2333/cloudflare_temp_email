@@ -194,6 +194,11 @@ export type EmailRuleSettings = {
     emailForwardingList: SubdomainForwardAddressList[]
 }
 
+export type AiExtractSettings = {
+    enableAllowList: boolean;
+    allowList: string[];
+}
+
 export type SendMailLimitConfig = {
     dailyEnabled: boolean;
     monthlyEnabled: boolean;
