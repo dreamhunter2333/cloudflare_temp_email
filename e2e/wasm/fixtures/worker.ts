@@ -8,6 +8,7 @@ export default {
       const parsed = parse_message_wrapper(await request.text());
       return Response.json({
         sender: parsed.sender, subject: parsed.subject, text: parsed.text, html: parsed.body_html,
+        bodyFormat: parsed.bodyFormat,
         headers: parsed.headers.map(header => ({ key: header.key.toLowerCase(), value: header.value })),
         attachments: parsed.attachments.map(file => ({
           filename: file.filename, content: [...file.content], content_type: file.content_type,
