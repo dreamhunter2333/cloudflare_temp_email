@@ -168,6 +168,8 @@ ENABLE_AUTO_REPLY = false
 # AI_EXTRACT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
 # Site-provided AI summaries and translations (disabled by default).
 # ENABLE_MAIL_PROCESSING = true
+# ENABLE_MAIL_PROCESSING_READ_FROM_SERVER = false # Read and parse the stored email instead of accepting browser-provided content
+# MAIL_PROCESSING_MAX_INPUT_LENGTH = 24000 # Model input character limit for both modes (maximum 120000)
 # MAIL_PROCESSING_PROVIDER = "workers-ai" # workers-ai, openai-chat, openai-responses, claude-messages
 # MAIL_PROCESSING_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
 # MAIL_PROCESSING_BASE_URL = "https://api.openai.com/v1" # Optional HTTPS prefix for external APIs

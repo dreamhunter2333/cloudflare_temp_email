@@ -37,12 +37,12 @@ res = requests.get(
 
 ## Summarize or translate an email
 
-Send the mailbox JWT and JSON `{ "subject": "...", "text": "..." }` to either endpoint below. The client supplies the subject and text; the Worker checks mail ownership without reading or parsing the original message. Check `enableMailProcessing: true` in `GET /api/settings` for availability.
+Send the mailbox JWT with either request below. Check `enableMailProcessing` in `GET /api/settings` for availability and `enableMailProcessingReadFromServer` for the source mode. By default send JSON `{ "subject": "...", "text": "..." }`; the Worker checks mail ownership without reading or parsing the original.
 
 - `POST /api/mails/:mail_id/summarize` returns `{ "text": "..." }`.
 - `POST /api/mails/:mail_id/translate` returns `{ "subject": "...", "text": "..." }`. Optionally pass `targetLanguage` (`zh`, `en`, `es`, `pt-BR`, `ja`, or `de`); otherwise it follows `x-lang`.
 
-For HTML translation, send `html` instead of `text`. The response is `{ "subject": "...", "html": "..." }`. The Worker passes HTML to the model as a string without parsing it. The browser applies its usual email safety filters without comparing the layout or links with the original. Select **Show original** to switch back.
+For HTML translation in client mode, send `html` instead of `text`. When server reading is enabled, send `{}` for summaries or `{ "format": "html" }` for translation (use `"text"` to translate only the plain-text part). The Worker reads the stored email and ignores client-supplied subject and body. Read the returned `html` or `text` field: an HTML request falls back to `text` if the stored email has no HTML part. The browser applies its usual email safety filters without comparing the layout or links with the original. Select **Show original** to switch back.
 
 Results are not cached or persisted. See [site AI service setup](./ai-extract#mail-processing).
 

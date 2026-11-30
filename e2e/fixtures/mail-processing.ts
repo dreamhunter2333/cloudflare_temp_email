@@ -66,12 +66,18 @@ globalThis.fetch = async (input, init) => {
 export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<Bindings> {
     const testProtocol = request.headers.get('x-test-mail-processing-provider');
     const protocol = testProtocol || env.MAIL_PROCESSING_PROVIDER;
-    const enabled = request.headers.get('x-test-mail-processing-enabled') ?? (testProtocol ? true : env.ENABLE_MAIL_PROCESSING);
+    const settings = {
+        ENABLE_MAIL_PROCESSING: request.headers.get('x-test-mail-processing-enabled') ?? (testProtocol ? true : env.ENABLE_MAIL_PROCESSING),
+        ENABLE_MAIL_PROCESSING_READ_FROM_SERVER: request.headers.get('x-test-mail-processing-read-from-server') ?? env.ENABLE_MAIL_PROCESSING_READ_FROM_SERVER,
+        MAIL_PROCESSING_MAX_INPUT_LENGTH: request.headers.get('x-test-mail-processing-max-input-length') ?? env.MAIL_PROCESSING_MAX_INPUT_LENGTH,
+        RATE_LIMITER: request.headers.get('x-test-mail-processing-rate-limited') === 'true'
+            ? { limit: async () => ({ success: false }) } : env.RATE_LIMITER,
+    };
     if (protocol === 'workers-ai') {
         const summaryPrompt = request.headers.get('x-test-summary-prompt');
         const translationPrompt = request.headers.get('x-test-translation-prompt');
         return {
-            ENABLE_MAIL_PROCESSING: enabled,
+            ...settings,
             MAIL_PROCESSING_PROVIDER: protocol,
             MAIL_PROCESSING_SUMMARY_PROMPT: summaryPrompt || undefined,
             MAIL_PROCESSING_TRANSLATION_PROMPT: translationPrompt || undefined,
@@ -95,7 +101,7 @@ export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<
     }
     if (protocol === 'openai-chat' || protocol === 'openai-responses' || protocol === 'claude-messages') {
         return {
-            ENABLE_MAIL_PROCESSING: enabled,
+            ...settings,
             MAIL_PROCESSING_PROVIDER: protocol,
             MAIL_PROCESSING_BASE_URL: `${PROVIDER_ORIGIN}/v1`,
             MAIL_PROCESSING_MODEL: MODEL,

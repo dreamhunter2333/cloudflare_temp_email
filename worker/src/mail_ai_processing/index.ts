@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import { CONSTANTS } from '../constants';
 import type { AiExtractSettings } from '../models';
-import { getBooleanValue } from '../utils';
+import { getBooleanValue, getIntValue } from '../utils';
 import { isAddressInAiAllowlist } from './allowlist';
 import { generateMailText, getMailProcessingProvider } from './providers';
 
@@ -9,7 +9,15 @@ const LANGUAGES = new Map([
     ['zh', 'Simplified Chinese'], ['en', 'English'], ['ja', 'Japanese'],
     ['de', 'German'], ['es', 'Spanish'], ['pt-br', 'Brazilian Portuguese'],
 ]);
-export const MAX_MAIL_PROCESSING_INPUT_LENGTH = 12_000;
+const DEFAULT_INPUT_LENGTH = 24_000;
+const MAX_INPUT_LENGTH = 120_000;
+
+export function getMailProcessingInputLimit(env: Bindings): number {
+    const length = getIntValue(env.MAIL_PROCESSING_MAX_INPUT_LENGTH, DEFAULT_INPUT_LENGTH);
+    if (!Number.isSafeInteger(length) || length < 1) return DEFAULT_INPUT_LENGTH;
+    return Math.min(length, MAX_INPUT_LENGTH);
+}
+
 export type MailProcessingProvider = Parameters<typeof generateMailText>[0];
 
 export const isMailProcessingLanguage = (value: unknown): value is string =>

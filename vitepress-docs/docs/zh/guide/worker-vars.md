@@ -21,6 +21,8 @@
 | `ENABLE_USER_DELETE_EMAIL` | 文本/JSON   | 否       | 是否允许用户删除邮件                       | `false`         | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | 文本/JSON   | 否       | 启用邮件已读/未读状态。启用前需要升级数据库 Schema | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | 文本/JSON   | 否       | 启用[站点 AI 服务](./feature/ai-extract#mail-processing)提供的按需摘要和翻译，不影响自动提取 | `false` | `true` |
+| `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | 文本/JSON | 否 | 摘要和翻译时由 Worker 读取并解析原信，不使用浏览器上传的内容 | `false` | `true` |
+| `MAIL_PROCESSING_MAX_INPUT_LENGTH` | 文本/JSON | 否 | 两种模式共用的模型输入字符上限，最多 120,000；仍受模型自身限制 | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | 文本       | 功能开启时 | 按需摘要和翻译的站点模型服务 | 无 | `workers-ai` |
 | `MAIL_PROCESSING_MODEL`    | 文本        | 外部 API 必填 | 邮件摘要和翻译使用的模型 | 仅 Workers AI 有默认模型 | `@cf/meta/llama-3.1-8b-instruct-fast` |
 | `MAIL_PROCESSING_BASE_URL` | 文本        | 否       | 外部服务的 HTTPS API 前缀 | 对应服务的默认地址 | `https://api.openai.com/v1` |

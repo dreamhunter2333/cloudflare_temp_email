@@ -1,26 +1,55 @@
-import type { Context } from 'hono';
+import type { Context, Next } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { routePath } from 'hono/route';
+import { resolveRawEmail } from '../gzip';
 import i18n from '../i18n';
-import { getMailProcessingProviderForAddress, isMailProcessingLanguage, MAX_MAIL_PROCESSING_INPUT_LENGTH, summarizeMail, translateMail, type MailProcessingProvider } from '../mail_ai_processing';
+import { getMailProcessingInputLimit, getMailProcessingProviderForAddress, isMailProcessingLanguage, summarizeMail, translateMail } from '../mail_ai_processing';
+import type { RawMailRow } from '../models';
+import { getBooleanValue, htmlToText } from '../utils';
+import { commonParseMail } from '../utils/mail_parser';
 
-type MailProcessingRequest = { subject?: unknown; text?: unknown; html?: unknown; targetLanguage?: unknown };
-type MailProcessingContext = {
-    address: string;
-    mailId: number;
-    provider: MailProcessingProvider;
-    msgs: ReturnType<typeof i18n.getMessagesbyContext>;
-};
-type MailProcessingIntent =
-    | { action: 'summarize'; input: string }
-    | { action: 'translate'; input: string; mail: { subject: string; text?: string; html?: string }; targetLanguage?: string };
+type MailProcessingRequest = { subject?: unknown; text?: unknown; html?: unknown; targetLanguage?: unknown; format?: unknown };
+type MailAction = 'summarize' | 'translate';
+type MailContent = { subject: string; text?: string; html?: string };
 
-const limitBody = bodyLimit({
-    maxSize: 96 * 1024,
-    onError: c => c.text(i18n.getMessagesbyContext(c).MailProcessingTooLongMsg, 413),
-});
+function limitBody(c: Context<HonoCustomType>, next: Next) {
+    // A JSON escape can take up to six bytes per input code unit.
+    return bodyLimit({
+        maxSize: Math.max(96 * 1024, getMailProcessingInputLimit(c.env) * 6 + 1024),
+        onError: c => c.text(i18n.getMessagesbyContext(c).MailProcessingTooLongMsg, 413),
+    })(c, next);
+}
 
-async function readMailProcessingRequest(c: Context<HonoCustomType>) {
+function getClientContent(body: MailProcessingRequest, action: MailAction): MailContent | null {
+    if (typeof body.subject !== 'string') return null;
+    const subject = body.subject.trim();
+    if (body.html === undefined && typeof body.text === 'string') return { subject, text: body.text.trim() };
+    if (action === 'translate' && typeof body.html === 'string' && body.text === undefined) {
+        return { subject, html: body.html.trim() };
+    }
+    return null;
+}
+
+async function getStoredContent(row: RawMailRow, body: MailProcessingRequest, action: MailAction): Promise<MailContent | null> {
+    const parsed = await commonParseMail({ rawEmail: await resolveRawEmail(row) });
+    if (!parsed) return null;
+    const subject = parsed.subject.trim();
+    const text = parsed.text.trim();
+    const html = parsed.html.trim();
+    if (action === 'summarize') return { subject, text: text || htmlToText(html) };
+    const format = body.format ?? (typeof body.text === 'string' ? 'text' : 'html');
+    if (format === 'html' && html) return { subject, html };
+    return { subject, text };
+}
+
+async function checkRateLimit(c: Context<HonoCustomType>): Promise<Response | undefined> {
+    const reqIp = c.req.header('cf-connecting-ip');
+    if (!reqIp || !c.env.RATE_LIMITER) return;
+    const { success } = await c.env.RATE_LIMITER.limit({ key: `${routePath(c)}|${reqIp}` });
+    if (!success) return c.text(`IP=${reqIp} Rate limit exceeded for ${c.req.path}`, 429);
+}
+
+async function processMail(c: Context<HonoCustomType>, action: MailAction): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
     const { address } = c.get('jwtPayload');
     const provider = await getMailProcessingProviderForAddress(c, address);
@@ -29,30 +58,47 @@ async function readMailProcessingRequest(c: Context<HonoCustomType>) {
     const mailId = Number(c.req.param('mail_id'));
     if (!Number.isSafeInteger(mailId) || mailId < 1) return c.text(msgs.InvalidMailIdMsg, 400);
     const body = await c.req.json<MailProcessingRequest | null>();
-    if (typeof body?.subject !== 'string') return c.text(msgs.InvalidRequestBodyMsg, 400);
-    return { address, mailId, provider, msgs, body, subject: body.subject.trim() };
-}
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return c.text(msgs.InvalidRequestBodyMsg, 400);
+    const targetLanguage = action === 'translate' ? body.targetLanguage : undefined;
+    if (targetLanguage !== undefined && !isMailProcessingLanguage(targetLanguage)) {
+        return c.text(msgs.InvalidRequestBodyMsg, 400);
+    }
+    const readFromServer = getBooleanValue(c.env.ENABLE_MAIL_PROCESSING_READ_FROM_SERVER);
+    if (readFromServer && body.format !== undefined && body.format !== 'text' && body.format !== 'html') {
+        return c.text(msgs.InvalidRequestBodyMsg, 400);
+    }
+    const clientContent = readFromServer ? null : getClientContent(body, action);
+    if (!readFromServer && !clientContent) return c.text(msgs.InvalidRequestBodyMsg, 400);
 
-async function processMail(c: Context<HonoCustomType>, request: MailProcessingContext, intent: MailProcessingIntent): Promise<Response> {
-    const { address, mailId, provider, msgs } = request;
-    const exists = await c.env.DB.prepare('SELECT 1 FROM raw_mails WHERE id = ? AND address = ?')
-        .bind(mailId, address).first();
-    if (!exists) return c.text(msgs.MailProcessingNotFoundMsg, 404);
+    const row = await c.env.DB.prepare(readFromServer
+        ? 'SELECT * FROM raw_mails WHERE id = ? AND address = ?'
+        : 'SELECT id FROM raw_mails WHERE id = ? AND address = ?'
+    ).bind(mailId, address).first<RawMailRow>();
+    if (!row) return c.text(msgs.MailProcessingNotFoundMsg, 404);
 
-    if (!intent.input) return c.text(msgs.MailProcessingEmptyMsg, 422);
-    if (intent.input.length > MAX_MAIL_PROCESSING_INPUT_LENGTH) return c.text(msgs.MailProcessingTooLongMsg, 413);
+    if (readFromServer) {
+        const limited = await checkRateLimit(c);
+        if (limited) return limited;
+    }
 
-    const reqIp = c.req.header('cf-connecting-ip');
-    if (reqIp && c.env.RATE_LIMITER) {
-        const { success } = await c.env.RATE_LIMITER.limit({ key: `${routePath(c)}|${reqIp}` });
-        if (!success) return c.text(`IP=${reqIp} Rate limit exceeded for ${c.req.path}`, 429);
+    const mail = clientContent ?? await getStoredContent(row, body, action);
+    if (!mail) return c.text(msgs.MailProcessingEmptyMsg, 422);
+    const { subject, text, html } = mail;
+    const input = action === 'summarize'
+        ? (subject && text ? `Subject: ${subject}\n\n${text}` : text)
+        : (html ?? (text || subject)) && JSON.stringify(mail);
+    if (!input) return c.text(msgs.MailProcessingEmptyMsg, 422);
+    if (input.length > getMailProcessingInputLimit(c.env)) return c.text(msgs.MailProcessingTooLongMsg, 413);
+    if (!readFromServer) {
+        const limited = await checkRateLimit(c);
+        if (limited) return limited;
     }
 
     try {
         const locale = c.get('lang') || c.env.DEFAULT_LANG || 'en';
-        const result = intent.action === 'summarize'
-            ? await summarizeMail(provider, intent.input, locale, c.env.MAIL_PROCESSING_SUMMARY_PROMPT)
-            : await translateMail(provider, intent.input, intent.mail, intent.targetLanguage || locale, c.env.MAIL_PROCESSING_TRANSLATION_PROMPT);
+        const result = action === 'summarize'
+            ? await summarizeMail(provider, input, locale, c.env.MAIL_PROCESSING_SUMMARY_PROMPT)
+            : await translateMail(provider, input, mail, targetLanguage || locale, c.env.MAIL_PROCESSING_TRANSLATION_PROMPT);
         return c.json(result, 200, { 'Cache-Control': 'no-store' });
     } catch {
         return c.text(msgs.MailProcessingFailedMsg, 502);
@@ -60,26 +106,11 @@ async function processMail(c: Context<HonoCustomType>, request: MailProcessingCo
 }
 
 async function summarize(c: Context<HonoCustomType>): Promise<Response> {
-    const request = await readMailProcessingRequest(c);
-    if (request instanceof Response) return request;
-    const { subject, body: { text, html }, msgs } = request;
-    if (html !== undefined || typeof text !== 'string') return c.text(msgs.InvalidRequestBodyMsg, 400);
-    const body = text.trim();
-    const input = subject && body ? `Subject: ${subject}\n\n${body}` : body;
-    return processMail(c, request, { action: 'summarize', input });
+    return processMail(c, 'summarize');
 }
 
 async function translate(c: Context<HonoCustomType>): Promise<Response> {
-    const request = await readMailProcessingRequest(c);
-    if (request instanceof Response) return request;
-    const { subject, body: { text, html, targetLanguage }, msgs } = request;
-    if (targetLanguage !== undefined && !isMailProcessingLanguage(targetLanguage)) return c.text(msgs.InvalidRequestBodyMsg, 400);
-    if (html !== undefined && (typeof html !== 'string' || text !== undefined)) return c.text(msgs.InvalidRequestBodyMsg, 400);
-    if (html === undefined && typeof text !== 'string') return c.text(msgs.InvalidRequestBodyMsg, 400);
-    const plainText = typeof text === 'string' ? text.trim() : '';
-    const mail = typeof html === 'string' ? { subject, html: html.trim() } : { subject, text: plainText };
-    const input = (mail.html ?? (mail.text || subject)) ? JSON.stringify(mail) : '';
-    return processMail(c, request, { action: 'translate', input, mail, targetLanguage });
+    return processMail(c, 'translate');
 }
 
 export default { limitBody, summarize, translate };

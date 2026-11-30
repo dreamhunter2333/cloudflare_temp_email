@@ -126,6 +126,6 @@ admin*@company.com
 
 可在 Worker 设置 `MAIL_PROCESSING_SUMMARY_PROMPT` 和 `MAIL_PROCESSING_TRANSLATION_PROMPT`，分别替换两种操作的默认风格指令。实际操作和目标语言仍以请求为准。
 
-邮箱用户点击后，浏览器将已解析的主题和正文交给 Worker，再由 Worker 调用站点配置的模型。HTML 翻译会发送清理过的 HTML，其中可能包含链接和内嵌内容；不发送原始邮件或单独的附件。超过 12,000 字符的模型输入会被拒绝。公开部署建议启用地址白名单和 Worker 限流；AI 请求不计入现有的 IP 共享日配额。
+默认由浏览器提供标题和正文。设置 `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER = true` 后，Worker 校验邮件归属，再读取并解析原信。模型只接收处理所需的内容，不接收原始邮件或单独的附件；HTML 可能包含链接和内嵌内容。两种模式共用 `MAIL_PROCESSING_MAX_INPUT_LENGTH`（默认 24,000 字符），仍受模型上下文和输出限制。公开部署建议启用地址白名单和 Worker 限流；AI 请求不计入现有的 IP 共享日配额。
 
 站点模型共用后台 **AI 提取设置** 的地址白名单。未启用白名单时，所有邮箱可使用站点模型；启用白名单时，只有命中的邮箱才会看到 AI 操作并能使用站点模型。站点模型和提示词通过 Worker 配置。
