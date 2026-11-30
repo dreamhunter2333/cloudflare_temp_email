@@ -1,5 +1,5 @@
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
-const MAX_OUTPUT_TOKENS = 4096;
+const MAX_OUTPUT_TOKENS = 8192;
 
 type Protocol = 'openai-chat' | 'openai-responses' | 'claude-messages';
 type HttpProvider = { protocol: Protocol; model: string; url: URL; apiKey: string };
@@ -49,7 +49,7 @@ const textBlocks = (blocks: TextBlock[], type: string): string => blocks
 async function requestProvider(provider: HttpProvider, body: object, authHeaders: Record<string, string>) {
     const response = await fetch(provider.url, {
         method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders }, body: JSON.stringify(body),
-        redirect: 'manual', signal: AbortSignal.timeout(20_000),
+        redirect: 'manual', signal: AbortSignal.timeout(120_000),
     });
     if (!response.ok) throw new Error('Mail processing provider request failed');
     return response.json<ProviderResponse>();

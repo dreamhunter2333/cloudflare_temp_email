@@ -46,6 +46,8 @@ res = requests.get(
 
 结果不缓存、不入库。参见[站点 AI 服务配置](./ai-extract#mail-processing)。
 
+摘要和翻译共用 8,192 tokens 输出上限，浏览器和 Worker 的外部模型请求超时均为 120 秒。输入上限不变。
+
 ## admin 邮件 API
 
 支持 `address` 过滤
