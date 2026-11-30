@@ -228,6 +228,17 @@ test('server-side mail processing sends only options and translates the displaye
   const api = await apiRequest.newContext();
   const mailbox = await createTestAddress(api, 'server-ai');
   try {
+    await page.addInitScript(() => {
+      const timeouts: number[] = [];
+      Object.assign(window, { mailProcessingTimeouts: timeouts });
+      const open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (...args: Parameters<typeof open>) {
+        open.apply(this, args);
+        if (/\/api\/mails\/\d+\/(summarize|translate)$/.test(String(args[1]))) {
+          this.addEventListener('loadend', () => { timeouts.push(this.timeout); }, { once: true });
+        }
+      };
+    });
     const settings = {
       'x-test-mail-processing-provider': 'workers-ai',
       'x-test-mail-processing-read-from-server': 'true',
@@ -287,6 +298,8 @@ test('server-side mail processing sends only options and translates the displaye
     await translate.click();
     await expect(reader.locator('.mail-translation')).toHaveText('Translation (en): Pick up with code 615894.');
     expect(requests).toEqual([{}, { format: 'html' }, { format: 'text' }]);
+    expect(await page.evaluate(() => (window as Window & { mailProcessingTimeouts: number[] }).mailProcessingTimeouts))
+      .toEqual([120_000, 120_000, 120_000]);
   } finally {
     await deleteAddress(api, mailbox.jwt);
     await api.dispose();

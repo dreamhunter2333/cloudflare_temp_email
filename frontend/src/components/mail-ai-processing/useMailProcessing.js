@@ -104,8 +104,7 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
       const readFromServer = settings.value.enableMailProcessingReadFromServer;
       const body = getRequestBody(mail, translate, showTextMail.value, targetLanguage, readFromServer);
       const { subject, text, html } = await api.fetch(`/api/mails/${mail.id}/${action}`, {
-        method: 'POST', showLoading: false,
-        body,
+        method: 'POST', showLoading: false, body, timeout: 120_000,
       });
       if (request.value !== current) return;
       if (action === 'summarize') {

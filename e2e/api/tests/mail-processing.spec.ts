@@ -296,6 +296,35 @@ test('Workers AI rejects truncated summaries and accepts a normal stop', async (
   }
 });
 
+test('keeps the generic failure response for incomplete model output and timeout', async ({ request }) => {
+  const { address, jwt } = await createTestAddress(request, 'html-limits');
+  try {
+    const mail = await seedMail(request, address, jwt, 'text/html', '<p>fixture-token-limit</p>');
+    const translate = endpoint(mail.id, 'translate');
+    for (const provider of ['workers-ai', 'openai-chat', 'openai-responses', 'claude-messages']) {
+      const headers = { ...resultHeaders, ...auth(jwt), 'x-test-mail-processing-provider': provider };
+      const truncated = await request.post(translate, {
+        headers: { ...headers, 'x-test-mail-processing-read-from-server': 'true' }, data: { format: 'html' },
+      });
+      expect(truncated.status()).toBe(502);
+      const message = 'The AI service could not process this email. Try again later.';
+      expect(await truncated.text()).toBe(message);
+      for (const url of [translate, endpoint(mail.id)]) {
+        const text = await request.post(url, { headers, data: { subject: 'Test', text: 'fixture-token-limit' } });
+        expect(text.status()).toBe(502);
+        expect(await text.text()).toBe(message);
+      }
+    }
+
+    const headers = { ...resultHeaders, ...auth(jwt), 'x-test-mail-processing-provider': 'openai-responses' };
+    const timeout = await request.post(translate, { headers, data: { subject: 'Test', html: '<p>fixture-provider-timeout</p>' } });
+    expect(timeout.status()).toBe(502);
+    expect(await timeout.text()).toBe('The AI service could not process this email. Try again later.');
+  } finally {
+    await deleteAddress(request, jwt);
+  }
+});
+
 test('uses the requested language and the configured Worker prompts', async ({ request }) => {
   const { address, jwt } = await createTestAddress(request, 'process-links');
   try {
