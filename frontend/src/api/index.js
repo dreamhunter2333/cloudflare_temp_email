@@ -61,6 +61,7 @@ const apiFetch = async (path, options = {}) => {
         const initialResponse = await instance.request(path, {
             method: options.method || 'GET',
             data: options.body || null,
+            timeout: options.timeout,
             headers,
         });
         const response = await interceptResponse(path, initialResponse);
@@ -170,6 +171,8 @@ const getSettings = async () => {
             address: res["address"],
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
+            enableMailProcessing: res["enableMailProcessing"],
+            enableMailProcessingReadFromServer: res["enableMailProcessingReadFromServer"],
         };
     } finally {
         settings.value.fetched = true;

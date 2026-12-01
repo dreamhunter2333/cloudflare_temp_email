@@ -13,7 +13,7 @@ import { commonParseMail } from './utils/mail_parser';
 import { isAddressExpiryEnabled, normalizeAddressExpiresAt, shouldRejectExpiryInput } from './utils/address_expiry';
 import {
     allowRandomSubdomainForDomain, checkNameBlockList, checkNameRegex, findMatchedAllowedDomain,
-    generateRandomSubdomain, getAddressCreationSubdomainMatchStatus, getNameRegex,
+    DEFAULT_NAME_REGEX, generateRandomSubdomain, getAddressCreationSubdomainMatchStatus, getNameRegex,
 } from './utils/address_creation';
 
 const MAX_RANDOM_SUBDOMAIN_ATTEMPTS = 5;
@@ -215,7 +215,14 @@ export const newAddress = async (
         throw new Error(msgs.AddressExpiryDisabledMsg);
     }
     // trim whitespace and remove special characters
-    name = name.trim().replace(getNameRegex(c), '')
+    const nameRegex = getNameRegex(c);
+    name = name.trim();
+    // the default filter only keeps [a-z0-9], so fold case instead of dropping uppercase letters;
+    // custom ADDRESS_REGEX rules keep their own case handling
+    if (nameRegex === DEFAULT_NAME_REGEX) {
+        name = name.toLowerCase();
+    }
+    name = name.replace(nameRegex, '')
     // check name
     if (enableCheckNameRegex) {
         await checkNameBlockList(c, name);
