@@ -30,8 +30,8 @@ function getClientContent(body: MailProcessingRequest, action: MailAction): Mail
     return null;
 }
 
-async function getStoredContent(row: RawMailRow, body: MailProcessingRequest, action: MailAction): Promise<MailContent | null> {
-    const parsed = await commonParseMail({ rawEmail: await resolveRawEmail(row) });
+async function getStoredContent(db: D1Database, row: RawMailRow, body: MailProcessingRequest, action: MailAction): Promise<MailContent | null> {
+    const parsed = await commonParseMail({ rawEmail: await resolveRawEmail(db, row) });
     if (!parsed) return null;
     const subject = parsed.subject.trim();
     const text = parsed.text.trim();
@@ -81,7 +81,7 @@ async function processMail(c: Context<HonoCustomType>, action: MailAction): Prom
         if (limited) return limited;
     }
 
-    const mail = clientContent ?? await getStoredContent(row, body, action);
+    const mail = clientContent ?? await getStoredContent(c.env.DB, row, body, action);
     if (!mail) return c.text(msgs.MailProcessingEmptyMsg, 422);
     const { subject, text, html } = mail;
     const input = action === 'summarize'

@@ -66,6 +66,41 @@ test.describe('Large mail chunks', () => {
     expect((await chunks(request, WORKER_URL, `chunk_key=${stored.chunk_key}`)).count).toBe(0);
   });
 
+  test('server-read summary and translation parse a chunked mail', async ({ request }) => {
+    const { jwt, address } = await createTestAddress(request, 'chunk-ai');
+    // A short text part with a large attachment: chunked, yet within the AI input limit
+    const attachment = randomBytes(950_000).toString('base64').replace(/.{76}/g, '$&\r\n');
+    const raw = largeMail(address, [
+      '--part',
+      'Content-Type: text/plain; charset=utf-8',
+      '',
+      'Pickup code 4821',
+      '--part',
+      'Content-Type: application/octet-stream; name="data.bin"',
+      'Content-Disposition: attachment; filename="data.bin"',
+      'Content-Transfer-Encoding: base64',
+      '',
+      attachment,
+      '--part--',
+    ].join('\r\n')).replace('Content-Type: text/plain; charset=utf-8', 'MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="part"');
+    await receiveMail(request, WORKER_URL, address, raw);
+    const listed = await latestMail(request, WORKER_URL, jwt);
+    expect((await chunks(request, WORKER_URL, `mail_id=${listed.id}`)).count).toBe(2);
+
+    const headers = {
+      Authorization: `Bearer ${jwt}`, 'x-lang': 'en',
+      'x-test-mail-processing-provider': 'workers-ai', 'x-test-mail-processing-read-from-server': 'true',
+    };
+    const summary = await request.post(`${WORKER_URL}/api/mails/${listed.id}/summarize`, { headers, data: {} });
+    expect(summary.status(), await summary.text()).toBe(200);
+    expect(await summary.json()).toEqual({ text: 'Summary (en): Subject: Large mail\n\nPickup code 4821' });
+    const translation = await request.post(`${WORKER_URL}/api/mails/${listed.id}/translate`, {
+      headers, data: { format: 'text' },
+    });
+    expect(translation.status(), await translation.text()).toBe(200);
+    expect(await translation.json()).toEqual({ subject: 'Translation (en): Large mail', text: 'Translation (en): Pickup code 4821' });
+  });
+
   test('small mail is still stored in one row', async ({ request }) => {
     const { jwt, address } = await createTestAddress(request, 'chunk-small');
     await receiveMail(request, WORKER_URL, address, largeMail(address, 'small body'));
