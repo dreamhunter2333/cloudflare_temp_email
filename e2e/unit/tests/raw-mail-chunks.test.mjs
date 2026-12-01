@@ -272,18 +272,29 @@ test('chunked writes wait until the chunk table exists, not just the column', as
   assert.deepEqual({ ...db.prepare('SELECT raw, raw_chunk_key FROM raw_mails').get() }, { raw, raw_chunk_key: null });
 });
 
-test('chunk readiness is cached per database binding', async (t) => {
-  // A deploy that only changes bindings may reuse the isolate with an unmigrated database
+test('chunked writes read the current schema each time instead of caching it', async (t) => {
+  // A Worker isolate may or may not be reused, so nothing is cached across invocations
+  const db = await createDb(t);
   const storage = await loadStorage();
-  const migrated = await createDb(t);
-  await storage.storeRawMail({ DB: createD1Mock(migrated), ...CHUNKS_ON }, 'sender@test', 'user@test', null, mailOfSize(1_500_000));
-  assert.equal(migrated.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 2);
-
-  const unmigrated = await createDb(t, `CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, message_id TEXT, source TEXT,
-    address TEXT, raw TEXT, raw_blob BLOB, metadata TEXT, is_unread INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON };
   const raw = mailOfSize(1_500_000);
-  await storage.storeRawMail({ DB: createD1Mock(unmigrated), ...CHUNKS_ON }, 'sender@test', 'user@test', null, raw);
-  assert.equal(unmigrated.prepare('SELECT raw FROM raw_mails').get().raw, raw);
+  await storage.storeRawMail(env, 'sender@test', 'user@test', null, raw);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n, 2);
+
+  db.exec('DROP TABLE raw_mail_chunks');
+  const { success } = await storage.storeRawMail(env, 'sender@test', 'user@test', null, raw);
+  assert.equal(success, true);
+  assert.equal(db.prepare('SELECT raw FROM raw_mails ORDER BY id DESC').get().raw, raw);
+});
+
+test('with chunks off, a write runs only its insert, as before', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const mock = createD1Mock(db);
+  const queries = [];
+  const recording = { ...mock, prepare: (sql) => { queries.push(sql); return mock.prepare(sql); } };
+  await storage.storeRawMail({ DB: recording }, 'sender@test', 'user@test', null, mailOfSize(1_500_000));
+  assert.deepEqual(queries, ['INSERT INTO raw_mails (source, address, raw, message_id) VALUES (?, ?, ?, ?)']);
 });
 
 test('a list reads the chunks of ten mails per batch, never one query per mail', async (t) => {
