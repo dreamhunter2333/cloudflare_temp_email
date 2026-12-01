@@ -73,7 +73,12 @@ const props = defineProps({
   }
 });
 
-const showTextMail = ref(preferShowTextMail.value);
+const textMode = ref(preferShowTextMail.value);
+const showTextMail = computed(() => {
+  if (props.mail.bodyFormat === 'text') return true;
+  if (props.mail.bodyFormat === 'html') return false;
+  return textMode.value;
+});
 const showAttachments = ref(false);
 const curAttachments = ref([]);
 const attachmentLoding = ref(false);
@@ -157,7 +162,7 @@ const closeMoreActions = () => {
 };
 
 const toggleTextMail = () => {
-  showTextMail.value = !showTextMail.value;
+  textMode.value = !textMode.value;
   closeMoreActions();
 };
 
@@ -266,7 +271,7 @@ const handleSaveToS3 = async (filename, blob) => {
                 </template>
                 {{ mail.is_unread === 1 ? t('markAsRead') : t('markAsUnread') }}
               </n-button>
-              <n-button block quaternary size="small" @click="toggleTextMail">
+              <n-button v-if="mail.bodyFormat === 'both'" block quaternary size="small" @click="toggleTextMail">
                 <template #icon><n-icon :component="TextSnippetRound" /></template>
                 {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
               </n-button>

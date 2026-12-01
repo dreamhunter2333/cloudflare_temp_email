@@ -37,14 +37,16 @@ res = requests.get(
 
 ## 邮件摘要或翻译
 
-使用邮箱 JWT 和 JSON `{ "subject": "...", "text": "..." }` 调用下列接口。标题和正文由客户端提供；Worker 校验邮件归属，不读取或解析原信。调用前可通过 `GET /api/settings` 查看 `enableMailProcessing` 是否为 `true`。
+使用邮箱 JWT 调用下列接口。通过 `GET /api/settings` 的 `enableMailProcessing` 确认可用性，`enableMailProcessingReadFromServer` 表示取信模式。默认传 JSON `{ "subject": "...", "text": "..." }`；Worker 校验邮件归属，不读取或解析原信。
 
 - `POST /api/mails/:mail_id/summarize`：返回 `{ "text": "..." }`。
 - `POST /api/mails/:mail_id/translate`：返回 `{ "subject": "...", "text": "..." }`。可传 `targetLanguage`（`zh`、`en`、`es`、`pt-BR`、`ja` 或 `de`），不传则跟随 `x-lang`。
 
-翻译 HTML 邮件时可用 `html` 代替 `text`，响应为 `{ "subject": "...", "html": "..." }`。Worker 将 HTML 作为字符串交给模型，不解析 HTML。浏览器沿用邮件的安全过滤，不比对译文与原文的排版或链接。点击「查看原文」即可切回。
+客户端提供正文时，可以传 `html` 代替 `text` 来翻译 HTML。启用后端读取时，摘要传 `{}`，翻译传 `{ "format": "html" }`（只翻译纯文本部分则用 `"text"`）；Worker 读取已存储的原信，忽略客户端提供的标题和正文。客户端按实际响应读取 `html` 或 `text` 字段；请求 HTML 但原信没有 HTML 部分时，会回退返回 `text`。浏览器沿用邮件的安全过滤，不比对译文与原文的排版或链接。点击「查看原文」即可切回。
 
 结果不缓存、不入库。参见[站点 AI 服务配置](./ai-extract#mail-processing)。
+
+摘要和翻译共用 8,192 tokens 输出上限，浏览器和 Worker 的外部模型请求超时均为 120 秒。输入上限不变。
 
 ## admin 邮件 API
 

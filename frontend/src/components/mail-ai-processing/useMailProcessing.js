@@ -36,9 +36,34 @@ function getTranslationHtml(mail) {
   return template.content.querySelector('*:not(br)') ? template.innerHTML : '';
 }
 
+function getRequestBody(mail, translate, showTextMail, targetLanguage, readFromServer) {
+  if (readFromServer) {
+    return translate ? { format: showTextMail ? 'text' : 'html', targetLanguage } : {};
+  }
+  const html = translate && !showTextMail ? getTranslationHtml(mail) : '';
+  const content = html ? { html } : {
+    text: translate && showTextMail ? mail.text?.trim() ?? '' : getMailText(mail, translate),
+  };
+  return { subject: mail.subject || '', ...content, targetLanguage };
+}
+
+function restoreInlineImages(html, attachments) {
+  if (!html || !attachments?.length) return html;
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  for (const [selector, attribute] of [['img[src^="cid:" i]', 'src'], ['[background^="cid:" i]', 'background']]) {
+    for (const element of template.content.querySelectorAll(selector)) {
+      const id = element.getAttribute(attribute).slice(4);
+      const attachment = attachments.find(attachment => attachment.id === id);
+      if (attachment) element.setAttribute(attribute, attachment.url);
+    }
+  }
+  return template.innerHTML;
+}
+
 export function useMailProcessing(currentMail, translation, showTextMail) {
   const { t, locale } = useScopedI18n('components.MailProcessing');
-  const { mailTranslationLanguage } = useGlobalState();
+  const { mailTranslationLanguage, settings } = useGlobalState();
   const request = shallowRef(null);
   const pending = computed(() => request.value?.action);
   const summary = ref(null);
@@ -76,20 +101,18 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
     const current = { action };
     request.value = current;
     try {
-      const sourceHtml = translate && !showTextMail.value ? getTranslationHtml(mail) : '';
-      const content = sourceHtml ? { html: sourceHtml } : {
-        text: translate && showTextMail.value ? mail.text?.trim() ?? '' : getMailText(mail, translate),
-      };
+      const readFromServer = settings.value.enableMailProcessingReadFromServer;
+      const body = getRequestBody(mail, translate, showTextMail.value, targetLanguage, readFromServer);
       const { subject, text, html } = await api.fetch(`/api/mails/${mail.id}/${action}`, {
-        method: 'POST', showLoading: false,
-        body: { subject: mail.subject || '', ...content, targetLanguage },
+        method: 'POST', showLoading: false, body, timeout: 120_000,
       });
       if (request.value !== current) return;
       if (action === 'summarize') {
         summary.value = { text, language };
         return;
       }
-      translation.value = { mailId: mail.id, subject, text, html, language };
+      const translatedHtml = readFromServer ? restoreInlineImages(html, mail.attachments) : html;
+      translation.value = { mailId: mail.id, subject, text, html: translatedHtml, language };
     } catch (e) {
       if (request.value === current) error.value = e.message || t('failed');
     } finally {

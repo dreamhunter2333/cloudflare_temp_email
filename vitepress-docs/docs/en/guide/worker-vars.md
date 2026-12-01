@@ -21,6 +21,8 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | No       | Whether to allow users to delete emails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | No       | Enables read/unread mail state. Upgrade the database schema before enabling | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | No       | Enable on-demand summaries and translation via the [site AI service](./feature/ai-extract#mail-processing), independently of automatic extraction | `false` | `true` |
+| `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | No | Read and parse the stored email for summaries and translation instead of accepting browser-provided content | `false` | `true` |
+| `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Text/JSON | No | Model input character limit for both modes, up to 120,000; the model's own limits still apply | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Text        | When enabled | Site-model provider for on-demand summaries and translation | None | `workers-ai` |
 | `MAIL_PROCESSING_MODEL`    | Text        | For external APIs | Model name for on-demand mail processing | Workers AI default only | `@cf/meta/llama-3.1-8b-instruct-fast` |
 | `MAIL_PROCESSING_BASE_URL` | Text        | No       | Optional HTTPS API prefix for the selected external provider | Provider default | `https://api.openai.com/v1` |

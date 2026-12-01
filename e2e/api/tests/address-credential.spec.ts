@@ -114,8 +114,9 @@ test('password login tokens renew below seven days; legacy credentials do not re
       });
       expect(response.ok()).toBe(true);
       const settings = await response.json();
-      expect(Object.keys(settings).sort()).toEqual(['address', 'enableMailProcessing', 'new_address_token', 'send_balance']);
+      expect(Object.keys(settings).sort()).toEqual(['address', 'enableMailProcessing', 'enableMailProcessingReadFromServer', 'new_address_token', 'send_balance']);
       expect(settings.enableMailProcessing).toBe(false);
+      expect(settings.enableMailProcessingReadFromServer).toBe(false);
       if (remainingDays > 7) {
         expect(settings.new_address_token).toBeNull();
         continue;

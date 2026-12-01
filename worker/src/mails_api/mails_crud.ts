@@ -75,6 +75,7 @@ const getSettings = async (c: Context<HonoCustomType>) => {
         send_balance: balance || 0,
         new_address_token: await renewAddressPasswordLoginToken(c, c.get("jwtPayload")),
         enableMailProcessing: Boolean(mailProcessingProvider),
+        enableMailProcessingReadFromServer: getBooleanValue(c.env.ENABLE_MAIL_PROCESSING_READ_FROM_SERVER),
     });
 };
 

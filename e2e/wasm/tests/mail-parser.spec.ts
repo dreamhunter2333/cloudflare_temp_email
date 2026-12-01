@@ -45,6 +45,7 @@ for (const [name, from] of [
     const parsed = parse_message(raw);
     expect({
       sender: parsed.sender, subject: parsed.subject, text: parsed.text, html: parsed.body_html,
+      bodyFormat: parsed.bodyFormat,
       headers: parsed.headers.map(header => ({ key: header.key.toLowerCase(), value: header.value })),
       attachments: parsed.attachments.map(file => ({
         filename: file.filename, content: [...file.content], content_type: file.content_type,
@@ -58,6 +59,7 @@ for (const [name, from] of [
       ['content-type', 'multipart/mixed; boundary=mixed'], ['x-empty', ''],
     ]) expect(worker.headers).toContainEqual({ key, value });
     expect(worker.subject).toBe('测试');
+    expect(worker.bodyFormat).toBe('both');
     expect(worker.text.trim()).toBe('正文 "quoted" \\path $&');
     expect(worker.html.trim()).toBe('<p>正文 "quoted" \\path $&</p>');
     expect(worker.attachments).toEqual([
@@ -75,6 +77,8 @@ test('both packages decode HTML entities in generated plain text', async ({ requ
   const parsed = await response.json();
   expect(parsed.text.trim()).toBe('A\u00a0B & C ©');
   expect(parse_message(raw).text).toBe(parsed.text);
+  expect(parsed.bodyFormat).toBe('html');
+  expect(parse_message(raw).bodyFormat).toBe('html');
 });
 
 for (const [charset, body, expected] of [
@@ -86,8 +90,10 @@ for (const [charset, body, expected] of [
       + `Content-Transfer-Encoding: base64\r\n\r\n${body}`;
     const response = await request.post('/__test/wasm_parse', { data: raw });
     expect(response.ok()).toBe(true);
-    expect((await response.json()).text).toBe(expected);
-    expect(parse_message(raw).text).toBe(expected);
+    expect(await response.json()).toMatchObject({ text: expected, bodyFormat: 'text' });
+    const parsed = parse_message(raw);
+    expect(parsed.text).toBe(expected);
+    expect(parsed.bodyFormat).toBe('text');
   });
 }
 

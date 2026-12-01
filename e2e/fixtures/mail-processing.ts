@@ -4,6 +4,11 @@ const MODEL = 'e2e-mail-model';
 
 type Message = { role: string; content: string };
 
+function checkGenerationRequest(text: string, maxOutputTokens: number) {
+    if (maxOutputTokens !== 8192) throw new Error('Unexpected output token limit');
+    if (text.includes('fixture-provider-timeout')) throw new DOMException('Fixture timeout', 'TimeoutError');
+}
+
 function mockText(instruction: string, text: string): string {
     if (text.includes('fixture-provider-failure')) throw new Error('Fixture provider failed');
     const language = instruction.includes('Simplified Chinese') ? 'zh' : instruction.includes('Japanese') ? 'ja' : 'en';
@@ -44,21 +49,33 @@ globalThis.fetch = async (input, init) => {
             || !body.system || body.messages?.length !== 1 || body.messages[0].role !== 'user' || !body.max_tokens) {
             return new Response(null, { status: 400 });
         }
-        return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: mockText(body.system, body.messages[0].content) }] });
+        const text = body.messages[0].content;
+        checkGenerationRequest(text, body.max_tokens);
+        return Response.json({
+            stop_reason: text.includes('fixture-token-limit') ? 'max_tokens' : 'end_turn',
+            content: [{ type: 'text', text: mockText(body.system, text) }],
+        });
     }
     if (request.headers.get('authorization') !== `Bearer ${API_KEY}` || body.store !== false) {
         return new Response(null, { status: 400 });
     }
     if (url.pathname === '/v1/responses' && body.instructions && body.input && body.max_output_tokens) {
-        return Response.json({ status: 'completed', output: [
-            { type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: mockText(body.instructions, body.input) }] },
-        ] });
+        checkGenerationRequest(body.input, body.max_output_tokens);
+        return Response.json({
+            status: body.input.includes('fixture-token-limit') ? 'incomplete' : 'completed',
+            output: [
+                { type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: mockText(body.instructions, body.input) }] },
+            ],
+        });
     }
     if (url.pathname === '/v1/chat/completions' && body.messages?.[0]?.role === 'system'
         && body.messages[1]?.role === 'user' && body.max_completion_tokens) {
-        return Response.json({ choices: [{ finish_reason: 'stop', message: {
-            content: mockText(body.messages[0].content, body.messages[1].content),
-        } }] });
+        const [system, user] = body.messages;
+        checkGenerationRequest(user.content, body.max_completion_tokens);
+        return Response.json({ choices: [{
+            finish_reason: user.content.includes('fixture-token-limit') ? 'length' : 'stop',
+            message: { content: mockText(system.content, user.content) },
+        }] });
     }
     return new Response(null, { status: 400 });
 };
@@ -66,12 +83,18 @@ globalThis.fetch = async (input, init) => {
 export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<Bindings> {
     const testProtocol = request.headers.get('x-test-mail-processing-provider');
     const protocol = testProtocol || env.MAIL_PROCESSING_PROVIDER;
-    const enabled = request.headers.get('x-test-mail-processing-enabled') ?? (testProtocol ? true : env.ENABLE_MAIL_PROCESSING);
+    const settings = {
+        ENABLE_MAIL_PROCESSING: request.headers.get('x-test-mail-processing-enabled') ?? (testProtocol ? true : env.ENABLE_MAIL_PROCESSING),
+        ENABLE_MAIL_PROCESSING_READ_FROM_SERVER: request.headers.get('x-test-mail-processing-read-from-server') ?? env.ENABLE_MAIL_PROCESSING_READ_FROM_SERVER,
+        MAIL_PROCESSING_MAX_INPUT_LENGTH: request.headers.get('x-test-mail-processing-max-input-length') ?? env.MAIL_PROCESSING_MAX_INPUT_LENGTH,
+        RATE_LIMITER: request.headers.get('x-test-mail-processing-rate-limited') === 'true'
+            ? { limit: async () => ({ success: false }) } : env.RATE_LIMITER,
+    };
     if (protocol === 'workers-ai') {
         const summaryPrompt = request.headers.get('x-test-summary-prompt');
         const translationPrompt = request.headers.get('x-test-translation-prompt');
         return {
-            ENABLE_MAIL_PROCESSING: enabled,
+            ...settings,
             MAIL_PROCESSING_PROVIDER: protocol,
             MAIL_PROCESSING_SUMMARY_PROMPT: summaryPrompt || undefined,
             MAIL_PROCESSING_TRANSLATION_PROMPT: translationPrompt || undefined,
@@ -80,6 +103,7 @@ export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<
                 const expected = instruction.startsWith('Summarize') ? summaryPrompt : translationPrompt;
                 if (expected && !instruction.includes(expected)) throw new Error('Configured prompt is missing');
                 const text = input.messages[1].content;
+                checkGenerationRequest(text, input.max_tokens);
                 if (text.includes('fixture-token-limit')) {
                     return { response: 'Truncated result', usage: { completion_tokens: input.max_tokens } };
                 }
@@ -95,7 +119,7 @@ export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<
     }
     if (protocol === 'openai-chat' || protocol === 'openai-responses' || protocol === 'claude-messages') {
         return {
-            ENABLE_MAIL_PROCESSING: enabled,
+            ...settings,
             MAIL_PROCESSING_PROVIDER: protocol,
             MAIL_PROCESSING_BASE_URL: `${PROVIDER_ORIGIN}/v1`,
             MAIL_PROCESSING_MODEL: MODEL,

@@ -224,6 +224,88 @@ for (const iframe of [false, true]) {
   });
 }
 
+test('server-side mail processing sends only options and translates the displayed part', async ({ page }) => {
+  const api = await apiRequest.newContext();
+  const mailbox = await createTestAddress(api, 'server-ai');
+  try {
+    await page.addInitScript(() => {
+      const timeouts: number[] = [];
+      Object.assign(window, { mailProcessingTimeouts: timeouts });
+      const open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (...args: Parameters<typeof open>) {
+        open.apply(this, args);
+        if (/\/api\/mails\/\d+\/(summarize|translate)$/.test(String(args[1]))) {
+          this.addEventListener('loadend', () => { timeouts.push(this.timeout); }, { once: true });
+        }
+      };
+    });
+    const settings = {
+      'x-test-mail-processing-provider': 'workers-ai',
+      'x-test-mail-processing-read-from-server': 'true',
+    };
+    const requests: Array<Record<string, unknown>> = [];
+    await page.route('**/api/settings', route => route.continue({
+      headers: { ...route.request().headers(), ...settings },
+    }));
+    await page.route(mailProcessingUrl, route => {
+      requests.push(route.request().postDataJSON());
+      return route.continue({ headers: { ...route.request().headers(), ...settings } });
+    });
+    const link = 'https://example.test/pickup/cid:tile@example.test';
+    const pixel = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const raw = [
+      'Subject: Pickup notice',
+      'MIME-Version: 1.0',
+      'Content-Type: multipart/related; boundary="related"',
+      '', '--related',
+      'Content-Type: multipart/alternative; boundary="parts"',
+      '', '--parts',
+      'Content-Type: text/plain; charset=utf-8',
+      '', 'Pick up with code 615894.', '--parts',
+      'Content-Type: text/html; charset=utf-8',
+      '', `<img src="cid:logo@example.test" alt="Logo"><table><tr><td background="cid:tile@example.test"><a href="${link}">Pick up your package.</a></td></tr></table>`,
+      '--parts--', '--related',
+      'Content-Type: image/gif',
+      'Content-Transfer-Encoding: base64',
+      'Content-ID: <logo@example.test>',
+      'Content-Disposition: inline; filename="logo.gif"',
+      '', pixel, '--related',
+      'Content-Type: image/gif',
+      'Content-Transfer-Encoding: base64',
+      'Content-ID: <tile@example.test>',
+      'Content-Disposition: inline; filename="tile.gif"',
+      '', pixel,
+      '--related--', '',
+    ].join('\r\n');
+    const seeded = await api.post(`${WORKER_URL}/__test/seed_mail`, {
+      data: { address: mailbox.address, raw },
+    });
+    expect(seeded.ok()).toBe(true);
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    const reader = page.locator('.mail-content');
+    const translate = page.getByRole('button', { name: 'Translate', exact: true });
+    await expect(reader.getByRole('link', { name: 'Pick up your package.' })).toBeVisible();
+    await expect(reader.locator('td')).toHaveAttribute('background', /^blob:/);
+    await page.getByRole('button', { name: 'Summarize', exact: true }).click();
+    await expect(page.locator('.mail-processing-summary')).toContainText('Pick up with code 615894.');
+    await translate.click();
+    await expect(reader.getByRole('link', { name: 'Translation (en): Pick up your package.' }))
+      .toHaveAttribute('href', link);
+    await expect(reader.getByRole('img', { name: 'Logo' })).toHaveAttribute('src', /^blob:/);
+    await expect(reader.locator('td')).toHaveAttribute('background', /^blob:/);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('button', { name: 'Show Text Mail', exact: true }).click();
+    await translate.click();
+    await expect(reader.locator('.mail-translation')).toHaveText('Translation (en): Pick up with code 615894.');
+    expect(requests).toEqual([{}, { format: 'html' }, { format: 'text' }]);
+    expect(await page.evaluate(() => (window as Window & { mailProcessingTimeouts: number[] }).mailProcessingTimeouts))
+      .toEqual([120_000, 120_000, 120_000]);
+  } finally {
+    await deleteAddress(api, mailbox.jwt);
+    await api.dispose();
+  }
+});
+
 test('translates the displayed part of a multipart email', async ({ page }) => {
   const api = await apiRequest.newContext();
   const mailbox = await createTestAddress(api, 'translate-part');

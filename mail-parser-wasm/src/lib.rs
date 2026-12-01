@@ -1,6 +1,6 @@
 extern crate wasm_bindgen;
 
-use mail_parser::{MessageParser, MimeHeaders};
+use mail_parser::{Message, MessageParser, MimeHeaders, PartType};
 use wasm_bindgen::prelude::*;
 
 #[derive(Clone)]
@@ -56,12 +56,21 @@ impl MessageHeader {
 }
 
 #[wasm_bindgen]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyFormat {
+    Text = "text",
+    Html = "html",
+    Both = "both",
+}
+
+#[wasm_bindgen]
 pub struct MessageResult {
     sender: String,
     subject: String,
     headers: Vec<MessageHeader>,
     body_html: String,
     text: String,
+    body_format: Option<BodyFormat>,
     attachments: Vec<AttachmentResult>,
 }
 
@@ -92,9 +101,43 @@ impl MessageResult {
         self.text.clone()
     }
 
+    #[wasm_bindgen(getter, js_name = bodyFormat)]
+    pub fn body_format(&self) -> Option<BodyFormat> {
+        self.body_format
+    }
+
     #[wasm_bindgen(getter)]
     pub fn attachments(&self) -> Vec<AttachmentResult> {
         self.attachments.clone()
+    }
+}
+
+fn original_body_format(message: &Message<'_>) -> Option<BodyFormat> {
+    let mut attached = vec![false; message.parts.len()];
+    // The parser indexes each multipart container before its children.
+    for (index, part) in message.parts.iter().enumerate() {
+        if !attached[index]
+            && !part.content_disposition().is_some_and(|disposition| disposition.is_attachment())
+        {
+            continue;
+        }
+        attached[index] = true;
+        if let PartType::Multipart(children) = &part.body {
+            for &child in children {
+                attached[child as usize] = true;
+            }
+        }
+    }
+    let body_part = |&id: &u32| message.part(id).filter(|_| !attached[id as usize]);
+    let has_text = message.text_body.iter().filter_map(body_part)
+        .any(|part| matches!(&part.body, PartType::Text(text) if !text.is_empty()));
+    let has_html = message.html_body.iter().filter_map(body_part)
+        .any(|part| matches!(&part.body, PartType::Html(html) if !html.is_empty()));
+    match (has_text, has_html) {
+        (true, true) => Some(BodyFormat::Both),
+        (true, false) => Some(BodyFormat::Text),
+        (false, true) => Some(BodyFormat::Html),
+        (false, false) => None,
     }
 }
 
@@ -139,6 +182,7 @@ pub fn parse_message(raw_message: &str) -> MessageResult {
             headers: Vec::new(),
             body_html: String::new(),
             text: String::new(),
+            body_format: None,
             attachments: Vec::new(),
         };
     }
@@ -181,6 +225,7 @@ pub fn parse_message(raw_message: &str) -> MessageResult {
             .body_text(0)
             .map(|text| text.into_owned())
             .unwrap_or(String::new()),
+        body_format: original_body_format(&message),
         attachments: parse_attachment(&message),
     }
 }
@@ -188,6 +233,43 @@ pub fn parse_message(raw_message: &str) -> MessageResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identifies_original_body_formats_without_counting_conversions_or_attachments() {
+        let plain = "Content-Type: text/plain\r\n\r\nPlain body";
+        let html = "Content-Type: text/html\r\n\r\n<p>HTML body</p>";
+        let html_attachment = "Content-Type: text/html\r\nContent-Disposition: attachment; filename=note.html\r\n\r\n<p>Attachment</p>";
+        let text_attachment = "Content-Type: text/plain\r\nContent-Disposition: attachment; filename=note.txt\r\n\r\nAttachment";
+        let multipart = |subtype, first, second| {
+            format!("Subject: Multipart\r\nContent-Type: multipart/{subtype}; boundary=b\r\n\r\n--b\r\n{first}\r\n--b\r\n{second}\r\n--b--")
+        };
+        let nested_html = |disposition| {
+            format!(
+                "Content-Type: multipart/mixed; boundary=wrapper\r\nContent-Disposition: {disposition}\r\n\r\n\
+                 --wrapper\r\nContent-Type: multipart/alternative; boundary=inner\r\n\r\n\
+                 --inner\r\n{html}\r\n--inner--\r\n--wrapper--"
+            )
+        };
+        let cases = [
+            (format!("Subject: Plain\r\n{plain}"), Some(BodyFormat::Text)),
+            (format!("Subject: HTML\r\n{html}"), Some(BodyFormat::Html)),
+            (multipart("alternative", plain, html), Some(BodyFormat::Both)),
+            (multipart("mixed", plain, html_attachment), Some(BodyFormat::Text)),
+            (multipart("alternative", plain, html_attachment), Some(BodyFormat::Text)),
+            (multipart("alternative", text_attachment, html), Some(BodyFormat::Html)),
+            (multipart("mixed", plain, &nested_html("attachment")), Some(BodyFormat::Text)),
+            (multipart("mixed", plain, &nested_html("inline")), Some(BodyFormat::Both)),
+            ("Subject: Empty\r\n\r\n".into(), None),
+        ];
+        for (raw, expected) in cases {
+            let result = parse_message(&raw);
+            assert_eq!(result.body_format(), expected, "{raw}");
+            if expected.is_some() {
+                assert!(!result.text().is_empty());
+                assert!(!result.body_html().is_empty());
+            }
+        }
+    }
 
     #[test]
     fn preserves_structured_and_repeated_headers() {
