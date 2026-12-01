@@ -3,7 +3,7 @@ import { CONSTANTS } from '../constants';
 import { AddressCreationSettings } from '../models';
 import { getBooleanValue, getIntValue, getJsonSetting, getRandomSubdomainDomains, getStringValue, trimLower as normalizeDomainValue } from '../utils';
 
-const DEFAULT_NAME_REGEX = /[^a-z0-9]/g;
+export const DEFAULT_NAME_REGEX = /[^a-z0-9]/g;
 const DEFAULT_RANDOM_SUBDOMAIN_LENGTH = 8;
 const MAX_DOMAIN_LENGTH = 253;
 const DOMAIN_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;

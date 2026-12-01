@@ -20,6 +20,7 @@
 - fix: |邮箱| 单一格式的邮件按原格式显示，避免纯文本邮件在暗色模式出现白底；仅当邮件同时带纯文本和 HTML 正文时显示切换按钮
 - fix: |邮箱| 补齐管理后台和用户邮箱列表中过期时间列的西班牙语、巴西葡萄牙语、日语和德语文案
 - fix: |SMTP 代理| 发信时携带 `basic_password` 作为 `x-custom-auth`，修复 Worker 设置 `PASSWORDS` 后 SMTP 发信返回 401 的问题
+- fix: |邮箱| 使用默认 `ADDRESS_REGEX` 时，手动指定的邮箱名（含 API 调用）在过滤前先转为小写，`Alice` 得到 `alice@...` 而不是 `lice@...`；自定义 `ADDRESS_REGEX` 行为不变
 
 ### Improvements
 
