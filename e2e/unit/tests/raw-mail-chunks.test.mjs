@@ -329,6 +329,27 @@ test('a list reads the chunks of ten mails per batch, never one query per mail',
     [...Array.from({ length: 25 }, (_, i) => 1_000_100 + i), Buffer.byteLength('From: a\r\n\r\nsmall')]);
 });
 
+test('a page without chunked mail decompresses every mail at once and runs no query, as before', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const env = { DB: createD1Mock(db), ENABLE_MAIL_GZIP: 'true' };
+  const raws = Array.from({ length: 5 }, (_, i) => `From: a\r\n\r\nmail ${i}`);
+  for (const raw of raws) await storage.storeRawMail(env, 'sender@test', 'user@test', null, raw);
+  const { results } = await env.DB.prepare('SELECT * FROM raw_mails ORDER BY id').all();
+  assert.equal(results.every((row) => row.raw_blob && !row.raw_chunk_key), true);
+  // Count the decompressions started before the first one can finish
+  let started = 0;
+  const { DecompressionStream } = globalThis;
+  globalThis.DecompressionStream = class extends DecompressionStream {
+    constructor(...args) { super(...args); started++; }
+  };
+  t.after(() => { globalThis.DecompressionStream = DecompressionStream; });
+  const noDb = { prepare: () => assert.fail('unexpected query'), batch: () => assert.fail('unexpected batch') };
+  const pending = gzip.resolveRawEmailList(noDb, results);
+  assert.equal(started, raws.length);
+  assert.deepEqual((await pending).map((row) => row.raw), raws);
+});
+
 test('before migration, large mail is still stored in one row even with chunks enabled', async (t) => {
   const db = await createDb(t, `CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, message_id TEXT, source TEXT,
     address TEXT, raw TEXT, raw_blob BLOB, metadata TEXT, is_unread INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);

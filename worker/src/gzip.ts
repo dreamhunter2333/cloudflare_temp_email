@@ -96,10 +96,15 @@ function withRaw(row: RawMailRow, raw: string): RawMailRow {
 }
 
 /**
- * Resolve raw emails for list queries in order, reading chunks for a group of
- * chunked mails in one batch and decompressing one mail at a time.
+ * Resolve raw emails for list queries. A page without chunked mails is resolved
+ * with Promise.all, as before. A page with chunked mails is resolved in order,
+ * reading chunks for a group of chunked mails in one batch and decompressing
+ * one mail at a time.
  */
 export async function resolveRawEmailList(db: D1Database, rows: RawMailRow[]): Promise<RawMailRow[]> {
+    if (!rows.some(row => row.raw_chunk_key)) {
+        return Promise.all(rows.map(async row => withRaw(row, await resolveLoadedRawEmail(row))));
+    }
     const resolved: RawMailRow[] = [];
     let group: RawMailRow[] = [];
     let chunkKeys: string[] = [];
