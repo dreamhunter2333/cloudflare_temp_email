@@ -16,6 +16,7 @@
 
 ### Bug Fixes
 
+- fix: |Worker| Log the underlying cause when address creation returns a generic error.
 - fix: |Mailbox| Raise the shared request timeout and model output limit for mail summaries and translations.
 - fix: |Mailbox| Render single-format messages in their original format, avoid a white background for plain-text mail in dark mode, and show the format switch only when both bodies are present
 - fix: |Mailbox| Translate the mailbox expiry column in the admin and user lists into Spanish, Brazilian Portuguese, Japanese, and German
