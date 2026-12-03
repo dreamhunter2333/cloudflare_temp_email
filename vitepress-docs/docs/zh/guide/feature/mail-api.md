@@ -1,5 +1,25 @@
 # 查看邮件 API
 
+## 用邮箱和密码获取 Token
+
+启用 `ENABLE_ADDRESS_PASSWORD=true` 后，向 Worker 发送 `POST /api/address_login`。登录请求不需要已有 JWT。
+
+```http
+POST /api/address_login
+Content-Type: application/json
+
+{
+  "email": "mailbox@example.com",
+  "password": "<邮箱密码的 SHA-256 小写十六进制值>"
+}
+```
+
+`email` 是完整邮箱地址。将邮箱密码按 UTF-8 编码后计算一次 SHA-256，向 `password` 传入 64 位小写十六进制字符串，不要传明文或对哈希再次计算哈希。若启用了全局 Turnstile，在 JSON 中加上 `cf_token`；若启用了私有站点密码，另加 `x-custom-auth` 请求头。
+
+成功时返回 `{ "jwt": "...", "address": "mailbox@example.com" }`。后续调用邮箱 API（如 `GET /api/settings`）时，将返回的 `jwt` 放在 `Authorization: Bearer <jwt>` 请求头中。请像保管密码一样保护哈希和 JWT。
+
+启用 `ADDRESS_PASSWORD_LOGIN_ONLY=true` 时，Token 从签发起有效 30 天，不是 30 天未使用才过期；未启用时，密码登录签发的原有凭据没有固定的 30 天期限。
+
 ## 邮箱密码登录 JWT 的鉴权与续期
 
 邮箱 API 支持两种 JWT：原有邮箱凭据，以及带 `type: "address_password_login"`、`address`、`address_id`、`iat` 和 `exp` 的密码登录会话。后端继续校验签名和邮箱身份，并要求密码登录会话未过期、签发时间不晚于当前时间、有效期不超过 30 天。
