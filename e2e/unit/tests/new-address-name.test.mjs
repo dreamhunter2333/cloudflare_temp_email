@@ -52,7 +52,7 @@ const { DEFAULT_NAME_REGEX, getNameRegex } = await loadTsModule('../../../worker
 
 const msgs = new Proxy({}, { get: (_t, key) => String(key) });
 
-const { newAddress } = await loadTsModule('../../../worker/src/common.ts', {
+const commonMocks = (overrides = {}) => ({
   ...utils,
   CONSTANTS,
   i18n: { getMessagesbyContext: () => msgs },
@@ -69,7 +69,10 @@ const { newAddress } = await loadTsModule('../../../worker/src/common.ts', {
   generateRandomSubdomain: () => 'sub',
   createAddressToken: async (_c, address, id) => `jwt:${address}:${id}`,
   unbindTelegramByAddress: async () => true,
+  ...overrides,
 });
+
+const { newAddress } = await loadTsModule('../../../worker/src/common.ts', commonMocks());
 
 const createContext = (db, envOverrides = {}) => ({
   env: {
@@ -127,3 +130,46 @@ for (const [regex, name, expected] of [
     assert.equal(res.address, expected);
   });
 }
+
+test('newAddress logs the underlying error before returning the generic failure', async (t) => {
+  const db = createDb();
+  t.after(() => db.close());
+  const errorMock = t.mock.method(console, 'error', () => {});
+  const boom = new Error('boom-token' + 'x'.repeat(4096));
+  const { newAddress: newAddressWithFailingToken } = await loadTsModule(
+    '../../../worker/src/common.ts',
+    commonMocks({ createAddressToken: async () => { throw boom; } })
+  );
+  await assert.rejects(
+    newAddressWithFailingToken(createContext(db), { name: 'logme', domain: 'example.com', enablePrefix: false }),
+    { message: 'FailedCreateAddressMsg' }
+  );
+  assert.ok(errorMock.mock.calls.some((call) => call.arguments.includes(boom.message.slice(0, 2048))));
+});
+
+test('newAddress logs a non-UNIQUE D1 failure before returning the generic failure', async (t) => {
+  const db = createDb();
+  t.after(() => db.close());
+  db.exec(`CREATE TRIGGER fail_address_insert BEFORE INSERT ON address
+    BEGIN SELECT RAISE(ABORT, 'D1_ERROR: some constraint'); END`);
+  const errorMock = t.mock.method(console, 'error', () => {});
+  await assert.rejects(
+    newAddress(createContext(db), { name: 'd1fail', domain: 'example.com', enablePrefix: false }),
+    { message: 'FailedCreateAddressMsg' }
+  );
+  assert.ok(errorMock.mock.calls.some((call) =>
+    call.arguments.includes('D1_ERROR: some constraint')
+  ));
+});
+
+test('newAddress keeps mapping duplicate names to AddressAlreadyExistsMsg without logging', async (t) => {
+  const db = createDb();
+  t.after(() => db.close());
+  db.prepare(`INSERT INTO address(name) VALUES ('dup@example.com')`).run();
+  const errorMock = t.mock.method(console, 'error', () => {});
+  await assert.rejects(
+    newAddress(createContext(db), { name: 'dup', domain: 'example.com', enablePrefix: false }),
+    { message: 'AddressAlreadyExistsMsg' }
+  );
+  assert.equal(errorMock.mock.callCount(), 0);
+});

@@ -167,6 +167,7 @@ const insertAddressRecord = async (
             ).bind(address, expiry).run();
             if (success) return;
         }
+        console.error("[insertAddressRecord] insert returned success: false:", address.slice(0, 254));
         throw new Error(msgs.FailedCreateAddressMsg);
     }
 
@@ -182,6 +183,7 @@ const insertAddressRecord = async (
         ).bind(address).run();
         if (success) return;
     }
+    console.error("[insertAddressRecord] insert returned success: false:", address.slice(0, 254));
     throw new Error(msgs.FailedCreateAddressMsg);
 }
 
@@ -321,6 +323,9 @@ export const newAddress = async (
                 }
                 throw new Error(msgs.AddressAlreadyExistsMsg)
             }
+            // the generic message hides the real cause, so log it for the worker logs
+            console.error("[newAddress] failed to create address:", address.slice(0, 254),
+                typeof message === "string" ? message.slice(0, 2048) : "Unknown error")
             throw new Error(msgs.FailedCreateAddressMsg)
         }
     }
