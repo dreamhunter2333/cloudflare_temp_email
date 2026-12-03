@@ -98,6 +98,33 @@ res = requests.post(
 
 以上接口都需要用户 JWT。地址级接口验证 `address_id` 是否绑定到当前用户，用户级发件箱接口只返回或删除当前用户绑定地址的记录；用户访问令牌仅用于应用可选的角色权限。
 
+### 方式四：管理员通过 binding 发送带附件的邮件（`/admin/send_mail_by_binding`）
+
+需要绑定 `SEND_MAIL`。参数与 Cloudflare `send_email` binding 一致，可设置发件人名字、`headers`（如 `In-Reply-To`）和附件。JSON 无法携带二进制内容，附件请用 base64 编码并标记 `encoding: "base64"`，Worker 会先解码再发送；未标记的附件按原样交给 binding。
+
+```python
+import base64
+
+res = requests.post(
+    "https://你的worker域名/admin/send_mail_by_binding",
+    json={
+        "from": {"email": "发件地址", "name": "发件人名字"},
+        "to": "收件人地址",
+        "subject": "邮件主题",
+        "text": "邮件内容",
+        # "headers": {"In-Reply-To": "<message-id>"},
+        "attachments": [{
+            "filename": "a.pdf",
+            "type": "application/pdf",
+            "disposition": "attachment",
+            "encoding": "base64",
+            "content": base64.b64encode(open("a.pdf", "rb").read()).decode(),
+        }],
+    },
+    headers={"x-admin-auth": "<你的网站admin密码>", "Content-Type": "application/json"},
+)
+```
+
 ## 通过 SMTP 发送邮件
 
 请先参考 [配置 SMTP 代理](/zh/guide/feature/config-smtp-proxy.html)。

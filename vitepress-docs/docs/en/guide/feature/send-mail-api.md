@@ -98,6 +98,33 @@ The same user-address API group also provides:
 
 All endpoints require a User JWT. Address-scoped endpoints verify that `address_id` is bound to the current user, while user-level sent-item endpoints only return or delete records for the user's bound addresses. The user access token is only used to apply optional role permissions.
 
+### Method 4: Admin send with attachments via binding (`/admin/send_mail_by_binding`)
+
+Requires the `SEND_MAIL` binding. The body follows the Cloudflare `send_email` binding, so it can set the sender name, `headers` (such as `In-Reply-To`) and attachments. JSON cannot carry binary content: base64-encode each attachment and mark it `encoding: "base64"`; the Worker decodes it before sending. Unmarked attachments are passed to the binding unchanged.
+
+```python
+import base64
+
+res = requests.post(
+    "https://your_worker_domain/admin/send_mail_by_binding",
+    json={
+        "from": {"email": "sender address", "name": "Sender Name"},
+        "to": "recipient address",
+        "subject": "Email Subject",
+        "text": "Email content",
+        # "headers": {"In-Reply-To": "<message-id>"},
+        "attachments": [{
+            "filename": "a.pdf",
+            "type": "application/pdf",
+            "disposition": "attachment",
+            "encoding": "base64",
+            "content": base64.b64encode(open("a.pdf", "rb").read()).decode(),
+        }],
+    },
+    headers={"x-admin-auth": "<your_admin_password>", "Content-Type": "application/json"},
+)
+```
+
 ## Send Email via SMTP
 
 Please first refer to [Configure SMTP Proxy](/en/guide/feature/config-smtp-proxy.html).

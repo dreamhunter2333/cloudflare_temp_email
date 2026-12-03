@@ -17,6 +17,7 @@
 
 ### Bug Fixes
 
+- fix: |Send Mail| `/admin/send_mail_by_binding` accepts attachments with `encoding: "base64"` and decodes them to bytes before handing them to `SEND_MAIL`, so recipients no longer get the base64 text as the file; unmarked attachments are unchanged
 - fix: |Worker| Log the underlying cause when address creation returns a generic error.
 - fix: |Mailbox| Raise the shared request timeout and model output limit for mail summaries and translations.
 - fix: |Mailbox| Render single-format messages in their original format, avoid a white background for plain-text mail in dark mode, and show the format switch only when both bodies are present
