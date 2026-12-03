@@ -318,3 +318,23 @@ print(response.json())
 **Note**: `/user_api/mails` also returns raw RFC822 content from storage; parse it in your client to extract `subject`, `text`, and `html`.
 
 **Note**: Keyword filtering has been removed from the backend API. If you need to filter emails by content, please use the frontend filter input in the UI, which filters the currently displayed page.
+
+## Get a Token with a Mailbox Address and Password
+
+With `ENABLE_ADDRESS_PASSWORD=true`, send `POST /api/address_login` to the Worker. You do not need an existing JWT for this request.
+
+```http
+POST /api/address_login
+Content-Type: application/json
+
+{
+  "email": "mailbox@example.com",
+  "password": "<lowercase hexadecimal SHA-256 hash of the mailbox password>"
+}
+```
+
+Use the full mailbox address as `email`. Hash the UTF-8 password once with SHA-256 and send the 64-character lowercase hexadecimal result as `password`, not the plaintext password or a hash of the hash. If global Turnstile is enabled, also send `cf_token` in the JSON body. If a private site password is configured, include the `x-custom-auth` header.
+
+A successful response contains `{ "jwt": "...", "address": "mailbox@example.com" }`. Send the returned `jwt` in the `Authorization: Bearer <jwt>` header on subsequent mailbox API requests, such as `GET /api/settings`. Protect the password hash and JWT as you would a password.
+
+With `ADDRESS_PASSWORD_LOGIN_ONLY=true`, the token is valid for 30 days from issuance, not 30 days of inactivity. Otherwise, password login returns a legacy credential without a fixed 30-day expiry.
