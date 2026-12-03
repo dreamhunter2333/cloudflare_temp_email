@@ -20,6 +20,7 @@ ADMIN_PASSWORDS = '["e2e-admin-pass"]'
 ENABLE_WEBHOOK = true
 BACKEND_URL = "http://worker-gzip:8788"
 ENABLE_MAIL_GZIP = true
+ENABLE_RAW_MAIL_CHUNKS = true
 SMTP_CONFIG = """
 {"test.example.com":{"host":"mailpit","port":1025,"secure":false}}
 """
