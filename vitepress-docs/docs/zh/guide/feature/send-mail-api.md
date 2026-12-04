@@ -2,13 +2,14 @@
 
 ## 通过 HTTP API 发送邮件
 
-有三种 HTTP API 端点可以发送邮件，区别如下：
+下表列出常用发信 API：
 
 | 端点 | 认证方式 | 适用场景 |
 |------|---------|---------|
 | `/api/send_mail` | `Authorization: Bearer <地址JWT>` header | 内部调用，需要先通过 cookie / header 鉴权 |
 | `/external/api/send_mail` | 请求体中的 `token` 字段 | 外部系统集成，无需 header 鉴权 |
 | `/user_api/address/:address_id/send_mail` | `x-user-token: <用户JWT>` header | 已登录用户使用自己的绑定邮箱发信 |
+| `/admin/send_mail_by_binding` | `x-admin-auth: <管理员密码>` 请求头 | 管理员通过 `SEND_MAIL` 绑定发信，可附带附件 |
 
 ::: tip 什么是"地址 JWT"？
 地址 JWT 是通过 `/api/new_address` 或 `/admin/new_address` 创建邮箱地址时返回的 `jwt` 字段。
@@ -102,8 +103,13 @@ res = requests.post(
 
 需要绑定 `SEND_MAIL`。参数与 Cloudflare `send_email` binding 一致，可设置发件人名字、`headers`（如 `In-Reply-To`）和附件。JSON 无法携带二进制内容，附件请用 base64 编码并标记 `encoding: "base64"`，Worker 会先解码再发送；未标记的附件按原样交给 binding。
 
+如果配置了站点访问密码，除了 `x-admin-auth`，还需要通过 `x-custom-auth` 请求头传入站点密码。
+
 ```python
 import base64
+from pathlib import Path
+
+import requests
 
 res = requests.post(
     "https://你的worker域名/admin/send_mail_by_binding",
@@ -118,10 +124,14 @@ res = requests.post(
             "type": "application/pdf",
             "disposition": "attachment",
             "encoding": "base64",
-            "content": base64.b64encode(open("a.pdf", "rb").read()).decode(),
+            "content": base64.b64encode(Path("a.pdf").read_bytes()).decode("ascii"),
         }],
     },
-    headers={"x-admin-auth": "<你的网站admin密码>", "Content-Type": "application/json"},
+    headers={
+        "x-admin-auth": "<管理员密码>",
+        # "x-custom-auth": "<站点访问密码>",  # 配置了站点密码时必填
+    },
+    timeout=30,
 )
 ```
 
