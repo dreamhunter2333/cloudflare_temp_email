@@ -2,7 +2,7 @@
 
 ## Send Email via HTTP API
 
-There are four HTTP API endpoints for sending emails:
+The table below lists commonly used email sending APIs:
 
 | Endpoint | Authentication | Use Case |
 |----------|---------------|----------|
