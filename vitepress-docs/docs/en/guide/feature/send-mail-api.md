@@ -2,13 +2,14 @@
 
 ## Send Email via HTTP API
 
-There are three HTTP API endpoints for sending emails:
+There are four HTTP API endpoints for sending emails:
 
 | Endpoint | Authentication | Use Case |
 |----------|---------------|----------|
 | `/api/send_mail` | `Authorization: Bearer <address_JWT>` header | Internal calls, requires cookie / header auth |
 | `/external/api/send_mail` | `token` field in request body | External system integration, no header auth needed |
 | `/user_api/address/:address_id/send_mail` | `x-user-token: <user_JWT>` header | Signed-in users sending from one of their bound addresses |
+| `/admin/send_mail_by_binding` | `x-admin-auth: <admin_password>` header | Admin sends through the `SEND_MAIL` binding, with optional attachments |
 
 ::: tip What is "Address JWT"?
 The Address JWT is the `jwt` field returned when creating an email address via `/api/new_address` or `/admin/new_address`.
@@ -102,8 +103,13 @@ All endpoints require a User JWT. Address-scoped endpoints verify that `address_
 
 Requires the `SEND_MAIL` binding. The body follows the Cloudflare `send_email` binding, so it can set the sender name, `headers` (such as `In-Reply-To`) and attachments. JSON cannot carry binary content: base64-encode each attachment and mark it `encoding: "base64"`; the Worker decodes it before sending. Unmarked attachments are passed to the binding unchanged.
 
+If a site access password is configured, send `x-custom-auth` with the site password in addition to `x-admin-auth`.
+
 ```python
 import base64
+from pathlib import Path
+
+import requests
 
 res = requests.post(
     "https://your_worker_domain/admin/send_mail_by_binding",
@@ -118,10 +124,14 @@ res = requests.post(
             "type": "application/pdf",
             "disposition": "attachment",
             "encoding": "base64",
-            "content": base64.b64encode(open("a.pdf", "rb").read()).decode(),
+            "content": base64.b64encode(Path("a.pdf").read_bytes()).decode("ascii"),
         }],
     },
-    headers={"x-admin-auth": "<your_admin_password>", "Content-Type": "application/json"},
+    headers={
+        "x-admin-auth": "<your_admin_password>",
+        # "x-custom-auth": "<your_site_password>",  # Required if configured
+    },
+    timeout=30,
 )
 ```
 
