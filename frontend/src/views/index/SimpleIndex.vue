@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
                         <MailContentRenderer v-model:translation="mailTranslation" :mail="currentMail" :showEMailTo="false" :showReply="false"
                             :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :showSaveS3="false"
                             :enableMailReadStatus="openSettings.enableMailReadStatus"
-                            :enableMailProcessing="settings.enableMailProcessing"
+                            :enableMailProcessing="settings.enableMailProcessing || settings.enableCustomMailProcessing"
                             :onUpdateMailReadStatus="toggleCurrentMailUnread"
                             :onDelete="deleteMail" />
                     </div>

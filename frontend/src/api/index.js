@@ -172,6 +172,7 @@ const getSettings = async () => {
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
             enableMailProcessing: res["enableMailProcessing"],
+            enableCustomMailProcessing: res["enableCustomMailProcessing"],
             enableMailProcessingReadFromServer: res["enableMailProcessingReadFromServer"],
         };
     } finally {

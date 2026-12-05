@@ -4,6 +4,8 @@ import { useScopedI18n } from '@/i18n/app';
 import { api } from '../../api';
 import { useGlobalState } from '../../store';
 import { blockRemoteContent } from '../../utils/remote-content-policy';
+import { processWithCustomModel } from './customMailModel';
+import { useCustomMailModel } from './useCustomMailModel';
 
 const BLOCK_TAGS = ['p', 'div', 'br', 'li', 'tr', 'td', 'th', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
@@ -64,16 +66,19 @@ function restoreInlineImages(html, attachments) {
 export function useMailProcessing(currentMail, translation, showTextMail) {
   const { t, locale } = useScopedI18n('components.MailProcessing');
   const { mailTranslationLanguage, settings } = useGlobalState();
+  const { available: customAvailable, profile, apiKey } = useCustomMailModel();
   const request = shallowRef(null);
   const pending = computed(() => request.value?.action);
   const summary = ref(null);
   const error = ref('');
 
   onBeforeUnmount(() => {
+    request.value?.controller?.abort();
     request.value = null;
   });
 
-  watch(() => currentMail()?.id, () => {
+  watch([() => currentMail()?.id, customAvailable], () => {
+    request.value?.controller?.abort();
     request.value = null;
     translation.value = null;
     summary.value = null;
@@ -82,7 +87,10 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
 
   watch(showTextMail, () => {
     translation.value = null;
-    if (request.value?.action === 'translate') request.value = null;
+    if (request.value?.action === 'translate') {
+      request.value.controller?.abort();
+      request.value = null;
+    }
   }, { flush: 'sync' });
 
   const processMail = async (action) => {
@@ -94,18 +102,25 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
       translation.value = null;
       return;
     }
+    const useCustom = customAvailable.value;
+    if (useCustom && (!profile.value || !apiKey.value)) {
+      error.value = t('customSetupRequired');
+      return;
+    }
     if (action === 'summarize') summary.value = null;
     const translate = action === 'translate';
     const targetLanguage = translate ? mailTranslationLanguage.value || undefined : undefined;
     const language = targetLanguage || locale.value;
-    const current = { action };
+    const current = { action, controller: useCustom ? new AbortController() : null };
     request.value = current;
     try {
-      const readFromServer = settings.value.enableMailProcessingReadFromServer;
+      const readFromServer = !useCustom && settings.value.enableMailProcessingReadFromServer;
       const body = getRequestBody(mail, translate, showTextMail.value, targetLanguage, readFromServer);
-      const { subject, text, html } = await api.fetch(`/api/mails/${mail.id}/${action}`, {
-        method: 'POST', showLoading: false, body, timeout: 120_000,
-      });
+      const { subject, text, html } = useCustom
+        ? await processWithCustomModel({ ...profile.value, apiKey: apiKey.value }, action, body, language, current.controller.signal, t)
+        : await api.fetch(`/api/mails/${mail.id}/${action}`, {
+          method: 'POST', showLoading: false, body, timeout: 120_000,
+        });
       if (request.value !== current) return;
       if (action === 'summarize') {
         summary.value = { text, language };
