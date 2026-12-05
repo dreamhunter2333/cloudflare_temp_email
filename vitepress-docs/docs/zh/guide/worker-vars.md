@@ -21,6 +21,7 @@
 | `ENABLE_USER_DELETE_EMAIL` | 文本/JSON   | 否       | 是否允许用户删除邮件                       | `false`         | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | 文本/JSON   | 否       | 启用邮件已读/未读状态。启用前需要升级数据库 Schema | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | 文本/JSON   | 否       | 启用[站点 AI 服务](./feature/ai-extract#mail-processing)提供的按需摘要和翻译，不影响自动提取 | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | 文本/JSON | 否 | 允许无法使用站点模型的邮箱在[浏览器中配置模型](./feature/ai-extract#custom-mail-models) | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | 文本/JSON | 否 | 摘要和翻译时由 Worker 读取并解析原信，不使用浏览器上传的内容 | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | 文本/JSON | 否 | 两种模式共用的模型输入字符上限，最多 120,000；仍受模型自身限制 | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | 文本       | 功能开启时 | 按需摘要和翻译的站点模型服务 | 无 | `workers-ai` |

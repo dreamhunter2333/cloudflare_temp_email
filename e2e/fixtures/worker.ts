@@ -42,6 +42,7 @@ app.route('/__test', testApi);
 app.all('*', async c => {
   const passwordMode = c.req.header('x-test-address-password-mode');
   const expiryMode = c.req.header('x-test-address-expiry-mode');
+  const customMailProcessing = c.req.header('x-test-custom-mail-processing');
   const env = {
     ...c.env,
     ...(passwordMode ? {
@@ -51,6 +52,7 @@ app.all('*', async c => {
     ...(expiryMode !== undefined ? {
       ENABLE_ADDRESS_EXPIRY: expiryMode === 'enabled',
     } : {}),
+    ...(customMailProcessing !== undefined ? { ENABLE_CUSTOM_MAIL_PROCESSING: customMailProcessing } : {}),
   };
   const batchFailure = c.req.header('x-test-fail-db-batch');
   const kvFailure = c.req.header('x-test-fail-kv');

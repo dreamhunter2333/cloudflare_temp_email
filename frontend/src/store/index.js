@@ -66,6 +66,7 @@ export const useGlobalState = createGlobalState(
         const settings = ref({
             fetched: false,
             enableMailProcessing: false,
+            enableCustomMailProcessing: false,
             enableMailProcessingReadFromServer: false,
             send_balance: 0,
             address: '',

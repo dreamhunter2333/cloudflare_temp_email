@@ -6,6 +6,33 @@ const endpoint = (id: number | string, action: string = 'summarize') => `${WORKE
 const resultHeaders = { 'x-test-mail-processing-provider': 'workers-ai', 'x-lang': 'en' };
 const auth = (jwt: string) => ({ Authorization: `Bearer ${jwt}` });
 
+test('browser-configured models have an independent default-off flag', async ({ request }) => {
+  const mailbox = await createTestAddress(request, 'custom-settings-');
+  const getSettings = async (overrides = {}) => {
+    const response = await request.get(`${WORKER_URL}/api/settings`, { headers: { ...auth(mailbox.jwt), ...overrides } });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  const custom = { 'x-test-custom-mail-processing': 'true' };
+  try {
+    expect(await getSettings()).toMatchObject({ enableMailProcessing: false, enableCustomMailProcessing: false });
+    expect(await getSettings(custom)).toMatchObject({ enableMailProcessing: false, enableCustomMailProcessing: true });
+    expect(await getSettings({ ...custom, ...resultHeaders })).toMatchObject({
+      enableMailProcessing: true, enableCustomMailProcessing: true,
+    });
+    const blocked = { ...resultHeaders, 'x-test-ai-allowlist': '{"enableAllowList":true,"allowList":[]}' };
+    expect(await getSettings({ ...custom, ...blocked })).toMatchObject({
+      enableMailProcessing: false, enableCustomMailProcessing: true,
+    });
+    expect((await request.post(endpoint(1), {
+      headers: { ...custom, ...blocked, ...auth(mailbox.jwt) },
+      data: { subject: 'Fake mail', text: 'Synthetic body' },
+    })).status()).toBe(403);
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
 async function seedMail(request: APIRequestContext, address: string, jwt: string, mime: string, body: string, subject = 'An update') {
   const response = await request.post(`${WORKER_URL}/__test/seed_mail`, { data: {
     address, raw: `Subject: ${subject}\r\nContent-Type: ${mime}; charset=utf-8\r\n\r\n${body}`,
@@ -371,7 +398,7 @@ test('unreadable or invalid allowlist settings disable new AI actions without br
       expect(settings.status(), await settings.text()).toBe(200);
       expect(await settings.json()).toEqual({
         address, send_balance: normal.send_balance, new_address_token: null, enableMailProcessing: false,
-        enableMailProcessingReadFromServer: false,
+        enableMailProcessingReadFromServer: false, enableCustomMailProcessing: false,
       });
       const action = await request.post(endpoint(mail.id), {
         headers: failingHeaders, data: { subject: 'An update', text: 'A test message.' },

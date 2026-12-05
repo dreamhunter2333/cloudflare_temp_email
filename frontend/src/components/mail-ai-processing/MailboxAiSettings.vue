@@ -2,10 +2,13 @@
 import { useScopedI18n } from '@/i18n/app'
 import { getLocaleOptions } from '@/i18n/locale-registry'
 import { useGlobalState } from '../../store'
+import CustomMailModelForm from './CustomMailModelForm.vue'
+import { useCustomMailModel } from './useCustomMailModel'
 
 const { t } = useScopedI18n('views.index.AccountSettings')
 const { mailTranslationLanguage } = useGlobalState()
 const languageOptions = getLocaleOptions()
+const { available } = useCustomMailModel()
 </script>
 
 <template>
@@ -18,6 +21,10 @@ const languageOptions = getLocaleOptions()
                     :input-props="{ id: 'mail-translation-language' }"
                     :options="[{ label: t('followInterfaceLanguage'), value: '' }, ...languageOptions]" />
             </n-form-item>
+            <template v-if="available">
+                <n-divider />
+                <CustomMailModelForm />
+            </template>
         </details>
     </n-card>
 </template>

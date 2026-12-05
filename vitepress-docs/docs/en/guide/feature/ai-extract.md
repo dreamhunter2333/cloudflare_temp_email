@@ -128,4 +128,12 @@ Optionally set `MAIL_PROCESSING_SUMMARY_PROMPT` and `MAIL_PROCESSING_TRANSLATION
 
 By default the browser supplies the subject and body. Set `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER = true` to have the Worker read and parse the original message after checking mailbox ownership. The model receives only the content needed for the action, not the raw message or separate attachments. HTML can include links and inline content. Both modes use `MAIL_PROCESSING_MAX_INPUT_LENGTH` (24,000 characters by default); model context and output limits still apply. Use the address allowlist and Worker rate limiter on public deployments; AI requests do not count toward the existing shared daily IP limit.
 
-The site model uses the existing address allowlist under **AI Extract Settings**. When enabled, only matching mailboxes see the AI actions and can use the site model; otherwise it is available to all mailboxes. Configure the site model and prompts in the Worker.
+The site model uses the existing address allowlist under **AI Extract Settings**. When enabled, only matching mailboxes can use the site model; otherwise it is available to all mailboxes. Configure the site model and prompts in the Worker.
+
+### Browser-configured models {#custom-mail-models}
+
+Set `ENABLE_CUSTOM_MAIL_PROCESSING = true` to show the **Custom model** form in **Mailbox Settings → Mail AI Assistant** for mailboxes without access to a site model. This flag is off by default and works even if no site model is configured. The existing allowlist and automatic verification-code extraction are unchanged.
+
+Choose OpenAI Chat Completions, OpenAI Responses, or Claude Messages, then enter an HTTPS API base URL (including the version prefix if required), a model name, and a dedicated API key. The endpoint must allow this site's origin and the protocol's request headers (CORS). The profile is saved per mailbox in this browser; the key is kept only in the tab session, not on the Worker. Use a trusted provider and avoid long-lived primary keys.
+
+Click **Summarize** or **Translate** to send the selected subject and body directly from the browser. The site Worker does not proxy these requests. The HTML translation uses the existing reader and asks the model to preserve links and layout; the result depends on the model.
