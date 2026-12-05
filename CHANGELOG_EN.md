@@ -27,6 +27,7 @@
 
 ### Improvements
 
+- docs: |Account Settings| Distinguish mailbox-creation address blocking from received-sender blocking and document that matching messages are rejected rather than moved to trash (#983)
 - feat: |Mail Parsing| Expose the original body format as `bodyFormat` in both WASM packages, excluding attachments and preserving existing body output
 - feat: |Mailbox| Display an `Expired (Pending Deletion)` status tag in Admin `Mailbox Management -> Mailboxes` and user mailbox lists for expired mailboxes awaiting scheduled or manual cleanup
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection
