@@ -128,4 +128,16 @@ Optionally set `MAIL_PROCESSING_SUMMARY_PROMPT` and `MAIL_PROCESSING_TRANSLATION
 
 By default the browser supplies the subject and body. Set `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER = true` to have the Worker read and parse the original message after checking mailbox ownership. The model receives only the content needed for the action, not the raw message or separate attachments. HTML can include links and inline content. Both modes use `MAIL_PROCESSING_MAX_INPUT_LENGTH` (24,000 characters by default); model context and output limits still apply. Use the address allowlist and Worker rate limiter on public deployments; AI requests do not count toward the existing shared daily IP limit.
 
-The site model uses the existing address allowlist under **AI Extract Settings**. When enabled, only matching mailboxes see the AI actions and can use the site model; otherwise it is available to all mailboxes. Configure the site model and prompts in the Worker.
+The site model uses the existing address allowlist under **AI Extract Settings**. When enabled, only matching mailboxes can use the site model; otherwise it is available to all mailboxes. Configure the site model and prompts in the Worker.
+
+### Browser-configured models {#custom-mail-models}
+
+Set `ENABLE_CUSTOM_MAIL_PROCESSING = true` to show the **Custom model** form in **Mailbox Settings → Mail AI Assistant** for mailboxes without access to a site model. This flag is off by default and works even if no site model is configured. If the Worker cannot verify access to a configured site model, custom models are unavailable until it can check again. The existing allowlist and automatic verification-code extraction are unchanged.
+
+Select **Configure model**, choose OpenAI Chat Completions, OpenAI Responses, or Claude Messages, and enter an HTTPS API base URL (including the version prefix if required), a model name, and a dedicated API key. The profile is saved per mailbox in this browser; the key is kept only in the tab session. Use a trusted provider and avoid long-lived primary keys.
+
+By default, clicking **Summarize** or **Translate** sends the subject and body directly from the browser. Direct access requires the provider to allow this site's origin and the protocol's request headers (CORS). HTML translation uses the existing reader and asks the model to preserve links and layout; the result depends on the model.
+
+For optional **Use server-side proxy** on HTTPS, the main Worker must already have [`global_fetch_strictly_public`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public) in its `compatibility_flags`. Otherwise the preflight denies proxying before the browser sends email content or the key. Browser-direct mode does not need it. The flag is not enabled by default; before adding it, verify existing integrations that make requests within the Worker's zone.
+
+Users enter a public HTTPS model hostname. IP literals and local hostnames are not supported for proxying. The browser checks proxy availability and the URL with `GET /api/mails/custom-model?baseUrl=...` before sending email content and the API key to `POST /api/mails/:mail_id/custom-model`. The Worker checks the URL and mailbox ownership before forwarding, routes the request through the public Internet, and does not follow redirects or save, cache, or log the content or key. If proxying is unavailable, uncheck **Use server-side proxy** and save to connect directly; the app never switches automatically.

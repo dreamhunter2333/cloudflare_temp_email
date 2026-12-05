@@ -4,6 +4,8 @@ import { useScopedI18n } from '@/i18n/app';
 import { api } from '../../api';
 import { useGlobalState } from '../../store';
 import { blockRemoteContent } from '../../utils/remote-content-policy';
+import { processWithCustomModel } from './customMailModel';
+import { useCustomMailModel } from './useCustomMailModel';
 
 const BLOCK_TAGS = ['p', 'div', 'br', 'li', 'tr', 'td', 'th', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
@@ -63,17 +65,20 @@ function restoreInlineImages(html, attachments) {
 
 export function useMailProcessing(currentMail, translation, showTextMail) {
   const { t, locale } = useScopedI18n('components.MailProcessing');
-  const { mailTranslationLanguage, settings } = useGlobalState();
+  const { jwt, mailTranslationLanguage, settings } = useGlobalState();
+  const { available: customAvailable, profile, apiKey } = useCustomMailModel();
   const request = shallowRef(null);
   const pending = computed(() => request.value?.action);
   const summary = ref(null);
   const error = ref('');
 
   onBeforeUnmount(() => {
+    request.value?.controller?.abort();
     request.value = null;
   });
 
-  watch(() => currentMail()?.id, () => {
+  watch([() => currentMail()?.id, customAvailable], () => {
+    request.value?.controller?.abort();
     request.value = null;
     translation.value = null;
     summary.value = null;
@@ -82,7 +87,10 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
 
   watch(showTextMail, () => {
     translation.value = null;
-    if (request.value?.action === 'translate') request.value = null;
+    if (request.value?.action === 'translate') {
+      request.value.controller?.abort();
+      request.value = null;
+    }
   }, { flush: 'sync' });
 
   const processMail = async (action) => {
@@ -94,18 +102,42 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
       translation.value = null;
       return;
     }
+    const useCustom = customAvailable.value;
+    const customProfile = useCustom ? profile.value : null;
+    const customApiKey = useCustom ? apiKey.value : '';
+    if (useCustom && (!customProfile || !customApiKey)) {
+      error.value = t('customSetupRequired');
+      return;
+    }
     if (action === 'summarize') summary.value = null;
     const translate = action === 'translate';
     const targetLanguage = translate ? mailTranslationLanguage.value || undefined : undefined;
     const language = targetLanguage || locale.value;
-    const current = { action };
+    const current = { action, controller: useCustom ? new AbortController() : null };
     request.value = current;
     try {
-      const readFromServer = settings.value.enableMailProcessingReadFromServer;
+      if (customProfile?.useProxy) {
+        if (window.location.protocol !== 'https:') {
+          error.value = t('customProxyUnavailable');
+          return;
+        }
+        const requestJwt = jwt.value;
+        const query = new URLSearchParams({ baseUrl: customProfile.baseUrl });
+        const { allowed } = await api.fetch(`/api/mails/custom-model?${query}`, { showLoading: false });
+        if (request.value !== current || jwt.value !== requestJwt || profile.value !== customProfile || apiKey.value !== customApiKey) return;
+        if (allowed !== true) {
+          error.value = t('customProxyUnavailable');
+          return;
+        }
+      }
+      const readFromServer = !useCustom && settings.value.enableMailProcessingReadFromServer;
       const body = getRequestBody(mail, translate, showTextMail.value, targetLanguage, readFromServer);
-      const { subject, text, html } = await api.fetch(`/api/mails/${mail.id}/${action}`, {
-        method: 'POST', showLoading: false, body, timeout: 120_000,
-      });
+      if (useCustom && !translate && !body.text && mail.subjectIsPlaceholder) body.subject = '';
+      const { subject, text, html } = useCustom
+        ? await processWithCustomModel(mail.id, { ...customProfile, apiKey: customApiKey }, action, body, language, current.controller.signal, t)
+        : await api.fetch(`/api/mails/${mail.id}/${action}`, {
+          method: 'POST', showLoading: false, body, timeout: 120_000,
+        });
       if (request.value !== current) return;
       if (action === 'summarize') {
         summary.value = { text, language };

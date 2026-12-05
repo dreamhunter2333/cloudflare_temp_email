@@ -23,7 +23,10 @@ export type MailProcessingProvider = Parameters<typeof generateMailText>[0];
 export const isMailProcessingLanguage = (value: unknown): value is string =>
     typeof value === 'string' && LANGUAGES.has(value.toLowerCase());
 
-export async function getMailProcessingProviderForAddress(c: Context<HonoCustomType>, address: string) {
+// null means no site model is available; undefined means access could not be determined.
+export async function getMailProcessingProviderForAddress(
+    c: Context<HonoCustomType>, address: string,
+): Promise<MailProcessingProvider | null | undefined> {
     if (!getBooleanValue(c.env.ENABLE_MAIL_PROCESSING)) return null;
     const provider = getMailProcessingProvider(c.env);
     if (!provider) return null;
@@ -36,11 +39,11 @@ export async function getMailProcessingProviderForAddress(c: Context<HonoCustomT
         const settings = JSON.parse(value) as AiExtractSettings | null;
         if (typeof settings?.enableAllowList !== 'boolean'
             || !Array.isArray(settings.allowList)
-            || !settings.allowList.every(pattern => typeof pattern === 'string')) return null;
+            || !settings.allowList.every(pattern => typeof pattern === 'string')) return undefined;
         return isAddressInAiAllowlist(settings, address) ? provider : null;
     } catch (error) {
         console.error('Failed to read mail AI allowlist:', error instanceof Error ? error.name : 'Unknown error');
-        return null;
+        return undefined;
     }
 }
 

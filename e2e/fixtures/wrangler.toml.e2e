@@ -1,7 +1,7 @@
 name = "cloudflare_temp_email"
 main = "../e2e/fixtures/worker.ts"
 compatibility_date = "2025-04-01"
-compatibility_flags = [ "nodejs_compat" ]
+compatibility_flags = [ "nodejs_compat", "global_fetch_strictly_public" ]
 keep_vars = true
 
 [vars]

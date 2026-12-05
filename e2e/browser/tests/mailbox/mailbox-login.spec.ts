@@ -355,7 +355,12 @@ for (const sessionChange of ['cleared', 'changed']) {
         }));
       }, nextToken);
       releaseSettings();
-      await expect(page.locator('.address-select')).toBeVisible();
+      if (sessionChange === 'cleared') {
+        await expect(page.getByRole('button', { name: 'Log In to Mailbox', exact: true })).toBeVisible();
+        await expect(page.locator('.address-select')).toHaveCount(0);
+      } else {
+        await expect(page.locator('.address-select')).toContainText(other.address);
+      }
       expect(await page.evaluate(() => localStorage.getItem('jwt'))).toBe(nextToken);
     } finally {
       releaseSettings();
