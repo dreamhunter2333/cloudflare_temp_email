@@ -42,6 +42,7 @@ app.route('/__test', testApi);
 app.all('*', async c => {
   const passwordMode = c.req.header('x-test-address-password-mode');
   const expiryMode = c.req.header('x-test-address-expiry-mode');
+  const customMailProcessing = c.req.header('x-test-custom-mail-processing');
   const env = {
     ...c.env,
     ...(passwordMode ? {
@@ -51,6 +52,7 @@ app.all('*', async c => {
     ...(expiryMode !== undefined ? {
       ENABLE_ADDRESS_EXPIRY: expiryMode === 'enabled',
     } : {}),
+    ...(customMailProcessing !== undefined ? { ENABLE_CUSTOM_MAIL_PROCESSING: customMailProcessing } : {}),
   };
   const batchFailure = c.req.header('x-test-fail-db-batch');
   const kvFailure = c.req.header('x-test-fail-kv');
@@ -93,10 +95,14 @@ app.all('*', async c => {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
   };
-  if (!c.req.header('x-test-await-background')) return worker.fetch(c.req.raw, bindings, c.executionCtx);
+  // Local workerd is HTTP; simulate the HTTPS URL Cloudflare supplies after TLS termination.
+  const request = c.req.header('x-test-https') === 'true'
+    ? new Request(c.req.url.replace(/^http:/, 'https:'), c.req.raw)
+    : c.req.raw;
+  if (!c.req.header('x-test-await-background')) return worker.fetch(request, bindings, c.executionCtx);
 
   const tasks: Promise<unknown>[] = [];
-  const response = await worker.fetch(c.req.raw, bindings, {
+  const response = await worker.fetch(request, bindings, {
     waitUntil(task) {
       tasks.push(task);
       c.executionCtx.waitUntil(task);

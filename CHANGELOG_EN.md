@@ -11,6 +11,7 @@
 ### Features
 
 - feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target
+- feat: |Mailbox| Enable custom model summaries and translations with `ENABLE_CUSTOM_MAIL_PROCESSING` (off by default). Connect directly by default or opt into server-side proxying to public HTTPS model endpoints.
 - feat: |Mailbox| Optionally read stored mail for summaries and translations (off by default); both modes share a configurable model input limit that defaults to 24,000 characters.
 - feat: |Mailbox| Add on-demand summaries and in-place translation, including HTML emails. Readers can switch back to the original while a summary is loading, and switching between desktop and mobile readers restores the original. Enable the site's AI service with `ENABLE_MAIL_PROCESSING` (off by default). It supports Workers AI, OpenAI Chat Completions, OpenAI Responses, and Claude Messages and uses the existing AI address allowlist. The translation language can be selected in Mailbox Settings (#1243, #1244).
 - feat: |Mailbox| Add `ENABLE_ADDRESS_EXPIRY` feature flag (default `false`); when enabled, support optional `expiresAt` expiration when creating addresses via API (`/api/new_address`, `/admin/new_address`) and Web UI (defaults to never expiring), enforce expiry in shared mailbox auth and single-address user checks, and clean up expired addresses in bounded cron batches; upgrade database schema to `v0.0.11` (migrate database before enabling; actual deletion depends on cron schedule and cleanup progress; disabling pauses enforcement and cleanup without erasing saved deadlines; existing deployments must run `Admin -> Quick Setup -> Database -> Migrate Database`, or `db/2026-11-18-address-expires-at.sql` if already on `v0.0.10`)
@@ -18,6 +19,7 @@
 
 ### Bug Fixes
 
+- fix: |CI| Grant the PR-Agent workflow read-only access to repository contents.
 - fix: |Send Mail| `/admin/send_mail_by_binding` accepts attachments with `encoding: "base64"` and decodes them to bytes before handing them to `SEND_MAIL`, so recipients no longer get the base64 text as the file; unmarked attachments are unchanged
 - fix: |Worker| Log the underlying cause when address creation returns a generic error.
 - fix: |Mailbox| Raise the shared request timeout and model output limit for mail summaries and translations.
@@ -28,6 +30,7 @@
 
 ### Improvements
 
+- docs: |Account Settings| Distinguish mailbox-creation address blocking from received-sender blocking and document that matching messages are rejected rather than moved to trash (#983)
 - feat: |Mail Parsing| Expose the original body format as `bodyFormat` in both WASM packages, excluding attachments and preserving existing body output
 - feat: |Mailbox| Display an `Expired (Pending Deletion)` status tag in Admin `Mailbox Management -> Mailboxes` and user mailbox lists for expired mailboxes awaiting scheduled or manual cleanup
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection

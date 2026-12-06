@@ -11,6 +11,7 @@
 ### Features
 
 - feat: |前端| 新增阿拉伯语（`ar`）界面语言，支持从右到左的布局、阿拉伯文字体和完整翻译；阿拉伯语也可作为邮件翻译的目标语言
+- feat: |邮箱| 通过 `ENABLE_CUSTOM_MAIL_PROCESSING` 启用自定义模型摘要和翻译（默认关闭），默认浏览器直连，可选通过服务端代理连接公网 HTTPS 模型地址。
 - feat: |邮箱| 摘要和翻译可选由后端读取原信（默认关闭）；两种模式共用可配置的模型输入上限，默认 24,000 字符。
 - feat: |邮箱| 邮件详情支持按需摘要和原地翻译，包括 HTML 邮件；生成摘要时仍可切回原文，切换桌面和移动阅读布局时恢复原文。使用 `ENABLE_MAIL_PROCESSING` 开启站点提供的 AI 服务（默认关闭），支持 Workers AI、OpenAI Chat Completions、OpenAI Responses 和 Claude Messages，共用现有 AI 地址白名单。翻译目标语言可在邮箱设置中选择（#1243、#1244）。
 - feat: |邮箱| 新增 `ENABLE_ADDRESS_EXPIRY` 开关（默认关闭 `false`），开启后支持在通过 API（`/api/new_address`、`/admin/new_address`）和 Web 界面创建邮箱时设置可选过期时间 `expiresAt`（默认永不过期），对单邮箱共享鉴权及单地址用户操作执行过期校验，并在 cron 中分批清理过期邮箱及关联数据；升级数据库 Schema 至 `v0.0.11`（需先升级数据库再开启开关；实际清理时间取决于 cron 调度与清理进度；关闭开关将暂停校验与清理但保留已保存的过期时间；已有部署升级需在管理后台 `Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema` 执行迁移，若当前已在 `v0.0.10` 也可手动执行 `db/2026-11-18-address-expires-at.sql`）
@@ -18,6 +19,7 @@
 
 ### Bug Fixes
 
+- fix: |CI| 将 PR-Agent 工作流的仓库内容权限设为只读。
 - fix: |发送邮件| `/admin/send_mail_by_binding` 支持 `encoding: "base64"` 的附件：先解码为字节再交给 `SEND_MAIL`，避免收件人收到的附件内容是 base64 文本；未标记的附件保持原样
 - fix: |Worker| 创建邮箱地址时若返回通用错误，Worker 日志会记录具体原因。
 - fix: |邮箱| 提高邮件摘要和翻译共用的请求超时和模型输出上限。
@@ -28,6 +30,7 @@
 
 ### Improvements
 
+- docs: |账号设置| 区分新建邮箱地址屏蔽与接收邮件发件人屏蔽，并说明命中收件屏蔽规则的邮件会被直接拒收而非进入垃圾箱（#983）
 - feat: |邮件解析| WASM 解析结果新增 `bodyFormat`，标明邮件自带的正文格式（不含附件），不改变原有正文输出
 - feat: |邮箱| 在管理后台 `Mailbox Management -> Mailboxes` 和用户邮箱列表中为已过期但尚未被定时任务删除的邮箱显示 `已过期（待删除）` 状态标签
 - refactor: |邮件解析| 将后端邮件解析提取为独立公共模块，保持解析行为和 WASM 切换方式不变

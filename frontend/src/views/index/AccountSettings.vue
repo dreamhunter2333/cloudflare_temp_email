@@ -117,7 +117,7 @@ const changePassword = async () => {
                 {{ t('deleteMailbox') }}
             </n-button>
         </n-card>
-        <MailboxAiSettings v-if="settings.enableMailProcessing" class="account-card" />
+        <MailboxAiSettings v-if="settings.enableMailProcessing || settings.enableCustomMailProcessing" class="account-card" />
 
         <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
             <p>{{ t('logoutConfirm') }}</p>

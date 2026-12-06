@@ -30,6 +30,7 @@ const currentMail = ref(null)
 const mailTranslation = ref(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
 const showAccountSettingsCard = ref(false)
+const accountSettingsCard = ref(null)
 const currentAutoRefreshInterval = ref(60)
 const timer = ref(null)
 
@@ -141,6 +142,7 @@ onMounted(async () => {
             currentAutoRefreshInterval.value = 60
             return
         }
+        if (accountSettingsCard.value?.$el.querySelector('[data-custom-model-editing]')) return
 
         if (--currentAutoRefreshInterval.value <= 0) {
             await refreshMails()
@@ -208,7 +210,7 @@ onBeforeUnmount(() => {
             </n-card>
 
             <!-- 账户设置卡片 -->
-            <n-card v-if="showAccountSettingsCard" :bordered="false" embedded closable
+            <n-card v-if="showAccountSettingsCard" ref="accountSettingsCard" :bordered="false" embedded closable
                 @close="showAccountSettingsCard = false" :title="t('mailboxSettings')">
                 <AccountSettings />
             </n-card>
@@ -251,7 +253,7 @@ onBeforeUnmount(() => {
                         <MailContentRenderer v-model:translation="mailTranslation" :mail="currentMail" :showEMailTo="false" :showReply="false"
                             :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :showSaveS3="false"
                             :enableMailReadStatus="openSettings.enableMailReadStatus"
-                            :enableMailProcessing="settings.enableMailProcessing"
+                            :enableMailProcessing="settings.enableMailProcessing || settings.enableCustomMailProcessing"
                             :onUpdateMailReadStatus="toggleCurrentMailUnread"
                             :onDelete="deleteMail" />
                     </div>
