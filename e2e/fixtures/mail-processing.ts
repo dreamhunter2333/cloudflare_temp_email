@@ -43,7 +43,12 @@ globalThis.fetch = async (input, init) => {
         model: string; messages?: Message[]; system?: string; instructions?: string; input?: string;
         store?: boolean; max_tokens?: number; max_completion_tokens?: number; max_output_tokens?: number;
     }>();
-    if (request.method !== 'POST' || body.model !== MODEL) return new Response(null, { status: 400 });
+    if (request.method !== 'POST' || request.redirect !== 'manual' || body.model !== MODEL
+        || request.headers.has('cookie') || request.headers.has('x-custom-auth')
+        || request.headers.has('x-user-token')) return new Response(null, { status: 400 });
+    if (url.pathname === '/redirect/chat/completions') {
+        return new Response(null, { status: 302, headers: { location: PROVIDER_ORIGIN + '/v1/chat/completions' } });
+    }
     if (url.pathname === '/v1/messages') {
         if (request.headers.get('x-api-key') !== API_KEY || !request.headers.has('anthropic-version')
             || !body.system || body.messages?.length !== 1 || body.messages[0].role !== 'user' || !body.max_tokens) {

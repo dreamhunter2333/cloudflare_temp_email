@@ -128,4 +128,16 @@ admin*@company.com
 
 默认由浏览器提供标题和正文。设置 `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER = true` 后，Worker 校验邮件归属，再读取并解析原信。模型只接收处理所需的内容，不接收原始邮件或单独的附件；HTML 可能包含链接和内嵌内容。两种模式共用 `MAIL_PROCESSING_MAX_INPUT_LENGTH`（默认 24,000 字符），仍受模型上下文和输出限制。公开部署建议启用地址白名单和 Worker 限流；AI 请求不计入现有的 IP 共享日配额。
 
-站点模型共用后台 **AI 提取设置** 的地址白名单。未启用白名单时，所有邮箱可使用站点模型；启用白名单时，只有命中的邮箱才会看到 AI 操作并能使用站点模型。站点模型和提示词通过 Worker 配置。
+站点模型共用后台 **AI 提取设置** 的地址白名单。未启用白名单时，所有邮箱可使用站点模型；启用白名单时，只有命中的邮箱才能使用站点模型。站点模型和提示词通过 Worker 配置。
+
+### 浏览器自定义模型 {#custom-mail-models}
+
+设置 `ENABLE_CUSTOM_MAIL_PROCESSING = true` 后，无法使用站点模型的邮箱可在 **邮箱设置 → 邮件 AI 助手** 中看到「自定义模型」。开关默认关闭，不要求先配置站点模型。若 Worker 无法确认已配置的站点模型的使用权限，则暂停开放自定义模型，直到可以重新确认。不改变原有白名单和自动验证码提取。
+
+点击「配置模型」，选择 OpenAI Chat Completions、OpenAI Responses 或 Claude Messages，填写 HTTPS API 地址（必要时带版本前缀）、模型名和专用 API Key。配置按邮箱保存在浏览器，密钥只保留在当前标签页会话中。请使用可信服务，避免使用长期主密钥。
+
+默认在点击「摘要」或「翻译」时由浏览器直接向模型发送主题和正文。直连要求模型服务通过 CORS 允许本站来源及对应协议的请求头。HTML 翻译复用原有阅读器并要求模型保留链接和排版，实际结果取决于模型。
+
+如需在 HTTPS 站点使用「使用服务端代理」，主 Worker 的 `compatibility_flags` 必须已包含 [`global_fetch_strictly_public`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public)。否则预检会拒绝代理，浏览器不会提交邮件内容或密钥。浏览器直连不需要此设置。该标志默认不启用；如需添加，请先验证已有的同区域集成。
+
+由用户填写模型的公网 HTTPS 域名。服务端代理不支持直接填写 IP 或本地域名。浏览器先通过 `GET /api/mails/custom-model?baseUrl=...` 检查代理和地址，再通过 `POST /api/mails/:mail_id/custom-model` 提交邮件内容和密钥。Worker 代发前会校验地址和邮件归属，只通过公网连接，不跟随重定向，不存储、不缓存、不记录内容或密钥。代理不可用时，取消勾选「使用服务端代理」并保存即可改用直连，不会自动切换。

@@ -203,6 +203,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailProcessing": {
+    customSetupRequired: { zh: "请先在邮箱设置中保存自定义模型和 API Key。", en: "Save a custom model and API key in Mailbox Settings first." },
+    customProxyUnavailable: { zh: "此 API 地址无法使用服务端代理。要改用浏览器直连，请在「邮件 AI 助手」中取消勾选「使用服务端代理」并保存。", en: "The server-side proxy is unavailable for this API address. To connect directly, uncheck “Use server-side proxy” in Mail AI Assistant and save." },
+    customEmptyMail: { zh: "这封邮件没有可处理的内容。", en: "This email has no content to process." },
+    customMailTooLong: { zh: "邮件超过自定义模型 24,000 字符的输入限制。", en: "This email exceeds the custom model’s 24,000-character input limit." },
+    customRequestFailed: { zh: "无法使用自定义模型。请检查连接设置，并确认服务允许本站跨域访问。", en: "Could not use the custom model. Check the connection settings and whether the provider allows requests from this site." },
     summarize: { zh: '摘要', en: 'Summarize' },
     translate: { zh: '翻译', en: 'Translate' },
     summary: { zh: '邮件摘要', en: 'Email summary' },
@@ -1211,6 +1216,20 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.AccountSettings": {
+    customAiModel: { zh: "自定义模型", en: "Custom model" },
+    customAiDescription: { zh: "使用自己的模型生成邮件摘要和翻译，需要模型地址和 API Key。", en: "Summarize and translate emails with your own model. Requires an API URL and key." },
+    customAiConfigure: { zh: "配置模型", en: "Configure model" },
+    customAiUseProxy: { zh: "使用服务端代理", en: "Use server-side proxy" },
+    customAiProxyHelp: { zh: "本站服务端只会向公网 HTTPS 模型地址转发邮件内容和 API Key，不会保存。", en: "The site server forwards the email content and API key only to a public HTTPS model endpoint, without saving them." },
+    customAiNotice: { zh: "浏览器会将选中的邮件直接发给该服务。请使用允许本站跨域访问的可信 HTTPS 接口及专用密钥。密钥仅保留在当前标签页会话中。", en: "The browser sends the selected email directly to this provider. Use a trusted HTTPS endpoint that allows requests from this site and a dedicated key. The key stays in this tab session." },
+    customAiProtocol: { zh: "接口协议", en: "Protocol" },
+    customAiModelName: { zh: "模型名称", en: "Model name" },
+    customAiSummaryPrompt: { zh: "摘要提示词（可选）", en: "Summary prompt (optional)" },
+    customAiInvalidUrl: { zh: "请输入不含凭据、查询参数或片段的 HTTPS API 地址。", en: "Enter an HTTPS API base URL without credentials, a query, or a fragment." },
+    customAiSave: { zh: "保存模型", en: "Save model" },
+    customAiClear: { zh: "移除模型", en: "Remove model" },
+    customAiSaved: { zh: "已保存在当前浏览器", en: "Saved in this browser" },
+    customAiCleared: { zh: "模型已移除", en: "Model removed" },
     "mailAiAssistant": {
       "en": "Mail AI Assistant",
       "zh": "邮件 AI 助手"

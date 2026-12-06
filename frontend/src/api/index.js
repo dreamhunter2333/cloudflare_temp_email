@@ -86,6 +86,24 @@ const apiFetch = async (path, options = {}) => {
     }
 }
 
+const proxyMailProcessing = async (mailId, body, signal) => {
+    const url = new URL(API_BASE.replace(/\/+$/, '') + `/api/mails/${mailId}/custom-model`, window.location.origin);
+    const authorization = safeBearerHeader(jwt.value);
+    if (window.location.protocol !== 'https:' || url.protocol !== 'https:' || !authorization) {
+        throw new Error('Secure mailbox session required');
+    }
+    const headers = { 'Content-Type': 'application/json', Authorization: authorization, 'x-lang': i18n.global.locale.value };
+    const password = safeHeaderValue(auth.value);
+    if (password) headers['x-custom-auth'] = password;
+    const response = await fetch(url, {
+        method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', cache: 'no-store',
+        credentials: 'same-origin', referrerPolicy: 'no-referrer',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+    });
+    if (!response.ok) throw new Error('Custom model proxy request failed');
+    return response.json();
+}
+
 const getOpenSettings = async (message, notification) => {
     try {
         const res = await api.fetch("/open_api/settings");
@@ -158,13 +176,14 @@ const getOpenSettings = async (message, notification) => {
 }
 
 const getSettings = async () => {
+    const requestJwt = jwt.value;
     try {
-        if (typeof jwt.value != 'string' || jwt.value.trim() === '' || jwt.value === 'undefined') {
+        if (typeof requestJwt != 'string' || requestJwt.trim() === '' || requestJwt === 'undefined') {
             return "";
         }
-        const requestJwt = jwt.value;
-        const res = await apiFetch("/api/settings");;
-        if (res.new_address_token && jwt.value === requestJwt) {
+        const res = await apiFetch("/api/settings");
+        if (jwt.value !== requestJwt) return;
+        if (res.new_address_token) {
             jwt.value = res.new_address_token;
         }
         settings.value = {
@@ -172,10 +191,16 @@ const getSettings = async () => {
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
             enableMailProcessing: res["enableMailProcessing"],
+            enableCustomMailProcessing: res["enableCustomMailProcessing"],
             enableMailProcessingReadFromServer: res["enableMailProcessingReadFromServer"],
+            fetched: true,
         };
     } finally {
-        settings.value.fetched = true;
+        if (jwt.value === requestJwt) {
+            settings.value.fetched = true;
+        } else if (!settings.value.fetched) {
+            await getSettings();
+        }
     }
 }
 
@@ -248,6 +273,7 @@ const bindUserAddress = async () => {
 
 export const api = {
     fetch: apiFetch,
+    proxyMailProcessing,
     getSettings,
     getOpenSettings,
     getUserOpenSettings,

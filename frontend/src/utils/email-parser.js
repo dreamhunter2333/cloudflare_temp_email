@@ -47,6 +47,7 @@ export async function processItem(item) {
         if (parsedEmail.from?.address && parsedEmail.from.name) {
             item.source = `${parsedEmail.from.name} <${parsedEmail.from.address}>`;
         }
+        item.subjectIsPlaceholder = !parsedEmail.subject;
         item.subject = parsedEmail.subject || 'No Subject';
         item.message = parsedEmail.html || parsedEmail.text || item.raw;
         item.text = parsedEmail.text || '';
@@ -72,6 +73,7 @@ export async function processItem(item) {
     } catch (error) {
         console.log('Error parsing email with PostalMime');
         console.error(error);
+        item.subjectIsPlaceholder = true;
         item.subject = 'No Subject';
         item.message = item.raw;
     }

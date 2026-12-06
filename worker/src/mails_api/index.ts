@@ -34,6 +34,8 @@ api.delete('/api/mails/:id', mails_crud.deleteMail)
 api.patch('/api/mails/:id/read', mails_crud.updateMailReadStatus)
 api.post('/api/mails/:mail_id/summarize', mail_ai_processing_api.limitBody, mail_ai_processing_api.summarize)
 api.post('/api/mails/:mail_id/translate', mail_ai_processing_api.limitBody, mail_ai_processing_api.translate)
+api.get('/api/mails/custom-model', mail_ai_processing_api.checkProxyBase)
+api.post('/api/mails/:mail_id/custom-model', mail_ai_processing_api.limitProxyBody, mail_ai_processing_api.proxyCustomModel)
 
 // parsed mail (server-side parsed subject/text/html/attachments)
 api.get('/api/parsed_mails', parsed_mail_api.listParsedMails)

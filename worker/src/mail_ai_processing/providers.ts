@@ -2,7 +2,7 @@ const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const MAX_OUTPUT_TOKENS = 8192;
 
 type Protocol = 'openai-chat' | 'openai-responses' | 'claude-messages';
-type HttpProvider = { protocol: Protocol; model: string; url: URL; apiKey: string };
+type HttpProvider = { protocol: Protocol; model: string; url: URL; apiKey: string; cache?: 'no-store' };
 type Provider = { protocol: 'workers-ai'; model: string; ai: Ai } | HttpProvider;
 
 const PATHS = {
@@ -10,6 +10,29 @@ const PATHS = {
     'openai-responses': '/responses',
     'claude-messages': '/messages',
 };
+
+export function getPublicMailProxyBase(value: unknown): URL | null {
+    const url = typeof value === 'string' ? URL.parse(value.trim()) : null;
+    if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
+    const hostname = url.hostname.replace(/\.$/, '');
+    // URL normalizes IP literals; actual DNS destinations are restricted by the Worker runtime.
+    if (!hostname.includes('.') || /^\d+(?:\.\d+){3}$/.test(hostname)
+        || /(?:^|\.)(?:localhost|local|internal|home\.arpa)$/.test(hostname)) return null;
+    return url;
+}
+
+export function getCustomMailProxyProvider(
+    base: URL, config: { protocol?: unknown; model?: unknown; apiKey?: unknown },
+): HttpProvider | null {
+    const { protocol } = config;
+    if (protocol !== 'openai-chat' && protocol !== 'openai-responses' && protocol !== 'claude-messages') return null;
+    const model = typeof config.model === 'string' ? config.model.trim() : '';
+    const apiKey = typeof config.apiKey === 'string' ? config.apiKey.trim() : '';
+    if (!model || model.length > 256 || !apiKey || apiKey.length > 4096 || /[^\x21-\x7e]/.test(apiKey)) return null;
+    const url = new URL(base.href);
+    url.pathname = url.pathname.replace(/\/+$/, '') + PATHS[protocol];
+    return { protocol, model, url, apiKey, cache: 'no-store' };
+}
 
 export function getMailProcessingProvider(env: Bindings): Provider | null {
     const protocol = env.MAIL_PROCESSING_PROVIDER;
@@ -49,7 +72,7 @@ const textBlocks = (blocks: TextBlock[], type: string): string => blocks
 async function requestProvider(provider: HttpProvider, body: object, authHeaders: Record<string, string>) {
     const response = await fetch(provider.url, {
         method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders }, body: JSON.stringify(body),
-        redirect: 'manual', signal: AbortSignal.timeout(120_000),
+        redirect: 'manual', cache: provider.cache, signal: AbortSignal.timeout(120_000),
     });
     if (!response.ok) throw new Error('Mail processing provider request failed');
     return response.json<ProviderResponse>();
