@@ -4,7 +4,7 @@
 
 > [!IMPORTANT] É necessário ter um domínio primeiro
 > Este projeto depende do Cloudflare Email Routing para receber e-mails, então **um domínio é um requisito essencial para a implantação**.
-> Você já deve possuir um domínio (apex ou subdomínio) hospedado no Cloudflare DNS, com o serviço de roteamento de e-mails ativado e os registros DNS de e-mails correspondentes configurados. Após o Worker ser implantado, defina uma regra Catch-all para aquele Worker. Sem esses dois passos, **os e-mails não serão recebidos e o processo de verificação falhará**.
+> Ative o Cloudflare Email Routing e configure os registros DNS necessários. Depois de implantar o Worker, encaminhe os e-mails para ele. Veja [Email Routing](./email-routing) para domínios raiz e subdomínios.
 > Consulte [Cloudflare Email Routing](/pt-BR/guide/email-routing) para a configuração completa.
 
 Você precisa de um... `good network environment` e um `Cloudflare account`Abra o [Cloudflare Dashboard](https://dash.cloudflare.com/)

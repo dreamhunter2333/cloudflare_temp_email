@@ -97,7 +97,7 @@ Kann über die Kommandozeile oder die Benutzeroberfläche ausgeführt werden
 
 ### UI-Deployment {#ui-deployment}
 
-Für andere Schritte beziehen sich auf `Frontend and Backend Separation Deployment` in [UI-Deployment](/de/guide/cli/pages)
+Für andere Schritte beziehen sich auf `Frontend and Backend Separation Deployment` in [UI-Deployment](/de/guide/ui/pages)
 
 > [!NOTE]
 > Laden Sie das ZIP-Archiv hier herunter, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -117,11 +117,14 @@ cp .env.example .env.prod
 pnpm run deploy:telegram --project-name=<your_project_name>
 ```
 
+Tragen Sie in `.env.prod` unter `VITE_API_BASE` auch die HTTPS-URL des Workers ohne abschließenden Schrägstrich ein.
+
 > [!WARNING]
 > Windows-Benutzer: Die eingebundene Umgebungsvariable `VITE_IS_TELEGRAM=true` in npm-Skripten funktioniert auf Windows nicht.
 > Setzen Sie bitte `VITE_IS_TELEGRAM=true` manuell in Ihren `.env.prod`-File, und verwenden Sie anschließend den normalen Build-Befehl:
 > ```bash
 > pnpm run build
+> pnpm exec wrangler pages deploy ./dist --branch production
 > ```
 
 - Nach dem Deployment füllen Sie bitte das Web URL in der `Settings`-> `Telegram Mini App`-Seite `Telegram Mini App URL` im Admin-Backend aus.

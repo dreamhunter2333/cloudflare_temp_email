@@ -48,7 +48,7 @@ export const de = defineConfig({
         },
 
         langMenuLabel: 'Sprache',
-        returnToTopLabel: 'Zurück zur Startseite',
+        returnToTopLabel: 'Nach oben',
         sidebarMenuLabel: 'Menü',
         darkModeSwitchLabel: 'Thema',
         lightModeSwitchTitle: 'In Lichtmodus wechseln',

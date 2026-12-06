@@ -92,8 +92,8 @@ Block nach ISP/Anbieternamen, unabhängig von Groß-/Kleinschreibung. Unterstüt
 
 ### Browser-Fingerabdruck-Blacklist {#browser-fingerprint-blacklist}
 
-Block durch den `x-fingerprint` Anfrage-Header. Unterstützt exakte oder Regex-Matchung.
+Anfragen anhand des Headers `x-fingerprint` sperren. Unterstützt werden Teilzeichenfolgen mit Beachtung der Groß- und Kleinschreibung sowie reguläre Ausdrücke.
 
 ### Täglicher Anfragegrenze {#daily-request-limit}
 
-Die maximale Anzahl der Anfragen pro IP pro Tag wird begrenzt (1–1.000.000). Ein Überschreiten des Limits liefert die Antwort 429. Der Zähler wird alle 24 Stunden (UTC-Datumsgrenze) neu gesetzt.
+Der Tageszähler pro IP benötigt eine `KV`-Bindung. Er beginnt um Mitternacht UTC neu und gibt ab dem eingestellten Wert (1 bis 1.000.000) den Status 429 zurück. Gleichzeitige Anfragen können den Wert überschreiten.

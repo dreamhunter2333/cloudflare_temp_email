@@ -12,9 +12,10 @@
 
 2. 在将电子邮件地址绑定到您的 Worker 之前，您需要启用电子邮件路由并拥有至少一个经过验证的电子邮件地址(目标地址)。
 
-3. 配置每个域名的 `Email Routing` 的路由规则中的  `Catch-all 地址` 发送到 `worker`
+3. 在根域名的邮件路由中，将 Catch-all 地址指向已部署的 Worker。
 
 ![email](/readme_assets/email.png)
 
-> [!WARNING] 子域需要单独配置
-> 如果你要用**子域名**（如 `mail.example.com`）收信，必须在 CF 控制台里对 **该子域** 单独启用 `Email Routing`，并配置邮件 DNS 记录与 Catch-all 规则。仅在一级域名上开启 Email Routing **不会自动覆盖子域名**，子域名也**不会自动继承**父域名的 Email Routing 配置，未单独启用的子域名邮件将**无法投递**。
+固定子域名需要单独启用 Email Routing，并为具体邮箱地址创建路由。Cloudflare 的 Catch-all 只在根域名提供。随机子域名请参考项目的[通配 MX 与根域名 Catch-all 配置](./feature/subdomain)。
+
+[Cloudflare Email Routing](https://developers.cloudflare.com/email-service/configuration/subdomains/)

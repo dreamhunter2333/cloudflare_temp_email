@@ -28,6 +28,8 @@
 | メールボックスAPI | [アドレスを作成する](./new-address-api)、その認証情報を使って[メールを読む](./mail-api)または[メールを送信する](./send-mail-api)ことができ、使用後は[アドレスを削除する](./delete-address)ことができます。 |
 | AIエージェント | **メールボックス設定**で、認証パネルを開きます。解析されたメッセージを読み取ったり、返信を送信したりするために、APIベースURLとメールボックスの認証情報をバンドルされたスキルに入力してください。[エージェントの設定](./agent-email) |
 
+認証情報の画面を使うには `ENABLE_AGENT_EMAIL_INFO` を有効にします。
+
 [![AI エージェントの設定とサンプル認証情報](/screenshots/agent-ja.webp)](/screenshots/agent-ja.webp)
 
 ![メールクライアントにおけるIMAPおよびSMTPアカウント設定](/feature/imap.png)

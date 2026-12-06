@@ -9,7 +9,7 @@
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Enviar correos electrónicos a direcciones de reenvío autenticadas utilizando Cloudflare Workers | Utilice la API de CF para enviar, solo admite direcciones de destinatarios vinculadas a CF, es decir, las direcciones de destino de reenvío de correo de CF. |
 | Vincular múltiples dominios                               | Cada dominio debe configurar el reenvío de correos electrónicos al Worker                                         |
-| El subdominio no puede recibir correos electrónicos                         | Los subdominios deben tener el correo electrónico Routing **habilitado por separado** on Cloudflare con sus propios registros DNS y regla de Catch-all. Habilitarlo sólo en el dominio del ápice NO cubre subdominios. [Enrutamiento de correos electrónicos](/es/guide/email-routing) |
+| El subdominio no puede recibir correos electrónicos                         | Consulta la configuración para subdominios fijos y aleatorios en [Email Routing](./email-routing). Catch-all se ofrece en el dominio raíz. |
 | Recrear una bandeja de correo utilizada anteriormente muestra que la dirección ya existe | La dirección puede haber sido recreada o vinculada por otro usuario después de que haya expirado o sido desvinculada, por lo que un usuario normal no puede recuperarla directamente. Si tiene acceso administrativo, busque la dirección en la lista de direcciones administrativas, obtenga sus credenciales de dirección y luego vuelva a vincularla al usuario objetivo. |
 
 ## Worker relacionado {#worker-related}

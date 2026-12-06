@@ -9,7 +9,7 @@ O usuário deve primeiro abrir a interface frontend (por exemplo, `https://mail.
 Após criar ou fazer login, o **Address JWT** é exibido na interface frontend e pode ser copiado diretamente. O usuário fornece ao agente:
 
 1. **Endereço JWT** — copie da interface de usuário frontend
-2. **URL base da API** — mesma origem que o frontend, por exemplo `https://mail.example.com`
+2. **URL base da API** — Em implantações separadas, use a URL do Worker. Se o frontend encaminhar as solicitações da API, use a origem do frontend.
 3. *(opcional)* **Senha do site** — apenas se a implantação habilitou `x-custom-auth`
 
 ### Persistência de credenciais {#credential-persistence}
@@ -25,6 +25,8 @@ Para evitar inserir as credenciais toda vez, o agente salva-as em `~/.cf-temp-ma
 ```
 
 Na primeira utilização, o agente lê o arquivo se existir; caso contrário, pergunta ao usuário e salva para a próxima vez. Antes de cada solicitação, valida o JWT via `GET /api/settings` — se retornar `401`, o agente informa ao usuário que o JWT expirou, pede um novo e atualiza o arquivo.
+
+Quando `GET /api/settings` retornar um `new_address_token` não nulo, substitua o JWT de endereço salvo.
 
 ## Por que a API `parsed_mail`? {#why-parsed-mail-api}
 
@@ -76,7 +78,7 @@ O endereço JWT vai para `Authorization: Bearer`, e o JWT do usuário vai para `
 ### 1. Testar com fumaça o JWT {#_1-smoke-test-the-jwt}
 
 ```bash
-curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT"
+curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
@@ -86,7 +88,7 @@ Se retornar `401`, o JWT está errado / expirado / não corresponde ao `BASE` �
 
 ```bash
 curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
-  -H "Authorization: Bearer $JWT"
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 ```
 
 ### 3. Enviar e-mail {#_3-send-mail}
@@ -117,7 +119,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ```bash
 curl -s -X POST "$BASE/api/send_mail" \
-  -H "Authorization: Bearer $JWT" \
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}" \
   -H "Content-Type: application/json" \
   -d '{"from_name":"","to_mail":"someone@example.com","to_name":"","subject":"Test","content":"Hello","is_html":false}'
 ```
@@ -162,18 +164,21 @@ async function parseRaw(raw) {
         attachments: (p.attachments || []).map(a => ({
             filename: a.filename || a.contentId || '',
             mimeType: a.mimeType || '',
-            size: a.content?.length ?? 0,
+            size: a.content?.byteLength ?? 0,
         })),
     };
 }
 
 const row = await (await fetch(`${BASE}/api/mail/${id}`, {
-    headers: { Authorization: `Bearer ${JWT}` },
+    headers: {
+        Authorization: `Bearer ${JWT}`,
+        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+    },
 })).json();
 const parsed = await parseRaw(row.raw);
 ```
 
-Para os bytes de anexo, use `postal-mime` diretamente — `parsed.attachments[i].content` é um `Uint8Array`.
+Para obter os bytes dos anexos, use o resultado original de `PostalMime.parse(raw)`. A função `parseRaw` retorna apenas metadados.
 
 ## Disciplina de pesquisas {#polling-discipline}
 

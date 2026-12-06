@@ -3,6 +3,8 @@
 > [!warning] Hinweis
 > Wählen Sie eine der folgenden Methoden aus
 
+Beginnen Sie beide Pages-Verfahren im Stammverzeichnis des Repositorys.
+
 ## Ausführen des Workers mit Frontend-Assets {#deploy-worker-with-frontend-assets}
 
 Siehe [Deploy Worker](/de/guide/cli/worker#deploy-worker-with-frontend-optional)

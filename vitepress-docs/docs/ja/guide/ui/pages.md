@@ -8,6 +8,7 @@ const domain = ref("")
 const downloadUrl = ref("")
 const tip = ref("ダウンロード")
 const errorMessage = ref("")
+const generating = ref(false)
 
 const resetDownloadUrl = () => {
     if (!downloadUrl.value) {
@@ -36,7 +37,7 @@ const validateDomain = (value) => {
         if (url.protocol !== "https:") {
             return "バックエンドAPIのURLはhttps://で始まらなければなりません。"
         }
-        if (url.pathname !== "/" || url.search || url.hash) {
+        if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
             return "パス、クエリ、ハッシュなしで、バックエンドAPIのルートURLのみを入力してください"
         }
     } catch {
@@ -46,6 +47,7 @@ const validateDomain = (value) => {
 }
 
 const generate = async () => {
+    if (generating.value) return
     const normalizedDomain = domain.value.trim()
     const validationError = validateDomain(normalizedDomain)
     errorMessage.value = validationError
@@ -53,7 +55,9 @@ const generate = async () => {
     if (validationError) {
         return
     }
-    domain.value = normalizedDomain
+    const apiBase = new URL(normalizedDomain).origin
+    domain.value = apiBase
+    generating.value = true
     let timeoutId = 0
     try {
         const controller = new AbortController()
@@ -91,7 +95,7 @@ const generate = async () => {
             errorMessage.value = "有効でないアプリケーション設定。生成に失敗しました。"
             return
         }
-        appConfig.API_BASE = normalizedDomain;
+        appConfig.API_BASE = apiBase;
         zip.file("index.html", content.replace(
             configPattern,
             (_, openTag, _config, closeTag) => `${openTag}${JSON.stringify(appConfig)}${closeTag}`
@@ -109,6 +113,7 @@ const generate = async () => {
         errorMessage.value = "生成に失敗しました。ページを更新して再試行してください。"
     } finally {
         window.clearTimeout(timeoutId)
+        generating.value = false
     }
 }
 </script>
@@ -133,8 +138,8 @@ const generate = async () => {
     > バックエンドAPIドメインでUnder Attack、Bot Fight、またはManaged Challengeなどのセキュリティポリシーを有効にしないでください。フロントエンドのXHRリクエストはこれらのブラウザの挑戦を完了できず、一般的な症状は`Network Error`です。
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" placeholder="https://で始まるバックエンドAPI URLを入力します。"></input>
-        <button :class="$style.button" @click="generate">生成する</button>
+        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="https://で始まるバックエンドAPI URLを入力します。"></input>
+        <button :class="$style.button" :disabled="generating" @click="generate">生成する</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
     <p :class="$style.hint">例: `https://temp-email-api.example.com`。フロントエンドのPagesドメインは入れず、末尾に`/`を付けないでください。</p>

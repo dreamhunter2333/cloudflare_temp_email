@@ -23,8 +23,9 @@ Dies ist eine vorübergehende E-Mail-Dienstleistung, die Cloudflare Workers verw
 [Installieren/Updaten Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
 ```bash
-npm install wrangler -g
+npm install -g pnpm@10 wrangler
 git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+cd cloudflare_temp_email
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -53,9 +54,7 @@ Die erste Deployment führt Sie dazu, ein Projekt zu erstellen. Bitte geben Sie 
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
-# deploy
-pnpm run deploy
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 `wrangler.toml`
@@ -173,6 +172,12 @@ Sie können die URL des Workers im Arbeitsplattendashboard finden und testen.
 
 ![Worker](/readme_assets/worker.png)
 
+Bearbeiten Sie vor der Bereitstellung `wrangler.toml`. Lassen Sie `binding = "DB"` unter `[[d1_databases]]` unverändert und tragen Sie den Namen und die ID der erstellten D1-Datenbank ein. Legen Sie `DOMAINS` fest und ersetzen Sie den Beispielwert von `JWT_SECRET` durch einen zufälligen Wert, etwa aus `openssl rand -hex 32`. Falls Sie `ADMIN_PASSWORDS` oder `PASSWORDS` aktivieren, setzen Sie eigene Passwörter.
+
+```bash
+pnpm run deploy
+```
+
 ## Cloudflare Email Routing {#cloudflare-email-routing}
 
 Bevor Sie eine E-Mail-Adresse an Ihren Worker binden können, müssen Sie die E-Mail-Routing-Funktion aktivieren und mindestens eine verifizierte E-Mail-Adresse haben.
@@ -186,11 +191,14 @@ Erhöhen der E-Mail-Route und Konfiguration: E-Mail-Forwarding für alle Anfrage
 Die erste Deployment führt Sie dazu, ein Projekt zu erstellen. Bitte geben Sie für den `production`-Branch `production` ein.
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install
-# add .env.local and modify VITE_API_BASE to your worker's url
-# VITE_API_BASE=https://xxx.xxx.workers.dev - don't put / in the end
 cp .env.example .env.local
+```
+
+Kopieren Sie zuerst `.env.example` und bearbeiten Sie dann `.env.local`. Tragen Sie bei `VITE_API_BASE` die HTTPS-URL des Workers ohne abschließenden Schrägstrich ein.
+
+```bash
 pnpm build --emptyOutDir
 pnpm run deploy
 ```

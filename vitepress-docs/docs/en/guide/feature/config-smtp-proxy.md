@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | Backend HTTP request timeout (seconds) |
 | `imap_flag_db_path` | `data/imap_flags.db` | SQLite file storing IMAP flags (e.g. `\Seen`) so `STORE` (mark as read) survives client reconnects. Mount a volume over its parent directory so it persists across container restarts |
 
+For a private site, set `basic_password` in the proxy to a site password configured in the Worker’s `PASSWORDS`. For IMAP address-password login, the proxy expects the lowercase hexadecimal SHA-256 digest of the mailbox password. Use the Address JWT when global Turnstile is enabled.
+
 ## Enabling STARTTLS
 
 Configure the TLS certificate environment variables for SMTP and/or IMAP to enable STARTTLS support. SMTP and IMAP can share the same certificate.

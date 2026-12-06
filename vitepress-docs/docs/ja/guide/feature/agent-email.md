@@ -9,7 +9,7 @@ OpenClaw / Codex / CursorなどのAIエージェントの場合：ユーザー�
 作成またはログイン後、**Address JWT**がフロントエンドUIに表示され、直接コピーできます。ユーザーはエージェントに以下を提供します：
 
 1. **JWTのアドレス** — フロントエンドUIからコピー
-2. **APIベースURL** — フロントエンドと同じオリジン、例: `https://mail.example.com`
+2. **APIベースURL** — フロントエンドと Worker を分けてデプロイした場合は Worker の URL を使います。フロントエンドが API を中継する構成では、そのオリジンを使います。
 3. *(任意)* **サイトパスワード** — デプロイメントで `x-custom-auth` が有効になっている場合のみ
 
 ### 認証情報の保持 {#credential-persistence}
@@ -25,6 +25,8 @@ OpenClaw / Codex / CursorなどのAIエージェントの場合：ユーザー�
 ```
 
 初回使用時、エージェントはファイルが存在する場合にそれを読み込み、そうでなければユーザーに尋ねて次回のために保存します。 `GET /api/settings` で JWT を検証するリクエストの前に、`401` を返すと、このエージェントはユーザに JWT が期限切れになったり、新しいものを求めたり、ファイルを更新したりします。
+
+`GET /api/settings` が null 以外の `new_address_token` を返したら、保存済みのアドレス JWT を更新します。
 
 ## なぜ`parsed_mail` APIがあるのか {#why-parsed-mail-api}
 
@@ -76,7 +78,7 @@ Address JWTは`Authorization: Bearer`に、User JWTは`x-user-token`に記載し
 ### 1. JWTのスモークテストを行う {#_1-smoke-test-the-jwt}
 
 ```bash
-curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT"
+curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
@@ -86,7 +88,7 @@ curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT"
 
 ```bash
 curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
-  -H "Authorization: Bearer $JWT"
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 ```
 
 ### 3. メールを送信する {#_3-send-mail}
@@ -117,7 +119,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ```bash
 curl -s -X POST "$BASE/api/send_mail" \
-  -H "Authorization: Bearer $JWT" \
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}" \
   -H "Content-Type: application/json" \
   -d '{"from_name":"","to_mail":"someone@example.com","to_name":"","subject":"Test","content":"Hello","is_html":false}'
 ```
@@ -162,18 +164,21 @@ async function parseRaw(raw) {
         attachments: (p.attachments || []).map(a => ({
             filename: a.filename || a.contentId || '',
             mimeType: a.mimeType || '',
-            size: a.content?.length ?? 0,
+            size: a.content?.byteLength ?? 0,
         })),
     };
 }
 
 const row = await (await fetch(`${BASE}/api/mail/${id}`, {
-    headers: { Authorization: `Bearer ${JWT}` },
+    headers: {
+        Authorization: `Bearer ${JWT}`,
+        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+    },
 })).json();
 const parsed = await parseRaw(row.raw);
 ```
 
-添付ファイルのバイト数については、`postal-mime`を直接使用してください。`parsed.attachments[i].content`は`Uint8Array`です。
+添付ファイルのバイト列は `PostalMime.parse(raw)` の結果から取得します。上の `parseRaw` が返すのはメタデータのみです。
 
 ## アンケート実施の規律 {#polling-discipline}
 

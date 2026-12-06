@@ -92,8 +92,8 @@ Bloco pelo nome do ISP/proveedor, sem considerar maiúsculas ou minúsculas. Sup
 
 ### Lista Negra de Impressões do Navegador {#browser-fingerprint-blacklist}
 
-Bloco por cabeçalho de solicitação `x-fingerprint`. Suporta correspondência exata ou regex.
+Bloqueie solicitações pelo cabeçalho `x-fingerprint`, com uma substring que diferencia maiúsculas de minúsculas ou uma expressão regular.
 
 ### Limite de Solicitações Diárias {#daily-request-limit}
 
-Limite o número máximo de solicitações por IP por dia (1–1.000.000). Exceder o limite retorna 429. O contador é reiniciado a cada 24 horas (fronteira de data UTC).
+O contador diário por IP requer um binding `KV`. Ele reinicia à meia-noite UTC e retorna 429 ao atingir o limite configurado (1 a 1.000.000). Solicitações simultâneas podem exceder esse limite.

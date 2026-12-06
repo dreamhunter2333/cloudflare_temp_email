@@ -68,7 +68,10 @@ Um die Grenzen für AI-Modell-Token zu vermeiden, beträgt die maximale Länge d
 
 Konfigurieren Sie die AI-Bindung für Workers in `wrangler.toml`:
 
+Legen Sie `AI_EXTRACT_MODE` im vorhandenen Abschnitt `[vars]` und die KI-Bindung im Abschnitt `[ai]` auf oberster Ebene fest.
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

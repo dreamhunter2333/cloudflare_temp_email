@@ -57,6 +57,8 @@ La página del código de canje de Admin filtra por un tipo a la vez y muestra c
 
 La exportación a CSV también está limitada a un solo tipo por operación y contiene códigos en texto plano utilizables. El diálogo de exportación requiere un límite de filas, limitado a 10,000.
 
+La exportación CSV normal puede contener el JWT o la contraseña de un buzón canjeado. Comparte con terceros solo el CSV que se descarga al generar un lote nuevo.
+
 ## API {#api}
 
 | Endpoint | Propósito |
@@ -66,6 +68,8 @@ La exportación a CSV también está limitada a un solo tipo por operación y co
 | `POST /redeem_api/redeem` | Crear una dirección, actualizar un rol o añadir créditos de envío |
 
 Los endpoints de canje para usuarios evitan la autenticación de dirección, usuario y Administrador; el propio código es la credencial para canjear. La contraseña configurada para acceso al sitio sigue teniendo prioridad. Los endpoints también aplican límites de solicitudes por IP y controles de acceso. Las escrituras de rol y crédito se consumen una sola vez, de forma atómica. La primera solicitud exitosa de dirección especial guarda el resultado completo, que sigue siendo recuperable hasta la expiración.
+
+El límite de solicitudes por IP se aplica si existe el binding `RATE_LIMITER` y Cloudflare proporciona la IP del cliente.
 
 ## Añadir tipos de beneficios {#adding-benefit-types}
 

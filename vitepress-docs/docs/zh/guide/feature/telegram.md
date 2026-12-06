@@ -97,7 +97,7 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 
 ### UI 部署
 
-其他步骤参考 [UI 部署](/zh/guide/cli/pages) 中的 `前后端分离部署`
+其他步骤参考 [UI 部署](/zh/guide/ui/pages) 中的 `前后端分离部署`
 
 > [!NOTE]
 > 从这里下载 zip, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -117,11 +117,14 @@ cp .env.example .env.prod
 pnpm run deploy:telegram --project-name=<你的项目名称>
 ```
 
+另在 `.env.prod` 中将 `VITE_API_BASE` 设置为 Worker 的 HTTPS 地址，末尾不加斜杠。
+
 > [!WARNING]
 > Windows 用户请注意：`npm scripts` 中的 `VITE_IS_TELEGRAM=true` 内联环境变量写法在 Windows 上不生效。
 > 请在 `.env.prod` 文件中手动设置 `VITE_IS_TELEGRAM=true`，然后使用普通的 build 命令代替：
 > ```bash
 > pnpm run build
+> pnpm exec wrangler pages deploy ./dist --branch production
 > ```
 
 - 部署完成后，请在 admin 后台的 `设置` -> `电报小程序` 页面 `电报小程序 URL` 中填写网页 URL。

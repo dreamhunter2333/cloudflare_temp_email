@@ -23,60 +23,17 @@
 
 ### Modificar Código {#modify-code}
 
+Desde la raíz del repositorio, aplica el mismo parche del analizador que usa el flujo de publicación.
+
 ```bash
+git apply .github/config/mail-parser-wasm-worker.patch
 cd worker
-pnpm add mail-parser-wasm-worker
-```
-
-Edita `worker/src/utils/mail_parser.ts`, descomenta este código para usar mail-parser-wasm-worker para analizar correos electrónicos
-
-```ts
-export const commonParseMail = async (raw_mail: string | undefined | null): Promise<{
-    sender: string,
-    subject: string,
-    text: string,
-    html: string
-} | undefined> => {
-    if (!raw_mail) {
-        return undefined;
-    }
-    // Uncomment this code to use mail-parser-wasm-worker to parse emails start
-    // TODO: WASM parse email
-    try {
-        const { parse_message_wrapper } = await import('mail-parser-wasm-worker');
-
-        const parsedEmail = parse_message_wrapper(raw_mail);
-        return {
-            sender: parsedEmail.sender || "",
-            subject: parsedEmail.subject || "",
-            text: parsedEmail.text || "",
-            headers: parsedEmail.headers || [],
-            html: parsedEmail.body_html || "",
-        };
-    } catch (e) {
-        console.error("Failed use mail-parser-wasm-worker to parse email", e);
-    }
-    // Uncomment this code to use mail-parser-wasm-worker to parse emails end
-    try {
-        const { default: PostalMime } = await import('postal-mime');
-        const parsedEmail = await PostalMime.parse(raw_mail);
-        return {
-            sender: parsedEmail.from ? `${parsedEmail.from.name} <${parsedEmail.from.address}>` : "",
-            subject: parsedEmail.subject || "",
-            text: parsedEmail.text || "",
-            html: parsedEmail.html || "",
-        };
-    }
-    catch (e) {
-        console.error("Failed use PostalMime to parse email", e);
-    }
-    return undefined;
-}
+pnpm install
+pnpm add mail-parser-wasm-worker@0.2.3
 ```
 
 ### Desplegar {#deploy}
 
 ```bash
-cd worker
 pnpm run deploy
 ```

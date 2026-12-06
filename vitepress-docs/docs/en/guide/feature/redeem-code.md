@@ -57,6 +57,8 @@ The Admin redemption-code page filters by one type at a time and shows type-spec
 
 CSV export is also limited to one type per operation and contains usable plaintext codes. The export dialog requires a row limit, capped at 10,000.
 
+The ordinary CSV export can include a redeemed mailbox’s JWT or password. Share only the CSV downloaded when generating a fresh batch.
+
 ## API
 
 | Endpoint | Purpose |
@@ -66,6 +68,8 @@ CSV export is also limited to one type per operation and contains usable plainte
 | `POST /redeem_api/redeem` | Create an address, update a role, or add sending credits |
 
 User-facing redemption endpoints bypass address, user, and Admin authentication; the code itself is the business credential. A configured site-access password still takes priority. The endpoints also use IP rate limiting and access controls. Role and credit business writes are atomically consumed once. The first successful special-address request fixes its complete result, which remains retrievable until expiry.
+
+IP rate limiting applies when the `RATE_LIMITER` binding is configured and Cloudflare supplies the client IP.
 
 ## Adding benefit types
 

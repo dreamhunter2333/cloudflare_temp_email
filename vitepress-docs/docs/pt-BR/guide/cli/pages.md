@@ -3,6 +3,8 @@
 > [!warning] Atenção
 > Escolha um dos seguintes métodos
 
+Comece qualquer um dos métodos do Pages na raiz do repositório.
+
 ## Implantar Worker com Ativos Frontend {#deploy-worker-with-frontend-assets}
 
 Consulte [Deploy Worker](/pt-BR/guide/cli/worker#deploy-worker-with-frontend-optional)

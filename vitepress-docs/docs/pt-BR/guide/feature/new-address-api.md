@@ -19,6 +19,8 @@ Esta página descreve o **Address JWT**, que é diferente do **User JWT**:
 Este é um exemplo em `python` que utiliza a biblioteca `requests` para enviar e-mails.
 
 ```python
+import requests
+
 res = requests.post(
     # Replace xxxx.xxxx with your worker domain
     "https://xxxx.xxxx/admin/new_address",
@@ -44,7 +46,7 @@ print(res.json())
 ### Tempo de expiração opcional (`expiresAt`) {#optional-expiration-time-expiresat}
 
 Esta funcionalidade é controlada por `ENABLE_ADDRESS_EXPIRY` (padrão `false`):
-- **Migrar Antes de Habilitar**: As implantações existentes devem executar a migração do banco de dados `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, ou `db/2026-11-18-address-expires-at.sql`) **antes** de definir `ENABLE_ADDRESS_EXPIRY = true`. Para um banco de dados existente sem registro de versão, chame diretamente o endpoint de migração em vez de inicializá-lo novamente.
+- **Migrar Antes de Habilitar**: As implantações existentes devem executar a migração do banco de dados `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, ou `db/2026-11-18-address-expires-at.sql`) **antes** de definir `ENABLE_ADDRESS_EXPIRY = true`. Se um banco existente não tiver registro de versão, verifique seu esquema e aplique os patches SQL antigos que faltarem antes de executar `POST /admin/db_migration`.
 - **Comportamento Desativado**: Quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles da interface de expiração são ocultados, as verificações de expiração e a limpeza são suspensas (sem apagar quaisquer valores `expires_at` salvos anteriormente), e a passagem explícita de `expiresAt` gera um erro (`403`) em vez de criar silenciosamente uma caixa postal permanente.
 
 Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/new_address` aceitam o campo opcional `expiresAt`:
@@ -60,6 +62,8 @@ Se seu domínio base já estiver configurado em `DOMAINS` / `DEFAULT_DOMAINS` / 
 As APIs de create-address podem aceitar subdomínios diretamente:
 
 ```python
+import requests
+
 res = requests.post(
     "https://xxxx.xxxx/admin/new_address",
     json={
@@ -79,6 +83,8 @@ res = requests.post(
 - Isso é diferente de `RANDOM_SUBDOMAIN_DOMAINS`: aqui, o chamador **especifica explicitamente** o subdomínio, em vez do sistema gerar um aleatório.
 - No painel de administração, isso pode ser definido como **Seguir Variável de Ambiente / Habilitar Forçado / Desabilitar Forçado**. Escolher **Seguir Variável de Ambiente** limpa a sobrecarga da administração e retorna ao comportamento de fallback do ambiente.
 
+Se `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` for explicitamente `false`, o painel de administração não poderá ativar o recurso.
+
 ## Exemplo de API para Criar Nomes de Usuário e Endereços de E-mail Aleatórios em Lote {#batch-create-random-username-email-addresses-api-example}
 
 ### Criar endereços de e-mail em lote via API de administrador {#batch-create-email-addresses-via-admin-api}
@@ -86,6 +92,7 @@ res = requests.post(
 Este é um exemplo em `python` que utiliza a biblioteca `requests` para enviar e-mails.
 
 ```python
+import os
 import requests
 import random
 import string
@@ -133,7 +140,10 @@ def fetch_email_data(name):
 
 
 def generate_and_save_emails(num_emails):
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a') as file:
+    def open_private(path, flags):
+        return os.open(path, flags, 0o600)
+
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):

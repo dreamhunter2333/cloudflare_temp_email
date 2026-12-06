@@ -3,6 +3,8 @@
 > [!warning] 注意
 > 以下の方法のいずれかを選択してください
 
+Pages の手順は、どちらもリポジトリのルートで始めます。
+
 ## フロントエンドアセットを使用したWorkerのデプロイ {#deploy-worker-with-frontend-assets}
 
 [Workerのデプロイ](/ja/guide/cli/worker#deploy-worker-with-frontend-optional)を参照してください

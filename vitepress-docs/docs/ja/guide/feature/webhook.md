@@ -209,7 +209,7 @@ Webhookを通じて直接Telegram Bot APIを呼び出すことで、メール通
 
 出力例:`{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. 添付ファイルのないメールは、`[]`を生成します。 添付 URL は BACKEND_URL を使用しており、直接使用できます。 添付文書は署名に含まれていますので、インデックスを変更すると、別の添付ファイルへのアクセスを許可できません。 リンクは一時的なアクセス資格情報です: HTTPS を使用して、それらを公に共有しないでください。
 
-URLを取得するには、Workerの`FRONTEND_URL`をフロントエンドのアドレスに設定する必要があります。または、`id` = `${FRONTEND_URL}?mail_id=${id}`を使って自分でURLを構築することもできます。
+URLを取得するには、Workerの`FRONTEND_URL`をフロントエンドのアドレスに設定する必要があります。または、`id` = `FRONTEND_URL + "?mail_id=" + id`を使って自分でURLを構築することもできます。
 
 ```json
 {
@@ -224,7 +224,7 @@ URLを取得するには、Workerの`FRONTEND_URL`をフロントエンドのア
     "attachments": ${attachments},
     "aiExtractType": "${aiExtractType}",
     "aiExtractResult": "${aiExtractResult}",
-    "aiExtractResultText": "${aiExtractResultText}",
+    "aiExtractResultText": "${aiExtractResultText}"
 }
 ```
 

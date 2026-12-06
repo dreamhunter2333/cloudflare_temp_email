@@ -92,8 +92,8 @@ Block by ISP/provider name, case-insensitive. Supports text or regex matching.
 
 ### Browser Fingerprint Blacklist
 
-Block by `x-fingerprint` request header. Supports exact or regex matching.
+Block requests by the `x-fingerprint` header using case-sensitive substring matching or a regular expression.
 
 ### Daily Request Limit
 
-Limit the maximum number of requests per IP per day (1–1,000,000). Exceeding the limit returns 429. Counter resets every 24 hours (UTC date boundary).
+The per-IP daily counter requires a `KV` binding. It resets at midnight UTC and returns 429 when the recorded count reaches the configured limit (1–1,000,000). Concurrent requests can exceed this count.

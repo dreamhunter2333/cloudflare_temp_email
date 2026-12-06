@@ -6,13 +6,13 @@
 
 - In **Postfachverwaltung** können Adressen abgerufen oder sortiert werden, die Postenzahlen überprüft werden, Adressen in Batches erstellt und bestehende Postfächer verwaltet werden.
 - Verwenden Sie den **E-Mails**-Abschnitt, um eingegangene, unbekannte-Adressen- und gesendete E-Mails zu überprüfen.
-- Verwenden Sie die Empfängerzugriffs Einstellungen, um das Versenden zu erlauben oder einzuschränken.
+- Verwenden Sie die Versandberechtigungen, um das Versenden zu erlauben oder einzuschränken.
 
 [Postfachverwaltung und Batch-Export](./admin) · [Versandkonfiguration](../config-send-mail)
 
 [![Liste der Admin-Postfächer mit Adressen-spezifischen Operationen](/screenshots/addresses-de.webp)](/screenshots/addresses-de.webp)
 
-- In **User** können Sie die gebundenen Adressen eines Accounts überprüfen, seine Rolle zuweisen oder den Zugriff verwalten.
+- In **Benutzer** können Sie die gebundenen Adressen eines Accounts überprüfen, seine Rolle zuweisen oder den Zugriff verwalten.
 - Die Per-Rolle-Limitierungen bestimmen, wie viele Adressen ein Benutzer binden kann.
 - Die Arbeitswerkzeugs-Einstellungen können auch Domains und Präfixe nach Rolle beschränken.
 
@@ -22,7 +22,7 @@
 
 [![Adressbegrenzungen für zwei Beispielrollen](/screenshots/roles-de.webp)](/screenshots/roles-de.webp)
 
-Verwenden Sie die **OAuth2**-Einstellungen unter **User**, um einen Anbieter zu registrieren und dessen Callback zu konfigurieren.
+Verwenden Sie die **OAuth2**-Einstellungen unter **Benutzer**, um einen Anbieter zu registrieren und dessen Callback zu konfigurieren.
 
 [OAuth2-Guide](./user-oauth2)
 
@@ -37,9 +37,7 @@ Verwenden Sie die **OAuth2**-Einstellungen unter **User**, um einen Anbieter zu 
 
 [![IP- und Anfragebegrenzungs Einstellungen](/screenshots/access-de.webp)](/screenshots/access-de.webp)
 
-- Die Liste der erlaubten AI-Extraktionen bestimmt, welche Postfächer die eingehenden Codes und Links verarbeiten dürfen.
-- Die Extraktion unterstützt lokale Regeln oder ein konfigurierter AI-Modell.
-- Auf Anfrage erhältliche Zusammenfassungen und Übersetzungen haben separate Einstellungen.
+Die Positivliste gilt für die Extraktion mit Workers AI sowie für Zusammenfassungen und Übersetzungen mit dem Modell der Website. Lokale Regeln zur Code-Erkennung bleiben auch außerhalb der Liste verfügbar und dienen im KI-Modus als Rückfalloption.
 
 [AI-Konfiguration](./ai-extract)
 

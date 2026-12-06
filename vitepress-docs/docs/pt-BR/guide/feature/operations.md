@@ -12,7 +12,7 @@ Abra a Consola de Administração em `/admin` usando uma senha de administrador 
 
 [![Lista de caixas postais administrativa com operações por endereço](/screenshots/addresses-pt-BR.webp)](/screenshots/addresses-pt-BR.webp)
 
-- Em **User**, examine os endereços vinculados de uma conta, atribua seu papel ou gerencie o acesso.
+- Em **Usuário**, examine os endereços vinculados de uma conta, atribua seu papel ou gerencie o acesso.
 - Os limites por papel controlam quantos endereços um usuário pode associar.
 - As configurações do Worker também podem restringir domínios e prefixos por papel.
 
@@ -22,7 +22,7 @@ Abra a Consola de Administração em `/admin` usando uma senha de administrador 
 
 [![Limites de endereço para duas funções de exemplo](/screenshots/roles-pt-BR.webp)](/screenshots/roles-pt-BR.webp)
 
-Use as configurações **OAuth2** em **User** para registrar um provedor e configurar seu callback.
+Use as configurações **OAuth2** em **Usuário** para registrar um provedor e configurar seu callback.
 
 [Guia OAuth2](./user-oauth2)
 
@@ -37,9 +37,7 @@ Use as configurações **OAuth2** em **User** para registrar um provedor e confi
 
 [![Configurações de IP e limite de solicitações](/screenshots/access-pt-BR.webp)](/screenshots/access-pt-BR.webp)
 
-- A lista de seleção de extração de IA define quais caixas postais podem processar códigos e links recebidos.
-- A extração suporta regras locais ou um modelo de IA configurado.
-- Resumos e traduções sob demanda têm configurações separadas.
+A lista de permissões controla a extração com Workers AI e os resumos e traduções do modelo do site. As regras locais continuam disponíveis fora da lista, inclusive como alternativa no modo IA.
 
 [Configuração de IA](./ai-extract)
 

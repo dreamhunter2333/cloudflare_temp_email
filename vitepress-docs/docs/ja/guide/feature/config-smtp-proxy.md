@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | バックエンド HTTPリクエストタイムアウト（秒） |
 | `imap_flag_db_path` | `data/imap_flags.db` | IMAP フラグ (例: `\Seen`) を格納する SQLite ファイルで、 `STORE` はクライアントのリコネクトを存続させます。 親ディレクトリにボリュームをマウントして、コンテナ全体が再起動します。 |
 
+非公開サイトでは、プロキシの `basic_password` に Worker の `PASSWORDS` に登録した値を設定します。IMAP でアドレスとパスワードを使う場合は、パスワードの SHA-256 ダイジェストを小文字の 16 進数で入力します。サイト全体で Turnstile を有効にする場合はアドレス JWT を使います。
+
 ## STARTTLSの有効化 {#enabling-starttls}
 
 STARTTLSサポートを有効にするために、SMTPおよび/またはIMAP用のTLS証明書環境変数を設定します。SMTPとIMAPは同じ証明書を共有することができます。

@@ -8,6 +8,7 @@ const domain = ref("")
 const downloadUrl = ref("")
 const tip = ref("Baixar")
 const errorMessage = ref("")
+const generating = ref(false)
 
 const resetDownloadUrl = () => {
     if (!downloadUrl.value) {
@@ -36,7 +37,7 @@ const validateDomain = (value) => {
         if (url.protocol !== "https:") {
             return "O URL da API de back-end deve começar com https://"
         }
-        if (url.pathname !== "/" || url.search || url.hash) {
+        if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
             return "Por favor, insira apenas o URL raiz da API de back-end, sem caminho, consulta ou hash"
         }
     } catch {
@@ -46,6 +47,7 @@ const validateDomain = (value) => {
 }
 
 const generate = async () => {
+    if (generating.value) return
     const normalizedDomain = domain.value.trim()
     const validationError = validateDomain(normalizedDomain)
     errorMessage.value = validationError
@@ -53,7 +55,9 @@ const generate = async () => {
     if (validationError) {
         return
     }
-    domain.value = normalizedDomain
+    const apiBase = new URL(normalizedDomain).origin
+    domain.value = apiBase
+    generating.value = true
     let timeoutId = 0
     try {
         const controller = new AbortController()
@@ -91,7 +95,7 @@ const generate = async () => {
             errorMessage.value = "Configuração de aplicativo inválida. A geração falhou."
             return
         }
-        appConfig.API_BASE = normalizedDomain;
+        appConfig.API_BASE = apiBase;
         zip.file("index.html", content.replace(
             configPattern,
             (_, openTag, _config, closeTag) => `${openTag}${JSON.stringify(appConfig)}${closeTag}`
@@ -109,6 +113,7 @@ const generate = async () => {
         errorMessage.value = "A geração falhou. Por favor, atualize a página e tente novamente."
     } finally {
         window.clearTimeout(timeoutId)
+        generating.value = false
     }
 }
 </script>
@@ -133,8 +138,8 @@ const generate = async () => {
     > Não ative políticas de segurança como Under Attack, Bot Fight ou Managed Challenge no domínio da API de back-end. As solicitações XHR do frontend não conseguem resolver esses desafios do navegador, e o sintoma comum é `Network Error`.
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" placeholder="Insira um URL de API de back-end começando com https://"></input>
-        <button :class="$style.button" @click="generate">Gerar</button>
+        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="Insira um URL de API de back-end começando com https://"></input>
+        <button :class="$style.button" :disabled="generating" @click="generate">Gerar</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
     <p :class="$style.hint">Exemplo: `https://temp-email-api.example.com`, não entre no domínio de página principal e não adicione um `/`.</p>

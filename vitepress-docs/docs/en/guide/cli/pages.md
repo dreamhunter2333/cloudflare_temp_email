@@ -3,6 +3,8 @@
 > [!warning] Notice
 > Choose one of the following methods
 
+Run either Pages deployment method from the repository root.
+
 ## Deploy Worker with Frontend Assets
 
 Refer to [Deploy Worker](/en/guide/cli/worker#deploy-worker-with-frontend-optional)

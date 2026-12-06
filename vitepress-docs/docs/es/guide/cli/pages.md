@@ -3,6 +3,8 @@
 > [!warning] Atención
 > Elija uno de los siguientes métodos
 
+Inicia cualquiera de los métodos de Pages desde la raíz del repositorio.
+
 ## Desplegar Worker con activos frontend {#deploy-worker-with-frontend-assets}
 
 Consulte [Deploy Worker](/es/guide/cli/worker#deploy-worker-with-frontend-optional)

@@ -55,7 +55,7 @@ export default class extends WorkerEntrypoint<Env> {
         //     from: string | undefined | null,
         //     to: string | undefined | null,
         //     rawEmail: string | undefined | null,
-        //     headers: Map<string, string>,
+        //     headers: Record<string, string>,
         // }
         // ... todo ...
     }
@@ -95,6 +95,7 @@ Seleccione el servicio creado en el paso anterior para el enlace de servicio, po
 ### Configurar a través de wrangler.toml {#configure-via-wrangler-toml-1}
 
 ```toml
+[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

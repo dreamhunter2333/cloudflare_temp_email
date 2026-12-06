@@ -57,6 +57,8 @@ A página do código de resgate do Admin filtra por um tipo de cada vez e exibe 
 
 A exportação em CSV também é limitada a um único tipo por operação e contém códigos em texto puro utilizáveis. A caixa de diálogo de exportação requer um limite de linhas, limitado a 10.000.
 
+A exportação CSV normal pode conter o JWT ou a senha de uma caixa postal resgatada. Compartilhe externamente apenas o CSV baixado ao gerar um lote novo.
+
 ## API {#api}
 
 | Endpoint | Propósito |
@@ -66,6 +68,8 @@ A exportação em CSV também é limitada a um único tipo por operação e cont
 | `POST /redeem_api/redeem` | Crie um endereço, atualize um papel ou adicione créditos de envio |
 
 Os endpoints de resgate voltados para usuários contornam a autenticação de endereço, usuário e Administrador; o código em si é a credencial para o resgate. A senha de acesso ao site configurada ainda tem prioridade. Os endpoints também utilizam limitação de taxa de IP e controles de acesso. As escritas de papéis e créditos são consumidas atomicamente uma vez. A primeira solicitação de endereço especial bem-sucedida registra o resultado completo, que permanece recuperável até a expiração.
+
+O limite de solicitações por IP se aplica quando há um binding `RATE_LIMITER` e a Cloudflare fornece o IP do cliente.
 
 ## Adicionar tipos de benefício {#adding-benefit-types}
 

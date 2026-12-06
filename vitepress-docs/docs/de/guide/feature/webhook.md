@@ -209,7 +209,7 @@ Zum Beispiel `{"content":"Attachments:\n${attachmentMarkdownLinks}"}`. Erweitert
 
 `{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. E-Mails ohne Anhang liefern `[]`. Die Anhänger-URLs verwenden BACKEND_URL und können direkt verwendet werden. Die Anhängenindex werden in die Signatur aufgenommen, sodass die Änderung eines Index keinen Zugang zu einem anderen Anhängen ermöglicht. Die Links sind vorübergehende Zugangskredite: verwenden Sie HTTPS und teilen Sie sie nicht öffentlich.
 
-Um die URL zu erhalten, müssen Sie die `FRONTEND_URL` des Workers auf Ihre Frontend-Adresse einstellen, oder Sie können die URL selbst erzeugen, indem Sie `id` = `${FRONTEND_URL}?mail_id=${id}` verwenden.
+Um die URL zu erhalten, müssen Sie die `FRONTEND_URL` des Workers auf Ihre Frontend-Adresse einstellen, oder Sie können die URL selbst erzeugen, indem Sie `id` = `FRONTEND_URL + "?mail_id=" + id` verwenden.
 
 ```json
 {
@@ -224,7 +224,7 @@ Um die URL zu erhalten, müssen Sie die `FRONTEND_URL` des Workers auf Ihre Fron
     "attachments": ${attachments},
     "aiExtractType": "${aiExtractType}",
     "aiExtractResult": "${aiExtractResult}",
-    "aiExtractResultText": "${aiExtractResultText}",
+    "aiExtractResultText": "${aiExtractResultText}"
 }
 ```
 

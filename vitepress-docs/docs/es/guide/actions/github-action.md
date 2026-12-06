@@ -51,12 +51,16 @@ Luego vaya a la página del repositorio `Settings` -> `Secrets and variables` ->
    | `PAGE_TOML`        | (Opcional) Utilizado únicamente en el flujo de trabajo `Deploy Frontend with page function`. Requerido cuando se usan funciones de página para redirigir solicitudes de backend. Por favor, copie el contenido de `pages/wrangler.toml` y modifique el campo `service` con el nombre de su backend de trabajo según la situación real. Este flujo de trabajo crea el frontend en modo Pages y utiliza solicitudes de mismo origen, por lo que no lee `FRONTEND_ENV`. |
    | `TG_FRONTEND_NAME` | (Opcional) El nombre del proyecto que creaste en Cloudflare Pages, igual que `FRONTEND_NAME`. Rellena este campo si necesitas la funcionalidad de la Telegram Mini App.                                  |
 
+En `PAGE_TOML`, pon el nombre del proyecto de Cloudflare Pages en el campo `name` de nivel superior y el nombre del Worker en `service`.
+
 ### Desplegar {#deploy}
 
 - Abre la página `Actions` del repositorio
 - Encuentra `Deploy Backend` y haz clic en `Run workflow` para seleccionar una rama y desplegar manualmente.
 - Si necesita una implementación separada de frontend y backend que se comunica directamente con Worker, busque `Deploy Frontend` y haga clic en `Run workflow` para seleccionar una rama y desplegar manualmente.
 - Si necesita la implementación de Páginas con las Funciones de Página que redirigen las solicitudes de backend, busque `Deploy Frontend with page function` y haga clic en `Run workflow` para implementarlo manualmente.
+
+Antes de probar la recepción, activa Email Routing y dirige la regla Catch-all al Worker desplegado. [Configurar el enrutamiento](../email-routing)
 
 ### Actualización automática con reenvío de funciones de página {#auto-update-with-page-functions-forwarding}
 

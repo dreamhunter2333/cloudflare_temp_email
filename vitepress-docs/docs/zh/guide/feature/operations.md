@@ -36,8 +36,7 @@
 
 [![IP 访问控制与请求限制设置](/screenshots/access-zh.webp)](/screenshots/access-zh.webp)
 
-- AI 识别白名单可限定哪些邮箱能提取来信中的验证码和链接。
-- 识别可使用本地规则或配置的 AI 模型；按需摘要和翻译有独立的设置。
+白名单限制 Workers AI 识别，以及站点模型的摘要和翻译。未命中白名单的邮箱仍可使用本地验证码规则，AI 模式也会回退到这些规则。
 
 [AI 配置指南](./ai-extract)
 

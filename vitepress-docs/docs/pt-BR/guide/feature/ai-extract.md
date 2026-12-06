@@ -68,7 +68,10 @@ Para evitar os limites de tokens do modelo de IA, o comprimento máximo do conte
 
 Configure o binding do Workers AI em `wrangler.toml`:
 
+Configure `AI_EXTRACT_MODE` na seção `[vars]` existente e o binding de IA na seção `[ai]` de nível superior.
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

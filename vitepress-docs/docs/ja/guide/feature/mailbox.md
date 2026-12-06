@@ -43,6 +43,8 @@
 - 送信者フィルターを空にしてすべての送信者に合わせるか、必要な接頭辞や正規表現を入力します。
 - 新しいマッチングメッセージが応答を引き起こします。
 
+メールボックスのルールを設定する前に Worker の `ENABLE_AUTO_REPLY` を有効にします。正規表現は `/@example\.com$/` のようにスラッシュで囲みます。
+
 [![自動返信フォームと送信者フィルター](/screenshots/auto-reply-ja.webp)](/screenshots/auto-reply-ja.webp)
 
 ## 見た目と読みやすさのレイアウト {#appearance-and-reading-layout}

@@ -12,9 +12,10 @@
 
 2. Antes de associar um endereço de e-mail ao seu Worker, você precisa habilitar o roteamento de e-mails e ter pelo menos um endereço de e-mail verificado (endereço de destino).
 
-3. Configure o `Catch-all address` nas regras de roteamento do `Email Routing` de cada domínio para enviar para `worker`.
+3. Em um domínio raiz, aponte o endereço Catch-all para o Worker implantado.
 
 ![e-mail](/readme_assets/email.png)
 
-> [!WARNING] Os subdomínios devem ser configurados separadamente
-> Se você quer receber e-mails em um **subdomínio** (por exemplo, `mail.example.com`), você deve ativar `Email Routing` em **Esse subdomínio.** no painel CF e configurar seus registros DNS de e-mail e regra Catch-all separadamente. Ativar o roteamento de e-mails apenas no domínio principal **não abrange subdomínios**, e um subdomínio **não herda** a configuração de roteamento de e-mails do domínio pai — e-mails enviados para um subdomínio que não foi ativado individualmente **falharão na entrega**.
+Para um subdomínio fixo, ative o Email Routing nesse subdomínio e crie uma regra para cada endereço exato. O Catch-all da Cloudflare está disponível no domínio raiz. Para subdomínios aleatórios, consulte a [configuração com MX curinga e Catch-all na raiz](./feature/subdomain).
+
+[Cloudflare Email Routing](https://developers.cloudflare.com/email-service/configuration/subdomains/)

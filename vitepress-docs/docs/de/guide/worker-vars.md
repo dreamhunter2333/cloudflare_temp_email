@@ -231,7 +231,7 @@ Admin- oder `SUBDOMAIN_FORWARD_ADDRESS_LIST`-Regeln, die Adressen unter den in `
 >
 > Domain-, Absender- und Empfänger-Filter müssen alle übereinstimmen; leere Filter werden ignoriert. Die Regex-Matchung ist gegenüber der vollen Adresse nicht an Groß-/Kleinschreibung gebunden, sondern nur an die MIME-Header. Zum Beispiel leitet `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` die Empfänger, die den Begriff `admin` enthalten, zur internen Admin-Postfach. Deaktivieren „Blockieren der Empfang von E-Mails von unbekannten Adressen“, wenn der ursprüngliche Empfänger keine registrierte Postfachadresse ist. Das bestehende Verhalten bei Ablehnung, Weiterleitung und Löschung bleibt unverändert; keine Datenbankmigration ist erforderlich.
 >
-> Die maximale Länge des Regex-Musters beträgt 200 Zeichen, um ReDoS-Angriffe zu verhindern
+> Weiterleitungsmuster sind auf 200 Zeichen begrenzt. Prüfen Sie reguläre Ausdrücke auf aufwendiges Backtracking. Die Längenbegrenzung allein verhindert kein ReDoS.
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """

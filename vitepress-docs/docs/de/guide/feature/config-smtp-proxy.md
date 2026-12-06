@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | Backend-HTTP-Anfrage-Timerückschlag (Sekunden) |
 | `imap_flag_db_path` | `data/imap_flags.db` | SQLite-Datei, die IMAP-Flaggen speichert (z. B. `\Seen`), sodass `STORE` (markieren als gelesen) bei Neustarts des Clients erhalten bleibt. Ein Volume wird über seine Elternverzeichnis montiert, damit es bei Neustarts der Container erhalten bleibt. |
 
+Setzen Sie für eine private Website `basic_password` im Proxy auf ein unter `PASSWORDS` konfiguriertes Passwort. Für eine IMAP-Anmeldung mit Postfachpasswort erwartet der Proxy den SHA-256-Hash des Passworts als Hexadezimalwert in Kleinbuchstaben. Bei global aktiviertem Turnstile verwenden Sie das Adress-JWT.
+
 ## STARTTLS aktivieren {#enabling-starttls}
 
 Konfigurieren Sie die TLS-Zertifikats-Umgebungsvariablen für SMTP und/oder IMAP, um die STARTTLS-Unterstützung zu aktivieren. SMTP und IMAP können denselben Zertifikat nutzen.

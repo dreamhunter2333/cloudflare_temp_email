@@ -51,12 +51,16 @@
    | `PAGE_TOML`        | (オプション) `Deploy Frontend with page function`ワークフローでのみ使用されます。バックエンドのリクエストを転送するためにページ機能を使用する場合に必要です。`pages/wrangler.toml`から内容をコピーし、`service`フィールドを実際の状況に応じてWorker バックエンド名に変更してください。このワークフローではPagesモードでフロントエンドを構築し、同じオリジンリクエストを使用するため、`FRONTEND_ENV`を読み取りません。 |
    | `TG_FRONTEND_NAME` | （オプション）Cloudflare Pagesで作成したプロジェクト名。これは`FRONTEND_NAME`と同じです。Telegram Mini Appの機能が必要な場合はこれを入力してください。                                  |
 
+`PAGE_TOML` のトップレベルの `name` には Cloudflare Pages のプロジェクト名を、`service` には Worker 名を入力します。
+
 ### デプロイ {#deploy}
 
 - リポジトリの`Actions`ページを開く
 - `Deploy Backend`を探し、`Run workflow`をクリックしてブランチを選択し、手動でデプロイします。
 - 直接Workerと通信する別々のフロントエンドとバックエンドのデプロイが必要な場合は、`Deploy Frontend`を探し、`Run workflow`をクリックしてブランチを選択し、手動でデプロイします。
 - Page Functionsがバックエンドリクエストを転送するページのデプロイが必要な場合は、`Deploy Frontend with page function`を探し、`Run workflow`をクリックして手動でデプロイします。
+
+受信をテストする前に Email Routing を有効にし、Catch-all ルールをデプロイした Worker に向けます。[メールルーティングを設定する](../email-routing)
 
 ### ページ機能転送による自動更新 {#auto-update-with-page-functions-forwarding}
 

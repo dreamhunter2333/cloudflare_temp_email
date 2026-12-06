@@ -37,9 +37,7 @@ Utilice los ajustes **OAuth2** en **Usuario** para registrar un proveedor y conf
 
 [![Configuración de IP y límite de solicitudes](/screenshots/access-es.webp)](/screenshots/access-es.webp)
 
-- La lista de selección de extracción de IA determina qué buzones pueden procesar códigos y enlaces recibidos.
-- La extracción admite reglas locales o un modelo de IA configurado.
-- Los resúmenes y traducciones a petición tienen ajustes separados.
+La lista de permitidos controla la extracción con Workers AI y los resúmenes y traducciones del modelo del sitio. Las reglas locales siguen disponibles para las direcciones fuera de la lista, incluso como alternativa en modo IA.
 
 [Configuración de IA](./ai-extract)
 
@@ -75,7 +73,7 @@ Utilice los ajustes **OAuth2** en **Usuario** para registrar un proveedor y conf
 - En **Mantenimiento**, seleccione una categoría de limpieza y umbral de edad.
 - Revisa antes de ejecutar la limpieza o activar la tarea programada.
 - La limpieza programada requiere un disparador de cron del Worker.
-- Las políticas cubren correo antiguo, buzones inactivos o sin envoltura, y direcciones caducadas.
+- Las políticas cubren correo antiguo, buzones inactivos o sin vincular, y direcciones caducadas.
 
 [Configuración de Cron](../worker-vars)
 

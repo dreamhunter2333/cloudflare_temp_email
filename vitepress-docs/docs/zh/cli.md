@@ -23,8 +23,9 @@
 [安装或更新 Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
 ```bash
-npm install wrangler -g
+npm install -g pnpm@10 wrangler
 git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+cd cloudflare_temp_email
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -53,9 +54,7 @@ D1 数据库可命名为 `temp-email-db` 或 `cloudflare-temp-email-prod`。
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
-# deploy
-pnpm run deploy
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 `wrangler.toml`
@@ -173,6 +172,12 @@ database_id = "xxx" # D1 database ID
 
 ![worker](/readme_assets/worker.png)
 
+部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。
+
+```bash
+pnpm run deploy
+```
+
 ## Cloudflare 邮件路由
 
 要将邮箱地址绑定到 Worker，先启用 Email Routing 并验证至少一个目标邮箱。
@@ -186,11 +191,14 @@ database_id = "xxx" # D1 database ID
 首次部署时按提示创建项目，生产分支名称填写 `production`。
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install
-# add .env.local and modify VITE_API_BASE to your worker's url
-# VITE_API_BASE=https://xxx.xxx.workers.dev - don't put / in the end
 cp .env.example .env.local
+```
+
+先复制 `.env.example`，再编辑 `.env.local`，将 `VITE_API_BASE` 设置为 Worker 的 HTTPS 地址，末尾不加斜杠。
+
+```bash
 pnpm build --emptyOutDir
 pnpm run deploy
 ```

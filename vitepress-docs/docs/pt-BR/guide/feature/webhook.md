@@ -92,7 +92,7 @@ Escolha o comportamento correspondente diretamente no seletor de operador do fil
 
 | Invisível a maiúsculas (padrão) | Case-sensitive | Significado |
 | --- | --- | --- |
-| Igual a `equals` | Igual (Case sensitive) `equalsCaseSensitive` | 对应整个字段 |
+| Igual a `equals` | Igual (Case sensitive) `equalsCaseSensitive` | corresponde ao campo inteiro |
 | Contém `contains` | Contém (case sensitive) `containsCaseSensitive` | Encontre o texto em qualquer lugar no campo |
 | Começa com `startsWith` | Começa com (caso sensível) `startsWithCaseSensitive` | Corrija o início do campo |
 | Termina com `endsWith` | Termina com (caso sensível) `endsWithCaseSensitive` | Corrija o final do campo |
@@ -105,7 +105,7 @@ JSON e o seletor usam os mesmos operadores, sem opção de sensibilidade de caso
 { "field": "subject", "operator": "containsCaseSensitive", "value": "DOWN" }
 ```
 
-Operadores de texto não aceitam `options`. Valores vazios são permitidos; por exemplo, **Equals** com uma string vazia corresponde a um corpo vazio. Expressões regulares usam `options.flags`; insira `i` para ignorar a casas decimais.
+Operadores de texto não aceitam `options`. Valores vazios são permitidos; por exemplo, **Equals** com uma string vazia corresponde a um corpo vazio. Expressões regulares usam `options.flags`; insira `i` para ignorar diferenças entre maiúsculas e minúsculas.
 
 ### Testes e reutilização {#testing-and-reuse}
 
@@ -209,7 +209,7 @@ Por exemplo, `{"content":"Attachments:\n${attachmentMarkdownLinks}"}`. As listas
 
 `{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. E-mails sem anexos geram `[]`. As URLs de anexos usam BACKEND_URL e podem ser usadas diretamente. Os índices de anexos estão incluídos na assinatura, portanto, modificar um índice não permite o acesso a outro anexo. Os links são credenciais de acesso temporários: use HTTPS e evite compartilhá-los publicamente.
 
-Para obter a URL, você precisa configurar o `FRONTEND_URL` do worker para o endereço do frontend, ou você pode criar a URL por conta própria usando `id` = `${FRONTEND_URL}?mail_id=${id}`
+Para obter a URL, você precisa configurar o `FRONTEND_URL` do worker para o endereço do frontend, ou você pode criar a URL por conta própria usando `id` = `FRONTEND_URL + "?mail_id=" + id`
 
 ```json
 {
@@ -224,7 +224,7 @@ Para obter a URL, você precisa configurar o `FRONTEND_URL` do worker para o end
     "attachments": ${attachments},
     "aiExtractType": "${aiExtractType}",
     "aiExtractResult": "${aiExtractResult}",
-    "aiExtractResultText": "${aiExtractResultText}",
+    "aiExtractResultText": "${aiExtractResultText}"
 }
 ```
 

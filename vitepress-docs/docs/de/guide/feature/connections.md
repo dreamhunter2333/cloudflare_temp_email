@@ -28,6 +28,8 @@
 | Postfach-API | [Erstellen Sie eine Adresse](./new-address-api), verwenden Sie ihre Zugangsdaten, um [E-Mails zu lesen](./mail-api) oder [E-Mails zu senden](./send-mail-api), und entfernen Sie die Adresse anschließend [ab](./delete-address), wenn Sie fertig sind. |
 | AI-Agent | In **Postfacheinstellungen** öffnen Sie das Credentials-Panel. Geben Sie die API-Base-URL und die Postfach-Credentials an die integrierte Funktion ein, um geladene Nachrichten zu lesen oder eine Antwort zu senden. [Agent-Einstellungen](./agent-email) |
 
+Aktivieren Sie für die Zugangsdatenansicht `ENABLE_AGENT_EMAIL_INFO`.
+
 [![KI-Agenten-Einstellungen mit Beispielzugangsdaten](/screenshots/agent-de.webp)](/screenshots/agent-de.webp)
 
 ![IMAP- und SMTP-Kontoeinstellungen in einem E-Mail-Client](/feature/imap.png)

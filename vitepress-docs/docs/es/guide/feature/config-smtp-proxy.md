@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | Tiempo de espera de la solicitud HTTP en el backend (segundos) |
 | `imap_flag_db_path` | `data/imap_flags.db` | Archivo SQLite que almacena los flags de IMAP (por ejemplo, `\Seen`), de modo que `STORE` (marcar como leído) sigue funcionando después de reconexiones del cliente. Montar un volumen sobre su directorio padre para que persista después de reinicios de contenedor. |
 
+En sitios privados, configura `basic_password` en el proxy con una contraseña de `PASSWORDS` del Worker. Para entrar en IMAP con contraseña del buzón, introduce su resumen SHA-256 en hexadecimal minúsculo. Si Turnstile está activado en todo el sitio, usa el JWT de dirección.
+
 ## Activar STARTTLS {#enabling-starttls}
 
 Configurar las variables de entorno del certificado TLS para SMTP y/o IMAP para habilitar el soporte de STARTTLS. SMTP y IMAP pueden compartir el mismo certificado.

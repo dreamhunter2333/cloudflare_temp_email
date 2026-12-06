@@ -43,6 +43,8 @@
 - Deixe o filtro de remetente vazio para corresponder a todos os remetentes, ou insira o prefixo ou expressão regular necessário.
 - Mensagens novas que se encaixam acionam a resposta.
 
+Ative `ENABLE_AUTO_REPLY` no Worker antes de configurar a regra. Delimite expressões regulares com barras, por exemplo `/@example\.com$/`.
+
 [![Formulário de resposta automática e filtro de remetente](/screenshots/auto-reply-pt-BR.webp)](/screenshots/auto-reply-pt-BR.webp)
 
 ## Aparência e layout de leitura {#appearance-and-reading-layout}

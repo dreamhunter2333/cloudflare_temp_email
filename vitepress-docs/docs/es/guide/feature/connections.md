@@ -28,6 +28,8 @@
 | API del buzón | [Crear una dirección](./new-address-api), usar sus credenciales para [leer correos](./mail-api) o [enviar correos](./send-mail-api), y luego [eliminar la dirección](./delete-address) cuando termine. |
 | Agente de IA | En **Configuración del buzón**, abra el panel de credenciales. Introduzca la URL base de API y las credenciales del buzón en la función incluida para leer los mensajes procesados o enviar una respuesta. [Configuración del agente](./agent-email) |
 
+Activa `ENABLE_AGENT_EMAIL_INFO` para usar el panel de credenciales.
+
 [![Configuración del agente de IA con credenciales de ejemplo](/screenshots/agent-es.webp)](/screenshots/agent-es.webp)
 
 ![Configuración de cuentas IMAP y SMTP en un cliente de correo](/feature/imap.png)

@@ -16,7 +16,7 @@
 ## Configurações da caixa postal {#mailbox-settings}
 
 - Abra **Configurações da caixa de correio** para visualizar as credenciais disponíveis, alterar a senha da caixa postal, limpar e-mails recebidos ou enviados, ou excluir o endereço se permitido.
-- Limpar eletricidade e excluir um endereço afetam os dados armazenados.
+- Limpar e-mails e excluir um endereço afetam os dados armazenados.
 
 [API de caixa postal e renovação de sessão](./mail-api) · [Exclusão de endereço](./delete-address)
 

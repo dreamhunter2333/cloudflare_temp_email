@@ -23,8 +23,9 @@
 [Wranglerのインストール/更新](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
 ```bash
-npm install wrangler -g
+npm install -g pnpm@10 wrangler
 git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+cd cloudflare_temp_email
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -53,9 +54,7 @@ wrangler kv:namespace create DEV
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
-# deploy
-pnpm run deploy
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 `wrangler.toml`
@@ -173,6 +172,12 @@ WorkerのURLは、ワーカーズダッシュボードで見つけてテスト�
 
 ![worker](/readme_assets/worker.png)
 
+デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。
+
+```bash
+pnpm run deploy
+```
+
 ## Cloudflare Email Routing {#cloudflare-email-routing}
 
 メールアドレスをWorkerに紐付ける前に、Email Routingを有効にし、少なくとも1つの認証済みメールアドレスを持っている必要があります。
@@ -186,11 +191,14 @@ WorkerのURLは、ワーカーズダッシュボードで見つけてテスト�
 最初のデプロイではプロジェクトの作成を求められます。`production`ブランチについては`production`と入力してください。
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install
-# add .env.local and modify VITE_API_BASE to your worker's url
-# VITE_API_BASE=https://xxx.xxx.workers.dev - don't put / in the end
 cp .env.example .env.local
+```
+
+`.env.example` をコピーしてから `.env.local` を編集し、`VITE_API_BASE` に末尾のスラッシュを除いた Worker の HTTPS URL を設定します。
+
+```bash
 pnpm build --emptyOutDir
 pnpm run deploy
 ```

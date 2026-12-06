@@ -3,6 +3,8 @@
 > [!warning] 注意
 > 下面几种方式选择一种即可
 
+在仓库根目录执行所选的 Pages 部署方式。
+
 ## 部署带有前端资源的 Worker
 
 参考 [部署 Worker](/zh/guide/cli/worker#部署带有前端页面的-worker-可选)

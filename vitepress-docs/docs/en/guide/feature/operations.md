@@ -37,9 +37,7 @@ Use the **OAuth2** settings under **User** to register a provider and configure 
 
 [![IP and request-limit settings](/screenshots/access-en.webp)](/screenshots/access-en.webp)
 
-- The AI extraction allowlist selects which mailboxes may process incoming codes and links.
-- Extraction supports local rules or a configured AI model.
-- On-demand summaries and translations have separate settings.
+The allowlist governs Workers AI extraction and site-model summaries and translations. Local code extraction remains available outside the allowlist, including as a fallback in AI mode.
 
 [AI configuration](./ai-extract)
 

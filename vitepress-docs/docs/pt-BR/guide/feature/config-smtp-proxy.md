@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | Tempo limite da solicitação HTTP de backend (segundos) |
 | `imap_flag_db_path` | `data/imap_flags.db` | Arquivo SQLite que armazena flags IMAP (por exemplo, `\Seen`), para que `STORE` (marcar como lido) continue funcionando após reconexões do cliente. Monte um volume sobre a pasta pai, para que persista após reinicializações do container. |
 
+Em um site privado, configure `basic_password` no proxy com uma senha do `PASSWORDS` do Worker. Para entrar no IMAP com senha da caixa postal, use o resumo SHA-256 da senha em hexadecimal minúsculo. Com Turnstile global ativado, use o JWT do endereço.
+
 ## Ativar STARTTLS {#enabling-starttls}
 
 Configure as variáveis de ambiente do certificado TLS para SMTP e/ou IMAP para habilitar o suporte a STARTTLS. SMTP e IMAP podem usar o mesmo certificado.

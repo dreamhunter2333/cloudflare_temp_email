@@ -57,6 +57,8 @@ Die Seite mit dem Einlösecodes im Admin-Bereich filtriert jeweils nach einer Ar
 
 Die CSV-Exportfunktion ist ebenfalls auf einen Typ pro Operation beschränkt und enthält nutzbare Plaintext-Codes. Das Export-Dialogfeld erfordert ein Zeilenlimit von höchstens 10.000.
 
+Der reguläre CSV-Export kann das JWT oder Passwort eines eingelösten Postfachs enthalten. Geben Sie nur die CSV-Datei weiter, die beim Erstellen eines neuen Stapels heruntergeladen wird.
+
 ## API {#api}
 
 | Endpunkt | Zweck |
@@ -66,6 +68,8 @@ Die CSV-Exportfunktion ist ebenfalls auf einen Typ pro Operation beschränkt und
 | `POST /redeem_api/redeem` | Eine Adresse erstellen, eine Rolle aktualisieren oder Sendungskredite hinzufügen |
 
 Die für den Benutzer zugänglichen Endpunkte zur Einlösung überspringen die Authentifizierung von Adresse, Benutzer und Admin; der Code selbst ist die Geschäftsidentität. Die konfigurierte Site-Zugangspasswort hat weiterhin Vorrang. Die Endpunkte verwenden außerdem IP-Rate-Limiting und Zugriffskontrollen. Rolle und Kreditgeschäfte werden einmal vollständig verbraucht. Die erste erfolgreiche Anfrage für eine spezielle Adresse löst ihren vollständigen Ergebnisinhalt ab, der bis zum Ablauf wieder abrufbar bleibt.
+
+Die IP-Ratenbegrenzung gilt mit einer konfigurierten `RATE_LIMITER`-Bindung, sofern Cloudflare die Client-IP bereitstellt.
 
 ## Hinzufügen von Vorteiltypen {#adding-benefit-types}
 

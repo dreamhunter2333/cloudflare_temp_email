@@ -8,6 +8,7 @@ const domain = ref("")
 const downloadUrl = ref("")
 const tip = ref("下载")
 const errorMessage = ref("")
+const generating = ref(false)
 
 const resetDownloadUrl = () => {
     if (!downloadUrl.value) {
@@ -36,7 +37,7 @@ const validateDomain = (value) => {
         if (url.protocol !== "https:") {
             return "后端 API 地址必须以 https:// 开头"
         }
-        if (url.pathname !== "/" || url.search || url.hash) {
+        if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
             return "请填写后端 API 根地址，不要带路径、参数或锚点"
         }
     } catch {
@@ -46,6 +47,7 @@ const validateDomain = (value) => {
 }
 
 const generate = async () => {
+    if (generating.value) return
     const normalizedDomain = domain.value.trim()
     const validationError = validateDomain(normalizedDomain)
     errorMessage.value = validationError
@@ -53,7 +55,9 @@ const generate = async () => {
     if (validationError) {
         return
     }
-    domain.value = normalizedDomain
+    const apiBase = new URL(normalizedDomain).origin
+    domain.value = apiBase
+    generating.value = true
     let timeoutId = 0
     try {
         const controller = new AbortController()
@@ -91,7 +95,7 @@ const generate = async () => {
             errorMessage.value = "app-config 格式错误，生成失败"
             return
         }
-        appConfig.API_BASE = normalizedDomain;
+        appConfig.API_BASE = apiBase;
         zip.file("index.html", content.replace(
             configPattern,
             (_, openTag, _config, closeTag) => `${openTag}${JSON.stringify(appConfig)}${closeTag}`
@@ -109,6 +113,7 @@ const generate = async () => {
         errorMessage.value = "生成失败，请刷新页面后重试"
     } finally {
         window.clearTimeout(timeoutId)
+        generating.value = false
     }
 }
 </script>
@@ -133,8 +138,8 @@ const generate = async () => {
     > 不要给后端 API 域名开启 Under Attack、Bot Fight、Managed Challenge 等会返回浏览器挑战页的安全策略。前端 XHR 请求无法完成这些挑战，常见表现是 `Network Error`。
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" placeholder="请输入以 https:// 开头的后端 API 地址"></input>
-        <button :class="$style.button" @click="generate">生成</button>
+        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="请输入以 https:// 开头的后端 API 地址"></input>
+        <button :class="$style.button" :disabled="generating" @click="generate">生成</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
     <p :class="$style.hint">示例：`https://temp-email-api.example.com`，不要填写前端 Pages 域名，也不要带结尾 `/`。</p>

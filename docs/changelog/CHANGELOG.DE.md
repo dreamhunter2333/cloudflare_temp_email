@@ -33,6 +33,7 @@
 
 ### Verbesserungen
 
+- docs: |Dokumentation| Bereitstellungsbefehle, Voraussetzungen für Zugangsdaten und Bindings sowie API-Beispiele in allen sechs Sprachen korrigieren.
 - docs: |Dokumentation| Community, Anleitung und Demo am Anfang der READMEs verlinken, die Architekturdetails nach `docs/architecture/` verschieben und den Posteingang in jeder Sprache im hellen Modus zeigen.
 - docs: |Dokumentation| Bereitstellung, Telegram und Demo nach der README-Einleitung mit farbigen Badges hervorheben. Die vollständige Funktionsliste in eigene Dokumente und Resend-DNS-Hinweise in die Versandanleitung verschieben.
 - docs: |Dokumentation| Für die Bereitstellungsanleitung und die Funktionsübersicht eigene Seitenleisten mit gemeinsamen Artikeln verwenden. Die bebilderten Anleitungen in kurze Schritte gliedern und Adressen getrennt von Benutzerkonten erklären. Für die Vorbereitung und Veröffentlichung eines GitHub-Releases denselben Commit verwenden.
@@ -50,8 +51,8 @@
 
 ### Neue Funktionen
 
-- feat: |Postversand| Fügen Sie Regex-Filter für Adressen der Empfänger in die Versandregeln hinzu, um den internen Versand mit allen/allen Passagenen zu nutzen
-- feat: |Postfach-Anmeldung| Beibehalten des Sitzungs-Token-Zugriffs mit Ablaufdaten, Verdeckung des alten Kreditkartendateninhalts und Blockierung der alten Caching-Einstellungen im Passwort-basierten Modus, während die Caching-Entfernung beibehalten
+- feat: |Postversand| Fügen Sie Regex-Filter für Adressen der Empfänger in die Versandregeln hinzu, um den internen Versand mit Übereinstimmung mit einer oder allen Bedingungen zu nutzen
+- feat: |Postfach-Anmeldung| Beibehalten des Sitzungs-Token-Zugriffs mit Ablaufdaten, Verdeckung des alten Postfach-Zugangsdaten und Blockierung der alten Caching-Einstellungen im Passwort-basierten Modus, während die Caching-Entfernung beibehalten
 - feat: |Postfachsitzungen| Erweitern der erneuerbaren 30-tägigen JWT-Generierung auf die Erstellung von Postfächern sowie den Zugang für autorisierte Benutzer, Administratoren und Telegram.
 - feat: |Postfachsitzungen| Aktualisieren Sie nur die aktive Postfach-JWT bei der Erneuerung, indem Sie den bestehenden String-Cache beibehalten; abgelaufene historische Tokens erfordern einen Login; zeigen Sie die Login-Methode-Spalten oder -Tags nur dann an, wenn beide Token-Typen in der Liste erscheinen.
 - feat: |Admin| Wechseln Sie zwischen Einzel- und Batch-Generierung, erstellen Sie Batches von bis zu 100 Postfächer mit zufälligen Namen und exportieren Sie deren Authentifizierungslinks als tabellenkartenfesten oder verlustfreien CSV-Format.
@@ -79,7 +80,7 @@
 - fix: |Inbox| Behalten Sie die fehlgeschlagenen Batch-Entfernungsauswahlbegriffe bei und zeigen Sie den Erfolg nur, wenn der Batch abgeschlossen wird
 - fix: |E-Mail-Verarbeitung| Verwenden Sie die neu gespeicherte Zeilenzugehörigkeit für Metadaten-Updates und Telegram-Links, um falsche Zeilen-Updates oder Links zu vermeiden, wenn der Message-ID wiederholt oder fehlt.
 - fix: |E-Mail Leser| Wiederherstellen der vererbten Anwendungsanpassungen in Shadow Mail und Verwendung der Browser-Standardfarben für normale Dokumente, während die Farben des Absenders erhalten bleiben
-- fix: |Telegram| Bereinigen Sie die aktuelle Bindung des Empfängers sowie die Push-Kopplung vor der Löschung des Admin-Mailboxes, um einen Platz freizugeben und vermeiden Sie veraltete Push-Benachrichtigungen bei der Wiederherstellung; Fehler bei der Bereinigung von KV-Elementen lassen den Postfach-Container erhalten, um Wiederholungen zu ermöglichen, während Fehler bei der Löschung der Daten
+- fix: |Telegram| Vor dem Löschen eines Postfachs im Admin-Bereich die aktuelle Telegram-Verknüpfung und Push-Zuordnung entfernen. Dadurch wird der Platz freigegeben und alte Push-Zuordnungen bleiben bei einer Wiederherstellung entfernt. Schlägt die KV-Bereinigung fehl, bleibt das Postfach für einen erneuten Versuch bestehen. Schlägt das Löschen aus der Datenbank fehl, kann das Postfach ohne Telegram-Verknüpfung zurückbleiben.
 - fix: |CI| Beheben Sie die Veröffentlichungspfade für WASM npm, damit lokale Tarballs nicht als GitHub-Repositories interpretiert werden.
 - fix: |CI| Verwenden Sie die integrierten Tools der E2E-Image für Service-Proben, sodass die Build keine Ubuntu-Paket-Mirrors benötigt.
 - fix: |CI| Verhindern von intermittierenden Fehlern bei der Testumgebung für die Reinigung von E-Mails, wenn sie eine zweite Grenze überschreitet
@@ -105,11 +106,11 @@
 
 - feat: |Webhook| Fügen Sie E-Mail-Filter mit Bedingungs-/AND-/OR-/NOT-Knoten hinzu, Nesting, String- und Native-Regex-Matchings, visuelle/JSON-Editierung und Regelprüfung; bewahren Sie alle ursprünglichen From-Header auf, während gleichzeitig Anhänge entfernt werden, wenn From fehlt oder ungültig ist (Issue #1155)
 - feat: |Benutzer| Suche nach gesperrten Postfächern nach E-Mail-Adresse in der Adressverwaltung mit präziser Seitenanzeige (Issue #1156)
-- feat: |AI Extraktion| Fügen Sie `AI_EXTRACT_MODE` hinzu, um explizit nur lokale Regeln (`local`) oder die Workers AI (`ai`) zu verwenden; wenn nicht gesetzt, gelten standardmäßig lokale Regeln, sodass der E-Mailinhalt niemals an die AI gesendet wird. **Upgraderat**: Deployments, die auf die Verbindung mit der Workers AI angewiesen waren, um die AI-Extraktion zu ermöglichen, müssen automatisch `AI_EXTRACT_MODE = "ai"` setzen.
+- feat: |AI Extraktion| Fügen Sie `AI_EXTRACT_MODE` hinzu, um explizit nur lokale Regeln (`local`) oder die Workers AI (`ai`) zu verwenden; wenn nicht gesetzt, gelten standardmäßig lokale Regeln, sodass der E-Mailinhalt niemals an die AI gesendet wird. **Upgraderat**: Deployments, die auf die Verbindung mit der Workers AI angewiesen waren, um die AI-Extraktion zu ermöglichen, müssen ausdrücklich `AI_EXTRACT_MODE = "ai"` setzen.
 
 ### Fehlerbehebungen
 
-- fix: |E-Mail| Überprüfen Sie den SMTP-Umleitungssender und jede E-Mail-Adresse von „From“ gegen die Sender-Blacklists; verarbeiten Sie die Adressen unabhängig, sodass Fehler bei der Verarbeitung des Inhalts oder mehrere „From“-Adressen die Abgleichung nicht verhindern können; bewahren Sie die Überprüfung der Umleitung bei Ad
+- fix: |E-Mail| SMTP-Umschlagabsender und alle E-Mail-Adressen im From-Header gegen die Absendersperrliste prüfen. Adressen einzeln verarbeiten, damit Fehler bei der Textverarbeitung oder mehrere From-Adressen die Prüfung nicht umgehen. Die Prüfung des Umschlagabsenders bleibt bei Fehlern der Adressanalyse aktiv.
 - fix: |AI Extraktion| Im `ai`-Modus überspringt die Adressen-Allowlist jetzt nur den Workers-AI-Aufruf und greift anschließend wieder auf die lokale Verifizierungscode-Extraktion zurück.
 - fix: |Telegram| Wenn der Textkörper leer ist, zurück auf die HTML-zu-Text-Konvertierung – dadurch werden die „Parse-Fehler“-Meldungen in Telegram-Notifizierungen vermieden.
 
@@ -135,7 +136,7 @@
 
 ### Fehlerbehebungen
 
-- fix: |Postfach-Authentifizierung| Beheben veraltete Postfachzugangsdaten, die den API-Zugang aufrechterhalten, unautorisierte Telegram-Bindung entfernen, ineffektive Bindung wiederherstellen und Zugangsdaten in extern gesendeten E-Mails speichern; Unterscheiden Authentifizierungsfehler, um die korrekte Anmeldung zum Site- und Admin-Portal anzuweisen; E2E-Testendpunkte aus dem Produ
+- fix: |Postfach-Authentifizierung| Veraltete Postfach-Zugangsdaten dürfen keinen Zugriff erhalten. Unberechtigte Telegram-Verknüpfungen entfernen, unwirksame Verknüpfungen reparieren und Zugangsdaten in versendeten E-Mails schützen. Fehler bei der Anmeldung für Website und Admin-Bereich unterscheiden und E2E-Testendpunkte aus Produktions-Builds entfernen.
 - fix: |Frontend| Entfernen Sie die nicht unterstützten Attribute `data-onload` und `data-onerror` aus dem AdSense-Skript
 - fix: |Admin| Vermeiden Sie es, das Admin-Passwort-Dialogfeld kurz anzuzeigen, bevor die Zugriffseinstellungen geladen sind
 - fix: |Admin| Beheben, dass sekundäre Tabellen gelegentlich ihren aktiven Element verlieren, Inhalte verstecken und nach dem Wechsel der primären Tabellen ein Abstand im Indikator bleibt
@@ -197,7 +198,7 @@
 - fix: |AI Extraktion| In den HTML-basierten E-Mail-Inhalten werden vor der Versendung an Workers AI komprimierter, lesbarer Text umgewandelt, um zu verhindern, dass lange Vorlagen Verifizierungscodes über die 4000-Charakter-Begrenzung hinaus senden.
 - fix: |Frontend| Hinzufügen von Puffer am mobilen Headerseite, damit der Titel und der Menüknopf nicht mehr zu nahe am Bildschirmrand stehen
 - fix: |IMAP Proxy| Beheben des IMAP `STORE`-Features, das die E-Mails nicht tatsächlich als gelesen markiert: Die Nachrichten werden nicht mehr fest auf `\Seen` gesetzt, und die Änderungen der `SimpleMailbox`-Flag werden nun in einer lokalen SQLite-Datei gespeichert (neue `imap_flag_db_path`-Einstellung), sodass der gelesene/ungelesene Zustand nach einer Abbrüchung und Wiederanbindung des Clients (z. B. Thunderbird-Polling) erhalten bleibt – anstatt bei jeder neuen Verbindung wiederhergestellt zu werden (Issue #1074).
-- fix: |IMAP Proxy| Beheben Sie `SEARCH UNSEEN`, damit alle Nachrichten zurückgegeben werden: `SimpleMailbox.search()` berechnet nun `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` sowie deren Negationen gegenüber den gespeicherten Flaggen und kombiniert mehrere Schlüssel mit AND; Schlüssel für die Suche, die nicht berechnet werden können, behalten das vorherige Verhalten bei – alle Ergebnisse zu finden.
+- fix: |IMAP Proxy| Beheben Sie den Fehler, durch den `SEARCH UNSEEN` alle Nachrichten zurückgab: `SimpleMailbox.search()` berechnet nun `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` sowie deren Negationen gegenüber den gespeicherten Flaggen und kombiniert mehrere Schlüssel mit AND; Schlüssel für die Suche, die nicht berechnet werden können, behalten das vorherige Verhalten bei – alle Ergebnisse zu finden.
 - fix: |IMAP Proxy| Beheben, dass die Abrufe nie die E-Mail als gelesen markieren: Die Abrufe `BODY[...]`, `RFC822` und `RFC822.TEXT` setzen jetzt `\Seen` gemäß RFC 3501, während die Abrufe `BODY.PEEK[...]`, `RFC822.HEADER` und nur Metadaten-Abrufe (z. B. `FLAGS`) das nicht tun.
 
 ### Tests
@@ -217,7 +218,7 @@
 - feat: |Telegram| Zeigen der AI-Extraktionergebnisse in Telegram-Nachrichtenbenachrichtigungen und den Historieansichten von `/mails`, einschließlich Verifizierungscodes, Authentifizierungslinks, Dienstlinks und Abonnementlinks
 - feat: |Webhook| Unterstützt Platzhalter für AI-Extraktion in E-Mail-Webhook-Templates, einschließlich `aiExtractType`, `aiExtractResult` und `aiExtractResultText`.
 - feat: |Frontend| Fügen Sie `DISABLE_SHOW_GITHUB_FOR_USER` hinzu, um die Eintragung „Header GitHub/version“ für normale Benutzer zu verbergen, während sie für Admin-Benutzer sichtbar bleibt (Issue #1041)
-- feat: |Frontend| Erweitern Sie das Adresskreditkartendialog um „Adresskreditkarten & Verbindungsmethoden“ und verwenden Sie es sowohl für normale Benutzer als auch für von Administratoren erstellte Adressen; Unterstützung für die Anzeige von AI-Agent-Zugriff über `ENABLE_AGENT_EMAIL_INFO` sowie für SMTP/IMAP-Kliente Einstellungen über `SMTP_IMAP_PROXY_CONFIG`.
+- feat: |Frontend| Erweitern Sie das Postfach-Zugangsdatendialog um „Postfach-Zugangsdaten & Verbindungsmethoden“ und verwenden Sie es sowohl für normale Benutzer als auch für von Administratoren erstellte Adressen; Unterstützung für die Anzeige von AI-Agent-Zugriff über `ENABLE_AGENT_EMAIL_INFO` sowie für SMTP/IMAP-Kliente Einstellungen über `SMTP_IMAP_PROXY_CONFIG`.
 - docs: |Zufälliger Subdomänenname| Klären Sie im „Use Random Subdomain“-Frontend-Tip sowie in den Dokumenten zu `subdomain` / `worker-vars` (zh & en), dass das Empfangen von E-Mails an `name@<random>.abc.com` eine Wildcard `*` MX-Eintragung unter dem Basisdomänen-DNS erfordert, da Cloudflare Email Routing die Oberkonfiguration nicht auf Subdomains überträgt (Issue #1035).
 
 ### Fehlerbehebungen
@@ -410,7 +411,7 @@
 - feat: |E-Mail-Filterung| Entfernen Sie das Backend-Kennwortparameter, wechseln Sie zu einer Frontend-Filterung der E-Mails der aktuellen Seite, optimieren Sie die Abfrageleistung
 - feat: |Frontend| Eine Adresswechselschnittstelle in eine Dropdown-Komponente zusammenfassen, Unterstützung für den Wechsel im einfachen Modus bieten, Eintrag für Adressverwaltung auf der Hauptseite hinzufügen
 - feat: |Datenbank| Fügen Sie einen Index für das Feld `message_id` hinzu, um die E-Mail-Update-Aufgaben zu optimieren. Es ist notwendig, `db/2025-12-15-message-id-index.sql` auszuführen, um die Datenbank zu aktualisieren.
-- feat: |Admin| Fügen Sie einer Wartungsseite eine benutzerdefinierte SQL-Entfernungsfunktion hinzu, um die Ausführung von benutzerdefinierten Entfernungsanweisungen durch geplante
+- feat: |Admin| Die Wartungsseite unterstützt eigene SQL-Anweisungen für die Bereinigung. Diese können auch als geplante Aufgabe ausgeführt werden.
 - feat: |i18n| Die Fehlermeldungen der Backend-API unterstützen jetzt vollständig die Internationalisierung in Chinesisch und Englisch
 - feat: |Telegram| Der Bot unterstützt die Wechsel zwischen Chinesisch und Englisch; fügen Sie den Befehl `/lang` hinzu, um die Sprachvorliebe zu setzen.
 

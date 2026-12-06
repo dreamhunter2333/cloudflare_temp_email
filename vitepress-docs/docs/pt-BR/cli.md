@@ -23,8 +23,9 @@
 [Instalar/Atualizar o Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
 ```bash
-npm install wrangler -g
+npm install -g pnpm@10 wrangler
 git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+cd cloudflare_temp_email
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -53,9 +54,7 @@ A primeira implantação solicitará que você crie um projeto. Por favor, preen
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
-# deploy
-pnpm run deploy
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 `wrangler.toml`
@@ -173,6 +172,12 @@ Você pode encontrar e testar o URL do worker no painel de controle dos workers.
 
 ![worker](/readme_assets/worker.png)
 
+Edite `wrangler.toml` antes de implantar. Mantenha `binding = "DB"` em `[[d1_databases]]` e informe o nome e o ID do banco D1 que você criou. Configure `DOMAINS` e troque o valor de exemplo de `JWT_SECRET` por um valor aleatório, gerado, por exemplo, com `openssl rand -hex 32`. Se ativar `ADMIN_PASSWORDS` ou `PASSWORDS`, defina suas próprias senhas.
+
+```bash
+pnpm run deploy
+```
+
 ## Cloudflare Email Routing {#cloudflare-email-routing}
 
 Antes de poder associar um endereço de e-mail ao seu Worker, você precisa habilitar o Enviamento de E-mails e ter pelo menos um endereço de e-mail verificado.
@@ -186,11 +191,14 @@ Ativar rota de e-mail e configurar encaminhamento de e-mail catch-all para o wor
 A primeira implantação solicitará que você crie um projeto. Por favor, preencha `production` para a ramificação `production`.
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install
-# add .env.local and modify VITE_API_BASE to your worker's url
-# VITE_API_BASE=https://xxx.xxx.workers.dev - don't put / in the end
 cp .env.example .env.local
+```
+
+Copie `.env.example` e, depois, edite `.env.local`. Defina `VITE_API_BASE` como a URL HTTPS do Worker, sem a barra final.
+
+```bash
 pnpm build --emptyOutDir
 pnpm run deploy
 ```

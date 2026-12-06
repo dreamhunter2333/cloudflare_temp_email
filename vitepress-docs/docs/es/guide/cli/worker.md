@@ -8,7 +8,7 @@
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 ## Crear caché KV {#create-kv-cache}
@@ -27,6 +27,8 @@ wrangler kv:namespace create DEV
 
 > [!NOTE] Nota
 > Para más configuraciones de variables, por favor consulte la [Documentación de Variables del Worker](/es/guide/worker-vars).
+
+Antes de desplegar, edita `wrangler.toml`. Conserva `binding = "DB"` en `[[d1_databases]]` e indica el nombre y el ID de la base D1 que creaste. Configura `DOMAINS` y sustituye el valor de ejemplo de `JWT_SECRET` por uno aleatorio generado, por ejemplo, con `openssl rand -hex 32`. Si habilitas `ADMIN_PASSWORDS` o `PASSWORDS`, define tus propias contraseñas.
 
 ```toml
 name = "cloudflare_temp_email"
@@ -116,9 +118,10 @@ database_id = "xxx" # D1 database ID
 Asegúrese de que los recursos frontend se hayan construido en el directorio `frontend/dist`.
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install --no-frozen-lockfile
 pnpm build:pages
+cd ../worker
 ```
 
 Agregue la siguiente configuración al archivo `wrangler.toml` en el directorio `worker`.
@@ -147,6 +150,7 @@ La primera implementación te pedirá que cree un proyecto. Para la rama `produc
 
 ```bash
 pnpm run deploy
+cd ..
 ```
 
 Después de la implementación exitosa, puedes ver la `url` de `worker` en las rutas, y la consola también mostrará la `url` de `worker`.

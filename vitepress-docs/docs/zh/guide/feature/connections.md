@@ -27,6 +27,8 @@
 | 邮箱 API | [创建地址](./new-address-api)，用邮箱凭证[读取邮件](./mail-api)或[发送邮件](./send-mail-api)，使用完毕后可按需[删除地址](./delete-address)。 |
 | AI Agent | 在 **邮箱设置** 中打开凭证面板，将 API 地址和邮箱凭证提供给内置 skill，即可读取解析后的邮件或回复。[Agent 配置](./agent-email) |
 
+使用凭证面板前，请启用 `ENABLE_AGENT_EMAIL_INFO`。
+
 [![AI Agent 配置与示例邮箱凭证](/screenshots/agent-zh.webp)](/screenshots/agent-zh.webp)
 
 ![邮件客户端中的 IMAP 和 SMTP 账户设置](/feature/imap.png)

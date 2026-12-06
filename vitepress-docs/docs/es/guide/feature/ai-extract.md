@@ -68,7 +68,10 @@ Para evitar los límites de tokens del modelo de IA, la longitud máxima del con
 
 Configurar el enlace de Workers AI en `wrangler.toml`:
 
+Coloca `AI_EXTRACT_MODE` en la sección `[vars]` existente y la vinculación de IA en la sección `[ai]` de nivel superior.
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

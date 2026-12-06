@@ -4,7 +4,7 @@
 
 > [!IMPORTANT] Erst muss ein Domänenname vorliegen
 > Dieses Projekt verwendet Cloudflare Email Routing, um E-Mails zu empfangen, daher ist **ein Domainnamen eine harte Voraussetzung für die Implementierung**.
-> Sie müssen bereits einen Domainnamen (Apex- oder Subdomain) besitzen, der auf Cloudflare DNS gehostet wird, mit aktivierter E-Mail-Routing-Funktion und den entsprechenden E-Mail-DNS-Records vorhanden ist. Nach dem Deployen des Workers binden Sie eine Catch-all-Regel an diesen Worker. Ohne beide Schritte wird die **E-Mail nicht empfangen und die Verifizierungsprozesse werden fehlschlagen**.
+> Aktivieren Sie Cloudflare Email Routing und richten Sie die benötigten DNS-Einträge ein. Leiten Sie die E-Mails nach der Bereitstellung an den Worker weiter. Siehe [Email Routing](./email-routing) für Haupt- und Subdomains.
 > Siehe [Cloudflare Email Routing](/de/guide/email-routing) für die vollständige Einrichtung.
 
 Sie benötigen eine `good network environment` und eine `Cloudflare account`. Öffnen Sie die [Cloudflare Dashboard](https://dash.cloudflare.com/)

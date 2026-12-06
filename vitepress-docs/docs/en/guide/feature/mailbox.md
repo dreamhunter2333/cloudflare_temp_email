@@ -43,6 +43,8 @@
 - Leave the sender filter empty to match all senders, or enter the required prefix or regular expression.
 - New matching messages trigger the reply.
 
+Enable `ENABLE_AUTO_REPLY` on the Worker before configuring the mailbox rule. Wrap regular expressions in slashes, for example `/@example\.com$/`.
+
 [![Automatic reply form and sender filter](/screenshots/auto-reply-en.webp)](/screenshots/auto-reply-en.webp)
 
 ## Appearance and reading layout {#appearance-and-reading-layout}

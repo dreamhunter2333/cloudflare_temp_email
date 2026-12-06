@@ -4,7 +4,7 @@
 
 > [!IMPORTANT] ドメインが必要です
 > このプロジェクトはメールを受信するためにCloudflare Email Routingを利用しているため、**ドメインが導入のための必須条件です**。
-> Cloudflare DNS上でホストされているドメイン（apexまたはサブドメイン）を既に所有しており、Email Routingが有効で、対応するメールDNSレコードが設定されている必要があります。 Workerがデプロイされた後、そのWorkerにCatch-allルールを割り当てます。 これらの手順を実行しないと、**メールが受信されず、検証プロセスが失敗します**。
+> Cloudflare Email Routing を有効にし、必要な DNS レコードを設定します。デプロイ後は Worker にメールを転送します。ルートドメインとサブドメインの手順は [Email Routing](./email-routing) を参照してください。
 > 完全な設定については、[Cloudflare Email Routing](/ja/guide/email-routing)を参照してください。
 
 `good network environment`と`Cloudflare account`が必要です。 [Cloudflare Dashboard](https://dash.cloudflare.com/)を開きます
@@ -17,7 +17,7 @@
 
 ### コミュニティが提供する詳細なチュートリアルも参照できます {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 
-- 【チュートリアル】自分でCloudflareの一時的なメール（ドメインメール）を作成する初心者向けガイド](https://linux.do/t/topic/316819/1)
+- [【チュートリアル】自分でCloudflareの一時的なメール（ドメインメール）を作成する初心者向けガイド](https://linux.do/t/topic/316819/1)
 
 ## アップグレードプロセス {#upgrade-process}
 

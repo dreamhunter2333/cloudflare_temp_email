@@ -58,6 +58,8 @@
     | `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | Ob Benutzer E-Mails erstellen dürfen – nicht erlaubt, wenn nicht konfiguriert. | `true`                               |
     | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | Ob Benutzer E-Mails löschen dürfen – nicht erlaubt, wenn nicht konfiguriert | `true`                               |
 
+    Generieren Sie mit `openssl rand -hex 32` einen zufälligen `JWT_SECRET`. Wenn Sie die Anmeldung mit Admin-Passwort aktivieren, setzen Sie einen eigenen Wert für `ADMIN_PASSWORDS`.
+
 7. Klicken Sie auf `Settings` -> `Bindings`, klicken Sie auf `Add Binding`, geben Sie den Namen ein, wie gezeigt, wählen Sie die D1-Datenbank aus, die Sie gerade erstellt haben, und klicken Sie auf `Add Binding`.
 
     > [!NOTE] Wichtig
@@ -114,3 +116,5 @@
     > Wählen Sie `cron`-Ausdruck, geben Sie `0 0 * * *` ein (dieser Ausdruck bedeutet täglich um Mitternacht laufen), klicken Sie auf `Add`, um hinzuzufügen.
     >
     > Die Aktivierung der automatischen Reinigung auf der Admin-Seite allein reicht nicht aus. Sie müssen einen Cron-Trigger hinzufügen, damit das `scheduled`-Ereignis des Workers tatsächlich ausgeführt wird. Wenn D1 seine Größengrenze erreicht, schreibt er mit `D1_ERROR: Exceeded maximum DB size` fehl, können neue E-Mails nicht gespeichert werden, und das Symptom ist "E-Mail hört plötzlich auf anzukommen; Löschen einiger E-Mails macht es wieder funktionieren".
+
+Aktivieren Sie vor dem Empfangstest Email Routing und leiten Sie die Catch-all-Regel an den bereitgestellten Worker weiter. [Email Routing einrichten](../email-routing)

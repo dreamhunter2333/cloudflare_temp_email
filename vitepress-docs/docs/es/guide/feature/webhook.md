@@ -97,7 +97,7 @@ Elija el comportamiento correspondiente directamente desde el selector de operad
 | Comienza con `startsWith` | Comienza con (caso sensible) `startsWithCaseSensitive` | Ajuste el inicio del campo |
 | Termina con `endsWith` | Termina con (caso sensible) `endsWithCaseSensitive` | Ajustar el final del campo |
 
-Por ejemplo, un tema de `DOWN service` coincide con el valor `down` con **Contains**, pero no con **Contiene (Caso sensible)**. Cambiar el valor a `DOWN` coincide con ambos. Usa **Ver solo → Especificar ID → Ver solo** en el área de filtrado para verificar sin enviar una solicitud de webhook.
+Por ejemplo, un tema de `DOWN service` coincide con el valor `down` con **Contiene**, pero no con **Contiene (Caso sensible)**. Cambiar el valor a `DOWN` coincide con ambos. Usa **Solo comprobar → Especificar ID → Solo comprobar** en el área de filtrado para verificar sin enviar una solicitud de webhook.
 
 JSON y el selector utilizan los mismos operadores, sin opción adicional de sensibilidad de casos. Pega esta condición **Incluye (sensibilidad de casos)** directamente en el editor JSON:
 
@@ -109,7 +109,7 @@ Los operadores de texto no aceptan `options`. Se permiten valores vacíos; por e
 
 ### Pruebas y reutilización {#testing-and-reuse}
 
-**Check only** abre un diálogo dedicado en el área de filtrado, con selección aleatoria de correos electrónicos o IDs especificados. Evalúa el borrador actual sin enviar un webhook. Se requiere un correo real, y se aplican verificaciones de propiedad de la bandeja de correos a los IDs seleccionados.
+**Solo comprobar** abre un diálogo dedicado en el área de filtrado, con selección aleatoria de correos electrónicos o IDs especificados. Evalúa el borrador actual sin enviar un webhook. Se requiere un correo real, y se aplican verificaciones de propiedad de la bandeja de correos a los IDs seleccionados.
 
 El botón y diálogo **Test** original mantienen su comportamiento: se puede seleccionar correo de forma independiente y enviar el webhook configurado **sin aplicar filtros**, incluso cuando el filtro no coincida o su borrador sea inválido. Úsalo para probar la conectividad y la renderización del cuerpo. Las dos acciones tienen estados independientes de selección y carga de correos. Los correos entrantes actuales todavía utilizan el filtro guardado para decidir la entrega.
 
@@ -209,7 +209,7 @@ Por ejemplo, `{"content":"Attachments:\n${attachmentMarkdownLinks}"}`. Las lista
 
 `{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. Los correos electrónicos sin archivos adjuntos producen `[]`. Las URLs de archivos adjuntos utilizan BACKEND_URL y pueden usarse directamente. Los índices de archivos adjuntos se incluyen en la firma, por lo que modificar un índice no permite acceder a otro archivo adjunto. Los enlaces son credenciales de acceso temporales: utilice HTTPS y evite compartirlos públicamente.
 
-Para obtener la URL, necesita configurar `FRONTEND_URL` del worker en la dirección del frontend, o puede construir la URL usted mismo usando `id` = `${FRONTEND_URL}?mail_id=${id}`.
+Para obtener la URL, necesita configurar `FRONTEND_URL` del worker en la dirección del frontend, o puede construir la URL usted mismo usando `id` = `FRONTEND_URL + "?mail_id=" + id`.
 
 ```json
 {
@@ -224,7 +224,7 @@ Para obtener la URL, necesita configurar `FRONTEND_URL` del worker en la direcci
     "attachments": ${attachments},
     "aiExtractType": "${aiExtractType}",
     "aiExtractResult": "${aiExtractResult}",
-    "aiExtractResultText": "${aiExtractResultText}",
+    "aiExtractResultText": "${aiExtractResultText}"
 }
 ```
 

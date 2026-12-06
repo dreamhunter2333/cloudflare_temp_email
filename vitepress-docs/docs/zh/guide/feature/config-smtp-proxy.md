@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | 后端 HTTP 请求超时时间（秒） |
 | `imap_flag_db_path` | `data/imap_flags.db` | 存储 IMAP 标志（如 `\Seen`）的 SQLite 文件路径，使 `STORE`（标记已读）在客户端断线重连后依然生效。建议挂载卷到其所在目录以在容器重启后保留 |
 
+私有站点应将代理的 `basic_password` 设为 Worker 的 `PASSWORDS` 中的某个站点密码。IMAP 用邮箱密码登录时，代理需要邮箱密码的 SHA-256 小写十六进制摘要。启用全局 Turnstile 时使用地址 JWT。
+
 ## 启用 STARTTLS
 
 分别配置 SMTP 和 IMAP 的 TLS 证书环境变量后，对应服务会自动支持 STARTTLS。SMTP 和 IMAP 可以使用同一套证书。

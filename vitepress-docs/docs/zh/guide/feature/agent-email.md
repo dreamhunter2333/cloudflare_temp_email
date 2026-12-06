@@ -9,7 +9,7 @@
 创建/登录成功后，**Address JWT** 会显示在前端界面上，可直接复制。用户需要提供给 Agent：
 
 1. **Address JWT** — 从前端界面复制
-2. **API 地址** — 与前端同源，如 `https://mail.example.com`
+2. **API 地址** — 前后端分开部署时使用 Worker 地址。前端同源代理 API 时使用前端地址。
 3. *(可选)* **站点密码** — 仅当部署启用了 `x-custom-auth` 时需要
 
 ### 凭证持久化
@@ -25,6 +25,8 @@
 ```
 
 首次使用时如果文件存在则直接读取，不存在则向用户索要后保存。每次请求前通过 `GET /api/settings` 校验 JWT，若返回 `401` 则提示用户 JWT 已过期并更新文件。
+
+`GET /api/settings` 返回非空 `new_address_token` 时，请更新保存的邮箱 JWT。
 
 ## 为什么需要 `parsed_mail` API
 
@@ -76,7 +78,7 @@ Address JWT 走 `Authorization: Bearer`，用户 JWT 走 `x-user-token`，两种
 ### 1. 自检 JWT
 
 ```bash
-curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT"
+curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
@@ -86,7 +88,7 @@ curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT"
 
 ```bash
 curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
-  -H "Authorization: Bearer $JWT"
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 ```
 
 ### 3. 发送邮件
@@ -117,7 +119,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ```bash
 curl -s -X POST "$BASE/api/send_mail" \
-  -H "Authorization: Bearer $JWT" \
+  -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}" \
   -H "Content-Type: application/json" \
   -d '{"from_name":"","to_mail":"someone@example.com","to_name":"","subject":"Test","content":"Hello","is_html":false}'
 ```
@@ -162,18 +164,21 @@ async function parseRaw(raw) {
         attachments: (p.attachments || []).map(a => ({
             filename: a.filename || a.contentId || '',
             mimeType: a.mimeType || '',
-            size: a.content?.length ?? 0,
+            size: a.content?.byteLength ?? 0,
         })),
     };
 }
 
 const row = await (await fetch(`${BASE}/api/mail/${id}`, {
-    headers: { Authorization: `Bearer ${JWT}` },
+    headers: {
+        Authorization: `Bearer ${JWT}`,
+        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+    },
 })).json();
 const parsed = await parseRaw(row.raw);
 ```
 
-需要附件字节时直接用 `postal-mime`——`parsed.attachments[i].content` 是 `Uint8Array`。
+如需附件字节，请使用 `PostalMime.parse(raw)` 的原始结果。上面的 `parseRaw` 只返回元数据。
 
 ## 轮询纪律
 

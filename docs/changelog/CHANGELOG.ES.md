@@ -29,10 +29,11 @@
 - fix: |Buzón| Renderizar los mensajes de formato único en su formato original, evitar un fondo blanco para los correos de texto plano en modo oscuro, y mostrar el cambio de formato solo cuando ambos cuerpos estén presentes.
 - fix: |Buzón| Traduce la columna de vencimiento del buzón en las listas de administradores y usuarios al español, portugués brasileño, japonés y alemán.
 - fix: |Proxy SMTP| Envíe `basic_password` como `x-custom-auth` al enviar correos, de modo que el SMTP ya no fallará con 401 cuando el worker establezca `PASSWORDS`.
-- fix: |Buzón| Con la `ADDRESS_REGEX` predeterminada, los nombres de direcciones ingresados manualmente en minúsculas (incluyendo llamadas a la API) se filtran antes, por lo que `Alice` genera `alice@...` en lugar de `lice@...`; las reglas personalizadas de `ADDRESS_REGEX` permanecen sin cambios.
+- fix: |Buzón| Con la `ADDRESS_REGEX` predeterminada, los nombres de direcciones ingresados manualmente (incluidas las llamadas a la API) se convierten a minúsculas antes de filtrarse, por lo que `Alice` genera `alice@...` en lugar de `lice@...`; las reglas personalizadas de `ADDRESS_REGEX` permanecen sin cambios.
 
 ### Mejoras
 
+- docs: |Documentación| Corregir los comandos de despliegue, los requisitos de credenciales y bindings y los ejemplos de API en los seis idiomas.
 - docs: |Documentación| Colocar los enlaces a la comunidad, la documentación y la demo al inicio del README, trasladar los detalles de arquitectura a `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma.
 - docs: |Documentación| Añadir insignias de despliegue, Telegram y demo después de la introducción del README. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
 - docs: |Documentación| Dar a la guía de despliegue y a la de funciones barras laterales propias que comparten artículos. Acortar los pasos de las guías ilustradas y separar las direcciones de las cuentas de usuario. Usar el mismo commit al preparar y publicar la versión de GitHub.
@@ -105,7 +106,7 @@
 
 - feat: |Webhook| Añadir filtros de correo electrónico con nodos de condición/AND/OR/NOT, anidamiento, coincidencia de cadenas y regex nativas, edición visual/JSON y verificación de reglas; preservar todos los encabezados From originales, mientras se eliminan los archivos adjuntos cuando From está ausente o inválido (problema #1155)
 - feat: |Usuario| Buscar buzones limitados por dirección de correo en la gestión de direcciones con paginación precisa (tema #1156)
-- feat: |Extracción AI| Agregue `AI_EXTRACT_MODE` para elegir explícitamente solo las reglas locales (`local`) o preferir la IA de Workers (`ai`); por defecto son las reglas locales cuando no se establece, por lo que el contenido del correo nunca se envía a la IA. **Nota de actualización**: las implementaciones que dependían de la vinculación de Workers AI para habilitar la extracción de IA deben establecer automáticamente `AI_EXTRACT_MODE = "ai"`
+- feat: |Extracción AI| Agregue `AI_EXTRACT_MODE` para elegir explícitamente solo las reglas locales (`local`) o preferir la IA de Workers (`ai`); por defecto son las reglas locales cuando no se establece, por lo que el contenido del correo nunca se envía a la IA. **Nota de actualización**: las implementaciones que dependían de la vinculación de Workers AI para habilitar la extracción de IA deben configurar explícitamente `AI_EXTRACT_MODE = "ai"`
 
 ### Correcciones de errores
 
@@ -197,7 +198,7 @@
 - fix: |Extracción AI| Convierte los cuerpos de correos únicamente en HTML en texto compacto y legible antes de enviarlos a Workers AI, evitando que los plantillas largas envíen códigos de verificación por encima de la ventana de truncamiento de 4000 caracteres.
 - fix: |Frontend| Añadir relleno en la página de encabezado móvil para que el título y el botón del menú no estén demasiado cerca del borde de la pantalla
 - fix: |Proxy IMAP| Arreglar el `STORE` de IMAP que en realidad no marca los correos como leídos: los mensajes ya no están codificados de forma rígida en `\Seen`, y los cambios en la bandera de `SimpleMailbox` ahora se almacenan en un archivo local SQLite (nueva configuración `imap_flag_db_path`) para que el estado de leído/no leído se mantenga después de una desconexión y reconexión del cliente (por ejemplo, con Thunderbird polling), en lugar de resetarse en cada nueva conexión (problema #1074).
-- fix: |Proxy IMAP| Corregir `SEARCH UNSEEN` para que devuelva todos los mensajes: `SimpleMailbox.search()` ahora evalúa `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` y sus negaciones contra los flags persistidos, combinando múltiples claves con AND; las claves de búsqueda que no puede evaluar mantienen el comportamiento anterior de coincidir con todo.
+- fix: |Proxy IMAP| Corregir el fallo por el que `SEARCH UNSEEN` devolvía todos los mensajes: `SimpleMailbox.search()` ahora evalúa `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` y sus negaciones contra los flags persistidos, combinando múltiples claves con AND; las claves de búsqueda que no puede evaluar mantienen el comportamiento anterior de coincidir con todo.
 - fix: |Proxy IMAP| Corregir los obtener de correos que nunca marcan como leídos: los obtener `BODY[...]`, `RFC822` y `RFC822.TEXT` ahora establecen `\Seen` según la RFC 3501, mientras que los obtener `BODY.PEEK[...]`, `RFC822.HEADER` y los obtener de solo metadatos (p. ej., `FLAGS`) no lo hacen.
 
 ### Pruebas
@@ -566,7 +567,7 @@ El Worker de despliegue de UI necesita hacer clic en Configuración -> Runtime, 
 
 - feat: Soporte para configurar previamente la información del bot para reducir la latencia de llamada de callback en Telegram (#441)
 - feat: Añadir archivo de construcción de la mini app de Telegram
-- feat: Añadir si deshabilitar la verificación de spam `ENABLE_CHECK_JUNK_MAIL` configuración
+- feat: Añadir la opción `ENABLE_CHECK_JUNK_MAIL` para activar la comprobación de spam
 
 ## v0.7.5
 

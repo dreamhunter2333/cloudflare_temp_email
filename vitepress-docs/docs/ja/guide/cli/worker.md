@@ -8,7 +8,7 @@
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 ## KVキャッシュの作成 {#create-kv-cache}
@@ -27,6 +27,8 @@ wrangler kv:namespace create DEV
 
 > [!NOTE] 注意
 > より多くの変数設定については、[Worker Variables Documentation](/ja/guide/worker-vars)をご確認ください。
+
+デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。
 
 ```toml
 name = "cloudflare_temp_email"
@@ -116,9 +118,10 @@ database_id = "xxx" # D1 database ID
 フロントエンドアセットが`frontend/dist`ディレクトリに構築されていることを確認してください。
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install --no-frozen-lockfile
 pnpm build:pages
+cd ../worker
 ```
 
 `worker`ディレクトリ内の`wrangler.toml`ファイルに以下の設定を追加してください。
@@ -147,6 +150,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 ```bash
 pnpm run deploy
+cd ..
 ```
 
 成功したデプロイ後、routesに`worker` `url`が表示され、コンソールにも`worker` `url`が出力されます。

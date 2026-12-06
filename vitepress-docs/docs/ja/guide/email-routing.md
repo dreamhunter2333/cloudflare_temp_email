@@ -12,9 +12,10 @@
 
 2. メールアドレスをWorkerに紐付ける前に、メールルーティングを有効にし、少なくとも1つの検証済みメールアドレス（宛先アドレス）を設定する必要があります。
 
-3. 各ドメインの`Email Routing`のルーティングルールにおける`Catch-all address`を設定し、`worker`に送信するようにする。
+3. ルートドメインの Catch-all をデプロイ済みの Worker に向けます。
 
 ![email](/readme_assets/email.png)
 
-> [!WARNING] サブドメインは別途設定する必要があります
-> **サブドメイン**（`mail.example.com`など）でメールを受信したい場合は、CFダッシュボードで**そのサブドメイン**で`Email Routing`を有効にし、そのメールDNSレコードとCatch-allルールを別途設定する必要があります。 アペックスドメインのみに電子メールルーティングを有効にしても**サブドメインには適用されず**、サブドメインは**親ドメインの電子メールルーティング設定を継承しない** — 個別に有効化されていないサブドメインへのメールは**配信に失敗する**。
+固定サブドメインは、そのサブドメインで Email Routing を有効にし、メールアドレスごとに完全一致のルールを作成します。Cloudflare の Catch-all はゾーンのルートにあります。ランダムなサブドメインは、[ワイルドカード MX とルートの Catch-all](./feature/subdomain) を参照してください。
+
+[Cloudflare Email Routing](https://developers.cloudflare.com/email-service/configuration/subdomains/)

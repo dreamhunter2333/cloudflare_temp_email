@@ -12,9 +12,10 @@
 
 2. Antes de asociar una dirección de correo electrónico con tu Worker, necesitas habilitar el enrutamiento de correos y tener al menos una dirección de correo electrónico verificada (dirección de destino).
 
-3. Configure el `Catch-all address` en las reglas de enrutamiento del `Email Routing` de cada dominio para enviar a `worker`.
+3. En un dominio raíz, dirige la dirección Catch-all al Worker desplegado.
 
 ![email](/readme_assets/email.png)
 
-> [!WARNING] Los subdominios deben configurarse por separado
-> Si desea recibir correos en un **subdominio** (por ejemplo, `mail.example.com`), debe activar `Email Routing` en **ese subdominio** en el panel de control de CF y configurar sus registros DNS de correo y la regla Catch-all por separado. Activar el enrutamiento de correo solo en el dominio principal **no cubre los subdominios**, y un subdominio **no hereda** la configuración de enrutamiento de correo del dominio padre; los correos dirigidos a un subdominio que no ha sido habilitado individualmente **fallarán en entregar**.
+Para un subdominio fijo, activa Email Routing en ese subdominio y crea una regla por cada dirección exacta. Cloudflare ofrece Catch-all en el dominio raíz. Para subdominios aleatorios, consulta la [configuración con MX comodín y Catch-all en la raíz](./feature/subdomain).
+
+[Cloudflare Email Routing](https://developers.cloudflare.com/email-service/configuration/subdomains/)

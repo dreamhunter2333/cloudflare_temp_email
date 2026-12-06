@@ -26,7 +26,7 @@ offset = 0
 res = requests.get(
     f"https://<your-worker-address>/api/mails?limit={limit}&offset={offset}",
     headers={
-        "Authorization": f"Bearer {your-JWT-password}",
+        "Authorization": "Bearer <your-address-JWT>",
         # "x-custom-auth": "<your-website-password>", # If private site password is enabled
         "Content-Type": "application/json"
     }

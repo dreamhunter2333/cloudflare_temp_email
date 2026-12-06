@@ -68,7 +68,10 @@ AIモデルのトークン制限を回避するため、処理に使用できる
 
 `wrangler.toml`でWorkers AIのバインドを設定する：
 
+`AI_EXTRACT_MODE` は既存の `[vars]` に、AI バインディングはトップレベルの `[ai]` に設定します。
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

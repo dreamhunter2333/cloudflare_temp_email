@@ -23,8 +23,9 @@ This is a temporary email service that uses Cloudflare Workers to create a tempo
 [Install/Update Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
 ```bash
-npm install wrangler -g
+npm install -g pnpm@10 wrangler
 git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+cd cloudflare_temp_email
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -53,9 +54,7 @@ The first deployment will prompt you to create a project. Please fill in `produc
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
-# deploy
-pnpm run deploy
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 `wrangler.toml`
@@ -173,6 +172,12 @@ you can find and test the worker's url in the  workers dashboard
 
 ![worker](/readme_assets/worker.png)
 
+Before deploying, edit `wrangler.toml`. Under `[[d1_databases]]`, keep `binding = "DB"` and enter the name and ID of the D1 database you created. Set `DOMAINS` and replace the example `JWT_SECRET` with a random value, for example from `openssl rand -hex 32`. If you enable `ADMIN_PASSWORDS` or `PASSWORDS`, choose your own passwords.
+
+```bash
+pnpm run deploy
+```
+
 ## Cloudflare Email Routing
 
 Before you can bind an email address to your Worker, you need to enable Email Routing and have at least one verified email address.
@@ -186,11 +191,14 @@ enable email route and config email forward catch-all to the worker
 The first deployment will prompt you to create a project. Please fill in `production` for the `production` branch.
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install
-# add .env.local and modify VITE_API_BASE to your worker's url
-# VITE_API_BASE=https://xxx.xxx.workers.dev - don't put / in the end
 cp .env.example .env.local
+```
+
+Copy `.env.example` first. Then edit `.env.local` and set `VITE_API_BASE` to the HTTPS Worker URL without the trailing slash.
+
+```bash
 pnpm build --emptyOutDir
 pnpm run deploy
 ```

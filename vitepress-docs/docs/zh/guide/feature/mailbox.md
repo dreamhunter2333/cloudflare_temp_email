@@ -41,6 +41,8 @@
 - 发件人过滤留空会匹配全部发件人，也可填写前缀或正则表达式。
 - 新到且匹配的邮件会触发回复。
 
+先在 Worker 中启用 `ENABLE_AUTO_REPLY` 再设置邮箱规则。正则表达式用斜杠包住，例如 `/@example\.com$/`。
+
 [![自动回复表单与发件人过滤条件](/screenshots/auto-reply-zh.webp)](/screenshots/auto-reply-zh.webp)
 
 ## 外观与阅读布局 {#appearance-and-reading-layout}

@@ -58,6 +58,8 @@
     | `ENABLE_USER_CREATE_EMAIL` | Texto/JSON   | ¿Permitir que los usuarios creen correos electrónicos? No está permitido si no está configurado. | `true`                               |
     | `ENABLE_USER_DELETE_EMAIL` | Texto/JSON   | ¿Permitir que los usuarios eliminen correos electrónicos? No es posible si no está configurado. | `true`                               |
 
+    Genera un `JWT_SECRET` aleatorio con `openssl rand -hex 32`. Si habilitas el acceso por contraseña de administración, define tu propio valor para `ADMIN_PASSWORDS`.
+
 7. Haga clic en `Settings` -> `Bindings`, haga clic en `Add Binding`, introduzca el nombre como se muestra, seleccione la base de datos D1 que acaba de crear y haga clic en `Add Binding`.
 
     > [!NOTE] Importante
@@ -114,3 +116,5 @@
     > Seleccione la expresión `cron`, introduzca `0 0 * * *` (esta expresión significa ejecutarse diariamente a medianoche), haga clic en `Add` para añadir. Por favor, ajuste esta expresión de acuerdo con sus necesidades.
     >
     > Habilitar la limpieza automática en la página de administración por sí sola no es suficiente. Debe agregar un desencadenador de Cron para que el evento `scheduled` del Worker se ejecute realmente. Cuando D1 alcanza su límite de tamaño, escribe fracasar con `D1_ERROR: Exceeded maximum DB size`, no se pueden almacenar nuevos correos, y el síntoma es "el correo de repente deja de llegar; borrar algunos correos hace que funcione de nuevo".
+
+Antes de probar la recepción, activa Email Routing y dirige la regla Catch-all al Worker desplegado. [Configurar el enrutamiento](../email-routing)

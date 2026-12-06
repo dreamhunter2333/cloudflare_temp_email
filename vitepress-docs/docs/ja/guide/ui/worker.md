@@ -58,6 +58,8 @@
     | `ENABLE_USER_CREATE_EMAIL` | テキスト/JSON   | ユーザーがメールを作成できるかどうかを許可するか、設定されていない場合は許可しない | `true`                               |
     | `ENABLE_USER_DELETE_EMAIL` | テキスト/JSON   | ユーザーがメールを削除できるかどうかを指定するか | `true`                               |
 
+    `openssl rand -hex 32` でランダムな `JWT_SECRET` を生成します。管理者パスワードでログインする場合は、`ADMIN_PASSWORDS` に独自の値を設定してください。
+
 7. `Settings` -> `Bindings`をクリックし、`Add Binding`をクリックします。表示されている名前を入力し、先ほど作成したD1データベースを選択して、`Add Binding`をクリックします。
 
     > [!NOTE] 重要
@@ -114,3 +116,5 @@
     > `cron`式を選択し、`0 0 * * *`と入力します（この式は深夜12時に実行することを意味します）。`Add`をクリックして追加します。この式はご自身のニーズに応じて調整してください。
     >
     > 管理ページで自動クリーンアップを有効にしても、それだけでは不十分です。 Workerの`scheduled`イベントが実際に実行されるように、Cron Triggerを追加する必要があります。 D1がサイズ制限に達すると、`D1_ERROR: Exceeded maximum DB size`で失敗すると、新しいメールは保存できませんし、symptomは「突然到着を中止します。 いくつかのメールを削除しても再び機能します。」
+
+受信をテストする前に Email Routing を有効にし、Catch-all ルールをデプロイした Worker に向けます。[メールルーティングを設定する](../email-routing)

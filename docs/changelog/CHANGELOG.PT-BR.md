@@ -29,10 +29,11 @@
 - fix: |Caixa postal| Renderar mensagens de formato único no formato original, evitar fundo branco para e-mails de texto simples no modo escuro, e mostrar a opção de formato apenas quando ambos os conteúdos estiverem presentes
 - fix: |Caixa postal| Traduza a coluna de expiração da caixa postal nas listas de administradores e usuários para espanhol, português do brasil, japonês e alemão
 - fix: |Proxy SMTP| Envie `basic_password` como `x-custom-auth` ao enviar e-mails, para que o SMTP não falhe com 401 quando o worker definir `PASSWORDS`.
-- fix: |Caixa postal| Com o `ADDRESS_REGEX` padrão, os nomes de endereço em minúsculas fornecidos manualmente (incluindo chamadas de API) são filtrados antes, de modo que `Alice` cria `alice@...` em vez de `lice@...`; as regras personalizadas do `ADDRESS_REGEX` permanecem inalteradas.
+- fix: |Caixa postal| Com o `ADDRESS_REGEX` padrão, os nomes de endereço fornecidos manualmente, inclusive pela API, são convertidos para minúsculas antes da filtragem, de modo que `Alice` cria `alice@...` em vez de `lice@...`; as regras personalizadas do `ADDRESS_REGEX` permanecem inalteradas.
 
 ### Melhorias
 
+- docs: |Documentação| Corrigir os comandos de implantação, os requisitos de credenciais e bindings e os exemplos de API nos seis idiomas.
 - docs: |Documentação| Colocar os links da comunidade, da documentação e da demonstração no início do README, mover os detalhes de arquitetura para `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma.
 - docs: |Documentação| Adicionar emblemas de implantação, Telegram e demonstração após a introdução do README. Mover a lista completa para documentos separados e as notas de DNS do Resend para o guia de envio.
 - docs: |Documentação| Usar barras laterais próprias nos guias de implantação e de recursos, com os mesmos artigos. Encurtar os passos dos guias ilustrados e separar endereços de contas de usuário. Usar o mesmo commit na preparação e publicação da versão no GitHub.
@@ -105,7 +106,7 @@
 
 - feat: |Webhook| Adicione filtros de e-mail com nós de condição/AND/OR/NÃO, aninhamento, correspondência de string e regex nativa, edição visual/JSON e verificação de regras; preserve todos os cabeçalhos From originais, enquanto ainda remove anexos quando o From está ausente ou inválido (problema #1155)
 - feat: |Usuário| Procurar caixas postais vinculadas por endereço de e-mail na gestão de endereços com paginação precisa (issue #1156)
-- feat: |Extração AI| Adicione `AI_EXTRACT_MODE` para escolher explicitamente apenas regras locais (`local`) ou preferir o Workers AI (`ai`); o padrão é regras locais quando não definido, então o conteúdo da mensagem nunca é enviado ao AI. **Nota de atualização**: implantações que dependiam da associação do Workers AI para habilitar a extração de IA devem definir automaticamente `AI_EXTRACT_MODE = "ai"`
+- feat: |Extração AI| Adicione `AI_EXTRACT_MODE` para escolher explicitamente apenas regras locais (`local`) ou preferir o Workers AI (`ai`); o padrão é regras locais quando não definido, então o conteúdo da mensagem nunca é enviado ao AI. **Nota de atualização**: implantações que dependiam da associação do Workers AI para habilitar a extração de IA devem definir explicitamente `AI_EXTRACT_MODE = "ai"`
 
 ### Correções de erros
 
@@ -197,7 +198,7 @@
 - fix: |Extração AI| Converte os corpos de e-mails que são apenas HTML em texto compacto e legível antes de enviá-los para o Workers AI, evitando que modelos longos enviem códigos de verificação além da janela de truncamento de 4000 caracteres
 - fix: |Frontend| Adicione espaçamento na página de cabeçalho móvel para que o título e o botão de menu não fiquem muito próximos da borda da tela
 - fix: |Proxy IMAP| Corrija o IMAP `STORE` que não marca os e-mails como lidos: as mensagens não são mais hardcoded para `\Seen`, e as alterações na bandeira do `SimpleMailbox` agora são persistidas em um arquivo SQLite local (nova configuração `imap_flag_db_path`), de modo que o estado lido/não lido sobrevive a desconexão e reconexão do cliente (por exemplo, polling do Thunderbird), em vez de ser resetado a cada nova conexão (problema #1074).
-- fix: |Proxy IMAP| Corrija o `SEARCH UNSEEN` para retornar todos os mensagens: `SimpleMailbox.search()` agora avalia `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` e suas negações em relação às bandeiras persistidas, combinando várias chaves com AND; as chaves de busca que não podem ser avaliadas mantêm o comportamento anterior de corresponder a tudo.
+- fix: |Proxy IMAP| Corrija o erro que fazia `SEARCH UNSEEN` retornar todas as mensagens: `SimpleMailbox.search()` agora avalia `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` e suas negações em relação às bandeiras persistidas, combinando várias chaves com AND; as chaves de busca que não podem ser avaliadas mantêm o comportamento anterior de corresponder a tudo.
 - fix: |Proxy IMAP| Corrija o fetch que nunca marca o e-mail como lido: os `BODY[...]`, `RFC822` e `RFC822.TEXT` fetch agora definem `\Seen` de acordo com a RFC 3501, enquanto `BODY.PEEK[...]`, `RFC822.HEADER` e fetches de apenas metadados (por exemplo, `FLAGS`) não
 
 ### Testes
@@ -224,7 +225,7 @@
 
 - fix: |Admin| Hashir as senhas no frontend antes de solicitações de redefinição de administrador, e faça o backend aceitar e armazenar apenas o hash em vez do texto puro
 - fix: |Endereço| Pare de retornar hashes de senhas de endereços armazenados das APIs da lista de endereços administrativos e da lista de endereços vinculados por usuário, para evitar a exposição de campos sensíveis
-- fix: |Endereço| Normalize o espaço em branco e a casas decimais para os domínios configurados, domínios de destinatário de entrada e prefixos em `DOMAINS`, `DEFAULT_DOMAINS`, `USER_ROLES.domains`, subdomínios aleatórios, regras de encaminhamento, SMTP e `SEND_MAIL` de correspondência de domínio; preserve as regras de encaminhamento de captura geral para domínios vazios e esclareça que os domínios `DEFAULT_DOMAINS`/de papel vazios recorrem a `DOMAINS`, a fim de evitar falhas na criação, recepção, encaminhamento ou envio causadas por configurações com casas decimais mistas ou domínios de destinatário de entrada (problema #926).
+- fix: |Endereço| Normalize o espaço em branco e as diferenças de maiúsculas e minúsculas para os domínios configurados, domínios de destinatário de entrada e prefixos em `DOMAINS`, `DEFAULT_DOMAINS`, `USER_ROLES.domains`, subdomínios aleatórios, regras de encaminhamento, SMTP e `SEND_MAIL` de correspondência de domínio; preserve as regras de encaminhamento de captura geral para domínios vazios e esclareça que os domínios `DEFAULT_DOMAINS`/de papel vazios recorrem a `DOMAINS`, a fim de evitar falhas na criação, recepção, encaminhamento ou envio causadas por configurações com uma mistura de maiúsculas e minúsculas ou domínios de destinatário de entrada (problema #926).
 - fix: |Extração AI| Altere o modelo padrão do Workers AI para reconhecimento de e-mails AI para o `@cf/meta/llama-3.1-8b-instruct-fast`, compatível com o modo JSON e não deprecado, e documente as orientações de compatibilidade para saída estruturada para `@cf/zai-org/glm-4.7-flash` (issue #1029).
 - fix: |CI| Atualize as imagens GitHub Actions e e2e Docker para Node.js 24 para atender aos requisitos de runtime do Wrangler 4.90.0
 - fix: |Frontend| Impede que o Safari do iOS ajuste automaticamente a zoom da página quando o usuário foca nos controles de formulário móvel com tamanhos de fonte pequenos

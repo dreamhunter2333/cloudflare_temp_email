@@ -97,7 +97,7 @@ Telegram Botは**ユーザーごとのプッシュ通知**をサポートしま�
 
 ### UI展開 {#ui-deployment}
 
-その他の手順については、[UI展開](/ja/guide/cli/pages) の `Frontend and Backend Separation Deployment` を参照してください。
+その他の手順については、[UI展開](/ja/guide/ui/pages) の `Frontend and Backend Separation Deployment` を参照してください。
 
 > [!NOTE]
 > ここからzipファイルをダウンロードしてください。[telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -117,11 +117,14 @@ cp .env.example .env.prod
 pnpm run deploy:telegram --project-name=<your_project_name>
 ```
 
+`.env.prod` の `VITE_API_BASE` には、末尾にスラッシュのない Worker の HTTPS URL を設定します。
+
 > [!WARNING]
 > Windowsユーザー向け：npmスクリプトにおけるインラインの`VITE_IS_TELEGRAM=true`環境変数はWindowsでは動作しません。
 > `.env.prod`ファイルに`VITE_IS_TELEGRAM=true`を手動で設定し、その後通常のビルドコマンドを使用してください。
 > ```bash
 > pnpm run build
+> pnpm exec wrangler pages deploy ./dist --branch production
 > ```
 
 - デプロイ後、管理画面の`Settings` -> `Telegram Mini App`ページの`Telegram Mini App URL`にウェブURLを入力してください。
