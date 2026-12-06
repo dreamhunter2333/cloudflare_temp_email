@@ -113,7 +113,8 @@ export const getNaiveLocaleConfig = (locale: SupportedLocale) => {
 }
 
 export const getLocaleDirection = (locale: SupportedLocale): 'rtl' | 'ltr' => {
-  return getLocaleRegistryEntry(locale).dir ?? 'ltr'
+  const entry = getLocaleRegistryEntry(locale)
+  return 'dir' in entry ? entry.dir : 'ltr'
 }
 
 export const getTurnstileLocale = (locale: SupportedLocale) => {

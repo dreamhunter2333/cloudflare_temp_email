@@ -167,7 +167,7 @@ const copyText = async (text) => {
           </div>
           <div class="credential-field">
             <span class="credential-label">{{ t('agentConfig') }}</span>
-            <pre class="credential-code credential-code-block">{{ agentConfigJson }}</pre>
+            <pre class="credential-code credential-code-block" dir="ltr">{{ agentConfigJson }}</pre>
           </div>
           <div class="credential-actions">
             <n-button tag="a" :href="agentDocUrl" target="_blank" rel="noopener noreferrer" text type="primary">

@@ -722,7 +722,7 @@ export const arMessages = {
   "views.admin.AccountSettings.add": "إضافة",
   "views.admin.AccountSettings.address_block_list": "الكلمات المحظورة في عناوين البريد (يمكن للمسؤول تجاوز الفحص)",
   "views.admin.AccountSettings.address_block_list_placeholder": "أدخل الكلمات التي تريد حظرها",
-  "views.admin.AccountSettings.block_receive_unknow_address_email": "منع استقبال الرسائل من عناوين غير معروفة",
+  "views.admin.AccountSettings.block_receive_unknow_address_email": "منع استقبال الرسائل الموجهة إلى عناوين غير معروفة",
   "views.admin.AccountSettings.cancel": "إلغاء",
   "views.admin.AccountSettings.config": "التهيئة",
   "views.admin.AccountSettings.create_address_subdomain_match": "السماح بمطابقة اللاحقة للنطاق الفرعي عند إنشاء العنوان",
