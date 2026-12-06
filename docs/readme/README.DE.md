@@ -1,6 +1,8 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email – Kostenloser Dienst für temporäre E-Mail-Adressen
 
+💬 [Telegram-Community beitreten](https://t.me/cloudflare_temp_email) · 📘 [Bereitstellungsanleitung](https://temp-mail-docs.awsl.uk/de/) · ▶ [Demo öffnen](https://mail.awsl.uk/)
+
 <p align="center">
   <a href="../../README.md">English</a> |
   <a href="../../README.ZH-CN.md">简体中文</a> |
@@ -49,11 +51,7 @@
     - [Sprachen und Oberfläche](#sprachen-und-oberfläche)
     - [Integrationen und Erweiterungen](#integrationen-und-erweiterungen)
   - [Technische Architektur](#technische-architektur)
-    - [Infrastruktur](#infrastruktur)
-    - [Technologien](#technologien)
-    - [Komponenten](#komponenten)
   - [Änderungsprotokoll](#änderungsprotokoll)
-  - [Community](#community)
 
 </details>
 
@@ -156,38 +154,13 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Technische Architektur
 
-### Infrastruktur
+Das Vue-Frontend läuft auf Cloudflare Pages. Cloudflare Workers verarbeiten E-Mails, Cloudflare Email Routing stellt eingehende Nachrichten zu und D1 speichert die Postfachdaten.
 
-- Primäre Datenbank: Cloudflare D1.
-- Weboberfläche auf Cloudflare Pages.
-- Backend auf Cloudflare Workers.
-- E-Mail-Routing mit Cloudflare Email Routing.
-
-### Technologien
-
-- **Frontend**: Vue 3 + Vite + TypeScript
-- **Backend**: TypeScript + Cloudflare Workers
-- E-Mail-Parser: Rust WASM (`mail-parser-wasm`).
-- Datenbank: Cloudflare D1 (SQLite).
-- Speicher: Cloudflare KV und R2, optional S3.
-- SMTP/IMAP-Proxy in Python.
-
-### Komponenten
-
-- **Worker** – Backend-Dienst.
-- **Frontend** – Weboberfläche mit Vue 3.
-- **Mail Parser WASM** – E-Mail-Parser in Rust.
-- **SMTP Proxy Server** – Mailproxy in Python.
-- **Pages Functions** – Middleware für Cloudflare Pages.
-- **Dokumentation** – Website auf Basis von VitePress.
+[Systemarchitektur, Technologien und Komponenten](../../doc/ARCHITECTURE.DE.md)
 
 ## Änderungsprotokoll
 
 Die letzten Änderungen stehen im [Änderungsprotokoll](../changelog/CHANGELOG.DE.md).
-
-## Community
-
-- [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
 <summary>GitHub-Sterne im Zeitverlauf</summary>

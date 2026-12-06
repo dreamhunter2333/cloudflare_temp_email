@@ -1,6 +1,8 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email – Servicio gratuito de correo temporal
 
+💬 [Únete a la comunidad en Telegram](https://t.me/cloudflare_temp_email) · 📘 [Documentación de despliegue](https://temp-mail-docs.awsl.uk/es/) · ▶ [Probar la demo](https://mail.awsl.uk/)
+
 <p align="center">
   <a href="../../README.md">English</a> |
   <a href="../../README.ZH-CN.md">简体中文</a> |
@@ -49,11 +51,7 @@
     - [Idiomas e interfaz](#idiomas-e-interfaz)
     - [Integraciones y extensiones](#integraciones-y-extensiones)
   - [Arquitectura técnica](#arquitectura-técnica)
-    - [Infraestructura](#infraestructura)
-    - [Tecnologías](#tecnologías)
-    - [Componentes](#componentes)
   - [Historial de cambios](#historial-de-cambios)
-  - [Comunidad](#comunidad)
 
 </details>
 
@@ -156,38 +154,13 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Arquitectura técnica
 
-### Infraestructura
+El frontend de Vue se ejecuta en Cloudflare Pages. Cloudflare Workers procesa el correo, Cloudflare Email Routing entrega los mensajes entrantes y D1 almacena los datos de los buzones.
 
-- Base de datos principal: Cloudflare D1.
-- Interfaz web desplegada en Cloudflare Pages.
-- Backend desplegado en Cloudflare Workers.
-- Enrutamiento de correo con Cloudflare Email Routing.
-
-### Tecnologías
-
-- **Frontend**: Vue 3 + Vite + TypeScript
-- **Backend**: TypeScript + Cloudflare Workers
-- Análisis de correo: Rust WASM (`mail-parser-wasm`).
-- Base de datos: Cloudflare D1 (SQLite).
-- Almacenamiento: Cloudflare KV y R2, con S3 opcional.
-- Proxy SMTP/IMAP en Python.
-
-### Componentes
-
-- **Worker** — Servicio de backend.
-- **Frontend** — Interfaz web en Vue 3.
-- **Mail Parser WASM** — Analizador de correo escrito en Rust.
-- **SMTP Proxy Server** — Proxy de correo en Python.
-- **Pages Functions** — Middleware de Cloudflare Pages.
-- **Documentación** — Sitio creado con VitePress.
+[Arquitectura, tecnologías y componentes](../../doc/ARCHITECTURE.ES.md)
 
 ## Historial de cambios
 
 Consulta los últimos cambios en [Historial de cambios](../changelog/CHANGELOG.ES.md).
-
-## Comunidad
-
-- [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
 <summary>Evolución de las estrellas en GitHub</summary>

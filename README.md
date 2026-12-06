@@ -1,6 +1,8 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email - Free Temporary Email Service
 
+💬 [Join us on Telegram](https://t.me/cloudflare_temp_email) · 📘 [Deployment docs](https://temp-mail-docs.awsl.uk/en/) · ▶ [Live demo](https://mail.awsl.uk/)
+
 <p align="center">
   <a href="README.md">English</a> |
   <a href="README.ZH-CN.md">简体中文</a> |
@@ -49,11 +51,7 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
     - [Multi-language \& Interface](#multi-language--interface)
     - [Integration \& Extensions](#integration--extensions)
   - [Technical Architecture](#technical-architecture)
-    - [System Architecture](#system-architecture)
-    - [Tech Stack](#tech-stack)
-    - [Main Components](#main-components)
   - [Changelog](#changelog)
-  - [Join the Community](#join-the-community)
 
 </details>
 
@@ -156,38 +154,13 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Technical Architecture
 
-### System Architecture
+The Vue frontend runs on Cloudflare Pages. Cloudflare Workers handle mail, Cloudflare Email Routing delivers incoming messages, and D1 stores mailbox data.
 
-- **Database**: Cloudflare D1 as the main database
-- **Frontend Deployment**: Deploy frontend using Cloudflare Pages
-- **Backend Deployment**: Deploy backend using Cloudflare Workers
-- **Email Routing**: Use Cloudflare Email Routing
-
-### Tech Stack
-
-- **Frontend**: Vue 3 + Vite + TypeScript
-- **Backend**: TypeScript + Cloudflare Workers
-- **Email Parsing**: Rust WASM (mail-parser-wasm)
-- **Database**: Cloudflare D1 (SQLite)
-- **Storage**: Cloudflare KV + R2 (optional S3)
-- **Proxy Service**: Python SMTP/IMAP Proxy Server
-
-### Main Components
-
-- **Worker**: Core backend service
-- **Frontend**: Vue 3 user interface
-- **Mail Parser WASM**: Rust email parsing module
-- **SMTP Proxy Server**: Python email proxy service
-- **Pages Functions**: Cloudflare Pages middleware
-- **Documentation**: VitePress documentation site
+[System architecture, tech stack and components](doc/ARCHITECTURE.md)
 
 ## Changelog
 
 See [CHANGELOG](CHANGELOG.md) for the latest updates.
-
-## Join the Community
-
-- [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
 <summary>Star History</summary>

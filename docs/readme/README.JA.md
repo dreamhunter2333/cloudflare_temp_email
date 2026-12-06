@@ -1,6 +1,8 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare 一時メール - 無料で構築できる一時メールサービス
 
+💬 [Telegram コミュニティに参加](https://t.me/cloudflare_temp_email) · 📘 [デプロイガイド](https://temp-mail-docs.awsl.uk/ja/) · ▶ [デモを試す](https://mail.awsl.uk/)
+
 <p align="center">
   <a href="../../README.md">English</a> |
   <a href="../../README.ZH-CN.md">简体中文</a> |
@@ -49,11 +51,7 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
     - [多言語対応とインターフェース](#多言語対応とインターフェース)
     - [連携と拡張](#連携と拡張)
   - [技術アーキテクチャ](#技術アーキテクチャ)
-    - [システム構成](#システム構成)
-    - [技術スタック](#技術スタック)
-    - [主要コンポーネント](#主要コンポーネント)
   - [変更履歴](#変更履歴)
-  - [コミュニティに参加](#コミュニティに参加)
 
 </details>
 
@@ -156,38 +154,13 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## 技術アーキテクチャ
 
-### システム構成
+Vue のフロントエンドは Cloudflare Pages で動作します。Cloudflare Workers がメールを処理し、Cloudflare Email Routing が受信メールを届け、D1 がメールボックスのデータを保存します。
 
-- **データベース**：メインデータベースとして Cloudflare D1 を使用
-- **フロントエンドのデプロイ**：Cloudflare Pages を使用してフロントエンドをデプロイ
-- **バックエンドのデプロイ**：Cloudflare Workers を使用してバックエンドをデプロイ
-- **メールルーティング**：Cloudflare Email Routing を使用
-
-### 技術スタック
-
-- **フロントエンド**：Vue 3 + Vite + TypeScript
-- **バックエンド**：TypeScript + Cloudflare Workers
-- **メール解析**：Rust WASM（mail-parser-wasm）
-- **データベース**：Cloudflare D1（SQLite）
-- **ストレージ**：Cloudflare KV + R2（任意で S3）
-- **プロキシサービス**：Python SMTP/IMAP Proxy Server
-
-### 主要コンポーネント
-
-- **Worker**：中核となるバックエンドサービス
-- **Frontend**：Vue 3 ユーザーインターフェース
-- **Mail Parser WASM**：Rust メール解析モジュール
-- **SMTP Proxy Server**：Python メールプロキシサービス
-- **Pages Functions**：Cloudflare Pages ミドルウェア
-- **Documentation**：VitePress ドキュメントサイト
+[システム構成・技術スタック・コンポーネント](../../doc/ARCHITECTURE.JA.md)
 
 ## 変更履歴
 
 最新の更新内容については [変更履歴](../changelog/CHANGELOG.JA.md) を参照してください。
-
-## コミュニティに参加
-
-- [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
 <summary>GitHub スターの推移</summary>

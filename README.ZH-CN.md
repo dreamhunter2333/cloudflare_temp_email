@@ -1,6 +1,8 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare 临时邮箱 - 免费搭建临时邮件服务
 
+💬 [加入 Telegram 社群](https://t.me/cloudflare_temp_email) · 📘 [部署文档](https://temp-mail-docs.awsl.uk/zh/) · ▶ [在线体验](https://mail.awsl.uk/)
+
 <p align="center">
   <a href="README.md">English</a> |
   <a href="README.ZH-CN.md">简体中文</a> |
@@ -49,11 +51,7 @@
     - [多语言与界面](#多语言与界面)
     - [集成与扩展](#集成与扩展)
   - [技术架构](#技术架构)
-    - [系统架构](#系统架构)
-    - [技术栈](#技术栈)
-    - [主要组件](#主要组件)
   - [更新日志](#更新日志)
-  - [加入社区](#加入社区)
 
 </details>
 
@@ -157,38 +155,13 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## 技术架构
 
-### 系统架构
+Vue 前端部署在 Cloudflare Pages，后端由 Cloudflare Workers 处理邮件。Cloudflare Email Routing 接收来信，D1 存储邮箱数据。
 
-- **数据库**: Cloudflare D1 作为主数据库
-- **前端部署**: 使用 Cloudflare Pages 部署前端
-- **后端部署**: 使用 Cloudflare Workers 部署后端
-- **邮件转发**: 使用 Cloudflare Email Routing
-
-### 技术栈
-
-- **前端**: Vue 3 + Vite + TypeScript
-- **后端**: TypeScript + Cloudflare Workers
-- **邮件解析**: Rust WASM (mail-parser-wasm)
-- **数据库**: Cloudflare D1 (SQLite)
-- **存储**: Cloudflare KV + R2 (可选 S3)
-- **代理服务**: Python SMTP/IMAP Proxy Server
-
-### 主要组件
-
-- **Worker**: 核心后端服务
-- **Frontend**: Vue 3 用户界面
-- **Mail Parser WASM**: Rust 邮件解析模块
-- **SMTP Proxy Server**: Python 邮件代理服务
-- **Pages Functions**: Cloudflare Pages 中间件
-- **Documentation**: VitePress 文档站点
+[系统架构、技术栈与组件](doc/ARCHITECTURE.ZH-CN.md)
 
 ## 更新日志
 
 查看 [CHANGELOG](CHANGELOG.ZH-CN.md) 了解最新更新内容。
-
-## 加入社区
-
-- [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
 <summary>Star History</summary>
