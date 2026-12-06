@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
                 <AccountSettings />
             </n-card>
 
-            <n-card v-else :bordered="false" embedded style="text-align: left;">
+            <n-card v-else :bordered="false" embedded style="text-align: start;">
 
                 <div v-if="totalCount > 1">
                     <n-flex justify="space-between">
@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
     display: inline-block;
     width: 7px;
     height: 7px;
-    margin-right: 8px;
+    margin-inline-end: 8px;
     border-radius: 50%;
     background: #2080f0;
     content: '';

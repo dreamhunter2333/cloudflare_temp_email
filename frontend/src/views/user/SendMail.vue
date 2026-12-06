@@ -308,7 +308,7 @@ onMounted(async () => {
 .composer-page {
     width: 100%;
     padding: 14px 0 24px;
-    text-align: left;
+    text-align: start;
 }
 
 .composer-card {
@@ -417,11 +417,11 @@ onMounted(async () => {
 .compose-textarea :deep(.n-input__textarea-el),
 .compose-textarea :deep(.n-input__placeholder) {
     line-height: 1.7;
-    text-align: left;
+    text-align: start;
 }
 
 .composer-form :deep(.n-input__input-el) {
-    text-align: left;
+    text-align: start;
 }
 
 .composer-actions {
@@ -460,7 +460,7 @@ onMounted(async () => {
     }
 
     .composer-card :deep(.n-card-header__extra) {
-        margin-left: auto;
+        margin-inline-start: auto;
     }
 
     .editor-panel-header {
@@ -480,8 +480,8 @@ onMounted(async () => {
 
     .format-options :deep(.n-radio-button) {
         min-width: 0;
-        padding-right: 8px;
-        padding-left: 8px;
+        padding-inline-end: 8px;
+        padding-inline-start: 8px;
     }
 
     .rich-editor :deep(.w-e-toolbar) {

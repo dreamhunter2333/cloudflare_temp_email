@@ -265,7 +265,7 @@ const copyText = async (text) => {
 .credential-section {
   display: grid;
   gap: 12px;
-  text-align: left;
+  text-align: start;
 }
 
 .credential-tip {

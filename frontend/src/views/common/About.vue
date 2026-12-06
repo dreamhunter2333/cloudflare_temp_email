@@ -45,6 +45,6 @@ const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
 
 .n-button {
     margin-top: 10px;
-    margin-left: 10px;
+    margin-inline-start: 10px;
 }
 </style>

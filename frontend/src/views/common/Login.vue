@@ -459,6 +459,6 @@ onMounted(async () => {
 }
 
 .n-form {
-    text-align: left;
+    text-align: start;
 }
 </style>

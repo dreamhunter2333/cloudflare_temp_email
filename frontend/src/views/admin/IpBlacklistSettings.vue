@@ -94,7 +94,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_ip_whitelist')">
                     <n-switch v-model:value="enableWhitelist" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-inline-start: 10px; font-size: 12px;">
                         {{ t('enable_whitelist_tip') }}
                     </n-text>
                 </n-form-item-row>
@@ -119,7 +119,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_ip_blacklist')">
                     <n-switch v-model:value="enabled" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-inline-start: 10px; font-size: 12px;">
                         {{ t('enable_tip') }}
                     </n-text>
                 </n-form-item-row>
@@ -176,7 +176,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_daily_limit')">
                     <n-switch v-model:value="enableDailyLimit" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-inline-start: 10px; font-size: 12px;">
                         {{ t('enable_daily_limit_tip') }}
                     </n-text>
                 </n-form-item-row>
@@ -199,7 +199,7 @@ onMounted(async () => {
 <style scoped>
 .center {
     display: flex;
-    text-align: left;
+    text-align: start;
     place-items: center;
     justify-content: center;
     margin: 20px;

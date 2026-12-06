@@ -121,7 +121,7 @@ onMounted(fetchAddresses)
 <style scoped>
 .user-send-box {
     padding-top: 10px;
-    text-align: left;
+    text-align: start;
 }
 
 .filter-spacing {

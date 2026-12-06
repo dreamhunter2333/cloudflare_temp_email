@@ -201,7 +201,7 @@ onMounted(async () => {
           <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <div style="display: inline-block; margin-right: 10px;">
+          <div style="display: inline-block; margin-inline-end: 10px;">
             <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
               :page-sizes="[20, 50, 100]" show-size-picker />
           </div>
@@ -287,7 +287,7 @@ onMounted(async () => {
     </div>
     <div class="left" v-else>
       <div class="center">
-        <div style="display: inline-block; margin-right: 10px;">
+        <div style="display: inline-block; margin-inline-end: 10px;">
           <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         </div>
         <n-button @click="refresh" size="small" type="primary">
@@ -355,7 +355,7 @@ onMounted(async () => {
 
 <style scoped>
 .left {
-  text-align: left;
+  text-align: start;
 }
 
 .center {

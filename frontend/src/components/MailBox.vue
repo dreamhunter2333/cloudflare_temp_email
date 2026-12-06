@@ -585,7 +585,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .left {
-  text-align: left;
+  text-align: start;
 }
 
 .center {

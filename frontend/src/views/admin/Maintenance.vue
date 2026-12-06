@@ -252,6 +252,6 @@ onMounted(async () => {
 }
 
 .sql-input {
-    text-align: left;
+    text-align: start;
 }
 </style>

@@ -182,7 +182,7 @@ const changePassword = async () => {
 
 .account-card {
     max-width: 800px;
-    text-align: left;
+    text-align: start;
 }
 
 .n-button {
