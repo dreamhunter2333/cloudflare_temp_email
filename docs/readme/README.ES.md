@@ -1,25 +1,6 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email – Servicio gratuito de correo temporal
 
-**Envía y recibe correo temporal en tu propio dominio con Cloudflare.**
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><img alt="Guía de despliegue" src="https://img.shields.io/badge/Gu%C3%ADa%20de%20despliegue-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
-  <a href="https://mail.awsl.uk/"><img alt="Demo en línea" src="https://img.shields.io/badge/%E2%96%B6%20Demo%20en%20l%C3%ADnea-176B57?style=for-the-badge"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img alt="Comunidad en Telegram" src="https://img.shields.io/badge/Comunidad%20en%20Telegram-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
-</p>
-
-⌨️ [Línea de comandos](https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite) · ☁️ [Panel de Cloudflare](https://temp-mail-docs.awsl.uk/es/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/es/guide/actions/pre-requisite)
-
-<p align="center">
-  <a href="../../README.md">English</a> |
-  <a href="../../README.ZH-CN.md">简体中文</a> |
-  <a href="README.JA.md">日本語</a> |
-  <a href="README.ES.md">Español</a> |
-  <a href="README.PT-BR.md">Português (Brasil)</a> |
-  <a href="README.DE.md">Deutsch</a>
-</p>
-
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk/es/" target="_blank">
     <img alt="Documentación" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
@@ -43,13 +24,46 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="../../README.md">English</a> |
+  <a href="../../README.ZH-CN.md">简体中文</a> |
+  <a href="README.JA.md">日本語</a> |
+  <a href="README.ES.md">Español</a> |
+  <a href="README.PT-BR.md">Português (Brasil)</a> |
+  <a href="README.DE.md">Deutsch</a>
+</p>
+
+> Solo para aprendizaje y uso personal. Utiliza el proyecto conforme a la ley.
+
+**Envía y recibe correo temporal en tu propio dominio con Cloudflare.**
+
+## De un vistazo
+
+- **Sin coste** — Funciona con los servicios gratuitos de Cloudflare.
+- **Rendimiento** — Analiza los mensajes con Rust y WebAssembly.
+- **Interfaz adaptable** — Funciona en móviles y ordenadores y admite varios idiomas.
+- **Contraseña por buzón** — Protege cada dirección por separado.
+- **Agentes de IA** — Acceden al buzón mediante la [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) integrada.
+- **Administración móvil** — [CloudMail](https://github.com/Lur1N77777/CloudMail) permite gestionar el servicio y sus buzones desde Android.
+
+<details>
+<summary>Evolución de las estrellas en GitHub</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="Historial de estrellas de GitHub" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+</picture>
+
+</details>
+
 <details>
 <summary>Índice</summary>
 
 - [Cloudflare Temp Email – Servicio gratuito de correo temporal](#cloudflare-temp-email--servicio-gratuito-de-correo-temporal)
+  - [De un vistazo](#de-un-vistazo)
   - [Guía de despliegue](#guía-de-despliegue)
   - [Demostración](#demostración)
-  - [De un vistazo](#de-un-vistazo)
   - [Funciones principales](#funciones-principales)
   - [Arquitectura técnica](#arquitectura-técnica)
   - [Historial de cambios](#historial-de-cambios)
@@ -58,11 +72,19 @@
 
 ## Guía de despliegue
 
-[Documentación](https://temp-mail-docs.awsl.uk/es/) | [Guía de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview) | [Despliegue con GitHub Actions](https://temp-mail-docs.awsl.uk/es/guide/actions/github-action)
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><img src="../assets/readme/es/guide.png" width="210" height="48" alt="Guía de despliegue"></a>
+  <a href="https://mail.awsl.uk/"><img src="../assets/readme/es/demo.png" width="210" height="48" alt="Demo en directo"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img src="../assets/readme/es/telegram.png" width="210" height="48" alt="Comunidad de Telegram"></a>
+</p>
 
-<a href="https://temp-mail-docs.awsl.uk/es/guide/actions/github-action">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Desplegar en Cloudflare Workers" height="32">
-</a>
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><img src="../assets/readme/es/terminal.png" width="210" height="48" alt="Línea de comandos"></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/ui/d1"><img src="../assets/readme/es/cloudflare.png" width="210" height="48" alt="Panel de Cloudflare"></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/actions/github-action"><img src="../assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+</p>
+
+[Documentación](https://temp-mail-docs.awsl.uk/es/) | [Guía de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview) | [Requisitos de GitHub Actions](https://temp-mail-docs.awsl.uk/es/guide/actions/pre-requisite)
 
 ## Demostración
 
@@ -80,17 +102,6 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 </details>
 
-## De un vistazo
-
-- **Sin coste** — Funciona con los servicios gratuitos de Cloudflare.
-- **Rendimiento** — Analiza los mensajes con Rust y WebAssembly.
-- **Interfaz adaptable** — Funciona en móviles y ordenadores y admite varios idiomas.
-- **Contraseña por buzón** — Protege cada dirección por separado.
-- **Agentes de IA** — Acceden al buzón mediante la [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) integrada.
-- **Administración móvil** — [CloudMail](https://github.com/Lur1N77777/CloudMail) permite gestionar el servicio y sus buzones desde Android.
-
-> Este proyecto es para aprendizaje y uso personal. No lo utilices para actividades ilegales. Eres responsable de las consecuencias de su uso.
-
 ## Funciones principales
 
 - **Correo** — Lee, busca, reenvía y envía mensajes con adjuntos. Extrae códigos, resume y traduce mensajes con IA.
@@ -104,21 +115,13 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Arquitectura técnica
 
-El frontend de Vue se ejecuta en Cloudflare Pages. Cloudflare Workers procesa el correo, Cloudflare Email Routing entrega los mensajes entrantes y D1 almacena los datos de los buzones.
+- **Interfaz web** — La bandeja de entrada y el panel de administración usan Vue 3, Vite y TypeScript en Cloudflare Pages. Pages Functions reenvía las solicitudes de API al Worker.
+- **Correo y API** — Cloudflare Email Routing entrega los mensajes entrantes al Worker escrito en TypeScript. El Worker gestiona los buzones, las cuentas y la API de administración.
+- **Datos y almacenamiento** — D1 guarda los mensajes y los registros de buzones. KV almacena ajustes como los filtros globales de remitentes. Si se configura un servicio compatible con S3, como R2, los adjuntos se pueden descargar desde allí.
+- **Análisis y clientes de correo** — El módulo Rust WebAssembly analiza los mensajes MIME. Un proxy opcional en Python conecta clientes SMTP e IMAP estándar con la API del Worker.
 
 [Arquitectura, tecnologías y componentes](../architecture/ARCHITECTURE.ES.md)
 
 ## Historial de cambios
 
 Consulta los últimos cambios en [Historial de cambios](../changelog/CHANGELOG.ES.md).
-
-<details>
-<summary>Evolución de las estrellas en GitHub</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Historial de estrellas de GitHub" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-</picture>
-
-</details>

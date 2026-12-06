@@ -1,25 +1,6 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare 一時メール - 無料で構築できる一時メールサービス
 
-Cloudflare Workers と Pages を使って、独自ドメインで一時メールを送受信できます。
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><img alt="デプロイガイド" src="https://img.shields.io/badge/%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%AC%E3%82%A4%E3%83%89-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
-  <a href="https://mail.awsl.uk/"><img alt="ライブデモ" src="https://img.shields.io/badge/%E2%96%B6%20%E3%83%A9%E3%82%A4%E3%83%96%E3%83%87%E3%83%A2-176B57?style=for-the-badge"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img alt="Telegram コミュニティ" src="https://img.shields.io/badge/Telegram%20%E3%82%B3%E3%83%9F%E3%83%A5%E3%83%8B%E3%83%86%E3%82%A3-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
-</p>
-
-⌨️ [コマンドライン](https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite) · ☁️ [Cloudflare ダッシュボード](https://temp-mail-docs.awsl.uk/ja/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
-
-<p align="center">
-  <a href="../../README.md">English</a> |
-  <a href="../../README.ZH-CN.md">简体中文</a> |
-  <a href="README.JA.md">日本語</a> |
-  <a href="README.ES.md">Español</a> |
-  <a href="README.PT-BR.md">Português (Brasil)</a> |
-  <a href="README.DE.md">Deutsch</a>
-</p>
-
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk/ja/" target="_blank">
     <img alt="ドキュメント" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
@@ -43,13 +24,46 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
   </a>
 </p>
 
+<p align="center">
+  <a href="../../README.md">English</a> |
+  <a href="../../README.ZH-CN.md">简体中文</a> |
+  <a href="README.JA.md">日本語</a> |
+  <a href="README.ES.md">Español</a> |
+  <a href="README.PT-BR.md">Português (Brasil)</a> |
+  <a href="README.DE.md">Deutsch</a>
+</p>
+
+> 学習・個人利用向けです。法令を守ってご利用ください。
+
+Cloudflare Workers と Pages を使って、独自ドメインで一時メールを送受信できます。
+
+## 主な特長
+
+- **完全無料** - Cloudflare の無料サービス上に構築され、運用コストはかかりません
+- **高性能** - Rust WASM によるメール解析で極めて高速に応答します
+- **モダンな UI** - 多言語対応のレスポンシブデザインで、簡単に操作できます
+- **アドレスパスワード** - メールアドレスごとに個別のパスワードを設定し、セキュリティを強化できます
+- **Agent フレンドリー** - AI agent がメールボックスを利用できる組み込みの [`skill`](../../skills/cf-temp-mail-agent-mail/SKILL.md) を提供します
+- **モバイル管理** - Android の管理画面とメールボックス管理に対応したコミュニティクライアント [CloudMail](https://github.com/Lur1N77777/CloudMail) を利用できます
+
+<details>
+<summary>GitHub スターの推移</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="GitHub スターの推移" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+</picture>
+
+</details>
+
 <details>
 <summary>目次</summary>
 
 - [Cloudflare 一時メール - 無料で構築できる一時メールサービス](#cloudflare-一時メール---無料で構築できる一時メールサービス)
+  - [主な特長](#主な特長)
   - [デプロイドキュメント - クイックスタート](#デプロイドキュメント---クイックスタート)
   - [ライブデモ](#ライブデモ)
-  - [主な特長](#主な特長)
   - [主な機能](#主な機能)
   - [技術アーキテクチャ](#技術アーキテクチャ)
   - [変更履歴](#変更履歴)
@@ -58,11 +72,19 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 
 ## デプロイドキュメント - クイックスタート
 
-[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions デプロイガイド](https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action)
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><img src="../assets/readme/ja/guide.png" width="210" height="48" alt="デプロイガイド"></a>
+  <a href="https://mail.awsl.uk/"><img src="../assets/readme/ja/demo.png" width="210" height="48" alt="ライブデモ"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img src="../assets/readme/ja/telegram.png" width="210" height="48" alt="Telegram コミュニティ"></a>
+</p>
 
-<a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Cloudflare Workers にデプロイ" height="32">
-</a>
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><img src="../assets/readme/ja/terminal.png" width="210" height="48" alt="コマンドライン"></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><img src="../assets/readme/ja/cloudflare.png" width="210" height="48" alt="Cloudflare ダッシュボード"></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><img src="../assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+</p>
+
+[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions の前提条件](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
 
 ## ライブデモ
 
@@ -80,17 +102,6 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 
 </details>
 
-## 主な特長
-
-- **完全無料** - Cloudflare の無料サービス上に構築され、運用コストはかかりません
-- **高性能** - Rust WASM によるメール解析で極めて高速に応答します
-- **モダンな UI** - 多言語対応のレスポンシブデザインで、簡単に操作できます
-- **アドレスパスワード** - メールアドレスごとに個別のパスワードを設定し、セキュリティを強化できます
-- **Agent フレンドリー** - AI agent がメールボックスを利用できる組み込みの [`skill`](../../skills/cf-temp-mail-agent-mail/SKILL.md) を提供します
-- **モバイル管理** - Android の管理画面とメールボックス管理に対応したコミュニティクライアント [CloudMail](https://github.com/Lur1N77777/CloudMail) を利用できます
-
-> 本プロジェクトは学習および個人利用のみを目的としています。違法行為には使用しないでください。使用した場合、その結果については利用者自身が責任を負うものとします。
-
 ## 主な機能
 
 - **メール** — 添付付きの送受信、検索、転送に加え、AI による認証コード抽出、要約、翻訳が使えます。
@@ -104,21 +115,13 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 
 ## 技術アーキテクチャ
 
-Vue のフロントエンドは Cloudflare Pages で動作します。Cloudflare Workers がメールを処理し、Cloudflare Email Routing が受信メールを届け、D1 がメールボックスのデータを保存します。
+- **Web インターフェース** — Vue 3、Vite、TypeScript で構築した受信トレイと管理画面は Cloudflare Pages で動作します。Pages Functions が API リクエストを Worker に転送します。
+- **メール処理と API** — Cloudflare Email Routing が受信メールを TypeScript 製の Worker に配信します。Worker はメールボックス操作、ユーザーアカウント、管理 API を処理します。
+- **データストレージ** — D1 はメールとメールボックスのレコードを保存し、KV は全体に適用する送信者ブロックなどの設定を保持します。設定すると、R2 などの S3 互換ストレージ経由で添付ファイルをダウンロードできます。
+- **メール解析とクライアント** — Rust WebAssembly モジュールが MIME メールを解析します。オプションの Python プロキシを使うと、標準の SMTP・IMAP クライアントを Worker API に接続できます。
 
 [システム構成・技術スタック・コンポーネント](../architecture/ARCHITECTURE.JA.md)
 
 ## 変更履歴
 
 最新の更新内容については [変更履歴](../changelog/CHANGELOG.JA.md) を参照してください。
-
-<details>
-<summary>GitHub スターの推移</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="GitHub スターの推移" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-</picture>
-
-</details>

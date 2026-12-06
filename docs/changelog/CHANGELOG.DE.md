@@ -34,8 +34,8 @@
 ### Verbesserungen
 
 - docs: |Dokumentation| Bereitstellungsbefehle, Voraussetzungen für Zugangsdaten und Bindings sowie API-Beispiele in allen sechs Sprachen korrigieren.
-- docs: |Dokumentation| Community, Anleitung und Demo am Anfang der READMEs verlinken, die Architekturdetails nach `docs/architecture/` verschieben und den Posteingang in jeder Sprache im hellen Modus zeigen.
-- docs: |Dokumentation| Bereitstellung, Telegram und Demo nach der README-Einleitung mit farbigen Badges hervorheben. Die vollständige Funktionsliste in eigene Dokumente und Resend-DNS-Hinweise in die Versandanleitung verschieben.
+- docs: |Dokumentation| Die Architektur in der README zusammenfassen, die Details in `docs/architecture/` verlinken und den Posteingang in allen Sprachen im hellen Design zeigen.
+- docs: |Dokumentation| Repository-Badges und Sprachauswahl vor die Einleitung setzen, den Sternverlauf nach oben verschieben und Symbolschaltflächen unter Bereitstellung bündeln. Die vollständige Funktionsliste in eigene Dokumente und Resend-DNS-Hinweise in die Versandanleitung verschieben.
 - docs: |Dokumentation| Für die Bereitstellungsanleitung und die Funktionsübersicht eigene Seitenleisten mit gemeinsamen Artikeln verwenden. Die bebilderten Anleitungen in kurze Schritte gliedern und Adressen getrennt von Benutzerkonten erklären. Für die Vorbereitung und Veröffentlichung eines GitHub-Releases denselben Commit verwenden.
 - docs: |Dokumentation| Chinesische und englische Versionsübersichten sichtbar nach Themen gliedern. Der Agent verfasst die Telegram-Ankündigung und das Skript sendet den fertigen Text.
 - docs: |Dokumentation| Die japanische, spanische, brasilianisch-portugiesische und deutsche Übersetzung prüfen, Sprachlinks korrigieren und betroffene Bereitstellungsbeispiele wiederherstellen.

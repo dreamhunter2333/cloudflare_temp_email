@@ -1,25 +1,6 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email - Free Temporary Email Service
 
-Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><img alt="Deployment guide" src="https://img.shields.io/badge/Deployment%20guide-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
-  <a href="https://mail.awsl.uk/"><img alt="Live demo" src="https://img.shields.io/badge/%E2%96%B6%20Live%20demo-176B57?style=for-the-badge"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img alt="Telegram community" src="https://img.shields.io/badge/Telegram%20community-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
-</p>
-
-⌨️ [Command line](https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite) · ☁️ [Cloudflare Dashboard](https://temp-mail-docs.awsl.uk/en/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/en/guide/actions/pre-requisite)
-
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.ZH-CN.md">简体中文</a> |
-  <a href="docs/readme/README.JA.md">日本語</a> |
-  <a href="docs/readme/README.ES.md">Español</a> |
-  <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/readme/README.DE.md">Deutsch</a>
-</p>
-
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk/en/" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
@@ -43,13 +24,46 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
   </a>
 </p>
 
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.ZH-CN.md">简体中文</a> |
+  <a href="docs/readme/README.JA.md">日本語</a> |
+  <a href="docs/readme/README.ES.md">Español</a> |
+  <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
+  <a href="docs/readme/README.DE.md">Deutsch</a>
+</p>
+
+> For learning and personal use only. Use the project lawfully.
+
+Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
+
+## Highlights
+
+- **Completely Free** - Built on Cloudflare's free services with zero cost
+- **High Performance** - Rust WASM email parsing for extremely fast response
+- **Modern UI** - Responsive design with multi-language support and easy operation
+- **Address Password** - Support setting individual passwords for email addresses to enhance security
+- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
+- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
+
+<details>
+<summary>Star History</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+</picture>
+
+</details>
+
 <details>
 <summary>Table of Contents</summary>
 
 - [Cloudflare Temp Email - Free Temporary Email Service](#cloudflare-temp-email---free-temporary-email-service)
+  - [Highlights](#highlights)
   - [Deployment Documentation - Quick Start](#deployment-documentation---quick-start)
   - [Live Demo](#live-demo)
-  - [Highlights](#highlights)
   - [Core Features](#core-features)
   - [Technical Architecture](#technical-architecture)
   - [Changelog](#changelog)
@@ -58,11 +72,19 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
 
 ## Deployment Documentation - Quick Start
 
-[Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview) | [GitHub Actions Deployment Guide](https://temp-mail-docs.awsl.uk/en/guide/actions/github-action)
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><img src="docs/assets/readme/en/guide.png" width="210" height="48" alt="Deployment guide"></a>
+  <a href="https://mail.awsl.uk/"><img src="docs/assets/readme/en/demo.png" width="210" height="48" alt="Live demo"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img src="docs/assets/readme/en/telegram.png" width="210" height="48" alt="Telegram community"></a>
+</p>
 
-<a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
-</a>
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><img src="docs/assets/readme/en/terminal.png" width="210" height="48" alt="Command line"></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><img src="docs/assets/readme/en/cloudflare.png" width="210" height="48" alt="Cloudflare Dashboard"></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><img src="docs/assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+</p>
+
+[Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview) | [GitHub Actions prerequisites](https://temp-mail-docs.awsl.uk/en/guide/actions/pre-requisite)
 
 ## Live Demo
 
@@ -80,17 +102,6 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 </details>
 
-## Highlights
-
-- **Completely Free** - Built on Cloudflare's free services with zero cost
-- **High Performance** - Rust WASM email parsing for extremely fast response
-- **Modern UI** - Responsive design with multi-language support and easy operation
-- **Address Password** - Support setting individual passwords for email addresses to enhance security
-- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
-- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
-
-> This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
-
 ## Core Features
 
 - **Mail** — Read, search, forward and send mail with attachments. Use AI to extract codes, summarize or translate messages.
@@ -104,21 +115,13 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Technical Architecture
 
-The Vue frontend runs on Cloudflare Pages. Cloudflare Workers handle mail, Cloudflare Email Routing delivers incoming messages, and D1 stores mailbox data.
+- **Web interface** — Vue 3, Vite and TypeScript power the inbox and admin console on Cloudflare Pages. Pages Functions forward API requests to the Worker.
+- **Mail and API** — Cloudflare Email Routing delivers incoming messages to the TypeScript Worker. The Worker handles mailbox operations, user accounts and admin APIs.
+- **Storage** — D1 stores mail and mailbox records. KV holds settings such as global sender filters, and attachment downloads can use S3-compatible storage such as R2 when configured.
+- **Parsing and mail clients** — The Rust WebAssembly module parses MIME messages. An optional Python proxy connects standard SMTP and IMAP clients to the Worker API.
 
 [System architecture, tech stack and components](docs/architecture/ARCHITECTURE.md)
 
 ## Changelog
 
 See [CHANGELOG](CHANGELOG.md) for the latest updates.
-
-<details>
-<summary>Star History</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-</picture>
-
-</details>

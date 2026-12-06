@@ -34,8 +34,8 @@
 ### Melhorias
 
 - docs: |Documentação| Corrigir os comandos de implantação, os requisitos de credenciais e bindings e os exemplos de API nos seis idiomas.
-- docs: |Documentação| Colocar os links da comunidade, da documentação e da demonstração no início do README, mover os detalhes de arquitetura para `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma.
-- docs: |Documentação| Adicionar emblemas de implantação, Telegram e demonstração após a introdução do README. Mover a lista completa para documentos separados e as notas de DNS do Resend para o guia de envio.
+- docs: |Documentação| Resumir a arquitetura no README, incluir um link para os detalhes em `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma.
+- docs: |Documentação| Colocar os emblemas do repositório e o seletor de idioma antes da introdução, adiantar o histórico de estrelas e agrupar os botões com ícones no guia de implantação. Mover a lista completa para documentos separados e as notas de DNS do Resend para o guia de envio.
 - docs: |Documentação| Usar barras laterais próprias nos guias de implantação e de recursos, com os mesmos artigos. Encurtar os passos dos guias ilustrados e separar endereços de contas de usuário. Usar o mesmo commit na preparação e publicação da versão no GitHub.
 - docs: |Documentação| Exibir os resumos da versão em chinês e inglês agrupados por tema. O agente redige o anúncio para o Telegram e o script envia o texto final.
 - docs: |Documentação| Revisar as traduções para japonês, espanhol, português do Brasil e alemão, corrigir os links por idioma e restaurar os exemplos de implantação.
