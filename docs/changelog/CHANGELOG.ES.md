@@ -36,7 +36,7 @@
 
 - docs: |Documentación| Corregir los comandos de despliegue, los requisitos de credenciales y bindings y los ejemplos de API en los seis idiomas.
 - docs: |Documentación| Resumir la arquitectura en el README, enlazar los detalles en `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma.
-- docs: |Documentación| Conservar la introducción y situar las insignias del repositorio y el selector de idioma antes de ella, adelantar el historial de estrellas y poner los accesos al despliegue, la demo y la comunidad bajo el selector de idioma y enlazar directamente los tres métodos de despliegue en la guía de despliegue. Agrupar los botones gris azulado de los seis idiomas en dos SVG, uno para cada tema. Destacar la guía de despliegue con el naranja de Cloudflare. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
+- docs: |Documentación| Conservar la introducción y situar las insignias del repositorio y el selector de idioma antes de ella, adelantar el historial de estrellas y poner los accesos al despliegue, la demo y la comunidad bajo el selector de idioma y enlazar directamente los tres métodos de despliegue en la guía de despliegue. Agrupar los botones gris azulado de los seis idiomas en dos SVG, uno para cada tema. Destacar la guía de despliegue con el naranja de Cloudflare. Identificar el idioma activo del README y añadir textos alternativos a los indicadores de estado del servicio. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
 - docs: |Documentación| Dar a la guía de despliegue y a la de funciones barras laterales propias que comparten artículos. Acortar los pasos de las guías ilustradas y separar las direcciones de las cuentas de usuario. Usar el mismo commit al preparar y publicar la versión de GitHub.
 - docs: |Documentación| Mostrar los resúmenes de la versión en chino e inglés agrupados por tema. El agente redacta el aviso de Telegram y el script envía el texto final.
 - docs: |Documentación| Revisar las traducciones al japonés, español, portugués de Brasil y alemán, corregir los enlaces por idioma y restaurar los ejemplos de despliegue.
@@ -52,7 +52,7 @@
 
 ### Novedades
 
-- feat: |Reenvío de correos| Añada filtros de expresiones regulares para la dirección del destinatario a las reglas de reenvío, reutilizando el envío interno con cualquier/mayoría de coincidencias
+- feat: |Reenvío de correos| Añade filtros de expresiones regulares para la dirección del destinatario a las reglas de reenvío. Reutiliza el envío interno y permite exigir que coincida cualquiera de las condiciones o que coincidan todas.
 - feat: |Inicio de sesión en la bandeja de correo| Mantener el acceso con token de sesión con detalles de vencimiento, ocultar el contenido de credenciales heredadas y bloquear los cambios de caché heredados en modo de contraseña única, mientras se conserva la eliminación de caché
 - feat: |Sesiones de buzón de correo| Extender la emisión de JWT renovables de 30 días a la creación de buzones y al acceso para usuarios autorizados, administradores y Telegram.
 - feat: |Sesiones de buzón de correo| Actualice únicamente el JWT del buzón activo al renovar, manteniendo el caché de la cadena existente; los tokens históricos caducados requieren inicio de sesión; muestre las columnas o etiquetas del método de inicio de sesión solo cuando ambos tipos de token aparezcan en la lista.
@@ -67,14 +67,14 @@
 ### Correcciones de errores
 
 - fix: |CI| Aumentar el tiempo de espera del trabajo de pruebas unitarias de 5 a 15 minutos para dar tiempo a la instalación de dependencias
-- fix: |Autenticación del sitio| Cierre de error por configuraciones `PASSWORDS` mal formadas o no de tipo array, manteniendo el comportamiento para configuraciones válidas y vacías
+- fix: |Autenticación del sitio| Deniega el acceso si `PASSWORDS` está mal configurado, no es un array o incluye elementos que no son cadenas. Mantiene el comportamiento de las configuraciones válidas y vacías.
 - fix: |CI| Espera a que se guarde y prueba las respuestas en los tests de la interfaz Webhook para evitar afirmaciones inestables debido a solicitudes ausentes o obsoletas.
 - fix: |Actualización automática| Soporta un `UPSTREAM_SYNC_TOKEN` opcional para sincronizar cambios en el flujo de trabajo; mantiene el token por defecto cuando no está establecido, y indica los permisos de escritura necesarios para la sincronización.
 - fix: |Inbox| Mantener el mensaje actual y restablecer la página y el tamaño de página cuando falla la paginación
 - fix: |Inbox| Mostrar solo el éxito de actualización del buzón simple después de un cargar exitoso
 - fix: |Lector de correos| Sanitize las vistas de correo de Shadow DOM cuando se permiten imágenes remotas
 - fix: |Revisión de salud| Devuelva `OK` desde `/health_check` cuando el Worker tenga una asociación `ASSETS` en lugar de la página frontend, para que los monitores de uptime puedan usarlo.
-- fix: |Crear dirección| Deletrea los nombres generados antes de filtrar los caracteres, por lo que la regla predeterminada `[^a-z0-9]` ya no elimina la primera letra de cada parte del nombre y deja los nombres confusos o demasiado cortos.
+- fix: |Crear dirección| Convierte a minúsculas los nombres generados antes de filtrar sus caracteres, de modo que la regla predeterminada `[^a-z0-9]` ya no elimina la primera letra de cada parte del nombre ni deja nombres confusos o demasiado cortos.
 - fix: |Lector de correos| Vistas previas de iframe en modo regular y en pantalla completa de Sandbox para bloquear scripts en los cuerpos de correos electrónicos
 - fix: |Limpieza Programada| Detectar errores para cada tarea de limpieza de SQL integrada y personalizada, registrar fallos y continuar con las tareas siguientes
 - fix: |Encabezado| Añadir espaciado horizontal al encabezado del teléfono
@@ -481,7 +481,7 @@
 
 - feat: Soporte para la visualización del buzón de usuarios, interfaz `/user_api/mails`, y filtrado por `address` y `keyword`.
 - fix: Arreglar la recuperación del token de inicio de sesión Oauth2: algunos casos requieren el parámetro `redirect_uri`.
-- feat: Cuando el usuario accede a la página web, si `user token` expira dentro de los días 7, refrigerio automático
+- feat: Al acceder a la página web, el `user token` se renueva automáticamente si caduca en los próximos siete días.
 - feat: Añadir función de inicialización de base de datos al portal administrativo
 - feat: Agregue la variable `ALWAYS_SHOW_ANNOUNCEMENT` para configurar si se mostrarán siempre los anuncios.
 

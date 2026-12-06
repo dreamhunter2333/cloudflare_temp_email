@@ -29,7 +29,7 @@
   <a href="../../README.ZH-CN.md">简体中文</a> |
   <a href="README.JA.md">日本語</a> |
   <a href="README.ES.md">Español</a> |
-  <a href="README.PT-BR.md">Português (Brasil)</a> |
+  <strong>Português (Brasil)</strong> |
   <a href="README.DE.md">Deutsch</a>
 </p>
 
@@ -92,10 +92,12 @@ Experimentar a caixa postal → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 <details>
 <summary>Status do serviço</summary>
 
+[Ver o status atual do serviço](https://uptime.aks.awsl.icu/status/temp-email)
+
 | Serviço | Monitoramento |
 | --- | --- |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Implantação do backend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Implantação do frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-email-api.awsl.uk/) | [![Implantação do backend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![Estado](https://uptime.aks.awsl.icu/api/badge/10/status) ![Disponibilidade](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![Latência](https://uptime.aks.awsl.icu/api/badge/10/ping) ![Tempo médio de resposta](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![Vencimento do certificado TLS](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![Tempo de resposta](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![Implantação do frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![Estado](https://uptime.aks.awsl.icu/api/badge/12/status) ![Disponibilidade](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![Latência](https://uptime.aks.awsl.icu/api/badge/12/ping) ![Tempo médio de resposta](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![Vencimento do certificado TLS](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![Tempo de resposta](https://uptime.aks.awsl.icu/api/badge/12/response)         |
 
 </details>
 

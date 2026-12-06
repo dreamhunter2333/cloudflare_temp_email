@@ -27,7 +27,7 @@
 <p align="center">
   <a href="../../README.md">English</a> |
   <a href="../../README.ZH-CN.md">简体中文</a> |
-  <a href="README.JA.md">日本語</a> |
+  <strong>日本語</strong> |
   <a href="README.ES.md">Español</a> |
   <a href="README.PT-BR.md">Português (Brasil)</a> |
   <a href="README.DE.md">Deutsch</a>
@@ -92,10 +92,12 @@
 <details>
 <summary>サービス稼働状況</summary>
 
+[現在のサービス稼働状況を見る](https://uptime.aks.awsl.icu/status/temp-email)
+
 | サービス | 監視 |
 | --- | --- |
-| [Backend](https://temp-email-api.awsl.uk/) | [![デプロイ状態（バックエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![デプロイ状態（フロントエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-email-api.awsl.uk/) | [![デプロイ状態（バックエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![稼働状況](https://uptime.aks.awsl.icu/api/badge/10/status) ![稼働率](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![遅延](https://uptime.aks.awsl.icu/api/badge/10/ping) ![平均応答時間](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![TLS 証明書の有効期限](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![応答時間](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![デプロイ状態（フロントエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![稼働状況](https://uptime.aks.awsl.icu/api/badge/12/status) ![稼働率](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![遅延](https://uptime.aks.awsl.icu/api/badge/12/ping) ![平均応答時間](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![TLS 証明書の有効期限](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![応答時間](https://uptime.aks.awsl.icu/api/badge/12/response)         |
 
 </details>
 
