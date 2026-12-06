@@ -41,7 +41,14 @@
 
 > Este projeto destina-se ao aprendizado e ao uso pessoal. Não o utilize em atividades ilegais. Você é responsável pelas consequências do uso.
 
-**Envie e receba e-mails temporários no seu domínio com a Cloudflare.**
+**Um serviço completo de e-mail temporário!**
+
+- **Sem custo** — Usa os serviços gratuitos da Cloudflare.
+- **Desempenho** — Processa as mensagens com Rust e WebAssembly.
+- **Interface responsiva** — Funciona em celulares e computadores e oferece vários idiomas.
+- **Senha por caixa postal** — Proteja cada endereço individualmente.
+- **Agentes de IA** — Acessam a caixa postal com a [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) incluída.
+- **Administração móvel** — Use o [CloudMail](https://github.com/Lur1N77777/CloudMail) para administrar o serviço e as caixas postais pelo Android.
 
 <details>
 <summary>Histórico de estrelas no GitHub</summary>
@@ -94,12 +101,11 @@ Experimentar a caixa postal → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Principais recursos
 
-- **E-mail** — Leia, pesquise, encaminhe e envie mensagens com anexos. Use IA para extrair códigos, resumir e traduzir mensagens. Rust e WebAssembly processam as mensagens recebidas.
+- **E-mail** — Leia, pesquise, encaminhe e envie mensagens com anexos. Use IA para extrair códigos, resumir e traduzir mensagens.
 - **Endereços e contas** — Crie caixas postais nos seus domínios, proteja-as com senhas e vincule-as a contas com OAuth2 ou chaves de acesso.
-- **Administração** — Configure funções, permissões de envio, filtros de spam e a limpeza agendada. Use o app comunitário [CloudMail](https://github.com/Lur1N77777/CloudMail) para gerenciar o serviço e as caixas postais no Android.
-- **Integrações** — Use SMTP, IMAP, Telegram, webhooks, armazenamento compatível com S3 ou conecte agentes de IA com a [habilidade de caixa postal incluída](../../skills/cf-temp-mail-agent-mail/SKILL.md).
-- **Hospedagem** — O serviço principal pode funcionar no plano gratuito da Cloudflare.
-- A interface responsiva funciona no celular e no computador e oferece seis idiomas: inglês, chinês simplificado, japonês, espanhol, português do Brasil e alemão.
+- **Administração** — Configure funções, permissões de envio, filtros de spam e a limpeza agendada.
+- **Integrações** — Use SMTP, IMAP, Telegram, webhooks, armazenamento compatível com S3 ou agentes de IA.
+- A interface oferece seis idiomas: inglês, chinês simplificado, japonês, espanhol, português do Brasil e alemão.
 - As mensagens da API do Worker estão disponíveis em inglês e chinês simplificado. Para os demais idiomas, a API usa o inglês.
 
 [Lista completa de recursos](../features/FEATURES.PT-BR.md) · [Guia ilustrado de recursos](https://temp-mail-docs.awsl.uk/pt-BR/guide/features/overview)

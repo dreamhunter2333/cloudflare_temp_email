@@ -41,7 +41,14 @@
 
 > Dieses Projekt ist für Lernzwecke und den persönlichen Gebrauch bestimmt. Eine rechtswidrige Verwendung ist untersagt. Für die Folgen bist du selbst verantwortlich.
 
-**Mit Cloudflare kannst du unter deiner eigenen Domain temporäre E-Mails senden und empfangen.**
+**Ein voll ausgestatteter Dienst für temporäre E-Mail-Adressen!**
+
+- **Kostenlos** – Läuft mit den kostenlosen Diensten von Cloudflare.
+- **Schnell** – Rust und WebAssembly übernehmen die Nachrichtenanalyse.
+- **Responsive Oberfläche** – Funktioniert sowohl auf Mobilgeräten als auch am Computer und unterstützt mehrere Sprachen.
+- **Postfachpasswort** – Jede Adresse lässt sich mit einem eigenen Passwort schützen.
+- **KI-Agenten** – Über den mitgelieferten [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) können Agenten auf Postfächer zugreifen.
+- **Mobile Verwaltung** – Mit [CloudMail](https://github.com/Lur1N77777/CloudMail) lassen sich Dienst und Postfächer unter Android verwalten.
 
 <details>
 <summary>GitHub-Sterne im Zeitverlauf</summary>
@@ -94,12 +101,11 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Funktionen
 
-- **E-Mail** — Nachrichten mit Anhängen lesen, suchen, weiterleiten und senden. KI kann Codes extrahieren, Nachrichten zusammenfassen und übersetzen. Rust und WebAssembly analysieren eingehende Nachrichten.
+- **E-Mail** — Nachrichten mit Anhängen lesen, suchen, weiterleiten und senden. KI kann Codes extrahieren, Nachrichten zusammenfassen und übersetzen.
 - **Adressen und Benutzerkonten** — Postfächer auf eigenen Domains erstellen, mit Passwörtern schützen und mit Konten verknüpfen, die OAuth2 oder Passkeys unterstützen.
-- **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren. Mit der Community-App [CloudMail](https://github.com/Lur1N77777/CloudMail) lassen sich Dienst und Postfächer unter Android verwalten.
-- **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten über den integrierten [Postfach-Skill](../../skills/cf-temp-mail-agent-mail/SKILL.md).
-- **Hosting** — Der Kerndienst kann im kostenlosen Cloudflare-Tarif laufen.
-- Die responsive Weboberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
+- **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren.
+- **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten.
+- Die Oberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
 - Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Für andere Sprachen verwendet sie Englisch.
 
 [Alle Funktionen](../features/FEATURES.DE.md) · [Bebilderte Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview)

@@ -41,7 +41,14 @@
 
 > 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
 
-使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
+**一个功能完整的临时邮箱服务！**
+
+- **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
+- **高性能** - Rust WASM 邮件解析，响应速度极快
+- **现代化界面** - 响应式设计，支持多语言，操作简便
+- **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
+- **Agent 友好** - 内置邮箱 [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md)，方便 AI agent 使用邮箱
+- **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
 
 <details>
 <summary>Star History</summary>
@@ -94,12 +101,11 @@
 
 ## 核心功能
 
-- **邮件收发** · 搜索、转发和发送带附件的邮件，支持 AI 提取验证码、摘要和翻译。使用 Rust WebAssembly 解析邮件。
+- **邮件收发** · 搜索、转发和发送带附件的邮件，支持 AI 提取验证码、摘要和翻译。
 - **邮箱与账号** · 用自己的域名创建邮箱，设置邮箱密码，并通过 OAuth2 或通行密钥登录账号、绑定邮箱。
-- **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。可用社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail) 在 Android 上管理服务和邮箱。
-- **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储，也可通过内置[邮箱技能](skills/cf-temp-mail-agent-mail/SKILL.md)连接 AI Agent。
-- **运行成本** · 核心服务可在 Cloudflare 免费套餐上运行。
-- 响应式前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
+- **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。
+- **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储和 AI Agent。
+- 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
 - 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
 
 [完整功能清单](docs/features/FEATURES.ZH-CN.md) · [功能图解](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)

@@ -41,7 +41,14 @@
 
 > This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
 
-Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
+**A fully-featured temporary email service!**
+
+- **Completely Free** - Built on Cloudflare's free services with zero cost
+- **High Performance** - Rust WASM email parsing for extremely fast response
+- **Modern UI** - Responsive design with multi-language support and easy operation
+- **Address Password** - Support setting individual passwords for email addresses to enhance security
+- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
+- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
 
 <details>
 <summary>Star History</summary>
@@ -94,12 +101,11 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Core Features
 
-- **Mail** — Read, search, forward and send mail with attachments. Use AI to extract codes, summarize or translate messages. Rust WebAssembly parses incoming messages.
+- **Mail** — Read, search, forward and send mail with attachments. Use AI to extract codes, summarize or translate messages.
 - **Addresses and accounts** — Create mailboxes on your domains, protect them with passwords, and link them to accounts with OAuth2 or passkey sign-in.
-- **Administration** — Manage roles, sending permissions, spam controls and scheduled cleanup. Manage mailboxes on Android with the community [CloudMail](https://github.com/Lur1N77777/CloudMail) app.
-- **Integrations** — Use SMTP and IMAP, Telegram, webhooks, S3-compatible storage. Connect AI agents with the built-in [mailbox skill](skills/cf-temp-mail-agent-mail/SKILL.md).
-- **Hosting** — The core service can run on Cloudflare’s free tier.
-- The responsive web interface supports six languages: English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
+- **Administration** — Manage roles, sending permissions, spam controls and scheduled cleanup.
+- **Integrations** — Use SMTP and IMAP, Telegram, webhooks, S3-compatible storage or an AI agent.
+- Web interface (6): English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
 - Worker API messages (2): English and Simplified Chinese. Other requested languages fall back to English.
 
 [Full feature list](docs/features/FEATURES.md) · [Illustrated feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview)

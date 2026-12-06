@@ -35,7 +35,7 @@
 
 - docs: |Documentación| Corregir los comandos de despliegue, los requisitos de credenciales y bindings y los ejemplos de API en los seis idiomas.
 - docs: |Documentación| Resumir la arquitectura en el README, enlazar los detalles en `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma.
-- docs: |Documentación| Situar las insignias del repositorio y el selector de idioma antes de la introducción, adelantar el historial de estrellas y poner los accesos al despliegue, la demo y la comunidad bajo el selector de idioma y agrupar los métodos de despliegue en la guía de despliegue. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
+- docs: |Documentación| Conservar la introducción y situar las insignias del repositorio y el selector de idioma antes de ella, adelantar el historial de estrellas y poner los accesos al despliegue, la demo y la comunidad bajo el selector de idioma y agrupar los métodos de despliegue en la guía de despliegue. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
 - docs: |Documentación| Dar a la guía de despliegue y a la de funciones barras laterales propias que comparten artículos. Acortar los pasos de las guías ilustradas y separar las direcciones de las cuentas de usuario. Usar el mismo commit al preparar y publicar la versión de GitHub.
 - docs: |Documentación| Mostrar los resúmenes de la versión en chino e inglés agrupados por tema. El agente redacta el aviso de Telegram y el script envía el texto final.
 - docs: |Documentación| Revisar las traducciones al japonés, español, portugués de Brasil y alemán, corregir los enlaces por idioma y restaurar los ejemplos de despliegue.

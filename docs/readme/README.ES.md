@@ -41,7 +41,14 @@
 
 > Este proyecto es para aprendizaje y uso personal. No lo utilices para actividades ilegales. Eres responsable de las consecuencias de su uso.
 
-**Envía y recibe correo temporal en tu propio dominio con Cloudflare.**
+**¡Un servicio completo de correo temporal!**
+
+- **Sin coste** — Funciona con los servicios gratuitos de Cloudflare.
+- **Rendimiento** — Analiza los mensajes con Rust y WebAssembly.
+- **Interfaz adaptable** — Funciona en móviles y ordenadores y admite varios idiomas.
+- **Contraseña por buzón** — Protege cada dirección por separado.
+- **Agentes de IA** — Acceden al buzón mediante la [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) integrada.
+- **Administración móvil** — [CloudMail](https://github.com/Lur1N77777/CloudMail) permite gestionar el servicio y sus buzones desde Android.
 
 <details>
 <summary>Evolución de las estrellas en GitHub</summary>
@@ -94,12 +101,11 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Funciones principales
 
-- **Correo** — Lee, busca, reenvía y envía mensajes con adjuntos. Extrae códigos, resume y traduce mensajes con IA. Rust y WebAssembly analizan los mensajes entrantes.
+- **Correo** — Lee, busca, reenvía y envía mensajes con adjuntos. Extrae códigos, resume y traduce mensajes con IA.
 - **Direcciones y cuentas** — Crea buzones en tus dominios, protégelos con contraseña y vincúlalos a cuentas con OAuth2 o claves de acceso.
-- **Administración** — Configura roles, permisos de envío, filtros de spam y tareas de limpieza programadas. Administra el servicio y los buzones desde Android con [CloudMail](https://github.com/Lur1N77777/CloudMail), una aplicación de la comunidad.
-- **Integraciones** — Usa SMTP, IMAP, Telegram, webhooks, almacenamiento compatible con S3 o conecta agentes de IA con la [habilidad de buzón incluida](../../skills/cf-temp-mail-agent-mail/SKILL.md).
-- **Alojamiento** — El servicio básico puede funcionar con el plan gratuito de Cloudflare.
-- La interfaz se adapta a móviles y ordenadores y ofrece seis idiomas: inglés, chino simplificado, japonés, español, portugués de Brasil y alemán.
+- **Administración** — Configura roles, permisos de envío, filtros de spam y tareas de limpieza programadas.
+- **Integraciones** — Usa SMTP, IMAP, Telegram, webhooks, almacenamiento compatible con S3 o agentes de IA.
+- La interfaz ofrece seis idiomas: inglés, chino simplificado, japonés, español, portugués de Brasil y alemán.
 - Los mensajes de la API del Worker están disponibles en inglés y chino simplificado. Para los demás idiomas se usa el inglés.
 
 [Lista completa de funciones](../features/FEATURES.ES.md) · [Guía ilustrada de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview)
