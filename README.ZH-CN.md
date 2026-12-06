@@ -2,11 +2,20 @@
 # Cloudflare 临时邮箱 - 免费搭建临时邮件服务
 
 <p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.ZH-CN.md">简体中文</a> |
+  <a href="docs/readme/README.JA.md">日本語</a> |
+  <a href="docs/readme/README.ES.md">Español</a> |
+  <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
+  <a href="docs/readme/README.DE.md">Deutsch</a>
+</p>
+
+<p align="center">
   <a href="https://temp-mail-docs.awsl.uk/zh/" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest" target="_blank">
-    <img src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
+    <img alt="GitHub release" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/LICENSE" target="_blank">
     <img alt="MIT License" src="https://img.shields.io/github/license/dreamhunter2333/cloudflare_temp_email">
@@ -14,12 +23,8 @@
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/graphs/contributors" target="_blank">
    <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
   </a>
-  <a href="">
-    <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
-  </a>
-  <a href="">
-    <img src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
-  </a>
+  <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
+  <img alt="GitHub commit" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
 </p>
 
 <p align="center">
@@ -28,67 +33,15 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.ZH-CN.md">简体中文</a> |
-  <a href="docs/translations/README.JA.md">日本語</a>
-</p>
-
-> 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
-
-**一个功能完整的临时邮箱服务！**
-
-- **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
-- **高性能** - Rust WASM 邮件解析，响应速度极快
-- **现代化界面** - 响应式设计，支持多语言，操作简便
-- **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
-- **Agent 友好** - 内置邮箱 [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md)，方便 AI agent 使用邮箱
-- **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
-
-## 部署文档 - 快速开始
-
-[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [Github Action 部署文档](https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html)
-
-<a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
-</a>
-
-## 更新日志
-
-查看 [CHANGELOG](CHANGELOG.ZH-CN.md) 了解最新更新内容。
-
-## 在线体验
-
-立即体验 → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
 
 <details>
-<summary>服务状态监控（点击收缩/展开）</summary>
-
-|                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
-
-</details>
-
-<details>
-<summary>Star History（点击收缩/展开）</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-</picture>
-
-</details>
-
-<details open>
-<summary>目录（点击收缩/展开）</summary>
+<summary>目录</summary>
 
 - [Cloudflare 临时邮箱 - 免费搭建临时邮件服务](#cloudflare-临时邮箱---免费搭建临时邮件服务)
   - [部署文档 - 快速开始](#部署文档---快速开始)
-  - [更新日志](#更新日志)
   - [在线体验](#在线体验)
+  - [项目特点](#项目特点)
   - [核心功能](#核心功能)
     - [邮件处理](#邮件处理)
     - [用户管理](#用户管理)
@@ -99,14 +52,59 @@
     - [系统架构](#系统架构)
     - [技术栈](#技术栈)
     - [主要组件](#主要组件)
+  - [更新日志](#更新日志)
   - [加入社区](#加入社区)
 
 </details>
 
-## 核心功能
+## 部署文档 - 快速开始
 
-<details open>
-<summary>核心功能详情（点击收缩/展开）</summary>
+[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/feature/overview.html) | [GitHub Actions 部署文档](https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html)
+
+<a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html">
+  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
+</a>
+
+<details>
+<summary>Resend 域名记录</summary>
+
+- 在Resend添加域名记录时，如果您域名解析服务商正在托管您的3级域名a.b.com，请删除Resend生成的默认name中二级域名前缀b，否则将会添加a.b.b.com，导致验证失败。添加记录后，可通过
+
+```bash
+nslookup -qt="mx" a.b.com 1.1.1.1
+```
+进行验证。
+
+</details>
+
+## 在线体验
+
+立即体验 → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+
+![简体中文收件箱和示例邮件](vitepress-docs/docs/public/screenshots/inbox-zh.webp)
+
+<details>
+<summary>服务状态监控</summary>
+
+| 服务 | 监控 |
+| --- | --- |
+| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+
+</details>
+
+## 项目特点
+
+- **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
+- **高性能** - Rust WASM 邮件解析，响应速度极快
+- **现代化界面** - 响应式设计，支持多语言，操作简便
+- **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
+- **Agent 友好** - 内置邮箱 [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md)，方便 AI agent 使用邮箱
+- **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
+
+> 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
+
+## 核心功能
 
 ### 邮件处理
 
@@ -140,7 +138,8 @@
 
 ### 多语言与界面
 
-- [x] 前后台均支持多语言
+- [x] 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
+- [x] 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
 - [x] 现代化 UI 设计，支持响应式布局
 - [x] 支持 Google Ads 集成
 - [x] 使用 shadow DOM 防止样式污染
@@ -156,12 +155,7 @@
 - [x] **Agent 友好**：内置 [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) skill，AI agent 可直接消费邮箱，详见 [文档](https://temp-mail-docs.awsl.uk/zh/guide/feature/agent-email.html)
 - [x] 社区移动端管理客户端：[CloudMail](https://github.com/Lur1N77777/CloudMail) 基于 Expo / React Native，面向本项目兼容 API，提供 Android 管理员后台、地址管理、收件/发件/未知邮件、验证码快捷复制、OLED 黑主题和本地分组。
 
-</details>
-
 ## 技术架构
-
-<details>
-<summary>技术架构详情（点击收缩/展开）</summary>
 
 ### 系统架构
 
@@ -188,16 +182,21 @@
 - **Pages Functions**: Cloudflare Pages 中间件
 - **Documentation**: VitePress 文档站点
 
-</details>
+## 更新日志
 
-### 提醒
-
-- 在Resend添加域名记录时，如果您域名解析服务商正在托管您的3级域名a.b.com，请删除Resend生成的默认name中二级域名前缀b，否则将会添加a.b.b.com，导致验证失败。添加记录后，可通过
-```bash
-nslookup -qt="mx" a.b.com 1.1.1.1
-```
-进行验证。
+查看 [CHANGELOG](CHANGELOG.ZH-CN.md) 了解最新更新内容。
 
 ## 加入社区
 
 - [Telegram](https://t.me/cloudflare_temp_email)
+
+<details>
+<summary>Star History</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+</picture>
+
+</details>

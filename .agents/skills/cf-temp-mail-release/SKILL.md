@@ -8,7 +8,7 @@ description: Create a GitHub release for cloudflare_temp_email project. Use when
 ## Steps
 
 1. **Read version**: Get current version from `worker/package.json` (`"version"` field) and the latest release tag via `gh release list --limit 1`.
-2. **Read CHANGELOG**: Read `CHANGELOG.md` for the current version section (e.g. `## v1.4.0(main)`). Verify content matches `CHANGELOG.ZH-CN.md`. If entries are missing from either file, notify the user.
+2. **Read CHANGELOG**: Read `CHANGELOG.md` for the current version section (e.g. `## v1.4.0(main)`). Verify content matches `CHANGELOG.ZH-CN.md` and the four editions in `docs/changelog/`. If entries are missing from any edition, notify the user.
 3. **Collect PRs**: Get the last release tag timestamp, then filter merged PRs by time:
    ```bash
    TAG="$(gh release list --limit 1 --json tagName --jq '.[0].tagName')"

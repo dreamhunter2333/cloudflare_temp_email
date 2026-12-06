@@ -102,6 +102,17 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
+            text: 'Feature guide',
+            collapsed: false,
+            items: [
+                { text: 'Feature guide', link: 'feature/overview' },
+                { text: 'Mailbox walkthrough', link: 'feature/mailbox' },
+                { text: 'Addresses and accounts', link: 'feature/accounts' },
+                { text: 'Connections and integrations', link: 'feature/connections' },
+                { text: 'Admin walkthrough', link: 'feature/operations' },
+            ]
+        },
+        {
             text: 'Deploy via Command Line',
             collapsed: false,
             items: [

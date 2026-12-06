@@ -1,0 +1,148 @@
+# Crear nueva dirección de correo API {#create-new-email-address-api}
+
+::: warning Nota: Comparación entre JWT y JWT de usuario
+Esta página describe **Address JWT**, que es diferente de **User JWT**:
+
+- **Dirección JWT**: Devuelta al crear una bandeja de correo mediante `/api/new_address` o `/admin/new_address`
+  - Usa el encabezado `Authorization: Bearer <jwt>`
+  - Acceder a los endpoints `/api/*` (ver correos, eliminar correos, etc.)
+
+- **JWT de usuario**: Obturado a través de `/user_api/login` o `/user_api/register`
+  - Usa el encabezado `x-user-token: <jwt>`
+  - Acceder a los extremos `/user_api/*` (gestión de cuentas de usuario)
+
+**No confunda estos dos tipos de JWT!**
+:::
+
+## Crear dirección de correo electrónico mediante la API de administración {#create-email-address-via-admin-api}
+
+Este es un ejemplo en `python` que utiliza la biblioteca `requests` para enviar correos electrónicos.
+
+```python
+res = requests.post(
+    # Replace xxxx.xxxx with your worker domain
+    "https://xxxx.xxxx/admin/new_address",
+    json={
+        # Enable prefix (True/False)
+        "enablePrefix": True,
+        "name": "<email_name>",
+        "domain": "<email_domain>",
+        # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
+        # "expiresAt": "2026-12-31T23:59:59Z",
+    },
+    headers={
+        'x-admin-auth': "<your_website_admin_password>",
+        # "x-custom-auth": "<your_website_password>", # If private site password is enabled
+        "Content-Type": "application/json"
+    }
+)
+
+# Returns {"jwt": "<Jwt>", "address": "<email_address>", "address_id": 123}
+print(res.json())
+```
+
+### Tiempo de expiración opcional (`expiresAt`) {#optional-expiration-time-expiresat}
+
+Esta función está controlada por `ENABLE_ADDRESS_EXPIRY` (por defecto `false`):
+- **Migrar antes de habilitar**: Las implementaciones existentes deben ejecutar la migración de base de datos `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, o `db/2026-11-18-address-expires-at.sql`) **antes** de establecer `ENABLE_ADDRESS_EXPIRY = true`. Para una base de datos existente sin registro de versión, llame directamente al punto de enlace de migración en lugar de inicializarla nuevamente.
+- **Comportamiento deshabilitado**: Cuando `ENABLE_ADDRESS_EXPIRY` es `false` (valor por defecto), los controles de la interfaz de expiración se ocultan, las verificaciones de expiración y la limpieza se detienen (sin borrar los valores de `expires_at` guardados previamente), y al pasar explícitamente `expiresAt` se genera un error (`403`) en lugar de crear silenciosamente una bandeja de correo permanente.
+
+Cuando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` como `/admin/new_address` aceptan el campo opcional `expiresAt`:
+- Omita o pasa `null` (por defecto) para que la dirección nunca expira.
+- `expiresAt`: Indique los milisegundos del futuro epoch Unix o una marca de tiempo ISO 8601 con zona horaria (por ejemplo, `"2026-12-31T23:59:59Z"`). El formato de base de datos `YYYY-MM-DD HH:mm:ss` también se acepta en UTC. La fecha límite debe ser antes del `2100-01-01T00:00:00Z`. La interfaz web convierte los ajustes de duración en este campo al realizar la submisión.
+- Una vez expirado, la autenticación/login del buzón compartido y las acciones de usuario de dirección única rechazan el acceso de inmediato. Los correos entrantes siguen siguiendo a `blockReceiveUnknowAddressEmail` hasta que la limpieza elimine la dirección.
+- La eliminación real de direcciones caducadas y sus correos se realiza en lotes limitados durante el cron programado (`expiredAddress`) cuando `[triggers]` `crons` está habilitado en `wrangler.toml` (comentado por defecto en `wrangler.toml.template`), por lo que el momento exacto de la eliminación depende de su horario cron y del progreso del backlog.
+
+### Crear una dirección de buzón de subdominio {#create-a-subdomain-mailbox-address}
+
+Si su dominio base ya está configurado en `DOMAINS` / `DEFAULT_DOMAINS` / `USER_ROLES`, y
+`ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` está activado (también puede activarse/desactivarse en el panel de administración),
+Las API de create-address pueden aceptar subdominios directamente:
+
+```python
+res = requests.post(
+    "https://xxxx.xxxx/admin/new_address",
+    json={
+        "enablePrefix": True,
+        "name": "project001",
+        "domain": "team.example.com",
+    },
+    headers={
+        'x-admin-auth': "<your_website_admin_password>",
+        "Content-Type": "application/json"
+    }
+)
+```
+
+- Si `example.com` es un dominio base permitido, `team.example.com` y `dev.team.example.com` pueden coincidir con éxito.
+- Dominios similares como `badexample.com` **no** serán tratados como `example.com`
+- Esto es diferente de `RANDOM_SUBDOMAIN_DOMAINS`: aquí el llamante **especifica explícitamente** el subdominio, en lugar de que el sistema genere uno aleatorio.
+- En el panel de administración, esto puede establecerse en **Seguir Variable de Entorno / Habilitar Forzado / Deshabilitar Forzado**. Elegir **Seguir Variable de Entorno** elimina la sobrerregla de administración y vuelve al comportamiento de fallback del entorno.
+
+## Ejemplo de API para crear nombres de usuario y direcciones de correo aleatorios en lotes {#batch-create-random-username-email-addresses-api-example}
+
+### Crear direcciones de correo por lotes a través de la API de administración {#batch-create-email-addresses-via-admin-api}
+
+Este es un ejemplo en `python` que utiliza la biblioteca `requests` para enviar correos electrónicos.
+
+```python
+import requests
+import random
+import string
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+
+def generate_random_name():
+    # Generate 5 lowercase letters
+    letters1 = ''.join(random.choices(string.ascii_lowercase, k=5))
+    # Generate 1-3 digits
+    numbers = ''.join(random.choices(string.digits, k=random.randint(1, 3)))
+    # Generate 1-3 lowercase letters
+    letters2 = ''.join(random.choices(string.ascii_lowercase, k=random.randint(1, 3)))
+    # Combine into final name
+    return letters1 + numbers + letters2
+
+
+def fetch_email_data(name):
+    try:
+        res = requests.post(
+            "https://<worker_domain>/admin/new_address",
+            json={
+                "enablePrefix": True,
+                "name": name,
+                "domain": "<email_domain>",
+            },
+            headers={
+                'x-admin-auth': "<your_website_admin_password>",
+                # "x-custom-auth": "<your_website_password>", # If private site password is enabled
+                "Content-Type": "application/json"
+            }
+        )
+
+        if res.status_code == 200:
+            response_data = res.json()
+            email = response_data.get("address", "no address")
+            jwt = response_data.get("jwt", "no jwt")
+            return f"{email}----{jwt}\n"
+        else:
+            print(f"Request failed, status code: {res.status_code}")
+            return None
+    except requests.RequestException as e:
+        print(f"Request error: {e}")
+        return None
+
+
+def generate_and_save_emails(num_emails):
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a') as file:
+        futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
+
+        for future in as_completed(futures):
+            result = future.result()
+            if result:
+                file.write(result)
+
+
+# Generate 10 emails and append to existing file
+generate_and_save_emails(10)
+
+```

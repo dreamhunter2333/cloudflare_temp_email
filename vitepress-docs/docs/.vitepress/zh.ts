@@ -102,6 +102,17 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
+            text: '功能介绍',
+            collapsed: false,
+            items: [
+                { text: '功能介绍', link: 'feature/overview' },
+                { text: '邮箱使用指南', link: 'feature/mailbox' },
+                { text: '邮箱地址与用户账号', link: 'feature/accounts' },
+                { text: '连接与集成', link: 'feature/connections' },
+                { text: '管理后台指南', link: 'feature/operations' },
+            ]
+        },
+        {
             text: '通过命令行部署',
             collapsed: false,
             items: [

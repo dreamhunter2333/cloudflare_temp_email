@@ -2,11 +2,20 @@
 # Cloudflare Temp Email - Free Temporary Email Service
 
 <p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.ZH-CN.md">简体中文</a> |
+  <a href="docs/readme/README.JA.md">日本語</a> |
+  <a href="docs/readme/README.ES.md">Español</a> |
+  <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
+  <a href="docs/readme/README.DE.md">Deutsch</a>
+</p>
+
+<p align="center">
   <a href="https://temp-mail-docs.awsl.uk/en/" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest" target="_blank">
-    <img src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
+    <img alt="GitHub release" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/LICENSE" target="_blank">
     <img alt="MIT License" src="https://img.shields.io/github/license/dreamhunter2333/cloudflare_temp_email">
@@ -14,12 +23,8 @@
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/graphs/contributors" target="_blank">
    <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
   </a>
-  <a href="">
-    <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
-  </a>
-  <a href="">
-    <img src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
-  </a>
+  <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
+  <img alt="GitHub commit" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
 </p>
 
 <p align="center">
@@ -28,67 +33,15 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.ZH-CN.md">简体中文</a> |
-  <a href="docs/translations/README.JA.md">日本語</a>
-</p>
-
-> This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
-
-**A fully-featured temporary email service!**
-
-- **Completely Free** - Built on Cloudflare's free services with zero cost
-- **High Performance** - Rust WASM email parsing for extremely fast response
-- **Modern UI** - Responsive design with multi-language support and easy operation
-- **Address Password** - Support setting individual passwords for email addresses to enhance security
-- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
-- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
-
-## Deployment Documentation - Quick Start
-
-[Documentation](https://temp-mail-docs.awsl.uk/en/) | [Github Action Deployment Guide](https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html)
-
-<a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
-</a>
-
-## Changelog
-
-See [CHANGELOG](CHANGELOG.md) for the latest updates.
-
-## Live Demo
-
-Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
 
 <details>
-<summary>Service Status Monitoring (Click to expand/collapse)</summary>
-
-|                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
-
-</details>
-
-<details>
-<summary>Star History (Click to expand/collapse)</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-</picture>
-
-</details>
-
-<details open>
-<summary>Table of Contents (Click to expand/collapse)</summary>
+<summary>Table of Contents</summary>
 
 - [Cloudflare Temp Email - Free Temporary Email Service](#cloudflare-temp-email---free-temporary-email-service)
   - [Deployment Documentation - Quick Start](#deployment-documentation---quick-start)
-  - [Changelog](#changelog)
   - [Live Demo](#live-demo)
+  - [Highlights](#highlights)
   - [Core Features](#core-features)
     - [Email Processing](#email-processing)
     - [User Management](#user-management)
@@ -99,14 +52,58 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
     - [System Architecture](#system-architecture)
     - [Tech Stack](#tech-stack)
     - [Main Components](#main-components)
+  - [Changelog](#changelog)
   - [Join the Community](#join-the-community)
 
 </details>
 
-## Core Features
+## Deployment Documentation - Quick Start
 
-<details open>
-<summary>Core Features Details (Click to expand/collapse)</summary>
+[Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/feature/overview.html) | [GitHub Actions Deployment Guide](https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html)
+
+<a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html">
+  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
+</a>
+
+<details>
+<summary>Resend DNS records</summary>
+
+- When adding domain records in Resend, if your DNS provider is hosting your 3rd level domain a.b.com, please remove the 2nd level domain prefix b from the default name generated by Resend, otherwise it will add a.b.b.com, causing verification to fail. After adding the record, you can verify it using:
+
+```bash
+nslookup -qt="mx" a.b.com 1.1.1.1
+```
+
+</details>
+
+## Live Demo
+
+Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+
+![Inbox with a sample message in English](vitepress-docs/docs/public/screenshots/inbox-en.webp)
+
+<details>
+<summary>Service Status Monitoring</summary>
+
+| Service | Monitoring |
+| --- | --- |
+| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+
+</details>
+
+## Highlights
+
+- **Completely Free** - Built on Cloudflare's free services with zero cost
+- **High Performance** - Rust WASM email parsing for extremely fast response
+- **Modern UI** - Responsive design with multi-language support and easy operation
+- **Address Password** - Support setting individual passwords for email addresses to enhance security
+- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
+- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
+
+> This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
+
+## Core Features
 
 ### Email Processing
 
@@ -140,7 +137,8 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ### Multi-language & Interface
 
-- [x] Both frontend and backend support multi-language
+- [x] Web interface (6): English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
+- [x] Worker API messages (2): English and Simplified Chinese. Other requested languages fall back to English.
 - [x] Modern UI design with responsive layout
 - [x] Google Ads integration support
 - [x] Use shadow DOM to prevent style pollution
@@ -156,12 +154,7 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 - [x] **Agent-friendly**: bundled [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) skill lets AI agents consume a mailbox directly, see [docs](https://temp-mail-docs.awsl.uk/en/guide/feature/agent-email.html)
 - [x] Community mobile admin client: [CloudMail](https://github.com/Lur1N77777/CloudMail) is built with Expo / React Native for this project's compatible API, providing an Android admin console, address management, inbox/sent/unknown mail, quick verification-code copy, OLED black theme, and local grouping.
 
-</details>
-
 ## Technical Architecture
-
-<details>
-<summary>Technical Architecture Details (Click to expand/collapse)</summary>
 
 ### System Architecture
 
@@ -188,15 +181,21 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 - **Pages Functions**: Cloudflare Pages middleware
 - **Documentation**: VitePress documentation site
 
-</details>
+## Changelog
 
-### Important Notes
-
-- When adding domain records in Resend, if your DNS provider is hosting your 3rd level domain a.b.com, please remove the 2nd level domain prefix b from the default name generated by Resend, otherwise it will add a.b.b.com, causing verification to fail. After adding the record, you can verify it using:
-```bash
-nslookup -qt="mx" a.b.com 1.1.1.1
-```
+See [CHANGELOG](CHANGELOG.md) for the latest updates.
 
 ## Join the Community
 
 - [Telegram](https://t.me/cloudflare_temp_email)
+
+<details>
+<summary>Star History</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+</picture>
+
+</details>

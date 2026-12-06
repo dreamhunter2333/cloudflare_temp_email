@@ -1,0 +1,129 @@
+# Telegram-Bot einrichten {#configure-telegram-bot}
+
+Versuchen Sie es hier: [@cf_temp_mail_bot](https://t.me/cf_temp_mail_bot)
+
+::: warning Hinweis
+Das Standard-`worker.dev`-Domain-Zertifikat für Worker wird von Telegram nicht unterstützt. Bitte verwenden Sie ein benutzerdefiniertes Domainnamen, wenn Sie den Telegram-Bot konfigurieren.
+:::
+
+> [!NOTE]
+> Wenn Sie einen Telegram-Bot verwenden möchten, verbinden Sie bitte zuerst `KV`.
+>
+> Falls Sie keinen Telegram-Bot benötigen, können Sie diesen Schritt überspringen.
+>
+> Wenn Sie möchten, dass Telegram bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure worker to use wasm for email parsing](/de/guide/feature/mail_parser_wasm_worker).
+
+## Telegram-Bot-Konfiguration {#telegram-bot-configuration}
+
+Erstellen Sie bitte einen Telegram-Bot, erhalten Sie den `token` und führen Sie anschließend den folgenden Befehl aus, um den `token` in die Geheimnisse hinzuzufügen.
+
+> [!NOTE]
+> Falls es Ihnen schwierig ist, können Sie es auch in Plain Text unter `[vars]` in `wrangler.toml` speichern – aber das wird nicht empfohlen.
+
+Wenn Sie über die Benutzeroberfläche bereitgestellt werden, können Sie diese unter `Variables and Secrets` in der Cloudflare Benutzeroberfläche hinzufügen.
+
+```bash
+# Switch to worker directory
+cd worker
+pnpm wrangler secret put TELEGRAM_BOT_TOKEN
+```
+
+## Bot {#bot}
+
+- Kann Benutzer in eine Whitelist setzen
+- Klicken Sie auf `Initialize`, um die Konfiguration abzuschließen.
+- Klicken Sie auf `View Status`, um den aktuellen Konfigurationsstatus zu überprüfen.
+
+![Telegram](/feature/telegram.png)
+
+## Sprache wechseln {#language-switching}
+
+> [!NOTE]
+> Diese Funktion ist seit v1.2.0 verfügbar.
+
+Das Telegram-Bot unterstützt die Wechselung zwischen Chinesisch und Englisch. Benutzer können ihre Sprachvorlieben über den `/lang`-Befehl einstellen.
+
+### Sprachwechsel aktivieren {#enable-language-switching}
+
+Sie müssen `TG_ALLOW_USER_LANG = true` in den Arbeitswerkzeugen konfigurieren, um diese Funktion zu aktivieren.
+
+### Verwendung {#usage}
+
+- `/lang zh` – Wechseln auf Chinesisch
+- `/lang en` – Wechseln auf Englisch
+- `/lang` – Sehen Sie die aktuelle Sprachanweisung an
+
+Sprachvorlieben werden in KV gespeichert, und jeder Benutzer kann seine Vorlieben unabhängig setzen.
+
+## Benutzer-eigenes E-Mail-Push {#per-user-mail-push}
+
+Der Telegram-Bot unterstützt **per-User-Push-Notifications**. Nachdem ein Benutzer eine Adresse festgelegt hat, werden die an diese Adresse gesendeten E-Mails automatisch an den entsprechenden Benutzer gesendet.
+
+### Benutzerworkflow {#user-workflow}
+
+1. Finden Sie Ihren ausgelieferten Bot in Telegram
+2. Verwenden Sie `/new [name@domain]` zur Erstellung einer neuen Adresse oder `/bind <credential>` zur Bindung einer bestehenden Adresse.
+3. Sobald es gebunden ist, erhalten Sie **automatisch Push-Benachrichtigungen**, wenn die Adresse Post erhält.
+4. Verwenden Sie `/address`, um Ihre eingebundenen Adressen anzusehen
+5. Verwenden Sie `/unbind <address>`, um eine Adresse zu entbinden
+
+> [!TIP]
+> Jeder Benutzer kann bis zu `TG_MAX_ADDRESS` (Standardwert: 5) Adressen binden.
+
+### Global Push {#global-push}
+
+Administratoren können die **globale E-Mail-Push-Funktion** im Admin-Panel unter `Settings` -> `Telegram` aktivieren, um alle E-Mails an eine vorgegebene Liste von Telegram-Benutzer-IDn zu senden.
+
+- `enableGlobalMailPush`: Globaler Push aktivieren
+- `globalMailPushList`: Liste der Telegram-Benutzer-IDn, die globale Push-Meldungen erhalten sollen
+
+> [!NOTE]
+> Globale Push und per-User-Push können gleichzeitig funktionieren. Wenn eine Adresse an einen Benutzer gebunden ist, der auch in der globalen Push-Liste ist, erhält dieser zwei Benachrichtigungen.
+
+### Anhänge Push {#attachment-push}
+
+> [!NOTE]
+> Diese Funktion ist seit v1.5.0 verfügbar.
+
+Setzen Sie `ENABLE_TG_PUSH_ATTACHMENT = true`, um die Versendung von E-Mail-Anhängen per Telegram-Push zu aktivieren.
+
+- Die maximale Größe eines einzelnen Dateis ist 50 MB (Grenze der Telegram-Bot-API), überlange Anhänge werden übersprungen.
+- Mehrere Anhänge werden in Batches über `sendMediaGroup` gesendet, bis zu 6 pro Batch.
+- Die erste Anhangin enthält den Absender und den Thema als Bildunterschrift
+
+## Mini App {#mini-app}
+
+Kann über die Kommandozeile oder die Benutzeroberfläche ausgeführt werden
+
+### UI-Deployment {#ui-deployment}
+
+Für andere Schritte beziehen sich auf `Frontend and Backend Separation Deployment` in [UI-Deployment](/de/guide/cli/pages)
+
+> [!NOTE]
+> Laden Sie das ZIP-Archiv hier herunter, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
+>
+> Ändern Sie das index-xxx.js-File im ZIP-Archiv, wobei xx eine zufällige Zeichenkette ist.
+>
+> Suchen Sie nach `https://temp-email-api.xxx.xxx`, ersetzen Sie es mit Ihrem Arbeitsbereich-Domain und setzen Sie dann die neue ZIP-Datei ein.
+
+### Befehlszeilenspezifische Implementierung {#command-line-deployment}
+
+```bash
+cd frontend
+pnpm install
+cp .env.example .env.prod
+# Edit .env.prod and set VITE_IS_TELEGRAM=true
+# --project-name can create a separate pages for mini app, you can also share one pages, but may encounter js loading issues
+pnpm run deploy:telegram --project-name=<your_project_name>
+```
+
+> [!WARNING]
+> Windows-Benutzer: Die eingebundene Umgebungsvariable `VITE_IS_TELEGRAM=true` in npm-Skripten funktioniert auf Windows nicht.
+> Setzen Sie bitte `VITE_IS_TELEGRAM=true` manuell in Ihren `.env.prod`-File, und verwenden Sie anschließend den normalen Build-Befehl:
+> "Bash"
+> pnpm run build
+> ```
+
+- Nach dem Deployment füllen Sie bitte das Web URL in der `Settings`-> `Telegram Mini App`-Seite `Telegram Mini App URL` im Admin-Backend aus.
+- Führen Sie `/setmenubutton` bei `@BotFather` aus und geben Sie anschließend Ihre Webadresse ein, um den `Open App`-Button im unteren linken Bereich zu setzen.
+- Führen Sie `/newapp` bei `@BotFather` aus, um eine neue App zu erstellen und die Mini-App zu registrieren.

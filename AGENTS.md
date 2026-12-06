@@ -15,9 +15,9 @@ This file provides shared guidance to coding agents working in this repository.
 - **Mail parser**: `mail-parser-wasm/` — Rust WASM email parser.
 - **SMTP/IMAP proxy**: `smtp_proxy_server/` — Python proxy server.
 - **DB schema/migrations**: `db/` — SQLite via Cloudflare D1, dated migration patches.
-- **Docs**: `vitepress-docs/` — VitePress documentation site (zh + en).
+- **Docs**: `vitepress-docs/` — VitePress documentation site (en, zh, ja, es, pt-BR, de).
 - **E2E tests**: `e2e/` — Playwright tests in Docker Compose (API, browser, SMTP proxy).
-- **Changelogs**: `CHANGELOG.md` (English) + `CHANGELOG.ZH-CN.md` (简体中文).
+- **Changelogs**: `CHANGELOG.md` (English) + `CHANGELOG.ZH-CN.md` (简体中文), plus Japanese, Spanish, Brazilian Portuguese and German in `docs/changelog/`.
 
 ## Build & Dev Commands
 
@@ -96,13 +96,13 @@ Global state via VueUse `useStorage` for persistence. The `api` module wraps axi
 
 After completing any feature, bug fix, or improvement, **always check**:
 
-1. **CHANGELOG.md** (English) and **CHANGELOG.ZH-CN.md** (简体中文) — both must be updated under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`.
-2. **Documentation** — if the change involves new environment variables, new API endpoints, or configuration changes, update the corresponding docs in `vitepress-docs/docs/zh/` and `vitepress-docs/docs/en/`. Key files:
+1. **Changelogs** — update all six editions under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`.
+2. **Documentation** — if the change involves new environment variables, new API endpoints, or configuration changes, update the corresponding docs in each language directory under `vitepress-docs/docs/`. Key files:
    - `guide/worker-vars.md` — Worker environment variables
    - `guide/ui/` — Frontend deployment docs
    - `guide/feature/` — Feature-specific docs
    - `api/` — API reference docs
-3. **Both languages** — docs and changelogs exist in Chinese and English; always update both.
+3. **Translations** — keep the six documentation and changelog editions in sync. Localized READMEs outside the repository root live in `docs/readme/`.
 
 ## Config
 
