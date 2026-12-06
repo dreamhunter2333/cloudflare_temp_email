@@ -34,9 +34,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/guide-dark.png"><img src="../assets/readme/ja/guide.png" width="138" height="36" alt="デプロイガイド"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/demo-dark.png"><img src="../assets/readme/ja/demo.png" width="112" height="36" alt="ライブデモ"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/telegram-dark.png"><img src="../assets/readme/ja/telegram.png" width="190" height="36" alt="Telegram コミュニティ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/guide.svg#dark"><img src="../assets/readme/ja/guide.svg" width="140" height="36" alt="デプロイガイド"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/demo.svg#dark"><img src="../assets/readme/ja/demo.svg" width="114" height="36" alt="ライブデモ"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/telegram.svg#dark"><img src="../assets/readme/ja/telegram.svg" width="187" height="36" alt="Telegram コミュニティ"></picture></a>
 </p>
 
 > 本プロジェクトは学習および個人利用のみを目的としています。違法行為には使用しないでください。使用した場合、その結果については利用者自身が責任を負うものとします。
@@ -76,9 +76,9 @@
 ## デプロイドキュメント - クイックスタート
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/terminal-dark.png"><img src="../assets/readme/ja/terminal.png" width="137" height="36" alt="CLI でデプロイ"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/cloudflare-dark.png"><img src="../assets/readme/ja/cloudflare.png" width="275" height="36" alt="Cloudflare ダッシュボードでデプロイ"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/github-actions-dark.png"><img src="../assets/readme/ja/github-actions.png" width="216" height="36" alt="GitHub Actions でデプロイ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/terminal.svg#dark"><img src="../assets/readme/ja/terminal.svg" width="137" height="36" alt="CLI でデプロイ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/cloudflare.svg#dark"><img src="../assets/readme/ja/cloudflare.svg" width="273" height="36" alt="Cloudflare ダッシュボードでデプロイ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/github-actions.svg#dark"><img src="../assets/readme/ja/github-actions.svg" width="209" height="36" alt="GitHub Actions でデプロイ"></picture></a>
 </p>
 
 [ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions の前提条件](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
