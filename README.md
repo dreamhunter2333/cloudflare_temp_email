@@ -63,15 +63,15 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
 ## Deployment Documentation - Quick Start
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/guide-dark.png"><img src="docs/assets/readme/en/guide.png" width="161" height="39" alt="Deployment guide"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/demo-dark.png"><img src="docs/assets/readme/en/demo.png" width="112" height="39" alt="Live demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/telegram-dark.png"><img src="docs/assets/readme/en/telegram.png" width="180" height="39" alt="Telegram community"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/guide-dark.png"><img src="docs/assets/readme/en/guide.png" width="158" height="36" alt="Deployment guide"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/demo-dark.png"><img src="docs/assets/readme/en/demo.png" width="110" height="36" alt="Live demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/telegram-dark.png"><img src="docs/assets/readme/en/telegram.png" width="175" height="36" alt="Telegram community"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/terminal-dark.png"><img src="docs/assets/readme/en/terminal.png" width="169" height="39" alt="Deploy with the CLI"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/cloudflare-dark.png"><img src="docs/assets/readme/en/cloudflare.png" width="261" height="39" alt="Deploy with Cloudflare Dashboard"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/github-actions-dark.png"><img src="docs/assets/readme/en/github-actions.png" width="218" height="39" alt="Deploy with GitHub Actions"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/terminal-dark.png"><img src="docs/assets/readme/en/terminal.png" width="165" height="36" alt="Deploy with the CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/cloudflare-dark.png"><img src="docs/assets/readme/en/cloudflare.png" width="254" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/github-actions-dark.png"><img src="docs/assets/readme/en/github-actions.png" width="213" height="36" alt="Deploy with GitHub Actions"></picture></a>
 </p>
 
 [Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview) | [GitHub Actions prerequisites](https://temp-mail-docs.awsl.uk/en/guide/actions/pre-requisite)

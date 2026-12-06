@@ -63,15 +63,15 @@
 ## Guía de despliegue
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/guide-dark.png"><img src="../assets/readme/es/guide.png" width="167" height="39" alt="Guía de despliegue"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/demo-dark.png"><img src="../assets/readme/es/demo.png" width="151" height="39" alt="Demo en directo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/telegram-dark.png"><img src="../assets/readme/es/telegram.png" width="200" height="39" alt="Comunidad de Telegram"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/guide-dark.png"><img src="../assets/readme/es/guide.png" width="164" height="36" alt="Guía de despliegue"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/demo-dark.png"><img src="../assets/readme/es/demo.png" width="148" height="36" alt="Demo en directo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/telegram-dark.png"><img src="../assets/readme/es/telegram.png" width="196" height="36" alt="Comunidad de Telegram"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/terminal-dark.png"><img src="../assets/readme/es/terminal.png" width="177" height="39" alt="Desplegar con la CLI"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/cloudflare-dark.png"><img src="../assets/readme/es/cloudflare.png" width="292" height="39" alt="Desplegar desde el panel de Cloudflare"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/github-actions-dark.png"><img src="../assets/readme/es/github-actions.png" width="235" height="39" alt="Desplegar con GitHub Actions"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/terminal-dark.png"><img src="../assets/readme/es/terminal.png" width="173" height="36" alt="Desplegar con la CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/cloudflare-dark.png"><img src="../assets/readme/es/cloudflare.png" width="285" height="36" alt="Desplegar desde el panel de Cloudflare"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/github-actions-dark.png"><img src="../assets/readme/es/github-actions.png" width="230" height="36" alt="Desplegar con GitHub Actions"></picture></a>
 </p>
 
 [Documentación](https://temp-mail-docs.awsl.uk/es/) | [Guía de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview) | [Requisitos de GitHub Actions](https://temp-mail-docs.awsl.uk/es/guide/actions/pre-requisite)
