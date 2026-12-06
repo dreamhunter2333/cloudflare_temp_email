@@ -19,6 +19,7 @@
 ### Bug Fixes
 
 - fix: |CI| Grant the PR-Agent workflow read-only access to repository contents.
+- fix: |Frontend i18n| Escape literal `@` in the en, zh, de, es, ja and pt-BR messages (`forward@example.com` placeholder and the OAuth2 email-format tip) as `{'@'}`, so vue-i18n no longer fails with "Invalid linked format" when those strings render; a test now renders every message of every locale
 - fix: |Send Mail| `/admin/send_mail_by_binding` accepts attachments with `encoding: "base64"` and decodes them to bytes before handing them to `SEND_MAIL`, so recipients no longer get the base64 text as the file; unmarked attachments are unchanged
 - fix: |Worker| Log the underlying cause when address creation returns a generic error.
 - fix: |Mailbox| Raise the shared request timeout and model output limit for mail summaries and translations.
