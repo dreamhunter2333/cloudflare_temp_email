@@ -73,7 +73,13 @@ value = vip
 
 只有绑定了 `RATE_LIMITER` 且 Cloudflare 提供客户端 IP 时，才执行 IP 限流。
 
-查询结果要求兑换码仍启用且未过期。专属邮箱还须存在。`POST /redeem_api/result` 返回地址、JWT 和可能存在的密码，重复调用 `POST /redeem_api/redeem` 可获取完整结果。
+兑换码仍启用且未过期时，可调用 `POST /redeem_api/result` 查询。每种响应都包含 `type` 和下表各字段。
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` （如已设置）.
+
+只有专属邮箱仍存在时，重复调用 `POST /redeem_api/redeem` 才会返回保存的完整响应。已使用的角色和发信额度兑换码再次兑换会返回 HTTP 400。
 
 ## 扩展类型
 

@@ -26,16 +26,21 @@
 Desde la raíz del repositorio, aplica el mismo parche del analizador que usa el flujo de publicación.
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch &&
+git apply .github/config/mail-parser-wasm-worker.patch
+```
+
+Aplica el parche una vez por copia de trabajo. Ejecuta el segundo bloque desde la raíz del repositorio para instalar las dependencias. Si falla la instalación después de aplicar el parche, repite solo el segundo bloque.
+
+```bash
+(
   cd worker &&
   pnpm install &&
   pnpm add mail-parser-wasm-worker@0.2.3
+)
 ```
-
-Continúa con el despliegue después de aplicar el parche e instalar las dependencias correctamente.
 
 ### Desplegar {#deploy}
 
 ```bash
-pnpm run deploy
+cd worker && pnpm run deploy
 ```

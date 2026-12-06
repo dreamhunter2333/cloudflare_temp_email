@@ -26,16 +26,21 @@
 From the repository root, apply the same parser patch used by the release workflow.
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch &&
+git apply .github/config/mail-parser-wasm-worker.patch
+```
+
+Apply the patch once per checkout. From the repository root, run the second block to install dependencies. If installation fails after the patch succeeds, rerun only the second block.
+
+```bash
+(
   cd worker &&
   pnpm install &&
   pnpm add mail-parser-wasm-worker@0.2.3
+)
 ```
-
-Continue to deployment only after the patch and dependency installation succeed.
 
 ### Deploy
 
 ```bash
-pnpm run deploy
+cd worker && pnpm run deploy
 ```

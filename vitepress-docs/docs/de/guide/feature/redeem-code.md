@@ -71,7 +71,13 @@ Die für den Benutzer zugänglichen Endpunkte zur Einlösung überspringen die A
 
 Die IP-Ratenbegrenzung gilt mit einer konfigurierten `RATE_LIMITER`-Bindung, sofern Cloudflare die Client-IP bereitstellt.
 
-Für den Abruf muss der Code aktiv und gültig sein. Ein individuelles Postfach muss weiterhin vorhanden sein. `POST /redeem_api/result` liefert Adresse, JWT und gegebenenfalls Passwort. Ein erneuter Aufruf von `POST /redeem_api/redeem` liefert das vollständige Ergebnis.
+Rufen Sie das Ergebnis mit `POST /redeem_api/result` ab, solange der Code aktiv und gültig ist. Jede Antwort enthält `type` und die folgenden Felder.
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` (falls gesetzt).
+
+Ein erneuter Aufruf von `POST /redeem_api/redeem` liefert die vollständige gespeicherte Antwort nur für ein noch vorhandenes individuelles Postfach. Bei bereits eingelösten Rollen- oder Guthabencodes antwortet der Endpunkt mit HTTP 400.
 
 ## Hinzufügen von Vorteiltypen {#adding-benefit-types}
 

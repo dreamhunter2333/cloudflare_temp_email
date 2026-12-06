@@ -73,7 +73,13 @@ CSVエクスポートも各操作で1種類に限られ、そのまま使える�
 
 `RATE_LIMITER` がバインドされ、Cloudflare からクライアント IP を取得できるときに IP レート制限が適用されます。
 
-結果を取得するには、コードが有効で期限内であることが必要です。専用アドレスはメールボックスが残っている場合に取得できます。`POST /redeem_api/result` はアドレス、JWT、および設定済みのパスワードを返します。完全な結果は `POST /redeem_api/redeem` を再実行すると取得できます。
+コードが有効かつ期限内なら `POST /redeem_api/result` で照会できます。応答には常に `type` と以下のフィールドが含まれます。
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` （設定時）.
+
+専用メールボックスが残っている場合のみ、`POST /redeem_api/redeem` の再実行で保存済みの完全な応答が返ります。使用済みのロールや送信枠のコードを再度引き換えると HTTP 400 になります。
 
 ## 利益種類の追加 {#adding-benefit-types}
 

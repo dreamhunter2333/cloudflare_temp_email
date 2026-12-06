@@ -111,7 +111,20 @@ Para outros passos, consulte `Frontend and Backend Separation Deployment` em [UI
 ```bash
 cd frontend
 pnpm install
+```
+
+Na primeira implantação, crie `.env.prod` a partir de `.env.example` em `frontend`. Use o comando correspondente ao seu terminal.
+
+```bash
+# macOS, Linux, Git Bash
 test -e .env.prod || cp .env.example .env.prod
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path -LiteralPath .env.prod)) {
+    Copy-Item -LiteralPath .env.example -Destination .env.prod
+}
 ```
 
 Configure as duas variáveis antes de compilar. Use o nome do projeto do Telegram no Pages nos comandos abaixo.
@@ -121,8 +134,10 @@ VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
+Substitua `YOUR_TELEGRAM_PAGES_PROJECT` pelo nome do projeto do Pages reservado para a Mini App.
+
 ```bash
-pnpm run deploy:telegram --project-name=temp-email-telegram
+pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 ```
 
 > [!WARNING]
@@ -130,7 +145,7 @@ pnpm run deploy:telegram --project-name=temp-email-telegram
 > Por favor, defina `VITE_IS_TELEGRAM=true` manualmente no arquivo `.env.prod`, e depois use a comando de build normal:
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 > ```
 
 - Após a implantação, por favor, preencha o URL da web na página `Telegram Mini App URL` em `Settings` -> `Telegram Mini App` no backend administrativo.

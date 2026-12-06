@@ -71,7 +71,13 @@ Los endpoints de canje para usuarios evitan la autenticación de dirección, usu
 
 El límite de solicitudes por IP se aplica si existe el binding `RATE_LIMITER` y Cloudflare proporciona la IP del cliente.
 
-La consulta requiere un código habilitado y sin caducar. Si el código creó un buzón, este debe seguir existiendo. `POST /redeem_api/result` devuelve la dirección, el JWT y la contraseña si existe. Repetir `POST /redeem_api/redeem` devuelve el resultado completo.
+Consulta el resultado con `POST /redeem_api/result` mientras el código esté activo y vigente. Cada respuesta incluye `type` y los campos indicados abajo.
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` (si se configuró).
+
+Repetir `POST /redeem_api/redeem` devuelve la respuesta completa guardada solo si el código creó un buzón personalizado que aún existe. Los códigos de roles o créditos ya usados devuelven HTTP 400 al intentar canjearlos otra vez.
 
 ## Añadir tipos de beneficios {#adding-benefit-types}
 

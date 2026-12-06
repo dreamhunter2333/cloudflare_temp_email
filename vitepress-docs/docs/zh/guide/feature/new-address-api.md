@@ -138,11 +138,11 @@ def fetch_email_data(name):
         return None
 
 
-def generate_and_save_emails(num_emails):
+def generate_and_save_emails(num_emails, output_file):
     def open_private(path, flags):
         return os.open(path, flags, 0o600)
 
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'x', encoding='utf-8', opener=open_private) as file:
+    with ThreadPoolExecutor(max_workers=30) as executor, open(output_file, 'x', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):
@@ -151,7 +151,7 @@ def generate_and_save_emails(num_emails):
                 file.write(result)
 
 
-# 生成10个邮箱并追加到现有文件
-generate_and_save_emails(10)
+# Choose a new filename for each run. Existing files are left intact.
+generate_and_save_emails(10, 'email.txt')
 
 ```

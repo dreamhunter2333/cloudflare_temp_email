@@ -111,7 +111,20 @@ Telegram Botは**ユーザーごとのプッシュ通知**をサポートしま�
 ```bash
 cd frontend
 pnpm install
+```
+
+初回デプロイでは `frontend` で `.env.example` から `.env.prod` を作成します。使用するシェルに合わせて実行してください。
+
+```bash
+# macOS, Linux, Git Bash
 test -e .env.prod || cp .env.example .env.prod
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path -LiteralPath .env.prod)) {
+    Copy-Item -LiteralPath .env.example -Destination .env.prod
+}
 ```
 
 ビルド前に両方の環境変数を設定します。コマンドには Telegram 専用の Pages プロジェクト名を指定してください。
@@ -121,8 +134,10 @@ VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
+`YOUR_TELEGRAM_PAGES_PROJECT` はミニアプリ専用の Pages プロジェクト名に置き換えます。
+
 ```bash
-pnpm run deploy:telegram --project-name=temp-email-telegram
+pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 ```
 
 > [!WARNING]
@@ -130,7 +145,7 @@ pnpm run deploy:telegram --project-name=temp-email-telegram
 > `.env.prod`ファイルに`VITE_IS_TELEGRAM=true`を手動で設定し、その後通常のビルドコマンドを使用してください。
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 > ```
 
 - デプロイ後、管理画面の`Settings` -> `Telegram Mini App`ページの`Telegram Mini App URL`にウェブURLを入力してください。

@@ -111,7 +111,20 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 ```bash
 cd frontend
 pnpm install
+```
+
+首次部署时，从 `.env.example` 创建 `frontend` 中的 `.env.prod`。请选择适合当前终端的命令。
+
+```bash
+# macOS, Linux, Git Bash
 test -e .env.prod || cp .env.example .env.prod
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path -LiteralPath .env.prod)) {
+    Copy-Item -LiteralPath .env.example -Destination .env.prod
+}
 ```
 
 构建前请配置以上两个环境变量。下面的命令使用 Telegram 专用的 Pages 项目名。
@@ -121,8 +134,10 @@ VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
+将 `YOUR_TELEGRAM_PAGES_PROJECT` 替换为小程序专用的 Pages 项目名。
+
 ```bash
-pnpm run deploy:telegram --project-name=temp-email-telegram
+pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 ```
 
 > [!WARNING]
@@ -130,7 +145,7 @@ pnpm run deploy:telegram --project-name=temp-email-telegram
 > 请在 `.env.prod` 文件中手动设置 `VITE_IS_TELEGRAM=true`，然后使用普通的 build 命令代替：
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 > ```
 
 - 部署完成后，请在 admin 后台的 `设置` -> `电报小程序` 页面 `电报小程序 URL` 中填写网页 URL。
