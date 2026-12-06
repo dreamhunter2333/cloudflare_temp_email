@@ -29,9 +29,9 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文文档</a> |
-  <a href="README_EN.md">English Document</a> |
-  <a href="README_JA.md">日本語ドキュメント</a>
+  <a href="README.md">English</a> |
+  <a href="README_ZH.md">中文</a> |
+  <a href="README_JA.md">日本語</a>
 </p>
 
 > 本プロジェクトは学習および個人利用のみを目的としています。違法行為には使用しないでください。使用した場合、その結果については利用者自身が責任を負うものとします。
