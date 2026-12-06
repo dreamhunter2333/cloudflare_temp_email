@@ -1,4 +1,5 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import { version } from '../../package.json'
 
 export const de = defineConfig({
     title: "Dokumentation für temporäre E-Mails",
@@ -15,6 +16,7 @@ export const de = defineConfig({
 
         sidebar: {
             '/de/guide/': { base: '/de/guide/', items: sidebarGuide() },
+            '/de/guide/features/': sidebarFeatures('/de/guide/features/'),
         },
 
         editLink: {
@@ -63,7 +65,12 @@ function nav(): DefaultTheme.NavItem[] {
         {
             text: "Anleitung",
             link: '/de/guide/quick-start',
-            activeMatch: '/de/guide/'
+            activeMatch: '^/de/guide/(?!features/)'
+        },
+        {
+            text: "Funktionsübersicht",
+            link: '/de/guide/features/overview',
+            activeMatch: '^/de/guide/features/'
         },
         {
             text: "Dienststatus",
@@ -74,7 +81,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/de/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || `v${version}`,
             items: [
                 {
                     text: "Änderungsprotokoll",
@@ -102,17 +109,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
-            text: "Funktionsübersicht",
-            collapsed: false,
-            items: [
-                { text: "Funktionsübersicht", link: 'feature/overview' },
-                { text: "Postfach verwenden", link: 'feature/mailbox' },
-                { text: "Adressen und Konten", link: 'feature/accounts' },
-                { text: "Anbindungen und Integrationen", link: 'feature/connections' },
-                { text: "Verwaltungsleitfaden", link: 'feature/operations' },
-            ]
-        },
-        {
             text: "Bereitstellung per CLI",
             collapsed: false,
             items: [
@@ -137,7 +133,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         },
         {
             text: "Bereitstellung mit GitHub Actions",
-            collapsed: true,
+            collapsed: false,
             items: [
                 { text: "GitHub Actions vorbereiten", link: 'actions/pre-requisite' },
                 { text: "D1-Datenbank", link: 'actions/d1' },
@@ -163,48 +159,71 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: "Häufige Fragen", link: 'common-issues' },
             ]
         },
+        ...sidebarFeatures('/de/guide/feature/'),
+        { text: "Referenz", base: "/de/", link: 'reference' }
+    ]
+}
+
+function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
+    return [
         {
-            text: "Benachrichtigungen und Integrationen",
+            text: "Funktionsübersicht",
+            base,
             collapsed: false,
             items: [
-                { text: "Telegram-Bot einrichten", link: 'feature/telegram' },
-                { text: "Webhooks einrichten", link: 'feature/webhook' },
-                { text: "SMTP/IMAP-Client einrichten", link: 'feature/config-smtp-proxy' },
-                { text: "Anmeldung mit OAuth2", link: 'feature/user-oauth2' },
+                { text: "Funktionsübersicht", link: 'overview' },
+                { text: "Postfach verwenden", link: 'mailbox' },
+                { text: "E-Mail-Adressen", link: 'addresses' },
+                { text: "Benutzerkonten", link: 'accounts' },
+                { text: "Anbindungen und Integrationen", link: 'connections' },
             ]
         },
         {
             text: "Erweiterte Funktionen",
+            base,
             collapsed: false,
             items: [
-                { text: "KI-gestützte E-Mail-Erkennung", link: 'feature/ai-extract' },
-                { text: "Postfächer auf Subdomains", link: 'feature/subdomain' },
-                { text: "Anhänge in S3 speichern", link: 'feature/s3-attachment' },
-                { text: "WASM-Mailparser einrichten", link: 'feature/mail_parser_wasm_worker' },
-                { text: "Mit weiteren Workern erweitern", link: 'feature/another-worker-enhanced' },
-                { text: "Einlösecodes einrichten", link: 'feature/redeem-code' },
-                { text: "Google Ads einrichten", link: 'feature/google-ads.md' },
+                { text: "KI-gestützte E-Mail-Erkennung", link: 'ai-extract' },
+                { text: "Postfächer auf Subdomains", link: 'subdomain' },
+                { text: "Anhänge in S3 speichern", link: 's3-attachment' },
+                { text: "WASM-Mailparser einrichten", link: 'mail_parser_wasm_worker' },
+                { text: "Mit weiteren Workern erweitern", link: 'another-worker-enhanced' },
+                { text: "Einlösecodes einrichten", link: 'redeem-code' },
+                { text: "Google Ads einrichten", link: 'google-ads.md' },
+            ]
+        },
+        {
+            text: "Benachrichtigungen und Integrationen",
+            base,
+            collapsed: false,
+            items: [
+                { text: "Telegram-Bot einrichten", link: 'telegram' },
+                { text: "Webhooks einrichten", link: 'webhook' },
+                { text: "SMTP/IMAP-Client einrichten", link: 'config-smtp-proxy' },
+                { text: "Anmeldung mit OAuth2", link: 'user-oauth2' },
             ]
         },
         {
             text: "API-Endpunkte",
+            base,
             collapsed: false,
             items: [
-                { text: "API zum Anlegen von Adressen", link: 'feature/new-address-api' },
-                { text: "API zum Lesen von Nachrichten", link: 'feature/mail-api' },
-                { text: "Postfachzugriff für KI-Agenten", link: 'feature/agent-email' },
-                { text: "API für den E-Mail-Versand", link: 'feature/send-mail-api' },
-                { text: "API zum Löschen von Adressen", link: 'feature/delete-address' },
+                { text: "API zum Anlegen von Adressen", link: 'new-address-api' },
+                { text: "API zum Lesen von Nachrichten", link: 'mail-api' },
+                { text: "Postfachzugriff für KI-Agenten", link: 'agent-email' },
+                { text: "API für den E-Mail-Versand", link: 'send-mail-api' },
+                { text: "API zum Löschen von Adressen", link: 'delete-address' },
             ]
         },
         {
             text: "Administrationskonsole",
+            base,
             collapsed: false,
             items: [
-                { text: "Administrationskonsole", link: 'feature/admin' },
-                { text: "Benutzerverwaltung", link: 'feature/admin-user-management' },
+                { text: "Verwaltungsleitfaden", link: 'operations' },
+                { text: "Administrationskonsole", link: 'admin' },
+                { text: "Benutzerverwaltung", link: 'admin-user-management' },
             ]
         },
-        { text: "Referenz", base: "/de/", link: 'reference' }
     ]
 }

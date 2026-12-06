@@ -1,4 +1,5 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import { version } from '../../package.json'
 
 export const ja = defineConfig({
     title: "一時メールのドキュメント",
@@ -15,6 +16,7 @@ export const ja = defineConfig({
 
         sidebar: {
             '/ja/guide/': { base: '/ja/guide/', items: sidebarGuide() },
+            '/ja/guide/features/': sidebarFeatures('/ja/guide/features/'),
         },
 
         editLink: {
@@ -63,7 +65,12 @@ function nav(): DefaultTheme.NavItem[] {
         {
             text: "ガイド",
             link: '/ja/guide/quick-start',
-            activeMatch: '/ja/guide/'
+            activeMatch: '^/ja/guide/(?!features/)'
+        },
+        {
+            text: "機能ガイド",
+            link: '/ja/guide/features/overview',
+            activeMatch: '^/ja/guide/features/'
         },
         {
             text: "稼働状況",
@@ -74,7 +81,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/ja/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || `v${version}`,
             items: [
                 {
                     text: "変更履歴",
@@ -102,17 +109,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
-            text: "機能ガイド",
-            collapsed: false,
-            items: [
-                { text: "機能ガイド", link: 'feature/overview' },
-                { text: "メールボックスの使い方", link: 'feature/mailbox' },
-                { text: "アドレスとアカウント", link: 'feature/accounts' },
-                { text: "接続と外部連携", link: 'feature/connections' },
-                { text: "管理画面の使い方", link: 'feature/operations' },
-            ]
-        },
-        {
             text: "コマンドラインでのデプロイ",
             collapsed: false,
             items: [
@@ -137,7 +133,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         },
         {
             text: "GitHub Actions でのデプロイ",
-            collapsed: true,
+            collapsed: false,
             items: [
                 { text: "GitHub Actions の事前準備", link: 'actions/pre-requisite' },
                 { text: "D1 データベース", link: 'actions/d1' },
@@ -163,48 +159,71 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: "よくある質問", link: 'common-issues' },
             ]
         },
+        ...sidebarFeatures('/ja/guide/feature/'),
+        { text: "参考資料", base: "/ja/", link: 'reference' }
+    ]
+}
+
+function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
+    return [
         {
-            text: "通知と連携",
+            text: "機能ガイド",
+            base,
             collapsed: false,
             items: [
-                { text: "Telegram Bot の設定", link: 'feature/telegram' },
-                { text: "Webhook の設定", link: 'feature/webhook' },
-                { text: "SMTP・IMAP クライアントの設定", link: 'feature/config-smtp-proxy' },
-                { text: "OAuth2 ログイン", link: 'feature/user-oauth2' },
+                { text: "機能ガイド", link: 'overview' },
+                { text: "メールボックスの使い方", link: 'mailbox' },
+                { text: "メールアドレス", link: 'addresses' },
+                { text: "ユーザーアカウント", link: 'accounts' },
+                { text: "接続と外部連携", link: 'connections' },
             ]
         },
         {
             text: "高度な機能",
+            base,
             collapsed: false,
             items: [
-                { text: "AI によるメール認識", link: 'feature/ai-extract' },
-                { text: "サブドメインのメール設定", link: 'feature/subdomain' },
-                { text: "添付ファイルの S3 保存", link: 'feature/s3-attachment' },
-                { text: "WASM メールパーサーの設定", link: 'feature/mail_parser_wasm_worker' },
-                { text: "他の Worker との連携", link: 'feature/another-worker-enhanced' },
-                { text: "引換コードの設定", link: 'feature/redeem-code' },
-                { text: "Google Ads の設定", link: 'feature/google-ads.md' },
+                { text: "AI によるメール認識", link: 'ai-extract' },
+                { text: "サブドメインのメール設定", link: 'subdomain' },
+                { text: "添付ファイルの S3 保存", link: 's3-attachment' },
+                { text: "WASM メールパーサーの設定", link: 'mail_parser_wasm_worker' },
+                { text: "他の Worker との連携", link: 'another-worker-enhanced' },
+                { text: "引換コードの設定", link: 'redeem-code' },
+                { text: "Google Ads の設定", link: 'google-ads.md' },
+            ]
+        },
+        {
+            text: "通知と連携",
+            base,
+            collapsed: false,
+            items: [
+                { text: "Telegram Bot の設定", link: 'telegram' },
+                { text: "Webhook の設定", link: 'webhook' },
+                { text: "SMTP・IMAP クライアントの設定", link: 'config-smtp-proxy' },
+                { text: "OAuth2 ログイン", link: 'user-oauth2' },
             ]
         },
         {
             text: "API エンドポイント",
+            base,
             collapsed: false,
             items: [
-                { text: "アドレス作成 API", link: 'feature/new-address-api' },
-                { text: "メール取得 API", link: 'feature/mail-api' },
-                { text: "AI エージェントからの利用", link: 'feature/agent-email' },
-                { text: "メール送信 API", link: 'feature/send-mail-api' },
-                { text: "アドレス削除 API", link: 'feature/delete-address' },
+                { text: "アドレス作成 API", link: 'new-address-api' },
+                { text: "メール取得 API", link: 'mail-api' },
+                { text: "AI エージェントからの利用", link: 'agent-email' },
+                { text: "メール送信 API", link: 'send-mail-api' },
+                { text: "アドレス削除 API", link: 'delete-address' },
             ]
         },
         {
             text: "管理コンソール",
+            base,
             collapsed: false,
             items: [
-                { text: "管理コンソール", link: 'feature/admin' },
-                { text: "管理者によるユーザー管理", link: 'feature/admin-user-management' },
+                { text: "管理画面の使い方", link: 'operations' },
+                { text: "管理コンソール", link: 'admin' },
+                { text: "管理者によるユーザー管理", link: 'admin-user-management' },
             ]
         },
-        { text: "参考資料", base: "/ja/", link: 'reference' }
     ]
 }

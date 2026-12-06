@@ -21,6 +21,7 @@ export default defineConfig({
   title: "Temp Mail Doc",
   description: 'CloudFlare 免费收发临时域名邮箱 | Free temporary domain email on CloudFlare',
   lang: 'zh-CN',
+  cleanUrls: true,
   lastUpdated: true,
   locales,
   head: [
@@ -33,27 +34,36 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'twitter:image', content: 'https://temp-mail-docs.awsl.uk/logo.png' }],
   ],
+  transformPageData(pageData) {
+    if (pageData.relativePath.includes('/guide/features/')) {
+      return { filePath: pageData.relativePath.replace('/guide/features/', '/guide/feature/') }
+    }
+  },
   transformHead({ pageData, siteData }) {
-    const [lang, ...parts] = pageData.relativePath.split('/')
-    if (!(lang in locales)) return []
-    const path = parts.join('/').replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html')
+    const [lang, ...parts] = pageData.relativePath.replace('/guide/features/', '/guide/feature/').split('/')
+    const isRoot = pageData.relativePath === 'index.md'
+    if (!isRoot && !(lang in locales)) return []
+    const path = parts.join('/').replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const canonical = siteUrl + '/' + (isRoot ? 'zh' : lang) + '/' + path
     const title = pageData.title ? pageData.title + ' | ' + siteData.title : siteData.title
-    const description = pageData.description || siteData.description
+    const description = pageData.description || (isRoot && zh.description) || siteData.description
     const alternate = (language: string, href: string): HeadConfig =>
       ['link', { rel: 'alternate', hreflang: language, href }]
     return [
+      ['link', { rel: 'canonical', href: canonical }],
       ['meta', { property: 'og:title', content: title }],
-      ['meta', { property: 'og:url', content: siteUrl + '/' + lang + '/' + path }],
+      ['meta', { property: 'og:url', content: canonical }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
-      ...Object.keys(locales).map(key => alternate(key === 'zh' ? 'zh-Hans' : key, siteUrl + '/' + key + '/' + path)),
+      ...(isRoot ? (zh.head ?? []) : []),
+      ...Object.entries(locales).map(([key, locale]) => alternate(locale.lang ?? key, siteUrl + '/' + key + '/' + path)),
       alternate('x-default', siteUrl + '/zh/' + path),
     ]
   },
   sitemap: {
     hostname: siteUrl,
     transformItems(items) {
-      return items.filter((item) => !item.url.includes('migration'))
+      return items.filter((item) => !item.url.includes('migration') && !item.url.includes('/guide/features/'))
     }
   },
   themeConfig: {

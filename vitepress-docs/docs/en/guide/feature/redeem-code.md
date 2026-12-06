@@ -4,6 +4,14 @@ Set `ENABLE_REDEEM_CODE = true` to enable the standalone `/redeem` page for code
 
 Optionally set `REDEEM_CODE_URL` to the external page where users obtain codes. The redemption page hides this link when the variable is unset.
 
+## Redeem a code {#redeem-a-code}
+
+- Open the site's redemption page, enter the code and look it up.
+- Review the benefit and destination before confirming.
+- A code can grant a role, mailbox sending credits or a custom mailbox.
+
+[![Redemption form showing the three available benefit types](/screenshots/redeem-user-en.webp)](/screenshots/redeem-user-en.webp)
+
 ## Database
 
 Run the database migration from the Admin database page after upgrading. The migration files and `db/schema.sql` are the source of truth for the table structure.

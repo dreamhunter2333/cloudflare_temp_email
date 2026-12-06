@@ -35,6 +35,8 @@
 ### Improvements
 
 - docs: |Docs| Put community, deployment and demo links at the top of the READMEs, move detailed architecture into `docs/architecture/`, and show localized inbox screenshots in light mode.
+- docs: |Docs| Add colored README links for deployment, Telegram and the demo after the project introduction. Keep the full feature list in separate documents and put Resend DNS notes in the sending guide.
+- docs: |Docs| Give the guide and feature navigation separate sidebars backed by the same articles. Organize the illustrated walkthroughs into shorter sections and separate mailbox addresses from user accounts. Pin GitHub release preparation and publishing to the same commit.
 - docs: |Docs| Publish the Chinese and English release summaries as visible sections organized by topic. Have the release-notify agent write the Telegram announcement and use the script to send the prepared text.
 - docs: |Docs| Proofread the Japanese, Spanish, Brazilian Portuguese and German documentation, correct locale links and restore affected deployment examples.
 - docs: |Docs| Make English the default README and changelog. Publish complete READMEs, release histories and deployment guides in six languages, with localized mailbox screenshots and illustrated feature walkthroughs.

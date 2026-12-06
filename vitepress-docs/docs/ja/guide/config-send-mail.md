@@ -62,6 +62,12 @@ send_email = [
 > 検証が完了し、1回の失敗が起きても数時間かかることがある
 > 再試行が利用可能になりました。 [#515](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515)を参照してください。
 
+DNS プロバイダーがゾーン名を自動で補う場合は、ゾーンからの相対名を入力します。たとえば `b.example.com` ゾーンで `a.b.example.com` を登録する場合は `a` と入力します。MX レコードを追加したら、公開された名前を確認できます。
+
+```bash
+nslookup -qt="mx" a.b.example.com 1.1.1.1
+```
+
 `API KEYS`ページで`api key`を作成します。
 
 次に、以下のコマンドを実行してsecretsに`RESEND_TOKEN`を追加します：

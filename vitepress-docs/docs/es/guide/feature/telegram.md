@@ -11,7 +11,7 @@ El certificado de dominio `worker.dev` predeterminado para worker no es compatib
 >
 > Si no necesita el Bot de Telegram, puede saltar este paso.
 >
-> Si desea que Telegram tenga capacidades más fuertes para analizar correos electrónicos, consulte [Configurar el Worker para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker).
+> Si desea que Telegram tenga capacidades más fuertes para analizar correos electrónicos, consulte [Configurar el Worker para usar WASM para el análisis de correos](./mail_parser_wasm_worker).
 
 ## Configuración del Bot de Telegram {#telegram-bot-configuration}
 

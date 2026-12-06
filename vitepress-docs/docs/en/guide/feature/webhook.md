@@ -3,7 +3,7 @@
 > [!NOTE]
 > If you want to use webhook, please bind `KV` first and configure the `worker` variable `ENABLE_WEBHOOK = true`
 >
-> If you want webhook to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](/en/guide/feature/mail_parser_wasm_worker)
+> If you want webhook to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker)
 
 ## Prerequisites
 

@@ -1,5 +1,5 @@
 <!-- markdownlint-disable-file MD004 MD024 MD033 MD034 MD036 -->
-# CHANGE LOG
+# 更新日志
 
 <p align="center">
   <a href="CHANGELOG.md">English</a> |
@@ -12,7 +12,7 @@
 
 ## v1.15.0(main)
 
-### Features
+### 新功能
 
 - feat: |邮箱| 通过 `ENABLE_CUSTOM_MAIL_PROCESSING` 启用自定义模型摘要和翻译（默认关闭），默认浏览器直连，可选通过服务端代理连接公网 HTTPS 模型地址。
 - feat: |邮箱| 摘要和翻译可选由后端读取原信（默认关闭）；两种模式共用可配置的模型输入上限，默认 24,000 字符。
@@ -20,7 +20,7 @@
 - feat: |邮箱| 新增 `ENABLE_ADDRESS_EXPIRY` 开关（默认关闭 `false`），开启后支持在通过 API（`/api/new_address`、`/admin/new_address`）和 Web 界面创建邮箱时设置可选过期时间 `expiresAt`（默认永不过期），对单邮箱共享鉴权及单地址用户操作执行过期校验，并在 cron 中分批清理过期邮箱及关联数据；升级数据库 Schema 至 `v0.0.11`（需先升级数据库再开启开关；实际清理时间取决于 cron 调度与清理进度；关闭开关将暂停校验与清理但保留已保存的过期时间；已有部署升级需在管理后台 `Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema` 执行迁移，若当前已在 `v0.0.10` 也可手动执行 `db/2026-11-18-address-expires-at.sql`）
 - feat: |邮件存储| 新增 `ENABLE_RAW_MAIL_CHUNKS`（默认关闭）：开启后，原文（或 gzip 压缩后）超过 1,000,000 字节的新邮件改为分片存入新表 `raw_mail_chunks`，避免超出 D1 单行 2MB 限制而无法保存；邮件记录与全部分片在同一批次写入，读取时按顺序还原，删除邮件、地址或定时清理时通过外键级联删除分片；小邮件及开关关闭时的新邮件保持原有存储格式，关闭开关后已分片的邮件仍可读取；数据库 Schema 升级至 `v0.0.12`，仅启用分片写入时需要迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema`，若当前已在 `v0.0.11` 也可手动执行 `db/2026-11-23-raw-mail-chunks.sql`；迁移前即使开启也按原方式写入）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |CI| 将 PR-Agent 工作流的仓库内容权限设为只读。
 - fix: |前端 i18n| 转义 en、zh、de、es、ja、pt-BR 消息中的字面量 `@`（`forward@example.com` 占位符和 OAuth2 邮箱格式提示）为 `{'@'}`，避免 vue-i18n 渲染这些文案时报 "Invalid linked format"；新增测试会渲染所有语言的全部消息
@@ -32,9 +32,11 @@
 - fix: |SMTP 代理| 发信时携带 `basic_password` 作为 `x-custom-auth`，修复 Worker 设置 `PASSWORDS` 后 SMTP 发信返回 401 的问题
 - fix: |邮箱| 使用默认 `ADDRESS_REGEX` 时，手动指定的邮箱名（含 API 调用）在过滤前先转为小写，`Alice` 得到 `alice@...` 而不是 `lice@...`；自定义 `ADDRESS_REGEX` 行为不变
 
-### Improvements
+### 改进
 
 - docs: |文档| 将 Telegram 社群、部署文档和在线体验入口放到 README 顶部，详细架构移至 `docs/architecture/`，并更新各语言的浅色收件箱截图。
+- docs: |文档| 在 README 的项目简介后用彩色徽章显示部署、Telegram 和体验入口，将完整功能清单放入独立文档，Resend DNS 提示归入发信指南。
+- docs: |文档| 部署指南和功能介绍使用独立侧栏并共用 Markdown，将功能图解改为短步骤，分别介绍邮箱地址与用户账号。 发布前的核对和 GitHub Release 使用同一个提交。
 - docs: |文档| 发布说明按主题归并变更并直接显示中英文摘要。由 Release Notify Agent 撰写双语通知，脚本只发送成稿。
 - docs: |文档| 校对日语、西班牙语、巴西葡萄牙语和德语译文，修正语言链接，恢复受影响的部署示例。
 - docs: |文档| README 和更新日志默认使用英文，六种语言均提供完整 README、历史更新日志和部署文档，并配有对应语言的邮箱截图与功能图解。
@@ -47,7 +49,7 @@
 
 ## v1.14.0
 
-### Features
+### 新功能
 
 - feat: |邮件转发| 规则新增收件人地址正则过滤，复用现有站内转发流程，支持任一或全部匹配
 - feat: |邮箱登录| 保留会话 Token 查看入口并显示到期时间，密码模式隐藏旧凭据内容并禁止旧缓存切换，保留缓存删除功能
@@ -61,7 +63,7 @@
 - feat: |邮箱登录| 新增登录页仅显示密码登录的开关，仅在启用邮箱密码时生效；旧凭据、登录链接、API 访问和旧凭据 JWT 时效保持原有行为
 - feat: |邮箱凭证| 自动登录链接折叠项新增二维码，方便手机扫码打开邮箱，并提示持有二维码者可访问该邮箱（issue #1189）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |CI| 单测 Job 超时上限从 5 分钟调整为 15 分钟，给依赖安装预留时间
 - fix: |站点认证| `PASSWORDS` 配置解析失败或不是字符串数组时拒绝访问，保留正常配置和空配置行为，避免误关闭站点密码保护
@@ -89,7 +91,7 @@
 - fix: |Worker| 未知邮件、未绑定地址及空地址清理改为分批处理，避免大量积压数据导致 D1 操作超时
 - fix: |用户系统| 邮箱转移确认按钮绑定已有请求加载状态，修复 loading 变量未定义
 
-### Improvements
+### 改进
 
 - perf: |CI| 复用 E2E 镜像，并行调度浏览器测试，减少页面重载、固定等待和重复的浏览器操作，加快 WASM 构建工具安装
 - docs: |文档| 新增邮箱、用户中心与管理后台的登录入口说明，逐项列出 Worker 变量是否必填及默认行为并说明自定义角色，补充发信通道对比，并按兼容日期更新 Node.js 兼容配置步骤
@@ -100,26 +102,26 @@
 
 ## v1.13.0
 
-### Features
+### 新功能
 
 - feat: |Webhook| 新增邮件过滤规则，统一匹配条件/与/或/非四种节点，支持嵌套、字符串和原生正则匹配、可视化/JSON 编辑及规则检查；移除附件时保留全部原 From 头，缺失或无效时仍移除附件（issue #1155）
 - feat: |用户系统| 邮箱地址管理支持按地址关键字搜索已绑定邮箱，并保持分页结果准确（issue #1156）
 - feat: |AI 识别| 新增 `AI_EXTRACT_MODE`，可显式选择仅用本地规则（`local`）或优先用 Workers AI（`ai`）识别邮件；不填默认使用本地规则，邮件内容不会发送给 AI。**升级注意**：原先依赖 Workers AI 绑定自动启用 AI 识别的部署需设置 `AI_EXTRACT_MODE = "ai"`
 
-### Bug Fixes
+### 问题修复
 
 - fix: |收件| 黑名单同时检查 SMTP 信封发件人与邮件头 From 的全部邮箱地址，任意一个命中即拒收；独立解析地址，避免正文解析失败或多个发件地址导致漏拦截；地址解析异常时保留原有信封检查
 - fix: |AI 识别| `ai` 模式下地址未命中 AI 提取白名单时只跳过 Workers AI 调用，仍回退到本地规则提取验证码
 - fix: |Telegram| 当邮件没有纯文本正文（如纯 HTML 邮件）时回退到 HTML 转纯文本，避免 Telegram 通知显示“解析失败”
 
-### Improvements
+### 改进
 
 - feat: |AI 识别| 本地验证码规则增强：同时识别邮件标题，支持验证码在关键词前（如 `116352（动态验证码）`、`ABC123 is your code`）、`G-123456` 前缀、分组 / 空格 / 零宽字符 / 全角数字，新增俄西葡法德意土希伯来语等关键词；排除超过 8 位数字、小数金额、时间、URL 与邮箱地址中的数字、tracking / order / voucher code 及纯字母单词，收紧无关键词时的数字识别，并限制分析长度、消除正则回溯风险
 - feat: |Frontend| 统一桌面和移动端邮件摘要，突出主题、保留完整发件人并支持正文预览；阅读区使用主题配色按钮和附件数量徽标，更多菜单支持键盘操作，详情弹窗集中展示邮件信息
 
 ## v1.12.0
 
-### Features
+### 新功能
 
 - feat: |Webhook| 测试弹框支持随机邮件或指定邮件 ID，校验请求体及邮箱归属并适配现有前端语言及中英文错误提示
 - feat: |Webhook| 支持无需 S3 的多附件签名链接、纯 URL 与 Markdown 链接列表，签名兼容大小写，绑定本次入库邮件并保留下载文件名，关闭 Webhook 时禁止附件下载（issue #1142）
@@ -132,7 +134,7 @@
 - feat: |Admin API| 新增 `ADMIN_API_IP_WHITELIST`，可按来源 IP 限制所有管理接口访问
 - feat: |用户系统| 用户中心新增发送邮件、与收件箱一致的可按绑定地址过滤的发件箱，以及地址管理凭证弹框；提供使用用户 JWT 的地址设置、发信权限申请、发信及发件箱 API
 
-### Bug Fixes
+### 问题修复
 
 - fix: |邮箱鉴权| 修复旧邮箱凭证仍可访问 API、Telegram 越权解绑、重新绑定失效及外部发信保存凭证的问题，区分认证错误以准确提示站点及管理员登录，并将 E2E 测试接口移出生产代码
 - fix: |Frontend| 修复 AdSense 脚本包含不受支持的 `data-onload` 和 `data-onerror` 属性
@@ -141,12 +143,12 @@
 - fix: |发信页面| 统一邮箱与名称字段顺序，并修复空正文输入框的光标与占位文字错位
 - fix: |用户发信| 用户地址发信接口支持角色无限额度
 
-### Improvements
+### 改进
 
 - fix: |Frontend| 统一邮箱、邮箱地址、用户账号与管理后台的核心界面术语，并补齐附加语言缺失的邮件状态与远程图片文案（issue #1129）
 - feat: |发信页面| 优化用户和 Admin 发信页面的信息层级与响应式布局，增加正文格式工具栏、草稿状态、底部发送操作区及隔离的 HTML 预览
 
-### Testing
+### 测试
 
 - test: |E2E| 覆盖 D1 数据库大小响应、配置键隔离，以及数据库页面套餐选择的持久化与刷新恢复
 - fix: |E2E| 覆盖发信页面草稿编辑、正文格式切换及 HTML 预览
@@ -154,15 +156,15 @@
 
 ## v1.11.0
 
-### Features
+### 新功能
 
 - feat: |Frontend| 在随机子域名允许范围内新增普通、随机和自定义子域名模式选择（issue #1108）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Frontend| 将邮箱主页的账户设置、删除账户等表述更正为邮箱地址操作，并明确发信权限与额度按当前邮箱地址独立管理
 
-### Improvements
+### 改进
 
 - docs: |发送邮件| 补充用户账号、邮箱地址和发信权限的概念区别及按当前地址申请权限的操作说明
 
@@ -172,21 +174,21 @@
 
 - feat: |Worker| 邮件、发件箱及按创建/活跃时间清理地址时改为分批处理，默认每次最多 3000 条并支持通过 `CLEANUP_BATCH_SIZE` 调整（上限 5000），减少单次扫描和删除量（issue #1103）
 
-### Testing
+### 测试
 
 - fix: |E2E| 新增近期地址活跃时间不会被用户设置接口重复写入的回归测试
 - fix: |E2E| 新增清理批次上限、后续批次继续执行、保留未过期数据及地址关联数据清理测试
 
 ## v1.10.0
 
-### Features
+### 新功能
 
 - feat: |Admin| 新增 `GET /admin/mails/:id` 接口，支持管理员按邮件 ID 跨邮箱读取单封邮件，并兼容 gzip 压缩存储（issue #1096）
 - feat: |Frontend| 邮箱新增「邮箱全宽列表视图」开关（在外观设置中控制），开启后默认全宽列表展示邮件标题与正文预览，点击单封邮件再展开为双栏，再次点击同一封邮件可回到列表视图；多选模式下点击邮件会同步切换勾选状态与右侧预览，并禁用同邮件点击收回列表，展开时双栏左侧列表宽度仍遵循「邮箱双栏视图左侧列表宽度占比」配置；默认关闭，保留原有双栏行为
 - feat: |Frontend| 邮箱全宽列表视图新增「正文预览行数」配置（在外观设置中控制），可设置邮件正文预览的最大行数，默认 2 行，0 表示关闭预览
 - feat: |Frontend| 外观设置新增「自动加载邮件正文中的外部图片」开关，关闭后邮件预览（含全屏视图）会先经 DOMPurify 消毒，并以白名单策略处理所有可能发起请求的位置：仅保留可证明为本地的引用（`cid:`、`data:image/`、`blob:` 与站内相对路径），其余一律阻断；`base`、`meta`、`script`、`link`、`iframe`、`object`、`embed`、`noscript` 等会自行取用资源或改变解析基准的元素在此模式下移除，`<style>` 保留但其中 `url()`、`image-set()`、`@import` 的远端引用会被替换。正文上方显示已阻断资源数量的提示条，可一键按封加载；默认保持开启，行为与此前一致（issue #1073）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Frontend| 关闭邮件外部图片自动加载时保留 `<a>` 与 `<area>` 的外部导航链接，并阻断通过 CSS 转义函数名或 at-rule 绕过远程资源过滤的情况
 - fix: |Frontend| 使用共享 DOMPurify 净化逻辑处理关于页面与启动通知中的 HTML 公告，避免 `ANNOUNCEMENT` 中的可执行标签或事件属性造成 XSS
@@ -199,18 +201,18 @@
 - fix: |IMAP 代理| 修复 `SEARCH UNSEEN` 返回全部邮件的问题：`SimpleMailbox.search()` 现按持久化的 flags 计算 `SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT` 及其否定形式，多个条件按 AND 组合；无法识别的检索条件仍沿用原有行为返回全部邮件
 - fix: |IMAP 代理| 修复取信不会自动标记已读的问题：`BODY[...]`、`RFC822`、`RFC822.TEXT` 取信现按 RFC 3501 自动置 `\Seen`，而 `BODY.PEEK[...]`、`RFC822.HEADER` 及仅取元数据（如 `FLAGS`）不会
 
-### Testing
+### 测试
 
 - test: |Worker| 新增 junk_mail_policy 回归测试（issue #1084）：覆盖 SPF/DKIM/DMARC 的 `none`/`neutral` 按认证方法不存在处理、明确 `fail` 仍被拒收，以及 `JUNK_MAIL_FORCE_PASS_LIST` 仅接受明确 `pass`
 
-### Improvements
+### 改进
 
 - docs: |README| 新增完整日文 README，并在中文和英文 README 中添加日文导航链接
 - feat: |Frontend| 「邮箱双栏视图左侧列表宽度占比」最小值由 0.25 放宽至 0，左侧列表可完全折叠使正文近乎全屏，刻度增加 0 点；收件箱与发件箱的双栏拆分同步生效，并优化外观设置文案以明确该比例控制左侧邮件列表宽度
 
 ## v1.9.0
 
-### Features
+### 新功能
 
 - feat: |AI 识别| 未配置 Workers AI 绑定时，自动回退到内置正则提取验证码（支持中英日韩，并排除年份与 `YYYYMMDD` 日期误判），让无 Workers AI 的自部署用户也能在 Telegram 推送与 Webhook 中拿到验证码
 - feat: |Telegram| Telegram 新邮件推送与 `/mails` 历史邮件查看支持展示 AI 提取结果，包含验证码、验证链接、服务链接、订阅链接等关键信息
@@ -219,7 +221,7 @@
 - feat: |Frontend| 将邮箱地址凭证弹窗升级为“地址凭证与连接方式”，复用普通用户与 admin 创建邮箱结果弹窗；支持通过 `ENABLE_AGENT_EMAIL_INFO` 展示 AI Agent 接入信息，并通过 `SMTP_IMAP_PROXY_CONFIG` 展示 SMTP/IMAP 客户端连接信息
 - docs: |随机子域名| 在前端“启用随机子域名”提示与 `subdomain` / `worker-vars` 文档（中英）中明确说明：要让 `name@<随机>.abc.com` 真正收到邮件，必须在基础域名 DNS 中为 `*` 子域添加通配 MX 记录，Email Routing 子域不继承父域配置（issue #1035）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Admin| 管理员重置邮箱地址密码时改为前端 SHA-256 后提交，后端只接受并存储哈希值，避免该接口继续接收明文密码
 - fix: |Address| 管理员邮箱地址列表与用户绑定地址列表不再返回已存储的地址密码哈希值，避免列表接口暴露敏感字段
@@ -228,11 +230,11 @@
 - fix: |CI| 将 GitHub Actions 与 e2e Docker 镜像统一升级到 Node.js 24，适配 Wrangler 4.90.0 的运行时要求
 - fix: |Frontend| 修复 iOS Safari 点击输入框时因移动端表单控件字号过小导致页面自动放大的问题
 
-### Improvements
+### 改进
 
 ## v1.8.0
 
-### Features
+### 新功能
 
 - feat: |Frontend| 前端新增 6 国语言支持（`zh` / `en` / `es` / `pt-BR` / `ja` / `de`），默认语言保持为 `zh`；无 locale 前缀路由（如 `/`、`/user`）默认使用中文渲染，同时会记录浏览器语言作为语言偏好。用户手动切换后会持久化语言偏好，并保持当前页面路径、查询参数与 canonical locale URL 一致
 - feat: |API| 新增服务端解析邮件接口 `/api/parsed_mails` 与 `/api/parsed_mail/:id`，直接返回 `sender` / `subject` / `text` / `html` / `attachments` 元信息（复用 `commonParseMail`），AI agent 侧不再需要引入 MIME 解析器
@@ -243,47 +245,47 @@
 - docs: |文档| 补充重新创建旧邮箱提示地址已存在时的处理方式，并完善 GitHub Actions 自动更新配合 Page Functions 转发后端请求的 workflow 说明（issues #947 #654）
 - docs: |OAuth2| 补充 GitHub 私密邮箱登录配置，说明可使用 `https://api.github.com/user/emails`、JSONPath 邮箱字段和 `user:email` scope 获取主邮箱（issue #655）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Frontend| 收窄地址管理相关弹窗宽度，并让地址表格在弹窗内部横向滚动，避免多地址场景撑宽弹窗
 - fix: |Frontend| 修复 `/open_api/settings` 未返回 `domains` 数组时前端设置初始化直接调用 `map()` 报 `undefined` 错误的问题，统一按空数组兜底处理
 - fix: |Frontend| 修复前端在 `jwt` / `auth` / `adminAuth` 等 localStorage 凭据为空字符串、字面量 `"undefined"` 或包含换行/控制符时，请求构造的 `Authorization` 等头部抛出 `Invalid character in header content` 导致前端所有接口报错的问题（issue #1000）。新增 `safeHeaderValue` / `safeBearerHeader` 工具，对全部认证头做 RFC 7230 校验，不安全的值直接跳过该头部，让 worker 走标准 401 而不是请求级崩溃
 - fix: |Frontend| 修复多语言菜单在移动端顶部显示语言与版本按钮导致 Header 横向拥挤或溢出的问题，移动端仅保留菜单按钮并将语言/版本入口放入抽屉
 
-### Improvements
+### 改进
 
 - refactor: |Worker| 拆分 `mails_api/index.ts` 与 `admin_api/index.ts`，入口只负责挂路由，业务拆到各自的 `*_api.ts` 文件（`mails_crud.ts` / `new_address.ts` / `parsed_mail_api.ts` / `address_api.ts` / `address_sender_api.ts` / `sendbox_api.ts` / `statistics_api.ts` / `account_settings_api.ts`），保持路径与行为不变
 
 ## v1.7.0
 
-### Breaking Changes
+### 不兼容变更
 
 - breaking: |发信| `SEND_MAIL` 的语义已从“仅用于 `verifiedAddressList` 命中的兼容发信路径”调整为“常规兜底发信通道”。如果实例已绑定 `SEND_MAIL` 且未配置 Resend/SMTP，升级后未命中 `verifiedAddressList` 的收件人也会直接通过 Cloudflare binding 发出，发信行为与成本路径会发生变化
 
-### Features
+### 新功能
 
 - feat: |发信| 推荐使用 Cloudflare `send_email` binding 作为默认发信通道，已 onboard Email Routing 的域名未配置 Resend/SMTP 时自动走 binding 发至任意地址（Workers Paid 每月含 3000 封，超出 $0.35/1000 封）；历史 `verifiedAddressList` / Resend / SMTP 配置完全兼容（#964）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |发送邮件| 当 `DEFAULT_SEND_BALANCE > 0` 时，首次访问发信设置或调用发信接口会为缺少 `address_sender` 记录的地址自动初始化默认额度（`ON CONFLICT DO NOTHING`），用户不再需要先手动申请发信权限；已存在的记录（包括管理员禁用或手动设置的行）一律保持原样，runtime 不会覆盖（#925 #985）
 - fix: |用户侧收件箱| 修复 `ENABLE_USER_DELETE_EMAIL` 关闭时用户中心仍显示删除按钮且仍可通过 `/user_api/mails/:id` 删除邮件的问题（#978）
 - fix: |Address| 创建邮箱时统一将配置的前缀转为小写，避免生成包含大写前缀的地址；历史数据需用户自行迁移为小写（#930）
 
-### Improvements
+### 改进
 
 ## v1.6.0
 
-### Features
+### 新功能
 
 - feat: |Admin| IP 黑名单设置新增 **IP 白名单（严格模式）**：启用后仅允许匹配白名单的 IP 访问受限流保护的 API（创建邮箱、发送邮件、外部发送邮件、用户注册、验证码校验），其他所有 IP 一律拒绝（#920）
 - feat: |Address| 支持最大地址数量设置为 `0` 表示无限制（#968）
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Admin| 修复 `/admin/address` 与 `/admin/users` 在使用完整邮箱（query 长度超过 50 字节）作为搜索条件时报错 `D1_ERROR: LIKE or GLOB pattern too complex` 的问题，长查询自动改用 `instr()` 绕开 D1 的 LIKE pattern 长度限制（#956）
 
-### Improvements
+### 改进
 
 - docs: |发送邮件 API| 明确 `/api/send_mail` 与 `/external/api/send_mail` 两个端点的认证方式差异，补充"地址 JWT"概念说明（#922）
 - docs: |Worker 变量| `JWT_SECRET` 补充生成方式说明（`openssl rand -hex 32`）（#932）
@@ -298,7 +300,7 @@
 
 ## v1.5.0
 
-### Features
+### 新功能
 
 - feat: |Admin| 管理后台账号列表支持按列排序（ID、名称、创建时间、更新时间、邮件数量、发送数量），搜索时自动重置分页到第1页（#918）
 - feat: |Admin API| `/admin/new_address` 接口返回值新增 `address_id` 字段，避免创建后需再次查询地址 ID（#912）
@@ -310,18 +312,18 @@
   - 启用前需先执行数据库迁移：`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema`，或调用接口 `POST /admin/db_migration`
   - 新邮件写入 `raw_blob`，兼容读取 `raw` / `raw_blob`；压缩与解压会增加 CPU 开销，建议付费 Worker Plan 再开启
 
-### Bug Fixes
+### 问题修复
 
 - fix: |自动回复| 修复 `source_prefix` 为空字符串时自动回复不触发的问题（#459），空值现在正确匹配所有发件人
 - fix: |OAuth2| 修复 Android via 浏览器等移动端 OAuth2 登录时 sessionStorage 丢失导致回调失败的问题，新增 localStorage 兜底（#900）
 - fix: |IMAP| 修复嵌套回复邮件乱码、Gmail 空 Content-Type 头解析失败、缺失 Date 头及 locale 依赖日期格式等问题
 
-### Testing
+### 测试
 
 - test: |E2E| 新增创建邮箱子域名匹配测试，覆盖默认精确匹配、后台开启后生效，以及 env=false 的硬禁用优先级
 - test: |E2E| 新增自动回复触发 E2E 测试，覆盖空前缀、前缀匹配、正则匹配和禁用状态场景
 
-### Docs
+### 文档
 
 - docs: |创建邮箱| 补充创建邮箱 API / Worker 变量 / 子域名文档，说明“直接指定子域名”和“随机子域名”两种能力的区别
 - docs: |API| 新增地址 JWT 与用户 JWT 的区分说明，避免混淆两种认证方式；调整文档菜单结构，将 API 接口文档归类到独立分组（#910）
@@ -329,18 +331,18 @@
 - docs: |Webhook| 新增 Telegram Bot、企业微信、Discord 等常用推送平台的 Webhook 模板示例
 - feat: |Webhook| 前端预设模板新增 Telegram Bot、企业微信、Discord 三个模板
 
-### Improvements
+### 改进
 
 ## v1.4.0
 
-### Features
+### 新功能
 
 - feat: |用户注册| 新增用户注册邮箱正则校验功能，管理员可配置邮箱格式验证规则
 - feat: |前端| 新增可配置的 Status 菜单按钮，通过 `STATUS_URL` 环境变量配置状态监控页面链接
 - feat: |SMTP| SMTP 代理服务支持 STARTTLS，通过 `smtp_tls_cert` 和 `smtp_tls_key` 环境变量配置
 - feat: |Webhook| Webhook 设置页面新增预设模板下拉菜单，支持 Message Pusher、Bark、ntfy 一键填充配置
 
-### Bug Fixes
+### 问题修复
 
 - fix: |Telegram| 修复 admin 用户通过 Telegram MiniApp 查看邮件时报 `Auth date expired` 的问题，支持 admin 密码认证查看邮件
 - fix: |Admin API| 修复 `/admin/account_settings` 在未配置 KV 且 `fromBlockList` 为空时触发 `Cannot read properties of undefined (reading 'put')` 的问题
@@ -352,13 +354,13 @@
 - fix: |安全| 修复回复/转发邮件时的 XSS 风险，使用 DOMPurify 对 HTML 内容进行白名单消毒，对纯文本内容进行 HTML 转义
 - fix: |API| 修复 `requset_send_mail_access` API 路径拼写错误，改为 `request_send_mail_access`
 
-### Testing
+### 测试
 
 - test: |E2E| 新增 Docker 化端到端测试环境（Playwright + Mailpit），`cd e2e && npm test` 一条命令运行
 - test: |E2E| 覆盖 API 健康检查、地址生命周期、SMTP 发信、收件箱 UI、回复 HTML 邮件及 XSS 防护
 - test: |Worker| 新增 `/admin/test/seed_mail` 测试端点
 
-### Improvements
+### 改进
 
 - style: |邮件列表| 优化收件箱和发件箱空状态显示，根据邮件数量显示不同提示信息，添加语义化图标
 - feat: |后台管理| 邮箱地址列表来源IP添加 ip.im 查询链接，点击可快速查看IP信息
@@ -369,38 +371,38 @@
 
 ## v1.3.0
 
-### Features
+### 新功能
 
 - feat: |OAuth2| 新增 OAuth2 邮箱格式转换功能，支持通过正则表达式转换第三方登录返回的邮箱格式（如将 `user@domain` 转换为 `user@custom.domain`）
 - feat: |OAuth2| 新增 OAuth2 提供商 SVG 图标支持，管理员可为登录按钮配置自定义图标，预置 GitHub、Linux Do、Authentik 模板图标
 - feat: |发送邮件| 未配置发送邮件功能时自动隐藏发送邮件 tab、发件箱 tab 和回复按钮
 
-### Bug Fixes
+### 问题修复
 
 - fix: |用户地址| 修复禁止匿名创建时，已登录用户地址数量限制检查失效的问题，新增公共函数 `isAddressCountLimitReached` 统一处理地址数量限制逻辑
 
-### Improvements
+### 改进
 
 - refactor: |代码重构| 提取地址数量限制检查为公共函数，优化代码复用性
 - perf: |性能优化| GET 请求中的地址活动时间更新改为异步执行，使用 `waitUntil` 不阻塞响应
 
 ## v1.2.1
 
-### Bug Fixes
+### 问题修复
 
 - fix: |定时任务| 修复定时任务清理报错 `e.get is not a function`，使用可选链安全访问 Context 方法
 
-### Improvements
+### 改进
 
 - style: |AI 提取| 暗色模式下 AI 提取信息使用更柔和的蓝色 (#A8C7FA)，减少视觉疲劳
 
 ## v1.2.0
 
-### Breaking Changes
+### 不兼容变更
 
 - |数据库| 新增 `source_meta` 字段，需执行 `db/2025-12-27-source-meta.sql` 更新数据库或到 admin 维护页面点击数据库更新按钮
 
-### Features
+### 新功能
 
 - feat: |Admin| 新增管理员账号页面，显示当前登录方式并支持退出登录（仅限密码登录方式）
 - fix: |GitHub Actions| 修复容器镜像名需要全部小写的问题
@@ -555,13 +557,13 @@
 
 ## v0.7.6
 
-### Breaking Changes
+### 不兼容变更
 
 UI 部署 worker 需要点击 Settings -> Runtime, 修改 Compatibility flags, 增加 `nodejs_compat`
 
 ![worker-runtime](vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
-### Changes
+### 变更
 
 - feat: 支持提前设置 bot info, 降低 telegram 回调延迟 (#441)
 - feat: 增加 telegram mini app 的 build 压缩包
@@ -586,11 +588,11 @@ UI 部署 worker 需要点击 Settings -> Runtime, 修改 Compatibility flags, �
 
 ## v0.7.2
 
-### Breaking Changes
+### 不兼容变更
 
 `webhook` 的结构增加了 `enabled` 字段，已经配置了的需要重新在页面开启并保存。
 
-### Changes
+### 变更
 
 - fix: worker 增加 `NO_LIMIT_SEND_ROLE` 配置, 加载失败的问题
 - feat: worker 增加 `# ADDRESS_REGEX = "[^a-z.0-9]"` 配置, 替换非法符号的正则表达式，如果不设置，默认为 [^a-z0-9], 需谨慎使用, 有些符号可能导致无法收件
@@ -603,11 +605,11 @@ UI 部署 worker 需要点击 Settings -> Runtime, 修改 Compatibility flags, �
 
 ## v0.7.0
 
-### Breaking Changes
+### 不兼容变更
 
 DB changes: 增加用户 `passkey` 表, 需要执行 `db/2024-08-10-patch.sql` 更新 `D1` 数据库
 
-### Changes
+### 变更
 
 - Docs: Update new-address-api.md (#360)
 - feat: worker 增加 `ADMIN_USER_ROLE` 配置, 用于配置管理员用户角色，此角色的用户可访问 admin 管理页面 (#363)
@@ -625,11 +627,11 @@ DB changes: 增加用户 `passkey` 表, 需要执行 `db/2024-08-10-patch.sql` �
 
 ## v0.6.0
 
-### Breaking Changes
+### 不兼容变更
 
 DB changes: 增加用户角色表, 需要执行 `db/2024-07-14-patch.sql` 更新 `D1` 数据库
 
-### Changes
+### 变更
 
 worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 具体查看文档 [worker配置](https://temp-mail-docs.awsl.uk/zh/guide/cli/worker.html#%E4%BF%AE%E6%94%B9-wrangler-toml-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6)
 
@@ -687,11 +689,11 @@ worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 
 
 ## v0.4.3
 
-### Breaking Changes
+### 不兼容变更
 
 配置文件 `main = "src/worker.js"` 改为 `main = "src/worker.ts"`
 
-### Changes
+### 变更
 
 - `telegram bot`  白名单配置
 - `ENABLE_WEBHOOK` 添加 webhook
@@ -737,19 +739,19 @@ worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 
 * feat: add imap proxy server by @dreamhunter2333 in https://github.com/dreamhunter2333/cloudflare_temp_email/pull/225
 * feat: UI show version by @dreamhunter2333 in https://github.com/dreamhunter2333/cloudflare_temp_email/pull/226
 
-### New Contributors
+### 新贡献者
 
 * @lwd-temp made their first contribution in https://github.com/dreamhunter2333/cloudflare_temp_email/pull/221
 
 ## v0.4.0
 
-### DB Changes/Breaking changes
+### 数据库及不兼容变更
 
 新增 user 相关表，用于存储用户信息
 
 - `db/2024-05-08-patch.sql`
 
-### config changs
+### 配置变更
 
 启用用户注册邮箱验证需要 `KV`
 
@@ -760,7 +762,7 @@ worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 
 # id = "xxxx"
 ```
 
-### function changs
+### 功能变更
 
 - 增加用户注册功能，可绑定邮箱地址，绑定后可自动获取邮箱JWT凭证
 - 增加默认以文本显示邮件，文本和HTML邮箱显示方式切换按钮
@@ -800,13 +802,13 @@ worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 
 
 ## v0.3.1
 
-### DB Changes
+### 数据库变更
 
 新增 `settings` 表，用于存储通用配置信息
 
 - `db/2024-05-01-patch.sql`
 
-### Changes
+### 变更
 
 - `ENABLE_USER_CREATE_EMAIL` 是否允许用户创建邮件
 - 允许 admin 创建无前缀的邮件
@@ -828,7 +830,7 @@ worker 配置文件新增 `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`, 
 
 ## v0.3.0
 
-### Breaking Changes
+### 不兼容变更
 
 `address` 表的前缀将从代码中迁移到 db 中，请将下面 sql 中的 `tmp` 替换为你的前缀，然后执行。
 如果你的数据很重要，请先备份数据库。
@@ -842,7 +844,7 @@ set
     name = 'tmp' || name;
 ```
 
-### Changes
+### 变更
 
 - `address` 表的前缀将从代码中迁移到 db 中
 - `admin` 账户页面添加收发邮件数量
@@ -907,13 +909,13 @@ DB changes:
 
 ## 2024-04-10 v0.2.0
 
-### Breaking Changes
+### 不兼容变更
 
 - remove `ENABLE_ATTACHMENT` config
 - use rust wasm to parse email in frontend
 - deprecated api moved to `/api/v1`
 
-### Rust Mail Parser
+### Rust 邮件解析器
 
 由于 nodejs 解析 email 的库有些问题，此版本切换到使用 rust wasm 调用 rust 的mail 解析库
 
@@ -925,7 +927,7 @@ Due to some problems with nodejs' email parsing library, this version switches t
 - Faster speed, good attachment support, can display attachment images of emails
 - Parsing supports more rfc specifications
 
-### DB changs
+### 数据库变更
 
 将 `mails` 表废弃，新的 `mail` 的 `raw` 文本将直接存入 `raw_mails` 表.
 The `mails` table will be discarded, and the `raw` text of the new `mail` will be directly stored in the `raw_mails` table

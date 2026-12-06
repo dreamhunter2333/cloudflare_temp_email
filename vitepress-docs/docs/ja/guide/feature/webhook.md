@@ -3,7 +3,7 @@
 > [!NOTE]
 > Webhookを使用したい場合は、まず `KV` を結合し、`worker` 変数を `ENABLE_WEBHOOK = true` に設定してください。
 >
-> Webhookにより強力なメール解析機能を実装したい場合は、[ワーサムを使用してメール解析を行うWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> Webhookにより強力なメール解析機能を実装したい場合は、[ワーサムを使用してメール解析を行うWorkerの設定](./mail_parser_wasm_worker)を参照してください。
 
 ## 前提条件 {#prerequisites}
 

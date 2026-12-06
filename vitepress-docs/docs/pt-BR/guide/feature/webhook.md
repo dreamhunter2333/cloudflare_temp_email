@@ -3,7 +3,7 @@
 > [!NOTE]
 > Se você quiser usar webhook, por favor conecte `KV` primeiro e configure a variável `worker` como `ENABLE_WEBHOOK = true`.
 >
-> Se você deseja que o webhook tenha capacidades mais fortes de análise de e-mails, consulte [Configurar o worker para usar WASM para análise de e-mails](/pt-BR/guide/feature/mail_parser_wasm_worker).
+> Se você deseja que o webhook tenha capacidades mais fortes de análise de e-mails, consulte [Configurar o worker para usar WASM para análise de e-mails](./mail_parser_wasm_worker).
 
 ## Pré-requisitos {#prerequisites}
 

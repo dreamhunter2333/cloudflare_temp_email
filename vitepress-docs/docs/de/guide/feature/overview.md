@@ -5,7 +5,9 @@ Die Screenshots zeigen die lokal betriebene Weboberfläche mit Beispieldaten. We
 | Aufgabe | Anleitung |
 | --- | --- |
 | E-Mails lesen, suchen, beantworten und übersetzen, Anhänge ansehen, Nachrichten verfassen, automatische Antworten einrichten oder das Layout ändern | [Postfach verwenden](./mailbox) |
-| Adressen anlegen oder erneut öffnen, ein Postfachpasswort festlegen, Konten verwalten, Passkeys registrieren, Postfächer verknüpfen oder Codes einlösen | [Adressen und Konten](./accounts) |
+| Postfach erstellen oder erneut öffnen sowie Passwort und Nachrichten verwalten | [E-Mail-Adressen](./addresses) |
+| Konto registrieren, sich mit einem Passkey anmelden und Postfächer verknüpfen | [Benutzerkonten](./accounts) |
+| Codes prüfen und für eine Rolle, Versandguthaben oder ein individuelles Postfach einlösen | [Einlösecodes](./redeem-code#redeem-a-code) |
 | Mailprogramme oder KI-Agenten anbinden, Nachrichten weiterleiten, Benachrichtigungen einrichten, Webhooks filtern oder den Parser erweitern | [Anbindungen und Integrationen](./connections) |
 | Domains, Benutzer, Rollen, Versandlimits, Spam-Regeln, KI, Speicher, Statistiken und geplante Bereinigungen verwalten | [Verwaltungsleitfaden](./operations) |
 

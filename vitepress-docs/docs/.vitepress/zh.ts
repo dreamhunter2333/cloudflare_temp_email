@@ -1,4 +1,5 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import { version } from '../../package.json'
 
 export const zh = defineConfig({
     title: "临时邮箱文档",
@@ -15,6 +16,7 @@ export const zh = defineConfig({
 
         sidebar: {
             '/zh/guide/': { base: '/zh/guide/', items: sidebarGuide() },
+            '/zh/guide/features/': sidebarFeatures('/zh/guide/features/'),
         },
 
         editLink: {
@@ -63,7 +65,12 @@ function nav(): DefaultTheme.NavItem[] {
         {
             text: '指南',
             link: '/zh/guide/quick-start',
-            activeMatch: '/zh/guide/'
+            activeMatch: '^/zh/guide/(?!features/)'
+        },
+        {
+            text: '功能介绍',
+            link: '/zh/guide/features/overview',
+            activeMatch: '^/zh/guide/features/'
         },
         {
             text: '服务状态',
@@ -74,7 +81,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/zh/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || `v${version}`,
             items: [
                 {
                     text: '更新日志',
@@ -102,17 +109,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
-            text: '功能介绍',
-            collapsed: false,
-            items: [
-                { text: '功能介绍', link: 'feature/overview' },
-                { text: '邮箱使用指南', link: 'feature/mailbox' },
-                { text: '邮箱地址与用户账号', link: 'feature/accounts' },
-                { text: '连接与集成', link: 'feature/connections' },
-                { text: '管理后台指南', link: 'feature/operations' },
-            ]
-        },
-        {
             text: '通过命令行部署',
             collapsed: false,
             items: [
@@ -137,7 +133,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         },
         {
             text: '通过 Github Actions 部署',
-            collapsed: true,
+            collapsed: false,
             items: [
                 { text: 'Github Actions 部署准备', link: 'actions/pre-requisite' },
                 { text: 'D1 数据库', link: 'actions/d1' },
@@ -163,48 +159,71 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: '常见问题 (FAQ)', link: 'common-issues' },
             ]
         },
+        ...sidebarFeatures('/zh/guide/feature/'),
+        { text: '参考', base: "/zh/", link: 'reference' }
+    ]
+}
+
+function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
+    return [
         {
-            text: '通知与集成',
+            text: '功能介绍',
+            base,
             collapsed: false,
             items: [
-                { text: '配置 Telegram Bot', link: 'feature/telegram' },
-                { text: '配置 webhook', link: 'feature/webhook' },
-                { text: '配置 SMTP/IMAP 邮件客户端', link: 'feature/config-smtp-proxy' },
-                { text: 'Oauth2 第三方登录', link: 'feature/user-oauth2' },
+                { text: '功能介绍', link: 'overview' },
+                { text: '邮箱使用指南', link: 'mailbox' },
+                { text: "邮箱地址", link: 'addresses' },
+                { text: "用户账号", link: 'accounts' },
+                { text: '连接与集成', link: 'connections' },
             ]
         },
         {
             text: '高级功能',
+            base,
             collapsed: false,
             items: [
-                { text: 'AI 邮件识别', link: 'feature/ai-extract' },
-                { text: '配置子域名邮箱', link: 'feature/subdomain' },
-                { text: '配置 S3 附件', link: 'feature/s3-attachment' },
-                { text: '配置 worker 使用 wasm 解析邮件', link: 'feature/mail_parser_wasm_worker' },
-                { text: '配置其他 worker 增强', link: 'feature/another-worker-enhanced' },
-                { text: '配置兑换码', link: 'feature/redeem-code' },
-                { text: '给网页增加 Google Ads', link: 'feature/google-ads.md' },
+                { text: 'AI 邮件识别', link: 'ai-extract' },
+                { text: '配置子域名邮箱', link: 'subdomain' },
+                { text: '配置 S3 附件', link: 's3-attachment' },
+                { text: '配置 worker 使用 wasm 解析邮件', link: 'mail_parser_wasm_worker' },
+                { text: '配置其他 worker 增强', link: 'another-worker-enhanced' },
+                { text: '配置兑换码', link: 'redeem-code' },
+                { text: '给网页增加 Google Ads', link: 'google-ads.md' },
+            ]
+        },
+        {
+            text: '通知与集成',
+            base,
+            collapsed: false,
+            items: [
+                { text: '配置 Telegram Bot', link: 'telegram' },
+                { text: '配置 webhook', link: 'webhook' },
+                { text: '配置 SMTP/IMAP 邮件客户端', link: 'config-smtp-proxy' },
+                { text: 'Oauth2 第三方登录', link: 'user-oauth2' },
             ]
         },
         {
             text: 'API 接口',
+            base,
             collapsed: false,
             items: [
-                { text: '新建邮箱地址 API', link: 'feature/new-address-api' },
-                { text: '查看邮件 API', link: 'feature/mail-api' },
-                { text: 'AI Agent 使用邮箱', link: 'feature/agent-email' },
-                { text: '发送邮件 API', link: 'feature/send-mail-api' },
-                { text: '删除邮箱地址 API', link: 'feature/delete-address' },
+                { text: '新建邮箱地址 API', link: 'new-address-api' },
+                { text: '查看邮件 API', link: 'mail-api' },
+                { text: 'AI Agent 使用邮箱', link: 'agent-email' },
+                { text: '发送邮件 API', link: 'send-mail-api' },
+                { text: '删除邮箱地址 API', link: 'delete-address' },
             ]
         },
         {
             text: '管理后台',
+            base,
             collapsed: false,
             items: [
-                { text: 'Admin 控制台', link: 'feature/admin' },
-                { text: 'Admin 用户管理', link: 'feature/admin-user-management' },
+                { text: '管理后台指南', link: 'operations' },
+                { text: 'Admin 控制台', link: 'admin' },
+                { text: 'Admin 用户管理', link: 'admin-user-management' },
             ]
         },
-        { text: '参考', base: "/zh/", link: 'reference' }
     ]
 }

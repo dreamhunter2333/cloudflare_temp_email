@@ -11,7 +11,7 @@ Workerのデフォルトの`worker.dev`ドメイン証明書はTelegramではサ
 >
 > Telegram Botが必要でない場合は、このステップを飛ばすことができます。
 >
-> Telegramの電子メール解析機能をより強化したい場合は、[ワーサムを使用して電子メール解析を行うWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> Telegramの電子メール解析機能をより強化したい場合は、[ワーサムを使用して電子メール解析を行うWorkerの設定](./mail_parser_wasm_worker)を参照してください。
 
 ## Telegram Botの設定 {#telegram-bot-configuration}
 

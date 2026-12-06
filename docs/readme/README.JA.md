@@ -1,7 +1,15 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare 一時メール - 無料で構築できる一時メールサービス
 
-💬 [Telegram コミュニティに参加](https://t.me/cloudflare_temp_email) · 📘 [デプロイガイド](https://temp-mail-docs.awsl.uk/ja/) · ▶ [デモを試す](https://mail.awsl.uk/)
+Cloudflare Workers と Pages を使って、独自ドメインで一時メールを送受信できます。
+
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><img alt="デプロイガイド" src="https://img.shields.io/badge/%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%AC%E3%82%A4%E3%83%89-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
+  <a href="https://mail.awsl.uk/"><img alt="ライブデモ" src="https://img.shields.io/badge/%E2%96%B6%20%E3%83%A9%E3%82%A4%E3%83%96%E3%83%87%E3%83%A2-176B57?style=for-the-badge"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img alt="Telegram コミュニティ" src="https://img.shields.io/badge/Telegram%20%E3%82%B3%E3%83%9F%E3%83%A5%E3%83%8B%E3%83%86%E3%82%A3-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+</p>
+
+⌨️ [コマンドライン](https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite) · ☁️ [Cloudflare ダッシュボード](https://temp-mail-docs.awsl.uk/ja/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
 
 <p align="center">
   <a href="../../README.md">English</a> |
@@ -35,8 +43,6 @@
   </a>
 </p>
 
-Cloudflare Workers と Pages を使って、独自ドメインで一時メールを送受信できます。
-
 <details>
 <summary>目次</summary>
 
@@ -45,11 +51,6 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
   - [ライブデモ](#ライブデモ)
   - [主な特長](#主な特長)
   - [主な機能](#主な機能)
-    - [メール処理](#メール処理)
-    - [ユーザー管理](#ユーザー管理)
-    - [管理機能](#管理機能)
-    - [多言語対応とインターフェース](#多言語対応とインターフェース)
-    - [連携と拡張](#連携と拡張)
   - [技術アーキテクチャ](#技術アーキテクチャ)
   - [変更履歴](#変更履歴)
 
@@ -57,22 +58,11 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 
 ## デプロイドキュメント - クイックスタート
 
-[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/feature/overview.html) | [GitHub Actions デプロイガイド](https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action.html)
+[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions デプロイガイド](https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action)
 
-<a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action.html">
+<a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Cloudflare Workers にデプロイ" height="32">
 </a>
-
-<details>
-<summary>Resend の DNS レコード</summary>
-
-- Resend でドメインレコードを追加する際、DNS プロバイダーが第 3 レベルドメイン a.b.com をホストしている場合は、Resend が生成したデフォルト名から第 2 レベルドメインのプレフィックス b を削除してください。削除しないと a.b.b.com が追加され、検証に失敗します。レコードを追加した後、次のコマンドで確認できます。
-
-```bash
-nslookup -qt="mx" a.b.com 1.1.1.1
-```
-
-</details>
 
 ## ライブデモ
 
@@ -103,55 +93,14 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## 主な機能
 
-### メール処理
+- **メール** — 添付付きの送受信、検索、転送に加え、AI による認証コード抽出、要約、翻訳が使えます。
+- **アドレスとアカウント** — 独自ドメインにパスワード付きのメールボックスを作成し、OAuth2 やパスキーでログインできるアカウントに紐付けます。
+- **管理** — ロール、送信権限、スパム対策、定期クリーンアップを設定できます。
+- **連携** — SMTP、IMAP、Telegram、Webhook、S3 互換ストレージ、AI エージェントに対応します。
+- 画面は英語、簡体字中国語、日本語、スペイン語、ブラジルポルトガル語、ドイツ語の6言語に対応します。
+- Worker API のメッセージは英語と簡体字中国語の2言語に対応し、それ以外の言語では英語を返します。
 
-- [x] `rust wasm` でメールを高速に解析します。ほぼすべてのメールを解析でき、Node.js の解析モジュールで失敗するメールも rust wasm なら正常に解析できます
-- [x] **AI メール認識** - Cloudflare Workers AI を使用して、メール内の確認コード、認証リンク、サービスリンクなどの重要情報を自動抽出します
-- [x] サイトで有効にすると、サイトモデルやブラウザで設定したモデルを使ってメールを要約・翻訳できます。[メール AI の設定](https://temp-mail-docs.awsl.uk/ja/guide/feature/ai-extract.html#mail-processing)
-- [x] 指定したベースドメインに対して、ランダムな第 2 レベルサブドメインのメールボックスを任意で作成できます
-- [x] `DKIM` 検証付きのメール送信に対応します
-- [x] `SMTP` や `Resend` など、複数の送信方法に対応します
-- [x] 添付ファイルの表示機能を備え、添付画像も表示できます
-- [x] S3 での添付ファイルの保存と削除に対応します
-- [x] スパム検出とブラックリスト／ホワイトリストの設定に対応します
-- [x] グローバル転送先アドレスを指定できるメール転送機能を備えています
-
-### ユーザー管理
-
-- [x] 認証情報を使用して、以前利用したメールボックスへ再ログインできます
-- [x] 完全なユーザー登録・ログイン機能を備えています。メールアドレスを紐付けると、そのアドレスのメールボックスの JWT 認証情報を自動取得し、複数のメールボックスを切り替えられます
-- [x] `OAuth2` によるサードパーティログイン（Github、Authentik など）に対応します
-- [x] `Passkey` によるパスワードレスログインに対応します
-- [x] 複数ロールのドメインおよびプレフィックスを設定できるユーザーロール管理に対応します
-- [x] アドレスやキーワードで絞り込めるユーザー受信箱を提供します
-
-### 管理機能
-
-- [x] 完全な admin コンソールを備えています
-- [x] `admin` バックエンドからプレフィックスのないメールボックスを作成できます
-- [x] admin ユーザー管理画面でユーザーのアドレスを確認できます
-- [x] 複数のクリーンアップ戦略を選べる定期クリーンアップ機能を備えています
-- [x] カスタム名のメールボックスを取得でき、`admin` でブラックリストを設定できます
-- [x] アクセスパスワードを追加し、プライベートサイトとして利用できます
-
-### 多言語対応とインターフェース
-
-- [x] 画面は英語、簡体字中国語、日本語、スペイン語、ブラジルポルトガル語、ドイツ語の6言語に対応します。
-- [x] Worker API のメッセージは英語と簡体字中国語の2言語に対応し、それ以外の言語では英語を返します。
-- [x] レスポンシブレイアウトのモダンな UI デザインを採用しています
-- [x] Google Ads の連携に対応します
-- [x] shadow DOM を使用してスタイルの干渉を防ぎます
-- [x] URL の JWT パラメーターによる自動ログインに対応します
-
-### 連携と拡張
-
-- [x] 完全な `Telegram Bot`、`Telegram` プッシュ通知、Telegram Bot ミニアプリに対応します
-- [x] `SMTP proxy server` を追加し、`SMTP` によるメール送信と `IMAP` によるメール閲覧に対応します
-- [x] Webhook とメッセージプッシュ連携に対応します
-- [x] `CF Turnstile` CAPTCHA 検証に対応します
-- [x] 悪用を防ぐためのレート制限を設定できます
-- [x] **Agent フレンドリー**：組み込みの [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) skill により、AI agent がメールボックスを直接利用できます。詳しくは[ドキュメント](https://temp-mail-docs.awsl.uk/ja/guide/feature/agent-email.html)を参照してください
-- [x] コミュニティのモバイル管理クライアント：[CloudMail](https://github.com/Lur1N77777/CloudMail) は本プロジェクト互換の API 向けに Expo / React Native で構築されており、Android 管理コンソール、アドレス管理、受信済み／送信済み／不明メール、確認コードのクイックコピー、OLED ブラックテーマ、ローカルグループ分けを提供します
+[すべての機能](../features/FEATURES.JA.md) · [画面付きの機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview)
 
 ## 技術アーキテクチャ
 

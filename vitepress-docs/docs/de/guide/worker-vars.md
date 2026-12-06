@@ -32,7 +32,7 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | Kein | Benutzerdefinierte Anweisungen für Übersetzungen | In内置anleitungen | `Preserve paragraph breaks.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | Kein       | Ermöglicht die optionale Ablaufzeit für jede Adresse (`expiresAt`), die Durchsetzung der Ablaufzeit sowie die Cron-Entfernung. Aktualisieren Sie die Datenbank auf `v0.0.11` vor der Aktivierung; die Deaktivierung stoppt die Durchsetzung der Ablaufzeit und die Entfernung ohne Löschung der gespeicherten Deadlines. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | Kein       | Ermöglicht die Rückgabeseite, öffentliche Rückgabe-APIs und die Verwaltung der Admin-Rückgabe | `false` | `true` |
-| `REDEEM_CODE_URL`          | Text        | Kein       | Externer URL zur Erhaltung von Rückgabecodes                           | Leer; Link versteckt   | `https://example.com/redeem-codes` |
+| `REDEEM_CODE_URL`          | Text        | Kein       | Externer URL zur Erhaltung von Einlösecodes                           | Leer; Link versteckt   | `https://example.com/redeem-codes` |
 
 > [!IMPORTANT] `DOMAINS` und `DEFAULT_DOMAINS` müssen bereits bei Cloudflare eingerichtet sein.
 > Jeder Domain, den Sie hier einfügen (einschließlich `DEFAULT_DOMAINS`, `USER_ROLES.domains` und `RANDOM_SUBDOMAIN_DOMAINS` weiter unten) **muss bereits die Cloudflare Email Routing-Funktion aktiviert sein und seine E-Mail-DNS-Records vorhanden sein**. Nach dem Deployen des Workers binden Sie die Catch-all-Regel des Domains an diesen Worker – andernfalls erreicht die eingehende E-Mail niemals den Worker.

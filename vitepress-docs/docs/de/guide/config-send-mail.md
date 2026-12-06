@@ -62,6 +62,12 @@ Registrieren Sie sich unter `https://resend.com/domains` und fügen Sie DNS-Eint
 > Abschluss der Überprüfung – ein einzelner fehlgeschlagener Versuch kann mehrere Stunden dauern.
 > Der Wiederholungsversuch ist verfügbar. Siehe [#515](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515).
 
+Wenn der DNS-Anbieter den Zonennamen automatisch anhängt, gib den Namen relativ zur Zone ein. Für `a.b.example.com` in der Zone `b.example.com` genügt `a`. Nach dem Anlegen eines MX-Eintrags lässt sich der veröffentlichte Name prüfen:
+
+```bash
+nslookup -qt="mx" a.b.example.com 1.1.1.1
+```
+
 Erstellen Sie eine `api key` auf der `API KEYS`-Seite.
 
 Führen Sie dann den folgenden Befehl aus, um `RESEND_TOKEN` zu den Geheimnissen hinzuzufügen:

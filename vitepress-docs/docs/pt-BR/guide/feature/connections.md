@@ -2,13 +2,21 @@
 
 ## Webhooks e filtros de mensagens {#webhooks-and-message-filters}
 
-Abra **Caixa de correio → Configurações de webhook**. Selecione um predefinido ou especifique um destino, método HTTP e modelo do corpo da solicitação. Use o filtro visual ou JSON para corresponder às mensagens selecionadas, verifique o filtro em relação a uma mensagem, e depois teste a notificação antes de salvar. Os administradores também podem configurar um webhook global ou uma lista de permissões de endereços. [Campos, operadores e modelos](./webhook)
+- Abra **Caixa de correio → Configurações de webhook**.
+- Selecione um predefinido ou especifique um destino, método HTTP e modelo do corpo da solicitação.
+- Use o filtro visual ou JSON para corresponder às mensagens selecionadas, verifique o filtro em relação a uma mensagem, e depois teste a notificação antes de salvar.
+- Os administradores também podem configurar um webhook global ou uma lista de permissões de endereços.
+
+[Campos, operadores e modelos](./webhook)
 
 [![Editor de Webhook com predefinições e filtro visual](/screenshots/webhook-pt-BR.webp)](/screenshots/webhook-pt-BR.webp)
 
 ## Telegram {#telegram}
 
-Em **Admin → Bot do Telegram**, conecte seu bot e configure seus destinos de notificação. Os usuários podem vincular uma caixa postal, ler mensagens recebidas no Telegram e abrir a Mini App quando configurado. [Configuração do bot, comandos e Mini App](./telegram)
+- Em **Admin → Bot do Telegram**, conecte seu bot e configure seus destinos de notificação.
+- Os usuários podem vincular uma caixa postal, ler mensagens recebidas no Telegram e abrir a Mini App quando configurado.
+
+[Configuração do bot, comandos e Mini App](./telegram)
 
 [![Configurações de conexão e notificações do bot do Telegram](/screenshots/telegram-pt-BR.webp)](/screenshots/telegram-pt-BR.webp)
 

@@ -1,4 +1,5 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import { version } from '../../package.json'
 
 export const es = defineConfig({
     title: "Documentación de correo temporal",
@@ -15,6 +16,7 @@ export const es = defineConfig({
 
         sidebar: {
             '/es/guide/': { base: '/es/guide/', items: sidebarGuide() },
+            '/es/guide/features/': sidebarFeatures('/es/guide/features/'),
         },
 
         editLink: {
@@ -63,7 +65,12 @@ function nav(): DefaultTheme.NavItem[] {
         {
             text: "Guía",
             link: '/es/guide/quick-start',
-            activeMatch: '/es/guide/'
+            activeMatch: '^/es/guide/(?!features/)'
+        },
+        {
+            text: "Guía de funciones",
+            link: '/es/guide/features/overview',
+            activeMatch: '^/es/guide/features/'
         },
         {
             text: "Estado del servicio",
@@ -74,7 +81,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/es/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || `v${version}`,
             items: [
                 {
                     text: "Historial de cambios",
@@ -102,17 +109,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         {
-            text: "Guía de funciones",
-            collapsed: false,
-            items: [
-                { text: "Guía de funciones", link: 'feature/overview' },
-                { text: "Guía del buzón", link: 'feature/mailbox' },
-                { text: "Direcciones y cuentas", link: 'feature/accounts' },
-                { text: "Conexiones e integraciones", link: 'feature/connections' },
-                { text: "Guía de administración", link: 'feature/operations' },
-            ]
-        },
-        {
             text: "Despliegue por línea de comandos",
             collapsed: false,
             items: [
@@ -137,7 +133,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         },
         {
             text: "Despliegue con GitHub Actions",
-            collapsed: true,
+            collapsed: false,
             items: [
                 { text: "Preparativos para GitHub Actions", link: 'actions/pre-requisite' },
                 { text: "Base de datos D1", link: 'actions/d1' },
@@ -163,48 +159,71 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: "Preguntas frecuentes", link: 'common-issues' },
             ]
         },
+        ...sidebarFeatures('/es/guide/feature/'),
+        { text: "Referencias", base: "/es/", link: 'reference' }
+    ]
+}
+
+function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
+    return [
         {
-            text: "Notificaciones e integraciones",
+            text: "Guía de funciones",
+            base,
             collapsed: false,
             items: [
-                { text: "Configurar el bot de Telegram", link: 'feature/telegram' },
-                { text: "Configurar webhooks", link: 'feature/webhook' },
-                { text: "Configurar un cliente SMTP/IMAP", link: 'feature/config-smtp-proxy' },
-                { text: "Inicio de sesión con OAuth2", link: 'feature/user-oauth2' },
+                { text: "Guía de funciones", link: 'overview' },
+                { text: "Guía del buzón", link: 'mailbox' },
+                { text: "Direcciones de correo", link: 'addresses' },
+                { text: "Cuentas de usuario", link: 'accounts' },
+                { text: "Conexiones e integraciones", link: 'connections' },
             ]
         },
         {
             text: "Funciones avanzadas",
+            base,
             collapsed: false,
             items: [
-                { text: "Reconocimiento de correo con IA", link: 'feature/ai-extract' },
-                { text: "Configurar correo en subdominios", link: 'feature/subdomain' },
-                { text: "Guardar adjuntos en S3", link: 'feature/s3-attachment' },
-                { text: "Configurar el analizador WASM", link: 'feature/mail_parser_wasm_worker' },
-                { text: "Extender con otros Workers", link: 'feature/another-worker-enhanced' },
-                { text: "Configurar códigos de canje", link: 'feature/redeem-code' },
-                { text: "Configurar Google Ads", link: 'feature/google-ads.md' },
+                { text: "Reconocimiento de correo con IA", link: 'ai-extract' },
+                { text: "Configurar correo en subdominios", link: 'subdomain' },
+                { text: "Guardar adjuntos en S3", link: 's3-attachment' },
+                { text: "Configurar el analizador WASM", link: 'mail_parser_wasm_worker' },
+                { text: "Extender con otros Workers", link: 'another-worker-enhanced' },
+                { text: "Configurar códigos de canje", link: 'redeem-code' },
+                { text: "Configurar Google Ads", link: 'google-ads.md' },
+            ]
+        },
+        {
+            text: "Notificaciones e integraciones",
+            base,
+            collapsed: false,
+            items: [
+                { text: "Configurar el bot de Telegram", link: 'telegram' },
+                { text: "Configurar webhooks", link: 'webhook' },
+                { text: "Configurar un cliente SMTP/IMAP", link: 'config-smtp-proxy' },
+                { text: "Inicio de sesión con OAuth2", link: 'user-oauth2' },
             ]
         },
         {
             text: "API",
+            base,
             collapsed: false,
             items: [
-                { text: "API para crear direcciones", link: 'feature/new-address-api' },
-                { text: "API de lectura de correo", link: 'feature/mail-api' },
-                { text: "Uso del buzón con agentes de IA", link: 'feature/agent-email' },
-                { text: "API de envío de correo", link: 'feature/send-mail-api' },
-                { text: "API para eliminar direcciones", link: 'feature/delete-address' },
+                { text: "API para crear direcciones", link: 'new-address-api' },
+                { text: "API de lectura de correo", link: 'mail-api' },
+                { text: "Uso del buzón con agentes de IA", link: 'agent-email' },
+                { text: "API de envío de correo", link: 'send-mail-api' },
+                { text: "API para eliminar direcciones", link: 'delete-address' },
             ]
         },
         {
             text: "Consola de administración",
+            base,
             collapsed: false,
             items: [
-                { text: "Consola de administración", link: 'feature/admin' },
-                { text: "Administración de usuarios", link: 'feature/admin-user-management' },
+                { text: "Guía de administración", link: 'operations' },
+                { text: "Consola de administración", link: 'admin' },
+                { text: "Administración de usuarios", link: 'admin-user-management' },
             ]
         },
-        { text: "Referencias", base: "/es/", link: 'reference' }
     ]
 }

@@ -11,7 +11,7 @@ Das Standard-`worker.dev`-Domain-Zertifikat für Worker wird von Telegram nicht 
 >
 > Falls Sie keinen Telegram-Bot benötigen, können Sie diesen Schritt überspringen.
 >
-> Wenn Sie möchten, dass Telegram bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure worker to use wasm for email parsing](/de/guide/feature/mail_parser_wasm_worker).
+> Wenn Sie möchten, dass Telegram bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker).
 
 ## Telegram-Bot-Konfiguration {#telegram-bot-configuration}
 

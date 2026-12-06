@@ -62,6 +62,12 @@ Regístrese en `https://resend.com/domains` y agregue registros DNS según las i
 > Finalizar la verificación, y un único intento fallido puede tomar varias horas antes de
 > El Retry está disponible. Véase [#515](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515).
 
+Si tu proveedor DNS añade automáticamente el nombre de la zona, usa el nombre relativo. Para crear `a.b.example.com` en la zona `b.example.com`, introduce `a`. Tras agregar un registro MX, comprueba el nombre publicado:
+
+```bash
+nslookup -qt="mx" a.b.example.com 1.1.1.1
+```
+
 Cree un `api key` en la página `API KEYS`.
 
 Luego ejecute el siguiente comando para agregar `RESEND_TOKEN` a los secretos:

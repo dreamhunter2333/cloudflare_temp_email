@@ -2,13 +2,21 @@
 
 ## Webhookとメッセージフィルター {#webhooks-and-message-filters}
 
-**メールボックス → Webhook設定**を開く。 プリセットを選択するか、宛先、HTTPメソッド、ボディテンプレートを指定してください。 視覚フィルターまたはJSONフィルターを使用して選択したメッセージをマッチさせ、フィルターをメッセージに対してチェックした後、保存前に通知をテストします。 管理者は、グローバルなWebhookやアドレス許可リストも設定できます。[フィールド、演算子、テンプレート](./webhook)
+- **メールボックス → Webhook設定**を開く。
+- プリセットを選択するか、宛先、HTTPメソッド、ボディテンプレートを指定してください。
+- 視覚フィルターまたはJSONフィルターを使用して選択したメッセージをマッチさせ、フィルターをメッセージに対してチェックした後、保存前に通知をテストします。
+- 管理者は、グローバルなWebhookやアドレス許可リストも設定できます。
+
+[フィールド、演算子、テンプレート](./webhook)
 
 [![プリセットとビジュアルフィルターを備えたWebhookエディタ](/screenshots/webhook-ja.webp)](/screenshots/webhook-ja.webp)
 
 ## Telegram {#telegram}
 
-**Admin → Telegramボット**でボットを接続し、通知対象を設定します。ユーザーはメールボックスを結びつけ、Telegramで受信メッセージを読み取り、設定された場合はMini Appを開くことができます。[ボットの設定、コマンド、Mini App](./telegram)
+- **Admin → Telegramボット**でボットを接続し、通知対象を設定します。
+- ユーザーはメールボックスを結びつけ、Telegramで受信メッセージを読み取り、設定された場合はMini Appを開くことができます。
+
+[ボットの設定、コマンド、Mini App](./telegram)
 
 [![Telegramボット接続と通知設定](/screenshots/telegram-ja.webp)](/screenshots/telegram-ja.webp)
 

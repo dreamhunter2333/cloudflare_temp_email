@@ -1,14 +1,22 @@
 # Códigos de canje {#redemption-codes}
 
-Establezca `ENABLE_REDEEM_CODE = true` para habilitar la página independiente `/redeem` para la validación de códigos y el cumplimiento de beneficios. El pago, los pedidos, el inventario y la emisión de tarjetas quedan fuera de este proyecto. Los códigos generados en Admin pueden exportarse a una plataforma de ventas externa. Cuando está deshabilitado, la entrada de página, el menú de administrador y las API relacionadas no están disponibles.
+Establezca `ENABLE_REDEEM_CODE = true` para habilitar la página independiente `/redeem` para la validación de códigos y el asignación de beneficios. El pago, los pedidos, el inventario y la emisión de tarjetas quedan fuera de este proyecto. Los códigos generados en Admin pueden exportarse a una plataforma de ventas externa. Cuando está deshabilitado, la entrada de página, el menú de administrador y las API relacionadas no están disponibles.
 
-Opcionalmente, establezca `REDEEM_CODE_URL` en la página externa donde los usuarios obtienen los códigos. La página de canje oculta este enlace cuando la variable está desactivada.
+Opcionalmente, establezca `REDEEM_CODE_URL` en la página externa donde los usuarios obtienen los códigos. La página de canje oculta este enlace cuando la variable no está configurada.
+
+## Canjear un código {#redeem-a-code}
+
+- Abre la página de canje del sitio, ingresa el código y busca la información correspondiente.
+- Revisa los beneficios y el destino antes de confirmar.
+- Un código puede otorgar un rol, enviar créditos a una bandeja de correo o una bandeja de correo personalizada.
+
+[![Formulario de canje que muestra los tres tipos de beneficios disponibles](/screenshots/redeem-user-es.webp)](/screenshots/redeem-user-es.webp)
 
 ## Base de datos {#database}
 
 Ejecute la migración de la base de datos desde la página de la base de datos de administración después de la actualización. Los archivos de migración y `db/schema.sql` son la fuente de verdad para la estructura de las tablas.
 
-Cuando el Administrador crea códigos, el Worker utiliza `crypto.randomUUID()` para generar códigos UUID v4 sin prefijo fijo. `code` almacena el código de canje en texto plano sensible al caso, para que las exportaciones del Administrador contengan códigos útiles. `redeem_type` selecciona el gestor de negocios, y `value` es una cadena de texto plana que es procesada por ese gestor. El sistema mantiene `redeemed`, `result` y el timestamp de redención. `result` almacena el resultado de redención en JSON, cifrado con AES-256-GCM utilizando una clave derivada de `JWT_SECRET`. Cada código requiere una fecha de expiración `expires_at`; la redención y la recuperación de resultados se detienen después de que expira. Cambiar `JWT_SECRET` anula tanto las credenciales de dirección existentes como los resultados de redención almacenados.
+Cuando el Administrador crea códigos, el Worker utiliza `crypto.randomUUID()` para generar códigos UUID v4 sin prefijo fijo. `code` almacena el código de canje en texto plano que distingue entre mayúsculas y minúsculas, para que las exportaciones del Administrador contengan códigos útiles. `redeem_type` selecciona el gestor de negocios, y `value` es una cadena de texto plana que es procesada por ese gestor. El sistema mantiene `redeemed`, `result` y el fecha y hora del canje. `result` almacena el resultado del canje en JSON, cifrado con AES-256-GCM utilizando una clave derivada de `JWT_SECRET`. Cada código requiere una fecha futura de caducidad `expires_at`; el canje y la consulta de resultados se detienen después de que expira. Cambiar `JWT_SECRET` anula tanto las credenciales de dirección existentes como los resultados de redención almacenados.
 
 La plataforma externa solo vende y distribuye códigos exportados desde Admin. Este proyecto no gestiona pagos, pedidos o inventario.
 
@@ -23,9 +31,9 @@ value = vip
 
 El rol debe existir en `USER_ROLES` y no puede ser igual a `ADMIN_USER_ROLE`. La redención aplica todos los privilegios de prefijo, dominio, número de direcciones y envío configurados para ese rol. Configure un rol con `prefix: ""` para direcciones sin prefijo permanente.
 
-Redemption se niega a sobrescribir un rol existente que difiere tanto del rol por defecto como del rol objetivo, dejando el código sin usar. Esta verificación también se aplica a las redencias concurrentes de diferentes roles. Cuando los usuarios autenticados canjean por sí mismos, la página actualiza su configuración de rol y su token de acceso.
+El canje evita sobrescribir un rol existente que difiere tanto del rol por defecto como del rol objetivo, dejando el código sin usar. Esta verificación también se aplica a las canjes simultáneos de diferentes roles. Cuando los usuarios autenticados canjean por sí mismos, la página actualiza su configuración de rol y su token de acceso.
 
-### Envío de créditos {#sending-credits}
+### Créditos de envío {#sending-credits}
 
 ```text
 redeem_type = send_balance
@@ -41,7 +49,7 @@ redeem_type = address_prefix_once
 value = vip
 ```
 
-`value` acepta letras minúsculas y dígitos, o puede estar vacío, y debe dejar al menos un carácter bajo `MAX_ADDRESS_LEN` para la entrada del usuario. El módulo de redención lo añade directamente al input del usuario, y luego crea la dirección con el prefijo del sistema deshabilitado; la expresión regular y la lista de bloqueo del nombre de dirección configurado siguen aplicándose. Por lo tanto, un valor vacío crea una dirección sin prefijo. La primera redención crea una dirección y escribe la respuesta completa en `result` en formato cifrado. La página solo muestra la dirección y las credenciales; no cambia automáticamente a o conecta la bandeja de correo. Las reemisiones posteriores antes de la expiración devuelven el mismo resultado completo. Si la limpieza de direcciones temporales elimina su fila, el resultado ya no está disponible y el sistema no vuelve a crear la dirección.
+`value` acepta letras minúsculas y dígitos, o puede estar vacío, y debe dejar al menos un carácter bajo `MAX_ADDRESS_LEN` para la entrada del usuario. El sistema antepone el valor al nombre ingresado, y luego crea la dirección con el prefijo del sistema deshabilitado; la expresión regular y la lista de bloqueo del nombre de dirección configurado siguen aplicándose. Por lo tanto, un valor vacío crea una dirección sin prefijo. El primer canje crea una dirección y escribe la respuesta completa en `result` en formato cifrado. La página solo muestra la dirección y las credenciales; no cambia automáticamente a o conecta la bandeja de correo. Los intentos posteriores de canje antes de la expiración devuelven el mismo resultado completo. Si la limpieza de direcciones temporales elimina su fila, el resultado ya no está disponible y el sistema no vuelve a crear la dirección.
 
 ## Administrador {#admin}
 
@@ -57,7 +65,7 @@ La exportación a CSV también está limitada a un solo tipo por operación y co
 | `POST /redeem_api/result` | Recuperar el resultado de un código canjeado que aún no ha expirado |
 | `POST /redeem_api/redeem` | Crear una dirección, actualizar un rol o añadir créditos de envío |
 
-Los extremos de redención accesibles para usuarios evitan la autenticación de dirección, usuario y Administrador; el propio código es la credencial comercial. La contraseña configurada para acceso al sitio sigue teniendo prioridad. Los extremos también utilizan limitación de velocidad de IP y controles de acceso. Las escrituras de rol y crédito se consumen de forma atomica una vez. La primera solicitud exitosa de dirección especial corrige su resultado completo, que sigue siendo recuperable hasta la expiración.
+Los endpoints de canje para usuarios evitan la autenticación de dirección, usuario y Administrador; el propio código es la credencial para canjear. La contraseña configurada para acceso al sitio sigue teniendo prioridad. Los endpoints también aplican límites de solicitudes por IP y controles de acceso. Las escrituras de rol y crédito se consumen una sola vez, de forma atómica. La primera solicitud exitosa de dirección especial guarda el resultado completo, que sigue siendo recuperable hasta la expiración.
 
 ## Añadir tipos de beneficios {#adding-benefit-types}
 

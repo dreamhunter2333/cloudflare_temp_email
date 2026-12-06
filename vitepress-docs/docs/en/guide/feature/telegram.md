@@ -11,7 +11,7 @@ The default `worker.dev` domain certificate for worker is not supported by Teleg
 >
 > If you don't need Telegram Bot, you can skip this step
 >
-> If you want Telegram to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](/en/guide/feature/mail_parser_wasm_worker)
+> If you want Telegram to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker)
 
 ## Telegram Bot Configuration
 

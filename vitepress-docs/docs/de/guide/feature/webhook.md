@@ -3,7 +3,7 @@
 > [!NOTE]
 > Wenn Sie den Webhook verwenden möchten, verbinden Sie bitte zuerst `KV` und konfigurieren Sie die `worker`-Variablen `ENABLE_WEBHOOK = true`.
 >
-> Wenn Sie möchten, dass der Webhook bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure den Worker, um WASM für die E-Mail-Parsing zu verwenden](/de/guide/feature/mail_parser_wasm_worker).
+> Wenn Sie möchten, dass der Webhook bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure den Worker, um WASM für die E-Mail-Parsing zu verwenden](./mail_parser_wasm_worker).
 
 ## Voraussetzungen {#prerequisites}
 

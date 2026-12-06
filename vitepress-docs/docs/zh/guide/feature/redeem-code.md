@@ -4,6 +4,16 @@
 
 可选配置 `REDEEM_CODE_URL` 作为外部获取兑换码的链接；未配置时兑换页面不会展示该入口。
 
+## 兑换权益 {#redeem-a-code}
+
+- 进入站点的兑换页，输入并查询兑换码。
+- 核对权益和接收对象后再确认兑换。
+- 可兑换角色权益、邮箱发信额度或专属邮箱。
+
+[权益类型和使用条件](./redeem-code)
+
+[![展示三种权益类型的兑换表单](/screenshots/redeem-user-zh.webp)](/screenshots/redeem-user-zh.webp)
+
 ## 数据库
 
 升级后先在 Admin 数据库页面执行数据库迁移，实际表结构以项目中的迁移文件和 `db/schema.sql` 为准。

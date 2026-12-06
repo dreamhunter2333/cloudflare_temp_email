@@ -137,7 +137,7 @@ res = requests.post(
 
 ## SMTPを利用してメールを送信する {#send-email-via-smtp}
 
-まず [SMTPプロキシの設定](/ja/guide/feature/config-smtp-proxy.html)を参照してください。
+まず [SMTPプロキシの設定](./config-smtp-proxy.html)を参照してください。
 
 これは、`smtplib`ライブラリを使用してメールを送信する`python`の例です。
 

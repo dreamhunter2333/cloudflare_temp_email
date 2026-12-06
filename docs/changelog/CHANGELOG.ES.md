@@ -34,6 +34,8 @@
 ### Mejoras
 
 - docs: |Documentación| Colocar los enlaces a la comunidad, la documentación y la demo al inicio del README, trasladar los detalles de arquitectura a `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma.
+- docs: |Documentación| Añadir insignias de despliegue, Telegram y demo después de la introducción del README. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
+- docs: |Documentación| Dar a la guía de despliegue y a la de funciones barras laterales propias que comparten artículos. Acortar los pasos de las guías ilustradas y separar las direcciones de las cuentas de usuario. Usar el mismo commit al preparar y publicar la versión de GitHub.
 - docs: |Documentación| Mostrar los resúmenes de la versión en chino e inglés agrupados por tema. El agente redacta el aviso de Telegram y el script envía el texto final.
 - docs: |Documentación| Revisar las traducciones al japonés, español, portugués de Brasil y alemán, corregir los enlaces por idioma y restaurar los ejemplos de despliegue.
 - docs: |Documentación| Haga que el inglés sea el README y el changelog por defecto. Publique READMEs completos, historias de lanzamiento y guías de despliegue en seis idiomas, con capturas de pantalla de buzones localizadas y explicaciones ilustradas de las funciones.

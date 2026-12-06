@@ -1,7 +1,15 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare Temp Email – Kostenloser Dienst für temporäre E-Mail-Adressen
 
-💬 [Telegram-Community beitreten](https://t.me/cloudflare_temp_email) · 📘 [Bereitstellungsanleitung](https://temp-mail-docs.awsl.uk/de/) · ▶ [Demo öffnen](https://mail.awsl.uk/)
+**Mit Cloudflare kannst du unter deiner eigenen Domain temporäre E-Mails senden und empfangen.**
+
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/quick-start"><img alt="Bereitstellungsanleitung" src="https://img.shields.io/badge/Bereitstellungsanleitung-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
+  <a href="https://mail.awsl.uk/"><img alt="Live-Demo" src="https://img.shields.io/badge/%E2%96%B6%20Live--Demo-176B57?style=for-the-badge"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img alt="Telegram-Community" src="https://img.shields.io/badge/Telegram--Community-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+</p>
+
+⌨️ [Kommandozeile](https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite) · ☁️ [Cloudflare-Dashboard](https://temp-mail-docs.awsl.uk/de/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/pre-requisite)
 
 <p align="center">
   <a href="../../README.md">English</a> |
@@ -35,8 +43,6 @@
   </a>
 </p>
 
-**Mit Cloudflare kannst du unter deiner eigenen Domain temporäre E-Mails senden und empfangen.**
-
 <details>
 <summary>Inhalt</summary>
 
@@ -45,11 +51,6 @@
   - [Live-Demo](#live-demo)
   - [Auf einen Blick](#auf-einen-blick)
   - [Funktionen](#funktionen)
-    - [E-Mail-Verarbeitung](#e-mail-verarbeitung)
-    - [Benutzerkonten](#benutzerkonten)
-    - [Verwaltung](#verwaltung)
-    - [Sprachen und Oberfläche](#sprachen-und-oberfläche)
-    - [Integrationen und Erweiterungen](#integrationen-und-erweiterungen)
   - [Technische Architektur](#technische-architektur)
   - [Änderungsprotokoll](#änderungsprotokoll)
 
@@ -57,22 +58,11 @@
 
 ## Bereitstellung
 
-[Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/feature/overview.html) | [Bereitstellung mit GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/github-action.html)
+[Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview) | [Bereitstellung mit GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/github-action)
 
-<a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action.html">
+<a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Auf Cloudflare Workers bereitstellen" height="32">
 </a>
-
-<details>
-<summary>DNS-Einträge für Resend</summary>
-
-- Wenn dein DNS-Anbieter die Zone `a.b.com` verwaltet, entferne das Präfix `b` aus dem von Resend vorgeschlagenen Namen. Sonst entsteht `a.b.b.com` und die Verifizierung schlägt fehl. Prüfe den MX-Eintrag nach dem Speichern.
-
-```bash
-nslookup -qt="mx" a.b.com 1.1.1.1
-```
-
-</details>
 
 ## Live-Demo
 
@@ -103,55 +93,14 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Funktionen
 
-### E-Mail-Verarbeitung
+- **E-Mail** — Nachrichten mit Anhängen lesen, suchen, weiterleiten und senden. KI kann Codes extrahieren, Nachrichten zusammenfassen und übersetzen.
+- **Adressen und Benutzerkonten** — Postfächer auf eigenen Domains erstellen, mit Passwörtern schützen und mit Konten verknüpfen, die OAuth2 oder Passkeys unterstützen.
+- **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren.
+- **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten.
+- Die Oberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
+- Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Für andere Sprachen verwendet sie Englisch.
 
-- [x] Der schnelle Rust/WASM-Parser verarbeitet fast alle Nachrichten, auch solche, an denen Node.js-Parser scheitern.
-- [x] Cloudflare Workers AI erkennt Bestätigungscodes, Anmeldelinks, Dienstlinks und weitere wichtige Angaben.
-- [x] E-Mails mit dem Modell der Instanz oder einem im Browser konfigurierten Modell zusammenfassen und übersetzen, sofern die Funktion aktiviert ist. [KI für E-Mails einrichten](https://temp-mail-docs.awsl.uk/de/guide/feature/ai-extract.html#mail-processing)
-- [x] Für ausgewählte Basisdomains können Postfächer auf zufälligen Subdomains angelegt werden.
-- [x] Ausgehende Nachrichten unterstützen DKIM-Signaturen.
-- [x] Versand über SMTP oder Resend.
-- [x] Anhänge anzeigen und Bilder direkt im Postfach ansehen.
-- [x] Anhänge in S3 speichern und löschen.
-- [x] Spam erkennen und Zulassungs- oder Sperrlisten konfigurieren.
-- [x] Nachrichten an eine globale Zieladresse weiterleiten.
-
-### Benutzerkonten
-
-- [x] Mit den Zugangsdaten erneut auf ein bereits verwendetes Postfach zugreifen.
-- [x] Konten registrieren und Adressen verknüpfen. Die JWT-Zugangsdaten für verknüpfte Postfächer werden automatisch abgerufen, damit du zwischen ihnen wechseln kannst.
-- [x] OAuth2-Anmeldung mit GitHub, Authentik oder weiteren Anbietern.
-- [x] Passwortlose Anmeldung per Passkey.
-- [x] Domains und Präfixe je nach Benutzerrolle festlegen.
-- [x] Den kontoweiten Posteingang nach Adresse und Stichwort filtern.
-
-### Verwaltung
-
-- [x] Den Dienst über die Administrationskonsole verwalten.
-- [x] Postfächer ohne Präfix in der Konsole anlegen.
-- [x] Verknüpfte Adressen jedes Benutzers in der Admin-Konsole einsehen.
-- [x] Bereinigung nach unterschiedlichen Kriterien planen.
-- [x] Eigene Postfachnamen zulassen und eine Sperrliste in der Admin-Konsole verwalten.
-- [x] Eine private Instanz mit einem Zugangspasswort schützen.
-
-### Sprachen und Oberfläche
-
-- [x] Die Oberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
-- [x] Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Für andere Sprachen verwendet sie Englisch.
-- [x] Responsive Oberfläche für Mobilgeräte und Desktop.
-- [x] Integration mit Google Ads.
-- [x] Shadow DOM kapselt die Stile der Nachrichten.
-- [x] Automatische Anmeldung per JWT in der URL.
-
-### Integrationen und Erweiterungen
-
-- [x] Telegram-Bot, Push-Benachrichtigungen und Telegram Mini App.
-- [x] Über den Proxy können Mailprogramme per SMTP senden und per IMAP lesen.
-- [x] Benachrichtigungen und Dienstanbindungen per Webhook.
-- [x] Verifizierung mit Cloudflare Turnstile.
-- [x] Anfragelimits zum Schutz vor Missbrauch.
-- [x] Mit [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) können KI-Agenten E-Mails lesen und senden. Mehr dazu unter [Agent-Dokumentation](https://temp-mail-docs.awsl.uk/de/guide/feature/agent-email.html).
-- [x] [CloudMail](https://github.com/Lur1N77777/CloudMail) ist ein Android-Client der Community auf Basis von Expo und React Native. Er nutzt die kompatible API zur Verwaltung von Adressen sowie empfangenen, gesendeten und nicht zugeordneten Nachrichten. Er bietet eine Kopierfunktion für Codes, ein OLED-Design und lokale Gruppen.
+[Alle Funktionen](../features/FEATURES.DE.md) · [Bebilderte Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview)
 
 ## Technische Architektur
 

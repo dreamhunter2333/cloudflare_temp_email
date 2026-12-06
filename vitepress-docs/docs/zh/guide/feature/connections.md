@@ -1,18 +1,25 @@
 # 连接与集成
 
-## Webhook 与邮件筛选
+## Webhook 与邮件筛选 {#webhooks-and-message-filters}
 
-打开 **邮箱 → Webhook 设置**，选用模板或填写目标地址、HTTP 方法和请求体。可用可视化或 JSON 编辑器配置条件，选邮件检查匹配结果，再测试通知并保存。管理员还可以配置全局 Webhook 或邮箱白名单。[字段、运算符与模板](./webhook)
+- 打开 **邮箱 → Webhook 设置**，选用模板或填写目标地址、HTTP 方法和请求体。
+- 可用可视化或 JSON 编辑器配置条件，选邮件检查匹配结果，再测试通知并保存。
+- 管理员还可以配置全局 Webhook 或邮箱白名单。
+
+[字段、运算符与模板](./webhook)
 
 [![Webhook 模板与可视化邮件筛选器](/screenshots/webhook-zh.webp)](/screenshots/webhook-zh.webp)
 
-## Telegram
+## Telegram {#telegram}
 
-在 **管理后台 → 电报机器人** 中连接 Bot，配置通知目标。用户可以绑定邮箱、在 Telegram 阅读来信，站点配置小程序后也可直接打开。[Bot 配置、命令与小程序](./telegram)
+- 在 **管理后台 → 电报机器人** 中连接 Bot，配置通知目标。
+- 用户可以绑定邮箱、在 Telegram 阅读来信，站点配置小程序后也可直接打开。
+
+[Bot 配置、命令与小程序](./telegram)
 
 [![Telegram 机器人连接与推送设置](/screenshots/telegram-zh.webp)](/screenshots/telegram-zh.webp)
 
-## 邮件客户端、API 与 AI Agent
+## 邮件客户端、API 与 AI Agent {#mail-clients-the-api-and-ai-agents}
 
 | 接入方式 | 使用方法 |
 | --- | --- |
@@ -24,7 +31,7 @@
 
 ![邮件客户端中的 IMAP 和 SMTP 账户设置](/feature/imap.png)
 
-## 路由、解析与扩展
+## 路由、解析与扩展 {#routing-parsing-and-extensions}
 
 - 配置 [Cloudflare Email Routing](../email-routing)，让来信到达 Worker。运营者可以在 [Worker 配置](../worker-vars) 中设置全局转发目标，或按域名、发件人及收件人匹配。
 - Rust/WASM 解析 MIME 邮件与附件。需要独立解析器的集成可参阅[解析 Worker 配置](./mail_parser_wasm_worker)。

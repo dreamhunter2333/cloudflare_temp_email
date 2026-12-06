@@ -1,7 +1,15 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
 # Cloudflare 临时邮箱 - 免费搭建临时邮件服务
 
-💬 [加入 Telegram 社群](https://t.me/cloudflare_temp_email) · 📘 [部署文档](https://temp-mail-docs.awsl.uk/zh/) · ▶ [在线体验](https://mail.awsl.uk/)
+使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
+
+<p>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><img alt="部署指南" src="https://img.shields.io/badge/%E9%83%A8%E7%BD%B2%E6%8C%87%E5%8D%97-AC4200?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white"></a>
+  <a href="https://mail.awsl.uk/"><img alt="在线体验" src="https://img.shields.io/badge/%E2%96%B6%20%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-176B57?style=for-the-badge"></a>
+  <a href="https://t.me/cloudflare_temp_email"><img alt="加入 Telegram 社群" src="https://img.shields.io/badge/%E5%8A%A0%E5%85%A5%20Telegram%20%E7%A4%BE%E7%BE%A4-147DA5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+</p>
+
+⌨️ [命令行部署](https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite) · ☁️ [Cloudflare 控制台](https://temp-mail-docs.awsl.uk/zh/guide/ui/d1) · ⚙️ [GitHub Actions](https://temp-mail-docs.awsl.uk/zh/guide/actions/pre-requisite)
 
 <p align="center">
   <a href="README.md">English</a> |
@@ -35,8 +43,6 @@
   </a>
 </p>
 
-使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
-
 <details>
 <summary>目录</summary>
 
@@ -45,11 +51,6 @@
   - [在线体验](#在线体验)
   - [项目特点](#项目特点)
   - [核心功能](#核心功能)
-    - [邮件处理](#邮件处理)
-    - [用户管理](#用户管理)
-    - [管理功能](#管理功能)
-    - [多语言与界面](#多语言与界面)
-    - [集成与扩展](#集成与扩展)
   - [技术架构](#技术架构)
   - [更新日志](#更新日志)
 
@@ -57,23 +58,11 @@
 
 ## 部署文档 - 快速开始
 
-[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/feature/overview.html) | [GitHub Actions 部署文档](https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html)
+[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/features/overview) | [GitHub Actions 部署文档](https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action)
 
-<a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html">
+<a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
 </a>
-
-<details>
-<summary>Resend 域名记录</summary>
-
-- 在Resend添加域名记录时，如果您域名解析服务商正在托管您的3级域名a.b.com，请删除Resend生成的默认name中二级域名前缀b，否则将会添加a.b.b.com，导致验证失败。添加记录后，可通过
-
-```bash
-nslookup -qt="mx" a.b.com 1.1.1.1
-```
-进行验证。
-
-</details>
 
 ## 在线体验
 
@@ -104,55 +93,14 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## 核心功能
 
-### 邮件处理
+- **邮件收发** · 搜索、转发和发送带附件的邮件，支持 AI 提取验证码、摘要和翻译。
+- **邮箱与账号** · 用自己的域名创建邮箱，设置邮箱密码，并通过 OAuth2 或通行密钥登录账号、绑定邮箱。
+- **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。
+- **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储和 AI Agent。
+- 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
+- 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
 
-- [x] 使用 `rust wasm` 解析邮件，解析速度快，几乎所有邮件都能解析，node 的解析模块解析邮件失败的邮件，rust wasm 也能解析成功
-- [x] **AI 邮件识别** - 使用 Cloudflare Workers AI 自动提取邮件中的验证码、认证链接、服务链接等重要信息
-- [x] 站点启用后，可使用站点模型或在浏览器中配置的模型按需摘要和翻译邮件。[邮件 AI 配置](https://temp-mail-docs.awsl.uk/zh/guide/feature/ai-extract.html#mail-processing)
-- [x] 支持为指定基础域名创建随机二级域名邮箱地址，更适合收件隔离场景
-- [x] 支持发送邮件，支持 `DKIM` 验证
-- [x] 支持 `SMTP` 和 `Resend` 等多种发送方式
-- [x] 增加查看 `附件` 功能，支持附件图片显示
-- [x] 支持 S3 附件存储和删除功能
-- [x] 垃圾邮件检测和黑白名单配置
-- [x] 邮件转发功能，支持全局转发地址
-
-### 用户管理
-
-- [x] 使用 `凭证` 重新登录之前的邮箱
-- [x] 添加完整的用户注册登录功能，可绑定邮箱地址，绑定后可自动获取邮箱JWT凭证切换不同邮箱
-- [x] 支持 `OAuth2` 第三方登录（Github、Authentik 等）
-- [x] 支持 `Passkey` 无密码登录
-- [x] 用户角色管理，支持多角色域名和前缀配置
-- [x] 用户收件箱查看，支持地址和关键词过滤
-
-### 管理功能
-
-- [x] 完整的 admin 控制台
-- [x] `admin` 后台创建无前缀邮箱
-- [x] admin 用户管理页面，增加用户地址查看功能
-- [x] 定时清理功能，支持多种清理策略
-- [x] 获取自定义名字的邮箱，`admin` 可配置黑名单
-- [x] 增加访问密码，可作为私人站点
-
-### 多语言与界面
-
-- [x] 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
-- [x] 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
-- [x] 现代化 UI 设计，支持响应式布局
-- [x] 支持 Google Ads 集成
-- [x] 使用 shadow DOM 防止样式污染
-- [x] 支持 URL JWT 参数自动登录
-
-### 集成与扩展
-
-- [x] 完整的 `Telegram Bot` 支持，以及 `Telegram` 推送，Telegram Bot 小程序
-- [x] 添加 `SMTP proxy server`，支持 `SMTP` 发送邮件，`IMAP` 查看邮件
-- [x] Webhook 支持，消息推送集成
-- [x] 支持 `CF Turnstile` 人机验证
-- [x] 限流配置，防止滥用
-- [x] **Agent 友好**：内置 [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) skill，AI agent 可直接消费邮箱，详见 [文档](https://temp-mail-docs.awsl.uk/zh/guide/feature/agent-email.html)
-- [x] 社区移动端管理客户端：[CloudMail](https://github.com/Lur1N77777/CloudMail) 基于 Expo / React Native，面向本项目兼容 API，提供 Android 管理员后台、地址管理、收件/发件/未知邮件、验证码快捷复制、OLED 黑主题和本地分组。
+[完整功能清单](docs/features/FEATURES.ZH-CN.md) · [功能图解](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)
 
 ## 技术架构
 
