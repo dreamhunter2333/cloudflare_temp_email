@@ -33,18 +33,9 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
-> 学習・個人利用向けです。法令を守ってご利用ください。
+> 本プロジェクトは学習および個人利用のみを目的としています。違法行為には使用しないでください。使用した場合、その結果については利用者自身が責任を負うものとします。
 
 Cloudflare Workers と Pages を使って、独自ドメインで一時メールを送受信できます。
-
-## 主な特長
-
-- **完全無料** - Cloudflare の無料サービス上に構築され、運用コストはかかりません
-- **高性能** - Rust WASM によるメール解析で極めて高速に応答します
-- **モダンな UI** - 多言語対応のレスポンシブデザインで、簡単に操作できます
-- **アドレスパスワード** - メールアドレスごとに個別のパスワードを設定し、セキュリティを強化できます
-- **Agent フレンドリー** - AI agent がメールボックスを利用できる組み込みの [`skill`](../../skills/cf-temp-mail-agent-mail/SKILL.md) を提供します
-- **モバイル管理** - Android の管理画面とメールボックス管理に対応したコミュニティクライアント [CloudMail](https://github.com/Lur1N77777/CloudMail) を利用できます
 
 <details>
 <summary>GitHub スターの推移</summary>
@@ -61,7 +52,6 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 <summary>目次</summary>
 
 - [Cloudflare 一時メール - 無料で構築できる一時メールサービス](#cloudflare-一時メール---無料で構築できる一時メールサービス)
-  - [主な特長](#主な特長)
   - [デプロイドキュメント - クイックスタート](#デプロイドキュメント---クイックスタート)
   - [ライブデモ](#ライブデモ)
   - [主な機能](#主な機能)
@@ -73,15 +63,15 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 ## デプロイドキュメント - クイックスタート
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><img src="../assets/readme/ja/guide.png" width="210" height="48" alt="デプロイガイド"></a>
-  <a href="https://mail.awsl.uk/"><img src="../assets/readme/ja/demo.png" width="210" height="48" alt="ライブデモ"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img src="../assets/readme/ja/telegram.png" width="210" height="48" alt="Telegram コミュニティ"></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/guide-dark.png"><img src="../assets/readme/ja/guide.png" width="138" height="39" alt="デプロイガイド"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/demo-dark.png"><img src="../assets/readme/ja/demo.png" width="113" height="39" alt="ライブデモ"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/telegram-dark.png"><img src="../assets/readme/ja/telegram.png" width="197" height="39" alt="Telegram コミュニティ"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><img src="../assets/readme/ja/terminal.png" width="210" height="48" alt="コマンドライン"></a>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><img src="../assets/readme/ja/cloudflare.png" width="210" height="48" alt="Cloudflare ダッシュボード"></a>
-  <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><img src="../assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/terminal-dark.png"><img src="../assets/readme/ja/terminal.png" width="140" height="39" alt="CLI でデプロイ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/cloudflare-dark.png"><img src="../assets/readme/ja/cloudflare.png" width="284" height="39" alt="Cloudflare ダッシュボードでデプロイ"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/github-actions-dark.png"><img src="../assets/readme/ja/github-actions.png" width="226" height="39" alt="GitHub Actions でデプロイ"></picture></a>
 </p>
 
 [ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions の前提条件](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
@@ -104,11 +94,12 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 
 ## 主な機能
 
-- **メール** — 添付付きの送受信、検索、転送に加え、AI による認証コード抽出、要約、翻訳が使えます。
+- **メール** — 添付付きの送受信、検索、転送に加え、AI による認証コード抽出、要約、翻訳が使えます。受信メールは Rust WebAssembly で解析します。
 - **アドレスとアカウント** — 独自ドメインにパスワード付きのメールボックスを作成し、OAuth2 やパスキーでログインできるアカウントに紐付けます。
-- **管理** — ロール、送信権限、スパム対策、定期クリーンアップを設定できます。
-- **連携** — SMTP、IMAP、Telegram、Webhook、S3 互換ストレージ、AI エージェントに対応します。
-- 画面は英語、簡体字中国語、日本語、スペイン語、ブラジルポルトガル語、ドイツ語の6言語に対応します。
+- **管理** — ロール、送信権限、スパム対策、定期クリーンアップを設定できます。コミュニティ製の [CloudMail](https://github.com/Lur1N77777/CloudMail) で Android からサービスやメールボックスを管理できます。
+- **連携** — SMTP、IMAP、Telegram、Webhook、S3 互換ストレージに対応し、組み込みの[メールボックススキル](../../skills/cf-temp-mail-agent-mail/SKILL.md)で AI エージェントとも連携できます。
+- **運用コスト** — コアサービスは Cloudflare の無料プランで運用できます。
+- レスポンシブな Web 画面は英語、簡体字中国語、日本語、スペイン語、ブラジルポルトガル語、ドイツ語の6言語に対応します。
 - Worker API のメッセージは英語と簡体字中国語の2言語に対応し、それ以外の言語では英語を返します。
 
 [すべての機能](../features/FEATURES.JA.md) · [画面付きの機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview)

@@ -33,18 +33,9 @@
   <a href="docs/readme/README.DE.md">Deutsch</a>
 </p>
 
-> 仅供学习和个人使用，请遵守当地法律。
+> 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
 
 使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
-
-## 项目特点
-
-- **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
-- **高性能** - Rust WASM 邮件解析，响应速度极快
-- **现代化界面** - 响应式设计，支持多语言，操作简便
-- **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
-- **Agent 友好** - 内置邮箱 [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md)，方便 AI agent 使用邮箱
-- **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
 
 <details>
 <summary>Star History</summary>
@@ -61,7 +52,6 @@
 <summary>目录</summary>
 
 - [Cloudflare 临时邮箱 - 免费搭建临时邮件服务](#cloudflare-临时邮箱---免费搭建临时邮件服务)
-  - [项目特点](#项目特点)
   - [部署文档 - 快速开始](#部署文档---快速开始)
   - [在线体验](#在线体验)
   - [核心功能](#核心功能)
@@ -73,15 +63,15 @@
 ## 部署文档 - 快速开始
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><img src="docs/assets/readme/zh/guide.png" width="210" height="48" alt="部署指南"></a>
-  <a href="https://mail.awsl.uk/"><img src="docs/assets/readme/zh/demo.png" width="210" height="48" alt="在线体验"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img src="docs/assets/readme/zh/telegram.png" width="210" height="48" alt="Telegram 社群"></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/guide-dark.png"><img src="docs/assets/readme/zh/guide.png" width="100" height="39" alt="部署指南"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/demo-dark.png"><img src="docs/assets/readme/zh/demo.png" width="100" height="39" alt="在线体验"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/telegram-dark.png"><img src="docs/assets/readme/zh/telegram.png" width="136" height="39" alt="Telegram 社群"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><img src="docs/assets/readme/zh/terminal.png" width="210" height="48" alt="命令行部署"></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/ui/d1"><img src="docs/assets/readme/zh/cloudflare.png" width="210" height="48" alt="Cloudflare 控制台"></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action"><img src="docs/assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/terminal-dark.png"><img src="docs/assets/readme/zh/terminal.png" width="139" height="39" alt="使用命令行部署"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/cloudflare-dark.png"><img src="docs/assets/readme/zh/cloudflare.png" width="211" height="39" alt="使用 Cloudflare 控制台部署"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/github-actions-dark.png"><img src="docs/assets/readme/zh/github-actions.png" width="202" height="39" alt="使用 GitHub Actions 部署"></picture></a>
 </p>
 
 [部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/features/overview) | [GitHub Actions 前置要求](https://temp-mail-docs.awsl.uk/zh/guide/actions/pre-requisite)
@@ -104,11 +94,12 @@
 
 ## 核心功能
 
-- **邮件收发** · 搜索、转发和发送带附件的邮件，支持 AI 提取验证码、摘要和翻译。
+- **邮件收发** · 搜索、转发和发送带附件的邮件，支持 AI 提取验证码、摘要和翻译。使用 Rust WebAssembly 解析邮件。
 - **邮箱与账号** · 用自己的域名创建邮箱，设置邮箱密码，并通过 OAuth2 或通行密钥登录账号、绑定邮箱。
-- **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。
-- **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储和 AI Agent。
-- 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
+- **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。可用社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail) 在 Android 上管理服务和邮箱。
+- **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储，也可通过内置[邮箱技能](skills/cf-temp-mail-agent-mail/SKILL.md)连接 AI Agent。
+- **运行成本** · 核心服务可在 Cloudflare 免费套餐上运行。
+- 响应式前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
 - 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
 
 [完整功能清单](docs/features/FEATURES.ZH-CN.md) · [功能图解](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)

@@ -33,18 +33,9 @@
   <a href="docs/readme/README.DE.md">Deutsch</a>
 </p>
 
-> For learning and personal use only. Use the project lawfully.
+> This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
 
 Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
-
-## Highlights
-
-- **Completely Free** - Built on Cloudflare's free services with zero cost
-- **High Performance** - Rust WASM email parsing for extremely fast response
-- **Modern UI** - Responsive design with multi-language support and easy operation
-- **Address Password** - Support setting individual passwords for email addresses to enhance security
-- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
-- **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
 
 <details>
 <summary>Star History</summary>
@@ -61,7 +52,6 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
 <summary>Table of Contents</summary>
 
 - [Cloudflare Temp Email - Free Temporary Email Service](#cloudflare-temp-email---free-temporary-email-service)
-  - [Highlights](#highlights)
   - [Deployment Documentation - Quick Start](#deployment-documentation---quick-start)
   - [Live Demo](#live-demo)
   - [Core Features](#core-features)
@@ -73,15 +63,15 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
 ## Deployment Documentation - Quick Start
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><img src="docs/assets/readme/en/guide.png" width="210" height="48" alt="Deployment guide"></a>
-  <a href="https://mail.awsl.uk/"><img src="docs/assets/readme/en/demo.png" width="210" height="48" alt="Live demo"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img src="docs/assets/readme/en/telegram.png" width="210" height="48" alt="Telegram community"></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/guide-dark.png"><img src="docs/assets/readme/en/guide.png" width="161" height="39" alt="Deployment guide"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/demo-dark.png"><img src="docs/assets/readme/en/demo.png" width="112" height="39" alt="Live demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/telegram-dark.png"><img src="docs/assets/readme/en/telegram.png" width="180" height="39" alt="Telegram community"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><img src="docs/assets/readme/en/terminal.png" width="210" height="48" alt="Command line"></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><img src="docs/assets/readme/en/cloudflare.png" width="210" height="48" alt="Cloudflare Dashboard"></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><img src="docs/assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/terminal-dark.png"><img src="docs/assets/readme/en/terminal.png" width="169" height="39" alt="Deploy with the CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/cloudflare-dark.png"><img src="docs/assets/readme/en/cloudflare.png" width="261" height="39" alt="Deploy with Cloudflare Dashboard"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/github-actions-dark.png"><img src="docs/assets/readme/en/github-actions.png" width="218" height="39" alt="Deploy with GitHub Actions"></picture></a>
 </p>
 
 [Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview) | [GitHub Actions prerequisites](https://temp-mail-docs.awsl.uk/en/guide/actions/pre-requisite)
@@ -104,11 +94,12 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Core Features
 
-- **Mail** — Read, search, forward and send mail with attachments. Use AI to extract codes, summarize or translate messages.
+- **Mail** — Read, search, forward and send mail with attachments. Use AI to extract codes, summarize or translate messages. Rust WebAssembly parses incoming messages.
 - **Addresses and accounts** — Create mailboxes on your domains, protect them with passwords, and link them to accounts with OAuth2 or passkey sign-in.
-- **Administration** — Manage roles, sending permissions, spam controls and scheduled cleanup.
-- **Integrations** — Use SMTP and IMAP, Telegram, webhooks, S3-compatible storage or an AI agent.
-- Web interface (6): English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
+- **Administration** — Manage roles, sending permissions, spam controls and scheduled cleanup. Manage mailboxes on Android with the community [CloudMail](https://github.com/Lur1N77777/CloudMail) app.
+- **Integrations** — Use SMTP and IMAP, Telegram, webhooks, S3-compatible storage. Connect AI agents with the built-in [mailbox skill](skills/cf-temp-mail-agent-mail/SKILL.md).
+- **Hosting** — The core service can run on Cloudflare’s free tier.
+- The responsive web interface supports six languages: English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
 - Worker API messages (2): English and Simplified Chinese. Other requested languages fall back to English.
 
 [Full feature list](docs/features/FEATURES.md) · [Illustrated feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview)

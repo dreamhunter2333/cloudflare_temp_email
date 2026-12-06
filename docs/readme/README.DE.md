@@ -33,18 +33,9 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
-> Nur für Lernzwecke und den persönlichen Gebrauch. Bitte geltendes Recht beachten.
+> Dieses Projekt ist für Lernzwecke und den persönlichen Gebrauch bestimmt. Eine rechtswidrige Verwendung ist untersagt. Für die Folgen bist du selbst verantwortlich.
 
 **Mit Cloudflare kannst du unter deiner eigenen Domain temporäre E-Mails senden und empfangen.**
-
-## Auf einen Blick
-
-- **Kostenlos** – Läuft mit den kostenlosen Diensten von Cloudflare.
-- **Schnell** – Rust und WebAssembly übernehmen die Nachrichtenanalyse.
-- **Responsive Oberfläche** – Funktioniert sowohl auf Mobilgeräten als auch am Computer und unterstützt mehrere Sprachen.
-- **Postfachpasswort** – Jede Adresse lässt sich mit einem eigenen Passwort schützen.
-- **KI-Agenten** – Über den mitgelieferten [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) können Agenten auf Postfächer zugreifen.
-- **Mobile Verwaltung** – Mit [CloudMail](https://github.com/Lur1N77777/CloudMail) lassen sich Dienst und Postfächer unter Android verwalten.
 
 <details>
 <summary>GitHub-Sterne im Zeitverlauf</summary>
@@ -61,7 +52,6 @@
 <summary>Inhalt</summary>
 
 - [Cloudflare Temp Email – Kostenloser Dienst für temporäre E-Mail-Adressen](#cloudflare-temp-email--kostenloser-dienst-für-temporäre-e-mail-adressen)
-  - [Auf einen Blick](#auf-einen-blick)
   - [Bereitstellung](#bereitstellung)
   - [Live-Demo](#live-demo)
   - [Funktionen](#funktionen)
@@ -73,15 +63,15 @@
 ## Bereitstellung
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/de/guide/quick-start"><img src="../assets/readme/de/guide.png" width="210" height="48" alt="Bereitstellungsanleitung"></a>
-  <a href="https://mail.awsl.uk/"><img src="../assets/readme/de/demo.png" width="210" height="48" alt="Live-Demo"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img src="../assets/readme/de/telegram.png" width="210" height="48" alt="Telegram-Community"></a>
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/guide-dark.png"><img src="../assets/readme/de/guide.png" width="198" height="39" alt="Bereitstellungsanleitung"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/demo-dark.png"><img src="../assets/readme/de/demo.png" width="115" height="39" alt="Live-Demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/telegram-dark.png"><img src="../assets/readme/de/telegram.png" width="183" height="39" alt="Telegram-Community"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite"><img src="../assets/readme/de/terminal.png" width="210" height="48" alt="Kommandozeile"></a>
-  <a href="https://temp-mail-docs.awsl.uk/de/guide/ui/d1"><img src="../assets/readme/de/cloudflare.png" width="210" height="48" alt="Cloudflare-Dashboard"></a>
-  <a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action"><img src="../assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/terminal-dark.png"><img src="../assets/readme/de/terminal.png" width="174" height="39" alt="Per CLI bereitstellen"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/cloudflare-dark.png"><img src="../assets/readme/de/cloudflare.png" width="291" height="39" alt="Per Cloudflare-Dashboard bereitstellen"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/github-actions-dark.png"><img src="../assets/readme/de/github-actions.png" width="245" height="39" alt="Mit GitHub Actions bereitstellen"></picture></a>
 </p>
 
 [Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview) | [Voraussetzungen für GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/pre-requisite)
@@ -104,11 +94,12 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Funktionen
 
-- **E-Mail** — Nachrichten mit Anhängen lesen, suchen, weiterleiten und senden. KI kann Codes extrahieren, Nachrichten zusammenfassen und übersetzen.
+- **E-Mail** — Nachrichten mit Anhängen lesen, suchen, weiterleiten und senden. KI kann Codes extrahieren, Nachrichten zusammenfassen und übersetzen. Rust und WebAssembly analysieren eingehende Nachrichten.
 - **Adressen und Benutzerkonten** — Postfächer auf eigenen Domains erstellen, mit Passwörtern schützen und mit Konten verknüpfen, die OAuth2 oder Passkeys unterstützen.
-- **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren.
-- **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten.
-- Die Oberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
+- **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren. Mit der Community-App [CloudMail](https://github.com/Lur1N77777/CloudMail) lassen sich Dienst und Postfächer unter Android verwalten.
+- **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten über den integrierten [Postfach-Skill](../../skills/cf-temp-mail-agent-mail/SKILL.md).
+- **Hosting** — Der Kerndienst kann im kostenlosen Cloudflare-Tarif laufen.
+- Die responsive Weboberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
 - Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Für andere Sprachen verwendet sie Englisch.
 
 [Alle Funktionen](../features/FEATURES.DE.md) · [Bebilderte Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview)

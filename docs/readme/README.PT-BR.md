@@ -33,18 +33,9 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
-> Apenas para aprendizado e uso pessoal. Use o projeto de acordo com a lei.
+> Este projeto destina-se ao aprendizado e ao uso pessoal. Não o utilize em atividades ilegais. Você é responsável pelas consequências do uso.
 
 **Envie e receba e-mails temporários no seu domínio com a Cloudflare.**
-
-## Visão geral
-
-- **Sem custo** — Usa os serviços gratuitos da Cloudflare.
-- **Desempenho** — Processa as mensagens com Rust e WebAssembly.
-- **Interface responsiva** — Funciona em celulares e computadores e oferece vários idiomas.
-- **Senha por caixa postal** — Proteja cada endereço individualmente.
-- **Agentes de IA** — Acessam a caixa postal com a [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) incluída.
-- **Administração móvel** — Use o [CloudMail](https://github.com/Lur1N77777/CloudMail) para administrar o serviço e as caixas postais pelo Android.
 
 <details>
 <summary>Histórico de estrelas no GitHub</summary>
@@ -61,7 +52,6 @@
 <summary>Índice</summary>
 
 - [Cloudflare Temp Email – Serviço gratuito de e-mail temporário](#cloudflare-temp-email--serviço-gratuito-de-e-mail-temporário)
-  - [Visão geral](#visão-geral)
   - [Guia de implantação](#guia-de-implantação)
   - [Demonstração](#demonstração)
   - [Principais recursos](#principais-recursos)
@@ -73,15 +63,15 @@
 ## Guia de implantação
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><img src="../assets/readme/pt-br/guide.png" width="210" height="48" alt="Guia de implantação"></a>
-  <a href="https://mail.awsl.uk/"><img src="../assets/readme/pt-br/demo.png" width="210" height="48" alt="Demonstração"></a>
-  <a href="https://t.me/cloudflare_temp_email"><img src="../assets/readme/pt-br/telegram.png" width="210" height="48" alt="Comunidade no Telegram"></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/guide-dark.png"><img src="../assets/readme/pt-br/guide.png" width="176" height="39" alt="Guia de implantação"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/demo-dark.png"><img src="../assets/readme/pt-br/demo.png" width="140" height="39" alt="Demonstração"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/telegram-dark.png"><img src="../assets/readme/pt-br/telegram.png" width="208" height="39" alt="Comunidade no Telegram"></picture></a>
 </p>
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><img src="../assets/readme/pt-br/terminal.png" width="210" height="48" alt="Linha de comando"></a>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><img src="../assets/readme/pt-br/cloudflare.png" width="210" height="48" alt="Painel da Cloudflare"></a>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/actions/github-action"><img src="../assets/readme/github-actions.png" width="210" height="48" alt="GitHub Actions"></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/terminal-dark.png"><img src="../assets/readme/pt-br/terminal.png" width="161" height="39" alt="Implantar pela CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/cloudflare-dark.png"><img src="../assets/readme/pt-br/cloudflare.png" width="266" height="39" alt="Implantar pelo painel da Cloudflare"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/github-actions-dark.png"><img src="../assets/readme/pt-br/github-actions.png" width="235" height="39" alt="Implantar com GitHub Actions"></picture></a>
 </p>
 
 [Documentação](https://temp-mail-docs.awsl.uk/pt-BR/) | [Guia de recursos](https://temp-mail-docs.awsl.uk/pt-BR/guide/features/overview) | [Pré-requisitos do GitHub Actions](https://temp-mail-docs.awsl.uk/pt-BR/guide/actions/pre-requisite)
@@ -104,11 +94,12 @@ Experimentar a caixa postal → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Principais recursos
 
-- **E-mail** — Leia, pesquise, encaminhe e envie mensagens com anexos. Use IA para extrair códigos, resumir e traduzir mensagens.
+- **E-mail** — Leia, pesquise, encaminhe e envie mensagens com anexos. Use IA para extrair códigos, resumir e traduzir mensagens. Rust e WebAssembly processam as mensagens recebidas.
 - **Endereços e contas** — Crie caixas postais nos seus domínios, proteja-as com senhas e vincule-as a contas com OAuth2 ou chaves de acesso.
-- **Administração** — Configure funções, permissões de envio, filtros de spam e a limpeza agendada.
-- **Integrações** — Use SMTP, IMAP, Telegram, webhooks, armazenamento compatível com S3 ou agentes de IA.
-- A interface oferece seis idiomas: inglês, chinês simplificado, japonês, espanhol, português do Brasil e alemão.
+- **Administração** — Configure funções, permissões de envio, filtros de spam e a limpeza agendada. Use o app comunitário [CloudMail](https://github.com/Lur1N77777/CloudMail) para gerenciar o serviço e as caixas postais no Android.
+- **Integrações** — Use SMTP, IMAP, Telegram, webhooks, armazenamento compatível com S3 ou conecte agentes de IA com a [habilidade de caixa postal incluída](../../skills/cf-temp-mail-agent-mail/SKILL.md).
+- **Hospedagem** — O serviço principal pode funcionar no plano gratuito da Cloudflare.
+- A interface responsiva funciona no celular e no computador e oferece seis idiomas: inglês, chinês simplificado, japonês, espanhol, português do Brasil e alemão.
 - As mensagens da API do Worker estão disponíveis em inglês e chinês simplificado. Para os demais idiomas, a API usa o inglês.
 
 [Lista completa de recursos](../features/FEATURES.PT-BR.md) · [Guia ilustrado de recursos](https://temp-mail-docs.awsl.uk/pt-BR/guide/features/overview)
