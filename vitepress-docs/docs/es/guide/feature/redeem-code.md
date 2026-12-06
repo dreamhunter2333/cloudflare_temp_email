@@ -75,7 +75,7 @@ Consulta el resultado con `POST /redeem_api/result` mientras el código esté ac
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` (si se configuró).
+- `address_prefix_once`: `address`, `jwt`, `password` (si se configuró). El buzón debe seguir existiendo. Si se eliminó, el endpoint de consulta devuelve HTTP 400.
 
 Repetir `POST /redeem_api/redeem` devuelve la respuesta completa guardada solo si el código creó un buzón personalizado que aún existe. Los códigos de roles o créditos ya usados devuelven HTTP 400 al intentar canjearlos otra vez.
 

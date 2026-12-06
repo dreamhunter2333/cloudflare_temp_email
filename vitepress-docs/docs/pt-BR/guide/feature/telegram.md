@@ -127,14 +127,14 @@ if (-not (Test-Path -LiteralPath .env.prod)) {
 }
 ```
 
-Configure as duas variáveis antes de compilar. Use o nome do projeto do Telegram no Pages nos comandos abaixo.
+Antes de compilar, edite `.env.prod`. Defina `VITE_IS_TELEGRAM=true` e substitua o exemplo de `VITE_API_BASE` pela URL HTTPS do Worker implantado, sem a barra final.
 
 ```dotenv
 VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
-Substitua `YOUR_TELEGRAM_PAGES_PROJECT` pelo nome do projeto do Pages reservado para a Mini App.
+Substitua `YOUR_TELEGRAM_PAGES_PROJECT` pelo nome do projeto do Pages reservado para a Mini App. Defina `production` como a branch de produção do projeto Pages dedicado à Mini App. Os dois comandos de implantação usam essa branch.
 
 ```bash
 pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT

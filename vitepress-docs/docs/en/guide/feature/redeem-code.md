@@ -75,7 +75,7 @@ Query results with `POST /redeem_api/result` while the code is enabled and unexp
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` (optional).
+- `address_prefix_once`: `address`, `jwt`, `password` (optional). The mailbox must still exist. If it was removed, the result endpoint returns HTTP 400.
 
 A repeat `POST /redeem_api/redeem` returns the saved full response only for a custom mailbox that still exists. Used role and sending-credit codes return HTTP 400 on repeat redemption.
 

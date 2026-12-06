@@ -77,7 +77,7 @@ CSVエクスポートも各操作で1種類に限られ、そのまま使える�
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` （設定時）.
+- `address_prefix_once`: `address`, `jwt`, `password` （設定時）。メールボックスが残っている場合に取得できます。削除済みの場合、照会 API は HTTP 400 を返します。
 
 専用メールボックスが残っている場合のみ、`POST /redeem_api/redeem` の再実行で保存済みの完全な応答が返ります。使用済みのロールや送信枠のコードを再度引き換えると HTTP 400 になります。
 

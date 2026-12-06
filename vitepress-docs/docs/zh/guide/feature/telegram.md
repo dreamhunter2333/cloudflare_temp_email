@@ -127,14 +127,14 @@ if (-not (Test-Path -LiteralPath .env.prod)) {
 }
 ```
 
-构建前请配置以上两个环境变量。下面的命令使用 Telegram 专用的 Pages 项目名。
+构建前编辑 `.env.prod`，设置 `VITE_IS_TELEGRAM=true`，并将示例 `VITE_API_BASE` 替换为已部署 Worker 的 HTTPS 地址，末尾不加斜杠。
 
 ```dotenv
 VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
-将 `YOUR_TELEGRAM_PAGES_PROJECT` 替换为小程序专用的 Pages 项目名。
+将 `YOUR_TELEGRAM_PAGES_PROJECT` 替换为小程序专用的 Pages 项目名。 将小程序专用 Pages 项目的生产分支设为 `production`。下面两种部署命令都指向该分支。
 
 ```bash
 pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT

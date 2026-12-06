@@ -75,7 +75,7 @@ Rufen Sie das Ergebnis mit `POST /redeem_api/result` ab, solange der Code aktiv 
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` (falls gesetzt).
+- `address_prefix_once`: `address`, `jwt`, `password` (falls gesetzt). Das Postfach muss noch vorhanden sein. Ist es gelöscht, liefert der Ergebnisendpunkt HTTP 400.
 
 Ein erneuter Aufruf von `POST /redeem_api/redeem` liefert die vollständige gespeicherte Antwort nur für ein noch vorhandenes individuelles Postfach. Bei bereits eingelösten Rollen- oder Guthabencodes antwortet der Endpunkt mit HTTP 400.
 

@@ -127,14 +127,14 @@ if (-not (Test-Path -LiteralPath .env.prod)) {
 }
 ```
 
-ビルド前に両方の環境変数を設定します。コマンドには Telegram 専用の Pages プロジェクト名を指定してください。
+ビルド前に `.env.prod` を編集します。`VITE_IS_TELEGRAM=true` を設定し、`VITE_API_BASE` の例をデプロイ済み Worker の HTTPS URL に置き換えます。末尾のスラッシュは省きます。
 
 ```dotenv
 VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
-`YOUR_TELEGRAM_PAGES_PROJECT` はミニアプリ専用の Pages プロジェクト名に置き換えます。
+`YOUR_TELEGRAM_PAGES_PROJECT` はミニアプリ専用の Pages プロジェクト名に置き換えます。 ミニアプリ専用の Pages プロジェクトで本番ブランチを `production` に設定します。以下のデプロイコマンドは両方ともこのブランチを使用します。
 
 ```bash
 pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT

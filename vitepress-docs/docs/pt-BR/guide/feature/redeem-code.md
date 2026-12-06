@@ -75,7 +75,7 @@ Consulte o resultado com `POST /redeem_api/result` enquanto o código estiver at
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` (se configurada).
+- `address_prefix_once`: `address`, `jwt`, `password` (se configurada). A caixa postal ainda deve existir. Se ela for removida, o endpoint de consulta retorna HTTP 400.
 
 Repetir `POST /redeem_api/redeem` retorna a resposta completa salva apenas para uma caixa postal personalizada que ainda exista. Códigos de função ou créditos de envio já utilizados retornam HTTP 400 ao serem resgatados novamente.
 

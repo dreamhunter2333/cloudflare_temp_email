@@ -127,14 +127,14 @@ if (-not (Test-Path -LiteralPath .env.prod)) {
 }
 ```
 
-Setzen Sie beide Variablen vor dem Build. Verwenden Sie in den Befehlen den Namen des Pages-Projekts für Telegram.
+Bearbeiten Sie vor dem Build die Datei `.env.prod`. Setzen Sie `VITE_IS_TELEGRAM=true` und ersetzen Sie die Beispiel-URL in `VITE_API_BASE` durch die HTTPS-URL des bereitgestellten Workers ohne abschließenden Schrägstrich.
 
 ```dotenv
 VITE_IS_TELEGRAM=true
 VITE_API_BASE=https://temp-email-api.example.com
 ```
 
-Ersetzen Sie `YOUR_TELEGRAM_PAGES_PROJECT` durch den Namen des Pages-Projekts für die Mini-App.
+Ersetzen Sie `YOUR_TELEGRAM_PAGES_PROJECT` durch den Namen des Pages-Projekts für die Mini-App. Legen Sie `production` als Produktionsbranch des Pages-Projekts für die Mini-App fest. Beide Bereitstellungsbefehle verwenden diesen Branch.
 
 ```bash
 pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT

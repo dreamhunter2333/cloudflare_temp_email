@@ -77,7 +77,7 @@ value = vip
 
 - `role`: `user_email`, `role`.
 - `send_balance`: `address`, `amount`.
-- `address_prefix_once`: `address`, `jwt`, `password` （如已设置）.
+- `address_prefix_once`: `address`, `jwt`, `password` （如已设置）。专属邮箱必须仍然存在。如果邮箱已被清理，结果查询接口返回 HTTP 400。
 
 只有专属邮箱仍存在时，重复调用 `POST /redeem_api/redeem` 才会返回保存的完整响应。已使用的角色和发信额度兑换码再次兑换会返回 HTTP 400。
 
