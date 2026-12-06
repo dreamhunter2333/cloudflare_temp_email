@@ -436,7 +436,7 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-secondary-actions {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .mail-actions :deep(.n-badge-sup) {
@@ -457,7 +457,7 @@ const handleSaveToS3 = async (filename, blob) => {
 
 .mail-more-actions :deep(.n-button__content) {
   white-space: normal;
-  text-align: left;
+  text-align: start;
 }
 
 /* Let the banner's inner space fill the alert so the button sits on the right. */

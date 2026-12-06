@@ -460,7 +460,7 @@ onMounted(loadContext)
 .redeem-shell {
     width: min(720px, 100%);
     margin: 0 auto;
-    text-align: left;
+    text-align: start;
 }
 
 .back-link {
@@ -573,7 +573,7 @@ onMounted(loadContext)
 
 .detail-heading > .n-tag {
     flex: 0 0 auto;
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 .detail-heading p,

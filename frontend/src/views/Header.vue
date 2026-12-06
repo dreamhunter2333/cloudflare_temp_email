@@ -271,7 +271,7 @@ onMounted(async () => {
                                 <n-icon :component="Language" />
                             </template>
                             {{ currentLocaleLabel }}
-                            <n-icon :component="KeyboardArrowDownOutlined" style="margin-left: 4px;" />
+                            <n-icon :component="KeyboardArrowDownOutlined" style="margin-inline-start: 4px;" />
                         </n-button>
                     </n-dropdown>
                     <n-button
@@ -332,7 +332,7 @@ onMounted(async () => {
 
 <style scoped>
 .header-logo {
-    margin-left: 10px;
+    margin-inline-start: 10px;
 }
 
 :deep(.n-page-header) {
@@ -439,7 +439,7 @@ onMounted(async () => {
 
 .mobile-menu-action-arrow {
     flex: 0 0 auto;
-    margin-left: 2px;
+    margin-inline-start: 2px;
 }
 
 .n-alert {
@@ -454,7 +454,7 @@ onMounted(async () => {
 
 .center {
     display: flex;
-    text-align: left;
+    text-align: start;
     place-items: center;
     justify-content: center;
     margin: 20px;
@@ -470,7 +470,7 @@ onMounted(async () => {
     }
 
     .header-logo {
-        margin-left: 0;
+        margin-inline-start: 0;
     }
 }
 

@@ -2,6 +2,7 @@ import { MESSAGE_REGISTRY, getMessageSource } from './message-registry'
 
 import type { MessageKey, MessageNamespace } from './message-registry'
 
+import { arMessages } from './locales/source/ar'
 import { deMessages } from './locales/source/de'
 import { esMessages } from './locales/source/es'
 import { jaMessages } from './locales/source/ja'
@@ -18,6 +19,7 @@ const additionalLocaleSources: Record<AdditionalLocale, Record<string, string>> 
   'pt-BR': ptBRMessages,
   ja: jaMessages,
   de: deMessages,
+  ar: arMessages,
 }
 
 const setNestedValue = (target: LocaleTree, path: string, value: unknown) => {
@@ -70,6 +72,7 @@ export const I18N_MESSAGES: Record<SupportedLocale, LocaleTree> = {
   'pt-BR': buildAdditionalLocaleMessages('pt-BR'),
   ja: buildAdditionalLocaleMessages('ja'),
   de: buildAdditionalLocaleMessages('de'),
+  ar: buildAdditionalLocaleMessages('ar'),
 }
 
 export const getLocalizedMessage = (

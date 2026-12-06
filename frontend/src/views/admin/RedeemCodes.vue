@@ -476,7 +476,7 @@ onMounted(async () => {
 }
 
 .redeem-toolbar-actions {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 :deep(.actions) {
