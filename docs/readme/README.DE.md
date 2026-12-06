@@ -81,7 +81,7 @@
   <a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/github-actions-dark.svg"><img src="../assets/readme/de/github-actions.svg" width="243" height="36" alt="Mit GitHub Actions bereitstellen"></picture></a>
 </p>
 
-[Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview) | [Voraussetzungen für GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/pre-requisite)
+[Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview)
 
 ## Live-Demo
 

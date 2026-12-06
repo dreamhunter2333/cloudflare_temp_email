@@ -81,7 +81,7 @@
   <a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/github-actions-dark.svg"><img src="docs/assets/readme/zh/github-actions.svg" width="199" height="36" alt="使用 GitHub Actions 部署"></picture></a>
 </p>
 
-[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/features/overview) | [GitHub Actions 前置要求](https://temp-mail-docs.awsl.uk/zh/guide/actions/pre-requisite)
+[部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)
 
 ## 在线体验
 

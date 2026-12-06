@@ -81,7 +81,7 @@
   <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/ja/github-actions-dark.svg"><img src="../assets/readme/ja/github-actions.svg" width="209" height="36" alt="GitHub Actions でデプロイ"></picture></a>
 </p>
 
-[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview) | [GitHub Actions の前提条件](https://temp-mail-docs.awsl.uk/ja/guide/actions/pre-requisite)
+[ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/features/overview)
 
 ## ライブデモ
 

@@ -81,7 +81,7 @@
   <a href="https://temp-mail-docs.awsl.uk/es/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/github-actions-dark.svg"><img src="../assets/readme/es/github-actions.svg" width="232" height="36" alt="Desplegar con GitHub Actions"></picture></a>
 </p>
 
-[Documentación](https://temp-mail-docs.awsl.uk/es/) | [Guía de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview) | [Requisitos de GitHub Actions](https://temp-mail-docs.awsl.uk/es/guide/actions/pre-requisite)
+[Documentación](https://temp-mail-docs.awsl.uk/es/) | [Guía de funciones](https://temp-mail-docs.awsl.uk/es/guide/features/overview)
 
 ## Demostración
 
