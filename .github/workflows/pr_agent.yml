@@ -4,6 +4,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review]
   issue_comment:
+    types: [created]
 jobs:
   pr_agent_job:
     if: >-
@@ -13,11 +14,21 @@ jobs:
     permissions:
       issues: write
       pull-requests: write
-      contents: write
+      contents: read
     name: Run pr agent on every pull request, respond to user comments
     steps:
+      - name: Check comment author permission
+        id: commenter
+        if: github.event_name == 'issue_comment'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$COMMENT_AUTHOR/permission" --jq '.permission')
+          echo "permission=$permission" >> "$GITHUB_OUTPUT"
       - name: PR Agent action step
         id: pragent
+        if: github.event_name == 'pull_request' || steps.commenter.outputs.permission == 'write' || steps.commenter.outputs.permission == 'admin'
         uses: qodo-ai/pr-agent@main
         env:
           PR_REVIEWER.REQUIRE_TESTS_REVIEW: "false"
