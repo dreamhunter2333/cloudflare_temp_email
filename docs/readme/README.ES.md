@@ -107,6 +107,7 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 - [x] El analizador Rust/WASM procesa rápidamente casi todos los mensajes, incluso algunos que los analizadores de Node.js no pueden leer.
 - [x] Cloudflare Workers AI extrae códigos de verificación, enlaces de autenticación, enlaces a servicios y otros datos relevantes.
+- [x] Resume y traduce mensajes con el modelo del sitio o con uno configurado en el navegador cuando el sitio lo permita. [Configuración de IA para correo](https://temp-mail-docs.awsl.uk/es/guide/feature/ai-extract.html#mail-processing)
 - [x] Genera buzones en subdominios aleatorios para los dominios base seleccionados.
 - [x] Envía correo con firma DKIM.
 - [x] Envía mensajes por SMTP o Resend.

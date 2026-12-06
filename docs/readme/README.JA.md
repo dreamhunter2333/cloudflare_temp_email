@@ -107,6 +107,7 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 - [x] `rust wasm` でメールを高速に解析します。ほぼすべてのメールを解析でき、Node.js の解析モジュールで失敗するメールも rust wasm なら正常に解析できます
 - [x] **AI メール認識** - Cloudflare Workers AI を使用して、メール内の確認コード、認証リンク、サービスリンクなどの重要情報を自動抽出します
+- [x] サイトで有効にすると、サイトモデルやブラウザで設定したモデルを使ってメールを要約・翻訳できます。[メール AI の設定](https://temp-mail-docs.awsl.uk/ja/guide/feature/ai-extract.html#mail-processing)
 - [x] 指定したベースドメインに対して、ランダムな第 2 レベルサブドメインのメールボックスを任意で作成できます
 - [x] `DKIM` 検証付きのメール送信に対応します
 - [x] `SMTP` や `Resend` など、複数の送信方法に対応します

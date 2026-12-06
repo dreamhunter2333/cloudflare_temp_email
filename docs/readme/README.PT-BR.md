@@ -107,6 +107,7 @@ Experimentar a caixa postal → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 - [x] O analisador Rust/WASM processa rapidamente quase todas as mensagens, inclusive algumas que os módulos do Node.js não conseguem ler.
 - [x] O Cloudflare Workers AI extrai códigos de verificação, links de autenticação, links de serviços e outros dados relevantes.
+- [x] Resuma e traduza mensagens com o modelo do site ou um modelo configurado no navegador, quando o site habilitar o recurso. [Configuração de IA para e-mails](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/ai-extract.html#mail-processing)
 - [x] Crie caixas postais em subdomínios aleatórios de domínios base selecionados.
 - [x] Envie mensagens com assinatura DKIM.
 - [x] Envie e-mails por SMTP ou Resend.

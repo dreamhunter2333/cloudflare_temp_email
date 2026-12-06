@@ -22,6 +22,7 @@
 
 ### Correções de erros
 
+- fix: |CI| Limitar a leitura o acesso do fluxo de trabalho do PR-Agent ao conteúdo do repositório.
 - fix: |Envio de e-mails| `/admin/send_mail_by_binding` aceita anexos com `encoding: "base64"` e decodifica-os em bytes antes de entregá-los para `SEND_MAIL`, de modo que os destinatários não recebam o texto em base64 como arquivo; anexos sem marcação permanecem inalterados
 - fix: |Worker| Registre a causa subjacente quando a criação de endereço retorna um erro genérico.
 - fix: |Caixa postal| Aumente o tempo de espera compartilhado e o limite de saída do modelo para resumos e traduções de e-mails.

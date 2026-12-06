@@ -107,6 +107,7 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 - [x] Der schnelle Rust/WASM-Parser verarbeitet fast alle Nachrichten, auch solche, an denen Node.js-Parser scheitern.
 - [x] Cloudflare Workers AI erkennt Bestätigungscodes, Anmeldelinks, Dienstlinks und weitere wichtige Angaben.
+- [x] E-Mails mit dem Modell der Instanz oder einem im Browser konfigurierten Modell zusammenfassen und übersetzen, sofern die Funktion aktiviert ist. [KI für E-Mails einrichten](https://temp-mail-docs.awsl.uk/de/guide/feature/ai-extract.html#mail-processing)
 - [x] Für ausgewählte Basisdomains können Postfächer auf zufälligen Subdomains angelegt werden.
 - [x] Ausgehende Nachrichten unterstützen DKIM-Signaturen.
 - [x] Versand über SMTP oder Resend.

@@ -22,6 +22,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |CI| Dem PR-Agent-Workflow nur Lesezugriff auf die Repository-Inhalte gewähren.
 - fix: |E-Mail-Versand| `/admin/send_mail_by_binding` akzeptiert Anhänge mit `encoding: "base64"` und decodiert sie vor dem Übergeben an `SEND_MAIL` in Bytes, sodass die Empfänger nicht mehr den Base64-Text als Datei erhalten. Unmarkierte Anhänge bleiben unverändert.
 - fix: |Worker| Loggen Sie die zugrundeliegende Ursache, wenn die Erstellung einer Adresse ein allgemeines Fehlercode zurückgibt.
 - fix: |Postfach| Erhöhen Sie die gemeinsame Anfrage-Timerunde und die Modellausgabengrenze für E-Mail-Zusammenfassungen und Übersetzungen.
