@@ -1,45 +1,74 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 import { zh } from './zh'
 import { en } from './en'
+import { searchLocales } from './search'
+import { ja } from './ja'
+import { es } from './es'
+import { ptBR } from './pt-BR'
+import { de } from './de'
+
+const siteUrl = 'https://temp-mail-docs.awsl.uk'
+const locales = {
+  zh: { label: '简体中文', ...zh },
+  en: { label: 'English', ...en },
+  ja: { label: '日本語', ...ja },
+  es: { label: 'Español', ...es },
+  'pt-BR': { label: 'Português (Brasil)', ...ptBR },
+  de: { label: 'Deutsch', ...de },
+}
 
 export default defineConfig({
   title: "Temp Mail Doc",
   description: 'CloudFlare 免费收发临时域名邮箱 | Free temporary domain email on CloudFlare',
   lang: 'zh-CN',
+  cleanUrls: true,
   lastUpdated: true,
-  locales: {
-    zh: { label: '简体中文', ...zh },
-    en: { label: 'English', ...en }
-  },
+  locales,
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: '/logo.png' }],
     ['meta', { name: 'theme-color', content: '#5f67ee' }],
     ['meta', { name: 'robots', content: 'index, follow' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:locale', content: 'zh_CN' }],
-    ['meta', { property: 'og:locale:alternate', content: 'en_US' }],
-    ['meta', { property: 'og:title', content: 'Temp Mail - CloudFlare 临时邮箱' }],
-    ['meta', { property: 'og:description', content: 'CloudFlare 免费收发临时域名邮箱，支持多域名、附件、Telegram Bot、Webhook、SMTP/IMAP' }],
     ['meta', { property: 'og:site_name', content: 'Temp Mail' }],
     ['meta', { property: 'og:image', content: 'https://temp-mail-docs.awsl.uk/logo.png' }],
-    ['meta', { property: 'og:url', content: 'https://temp-mail-docs.awsl.uk' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
-    ['meta', { name: 'twitter:title', content: 'Temp Mail - CloudFlare 临时邮箱' }],
-    ['meta', { name: 'twitter:description', content: 'CloudFlare 免费收发临时域名邮箱' }],
     ['meta', { name: 'twitter:image', content: 'https://temp-mail-docs.awsl.uk/logo.png' }],
-    ['link', { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://temp-mail-docs.awsl.uk/zh/' }],
-    ['link', { rel: 'alternate', hreflang: 'en', href: 'https://temp-mail-docs.awsl.uk/en/' }],
-    ['link', { rel: 'alternate', hreflang: 'x-default', href: 'https://temp-mail-docs.awsl.uk/zh/' }],
   ],
+  transformPageData(pageData) {
+    if (pageData.relativePath.includes('/guide/features/')) {
+      return { filePath: pageData.relativePath.replace('/guide/features/', '/guide/feature/') }
+    }
+  },
+  transformHead({ pageData, siteData }) {
+    const [lang, ...parts] = pageData.relativePath.replace('/guide/features/', '/guide/feature/').split('/')
+    const isRoot = pageData.relativePath === 'index.md'
+    if (!isRoot && !(lang in locales)) return []
+    const path = parts.join('/').replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const canonical = siteUrl + '/' + (isRoot ? 'zh' : lang) + '/' + path
+    const title = pageData.title ? pageData.title + ' | ' + siteData.title : siteData.title
+    const description = pageData.description || (isRoot && zh.description) || siteData.description
+    const alternate = (language: string, href: string): HeadConfig =>
+      ['link', { rel: 'alternate', hreflang: language, href }]
+    return [
+      ['link', { rel: 'canonical', href: canonical }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:url', content: canonical }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+      ...(isRoot ? (zh.head ?? []) : []),
+      ...Object.entries(locales).map(([key, locale]) => alternate(locale.lang ?? key, siteUrl + '/' + key + '/' + path)),
+      alternate('x-default', siteUrl + '/zh/' + path),
+    ]
+  },
   sitemap: {
-    hostname: 'https://temp-mail-docs.awsl.uk',
+    hostname: siteUrl,
     transformItems(items) {
-      return items.filter((item) => !item.url.includes('migration'))
+      return items.filter((item) => !item.url.includes('migration') && !item.url.includes('/guide/features/'))
     }
   },
   themeConfig: {
     logo: { src: '/logo.png', width: 24, height: 24 },
-    search: { provider: 'local' },
+    search: { provider: 'local', options: { locales: searchLocales } },
     socialLinks: [
       {
         icon: 'discord',

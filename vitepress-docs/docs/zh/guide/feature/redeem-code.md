@@ -4,6 +4,16 @@
 
 可选配置 `REDEEM_CODE_URL` 作为外部获取兑换码的链接；未配置时兑换页面不会展示该入口。
 
+## 兑换权益 {#redeem-a-code}
+
+- 进入站点的兑换页，输入并查询兑换码。
+- 核对权益和接收对象后再确认兑换。
+- 可兑换角色权益、邮箱发信额度或专属邮箱。
+
+[权益类型和使用条件](#支持的权益)
+
+[![展示三种权益类型的兑换表单](/screenshots/redeem-user-zh.webp)](/screenshots/redeem-user-zh.webp)
+
 ## 数据库
 
 升级后先在 Admin 数据库页面执行数据库迁移，实际表结构以项目中的迁移文件和 `db/schema.sql` 为准。
@@ -49,6 +59,8 @@ value = vip
 
 列表可按单一类型导出包含真实兑换码的 CSV，导出弹窗必须指定条数，上限为 10,000 条。
 
+普通 CSV 导出可能包含已兑换邮箱的 JWT 或密码。只向第三方分享生成新批次时下载的 CSV。
+
 ## API
 
 | 接口 | 用途 |
@@ -58,6 +70,16 @@ value = vip
 | `POST /redeem_api/redeem` | 兑换邮箱地址、更新用户角色或增加发信额度 |
 
 用户侧兑换接口不经过地址、用户或 Admin 认证；兑换码本身即为业务凭证。如果站点设置了访问密码，站点密码仍优先应用。接口使用 IP 限流和访问控制。角色与额度业务写入和消费在同一个 D1 batch 中完成，只会成功消费一次。特殊地址码由首次成功请求固化完整结果，有效期内可重复取回。
+
+只有绑定了 `RATE_LIMITER` 且 Cloudflare 提供客户端 IP 时，才执行 IP 限流。
+
+兑换码仍启用且未过期时，可调用 `POST /redeem_api/result` 查询。每种响应都包含 `type` 和下表各字段。
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` （如已设置）。专属邮箱必须仍然存在。如果邮箱已被清理，结果查询接口返回 HTTP 400。
+
+只有专属邮箱仍存在时，重复调用 `POST /redeem_api/redeem` 才会返回保存的完整响应。已使用的角色和发信额度兑换码再次兑换会返回 HTTP 400。
 
 ## 扩展类型
 

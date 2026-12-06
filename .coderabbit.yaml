@@ -1,0 +1,4 @@
+inheritance: true
+reviews:
+  path_filters:
+    - "!vitepress-docs/docs/public/screenshots/**/*.webp"

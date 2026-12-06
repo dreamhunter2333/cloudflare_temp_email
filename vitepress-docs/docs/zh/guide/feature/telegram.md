@@ -11,7 +11,7 @@ worker 默认的 `worker.dev` 域名的证书是不被 telegram 支持的，配�
 >
 > 如果不需要 Telegram Bot, 可跳过此步骤
 >
-> 如果你想 Telegram 的解析邮件能力更强，参考 [配置 worker 使用 wasm 解析邮件](/zh/guide/feature/mail_parser_wasm_worker)
+> 如果你想 Telegram 的解析邮件能力更强，参考 [配置 worker 使用 wasm 解析邮件](./mail_parser_wasm_worker)
 
 ## Telegram Bot 配置
 
@@ -97,7 +97,7 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 
 ### UI 部署
 
-其他步骤参考 [UI 部署](/zh/guide/cli/pages) 中的 `前后端分离部署`
+修改下方的 `telegram-frontend.zip` 后，参照 [Pages 控制台上传步骤](/zh/guide/ui/pages) 部署该压缩包。
 
 > [!NOTE]
 > 从这里下载 zip, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -111,10 +111,33 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# 修改 .env.prod 文件，设置 VITE_IS_TELEGRAM=true
-# --project-name 可以单独为 mini app 创建一个 pages, 你也可以公用一个 pages，但是可能遇到 js 加载不了的问题
-pnpm run deploy:telegram --project-name=<你的项目名称>
+```
+
+首次部署时，从 `.env.example` 创建 `frontend` 中的 `.env.prod`。请选择适合当前终端的命令。
+
+```bash
+# macOS, Linux, Git Bash
+test -e .env.prod || cp .env.example .env.prod
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path -LiteralPath .env.prod)) {
+    Copy-Item -LiteralPath .env.example -Destination .env.prod
+}
+```
+
+构建前编辑 `.env.prod`，设置 `VITE_IS_TELEGRAM=true`，并将示例 `VITE_API_BASE` 替换为已部署 Worker 的 HTTPS 地址，末尾不加斜杠。
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+将 `YOUR_TELEGRAM_PAGES_PROJECT` 替换为小程序专用的 Pages 项目名。 将小程序专用 Pages 项目的生产分支设为 `production`。下面两种部署命令都指向该分支。
+
+```bash
+pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 ```
 
 > [!WARNING]
@@ -122,6 +145,7 @@ pnpm run deploy:telegram --project-name=<你的项目名称>
 > 请在 `.env.prod` 文件中手动设置 `VITE_IS_TELEGRAM=true`，然后使用普通的 build 命令代替：
 > ```bash
 > pnpm run build
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 > ```
 
 - 部署完成后，请在 admin 后台的 `设置` -> `电报小程序` 页面 `电报小程序 URL` 中填写网页 URL。

@@ -68,7 +68,10 @@
 
 需要在 `wrangler.toml` 中配置 Workers AI 绑定：
 
+在现有 `[vars]` 中配置 `AI_EXTRACT_MODE`，并在顶层 `[ai]` 中配置 AI 绑定。
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

@@ -11,7 +11,7 @@ The default `worker.dev` domain certificate for worker is not supported by Teleg
 >
 > If you don't need Telegram Bot, you can skip this step
 >
-> If you want Telegram to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](/en/guide/feature/mail_parser_wasm_worker)
+> If you want Telegram to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker)
 
 ## Telegram Bot Configuration
 
@@ -97,7 +97,7 @@ Can be deployed via command line or UI interface
 
 ### UI Deployment
 
-For other steps, refer to `Frontend and Backend Separation Deployment` in [UI Deployment](/en/guide/cli/pages)
+[EN · Cloudflare Pages](/en/guide/ui/pages)
 
 > [!NOTE]
 > Download the zip from here, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -111,10 +111,33 @@ For other steps, refer to `Frontend and Backend Separation Deployment` in [UI De
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# Edit .env.prod and set VITE_IS_TELEGRAM=true
-# --project-name can create a separate pages for mini app, you can also share one pages, but may encounter js loading issues
-pnpm run deploy:telegram --project-name=<your_project_name>
+```
+
+Create `.env.prod` in `frontend` from `.env.example` on the first deployment. Use the command for your shell below.
+
+```bash
+# macOS, Linux, Git Bash
+test -e .env.prod || cp .env.example .env.prod
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path -LiteralPath .env.prod)) {
+    Copy-Item -LiteralPath .env.example -Destination .env.prod
+}
+```
+
+Edit `.env.prod` before building. Set `VITE_IS_TELEGRAM=true` and replace the example `VITE_API_BASE` with your deployed Worker’s HTTPS URL without a trailing slash.
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+Replace `YOUR_TELEGRAM_PAGES_PROJECT` with the name of the Pages project reserved for the Mini App. Set the dedicated Mini App Pages project’s production branch to `production`. Both deployment commands below target that branch.
+
+```bash
+pnpm run deploy:telegram --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 ```
 
 > [!WARNING]
@@ -122,6 +145,7 @@ pnpm run deploy:telegram --project-name=<your_project_name>
 > Please set `VITE_IS_TELEGRAM=true` in your `.env.prod` file manually, then use the regular build command instead:
 > ```bash
 > pnpm run build
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=YOUR_TELEGRAM_PAGES_PROJECT
 > ```
 
 - After deployment, please fill in the web URL in the `Settings` -> `Telegram Mini App` page `Telegram Mini App URL` in the admin backend.

@@ -3,17 +3,16 @@
 > [!warning] Notice
 > Choose one of the following methods
 
+Run either Pages deployment method from the repository root.
+
 ## Deploy Worker with Frontend Assets
 
-Refer to [Deploy Worker](/en/guide/cli/worker#deploy-worker-with-frontend-optional)
+For the Worker assets method, start with the complete [Worker deployment guide](./worker), including the optional frontend build. Continue through its deployment step from the `worker` directory.
 
 ## Separate Frontend and Backend Deployment
 
-> [!warning] Important: SPA Mode
-> This project is a Single-Page Application (SPA). If you deploy manually via the Cloudflare dashboard, **you must set "Not Found handling" to `Single-page application (SPA)` in the advanced options**, otherwise refreshing the page or directly accessing sub-paths like `/admin` will return a 404 error.
-> When deploying via CLI (`wrangler pages deploy`), this is handled automatically and no extra configuration is needed.
->
-> ![pages spa setting](/ui_install/pages-spa-setting.jpg)
+> [!NOTE] SPA
+> Pages serves the root `index.html` for unmatched routes such as `/admin` when no matching asset or custom 404 page exists. A top-level `404.html` disables that fallback. [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
 The first deployment will prompt you to create a project. For the `production` branch, enter `production`.
 
