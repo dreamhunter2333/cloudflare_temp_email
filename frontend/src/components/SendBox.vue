@@ -5,6 +5,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
 import { utcToLocalDate } from '../utils';
+import { useMailboxSplit } from '../utils/mailbox-split'
 import { SendRound } from '@vicons/material'
 
 const message = useMessage()
@@ -102,9 +103,7 @@ const mailItemClass = (row) => {
   return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
 };
 
-const onSpiltSizeChange = (size) => {
-  mailboxSplitSize.value = size;
-}
+const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 
 const deleteMail = async () => {
   try {
@@ -210,8 +209,8 @@ onMounted(async () => {
           </n-button>
         </n-space>
       </div>
-      <n-split direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
-        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange">
+      <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
+        :size="splitSize" :on-update:size="onSplitUpdate">
         <template #resize-trigger>
           <div class="split-handle">
             <div class="split-handle__grip" />

@@ -7,6 +7,7 @@ import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, Inbox
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
+import { useMailboxSplit } from '../utils/mailbox-split'
 import MailContentRenderer from "./MailContentRenderer.vue";
 import MailSummary from "./MailSummary.vue";
 
@@ -290,9 +291,7 @@ const forwardMail = async () => {
   indexTab.value = 'sendmail';
 };
 
-const onSpiltSizeChange = (size) => {
-  mailboxSplitSize.value = size;
-}
+const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 
 const saveToS3Proxy = async (filename, blob) => {
   await props.saveToS3(curMail.value.id, filename, blob);
@@ -436,8 +435,8 @@ onBeforeUnmount(() => {
             clearable />
         </n-space>
       </div>
-      <n-split class="left" direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
-        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange" v-if="!mailListView || curMail">
+      <n-split class="left" direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
+        :size="splitSize" :on-update:size="onSplitUpdate" v-if="!mailListView || curMail">
         <template #resize-trigger>
           <div class="split-handle">
             <div class="split-handle__grip" />
