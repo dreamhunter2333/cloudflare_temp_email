@@ -138,7 +138,7 @@ const generate = async () => {
     > バックエンドAPIドメインでUnder Attack、Bot Fight、またはManaged Challengeなどのセキュリティポリシーを有効にしないでください。フロントエンドのXHRリクエストはこれらのブラウザの挑戦を完了できず、一般的な症状は`Network Error`です。
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="https://で始まるバックエンドAPI URLを入力します。"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="https://で始まるバックエンドAPI URLを入力します。"></input>
         <button :class="$style.button" :disabled="generating" @click="generate">生成する</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
@@ -165,11 +165,8 @@ const generate = async () => {
 
 4. `Pages`を選択し、`Create Pages`をクリックして名前を変更し、ダウンロードしたzipパッケージをアップロードする
 
-    > [!warning] 重要：SPAモード
-    > このプロジェクトはシングルページアプリケーション（SPA）です。**デプロイ時に高度なオプションを拡張し、「Not Found処理」を`Single-page application (SPA)`に設定する必要があります**。
-    > そうでない場合、ページをリフレッシュするか `/admin`のようなサブパスに直接アクセスすると404エラーが表示されます。
-    >
-    > ![ページのスパ設定](/ui_install/pages-spa-setting.jpg)
+    > [!NOTE] SPA
+    > `/admin` など、対応する静的ファイルやカスタム 404 ページがないパスには、Pages がルートの `index.html` を返します。ルートに `404.html` があるとこのフォールバックは無効になります。 [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
     次に `Deploy` をクリックします。
 

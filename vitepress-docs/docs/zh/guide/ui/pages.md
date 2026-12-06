@@ -138,7 +138,7 @@ const generate = async () => {
     > 不要给后端 API 域名开启 Under Attack、Bot Fight、Managed Challenge 等会返回浏览器挑战页的安全策略。前端 XHR 请求无法完成这些挑战，常见表现是 `Network Error`。
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="请输入以 https:// 开头的后端 API 地址"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="请输入以 https:// 开头的后端 API 地址"></input>
         <button :class="$style.button" :disabled="generating" @click="generate">生成</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
@@ -165,11 +165,8 @@ const generate = async () => {
 
 4. 选择 `Pages`，点击 `Create Pages`, 修改名称，上传下载的 zip 包
 
-    > [!warning] 重要：SPA 模式
-    > 本项目是单页应用（SPA），**必须在部署时展开高级选项，将「未找到处理」设置为 `Single-page application (SPA)`**。
-    > 否则刷新页面或直接访问 `/admin` 等子路径时会返回 404。
-    >
-    > ![pages spa setting](/ui_install/pages-spa-setting.jpg)
+    > [!NOTE] SPA
+    > 当请求路径（例如 `/admin`）没有匹配的静态资源或自定义 404 页面时，Pages 会回退到根目录的 `index.html`。根目录存在 `404.html` 时不会回退。 [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
     然后点击 `Deploy`
 

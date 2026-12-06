@@ -11,11 +11,8 @@ Pages の手順は、どちらもリポジトリのルートで始めます。
 
 ## フロントエンドとバックエンドのデプロイを分離する {#separate-frontend-and-backend-deployment}
 
-> [!warning] 重要：SPAモード
-> このプロジェクトはシングルページアプリケーション（SPA）です。 Cloudflareダッシュボードを使って手動でデプロイする場合、**高度なオプションで「Not Found handling」を`Single-page application (SPA)`に設定する必要があります**。そうしないと、ページを再読み込みしたり `/admin`のようなサブパスに直接アクセスしたりすると404エラーが発生します。
-> CLIを使ってデプロイする場合（`wrangler pages deploy`）、これは自動的に処理され、追加の設定は不要です。
->
-> ![ページのスパ設定](/ui_install/pages-spa-setting.jpg)
+> [!NOTE] SPA
+> `/admin` など、対応する静的ファイルやカスタム 404 ページがないパスには、Pages がルートの `index.html` を返します。ルートに `404.html` があるとこのフォールバックは無効になります。 [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
 最初のデプロイでは、プロジェクトを作成するよう求められます。`production`ブランチの場合は、`production`と入力してください。
 

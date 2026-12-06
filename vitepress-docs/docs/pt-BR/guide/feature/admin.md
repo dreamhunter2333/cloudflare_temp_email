@@ -69,6 +69,8 @@ Para salvar uma lista de remetentes com pelo menos uma entrada pelo painel admin
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`
 
+Antes de ativar esta opção, aplique controles independentes de acesso a todas as rotas administrativas. A senha de administrador deixa de ser verificada. Qualquer pessoa com acesso às rotas, inclusive apenas com a senha do site, pode executar ações administrativas.
+
 ## Lista Negra / Lista Branca de IPs {#ip-blacklist-whitelist}
 
 Configure o controle de acesso no Admin Console → **Configurações da Lista Negra de IPs**. Aplica-se a: criação de endereços, envio de e-mails, API de envio de e-mails externos, registro de usuários e endpoints de verificação de código.

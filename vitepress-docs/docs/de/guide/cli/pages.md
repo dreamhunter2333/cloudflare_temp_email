@@ -11,11 +11,8 @@ Siehe [Deploy Worker](/de/guide/cli/worker#deploy-worker-with-frontend-optional)
 
 ## Getrente Frontend- und Backend-Deployment {#separate-frontend-and-backend-deployment}
 
-> [!warning] Wichtig: SPA-Modus
-> Dieses Projekt ist eine Single-Page Application (SPA). Wenn Sie das System manuell über das Cloudflare-Kontrollpanel deployen, **müssen Sie in den Erweiterten Einstellungen „Handhabung von „Nicht gefunden““ auf `Single-page application (SPA)` setzen**. Andernfalls führt das Neustarten der Seite oder der direkte Zugriff auf Unterpfade wie `/admin` zu einem 404-Fehler.
-> Bei der Implementierung über die CLI (`wrangler pages deploy`) wird dies automatisch behandelt und keine zusätzliche Konfiguration erforderlich ist.
->
-> ![Spas-Einstellungen](/ui_install/pages-spa-setting.jpg)
+> [!NOTE] SPA
+> Für Pfade wie `/admin` liefert Pages die `index.html` aus dem Stammverzeichnis, wenn keine passende statische Datei oder eigene 404-Seite existiert. Eine `404.html` im Stammverzeichnis deaktiviert dieses Verhalten. [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
 Die erste Ausführung wird Sie bitten, ein Projekt zu erstellen. Für die `production`-Branch geben Sie `production` ein.
 

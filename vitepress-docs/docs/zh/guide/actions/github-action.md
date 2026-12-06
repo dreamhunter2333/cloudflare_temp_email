@@ -38,6 +38,8 @@
    | `BACKEND_USE_MAIL_WASM_PARSER` | (可选) 是否使用 wasm 解析邮件，配置为 `true` 开启, 功能参考 [配置 worker 使用 wasm 解析邮件](/zh/guide/feature/mail_parser_wasm_worker) |
    | `USE_WORKER_ASSETS`            | (可选) 部署带有前端资源的 Worker, 配置为 `true` 开启                                                                                    |
 
+只要对应的 Secret 非空，后端工作流就会启用 `BACKEND_USE_MAIL_WASM_PARSER` 或 `USE_WORKER_ASSETS`。关闭时请删除或留空对应的 Secret。
+
 - pages 前端 `secrets`
 
    > [!warning] 注意

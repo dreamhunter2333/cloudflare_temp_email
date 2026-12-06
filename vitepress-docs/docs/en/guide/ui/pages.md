@@ -138,7 +138,7 @@ const generate = async () => {
     > Do not enable security policies such as Under Attack, Bot Fight, or Managed Challenge on the backend API domain. Frontend XHR requests cannot complete those browser challenges, and the common symptom is `Network Error`.
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="Enter a backend API URL starting with https://"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Enter a backend API URL starting with https://"></input>
         <button :class="$style.button" :disabled="generating" @click="generate">Generate</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
@@ -165,11 +165,8 @@ const generate = async () => {
 
 4. Select `Pages`, click `Create Pages`, modify the name, upload the downloaded zip package
 
-    > [!warning] Important: SPA Mode
-    > This project is a Single-Page Application (SPA). **You must expand the advanced options during deployment and set "Not Found handling" to `Single-page application (SPA)`**.
-    > Otherwise, refreshing the page or directly accessing sub-paths like `/admin` will return a 404 error.
-    >
-    > ![pages spa setting](/ui_install/pages-spa-setting.jpg)
+    > [!NOTE] SPA
+    > Pages serves the root `index.html` for unmatched routes such as `/admin` when no matching asset or custom 404 page exists. A top-level `404.html` disables that fallback. [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
     Then click `Deploy`
 

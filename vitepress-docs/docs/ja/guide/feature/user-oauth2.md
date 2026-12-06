@@ -25,9 +25,7 @@
 | ユーザーメールキー | `$[?(@.primary==true)].email` |
 | 範囲 | `user:email` |
 
-GitHub プロファイルで `Public email` を選択すると、デフォルト `https://api.github.com/user`
-`User Email Key = email`のエンドポイントは引き続き使用可能です。メールアドレスをプライベートから変更するだけです。
-`/user` API が `email: null` を返すため、パブリックメールとして選択せずに表示できます。
+GitHub プロフィールで公開メールアドレスを選ぶと、`https://api.github.com/user` と `User Email Key = email` を使用できます。`email: null` が返る場合は、上記の `/user/emails` 構成を使用してください。
 
 参照: [OAuthアプリの作成](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
 

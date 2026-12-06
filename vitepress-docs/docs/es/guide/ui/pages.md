@@ -138,7 +138,7 @@ const generate = async () => {
     > No habilite políticas de seguridad como Under Attack, Bot Fight o Managed Challenge en el dominio de API de backend. Las solicitudes XHR del frontend no pueden completar esos desafíos del navegador, y el síntoma común es `Network Error`.
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" :disabled="generating" placeholder="Ingrese una URL de API de backend que comience con https://"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Ingrese una URL de API de backend que comience con https://"></input>
         <button :class="$style.button" :disabled="generating" @click="generate">Generar</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
@@ -165,11 +165,8 @@ const generate = async () => {
 
 4. Seleccione `Pages`, haga clic en `Create Pages`, modifique el nombre y cargue el paquete zip descargado.
 
-    > [!warning] Importante: Modo SPA
-    > Este proyecto es una aplicación de una sola página (SPA). **Debe ampliar las opciones avanzadas durante el despliegue y establecer "Manejo no encontrado" a `Single-page application (SPA)`**.
-    > De lo contrario, al actualizar la página o acceder directamente a subrutas como `/admin`, se producirá un error 404.
-    >
-    > ![Configuración de spa de páginas](/ui_install/pages-spa-setting.jpg)
+    > [!NOTE] SPA
+    > Pages sirve el `index.html` de la raíz para rutas como `/admin` cuando no encuentra un archivo estático o una página 404 correspondiente. Un `404.html` en la raíz desactiva este comportamiento. [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering)
 
     Luego haga clic en `Deploy`.
 

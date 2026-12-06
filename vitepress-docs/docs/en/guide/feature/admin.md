@@ -69,6 +69,8 @@ Saving a non-empty sender blocklist in the Admin Console requires a `KV` binding
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`
 
+Configure independent access controls for all Admin routes before enabling this setting. It bypasses the Admin password check, so anyone who can reach those routes, including users with access through the site password, can perform Admin operations.
+
 ## IP Blacklist / Whitelist
 
 Configure access control in Admin Console → **IP Blacklist Settings**. Applies to: create address, send mail, external send mail API, user registration, and verify code endpoints.

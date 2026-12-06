@@ -25,9 +25,7 @@ Se você não quiser exibir um e-mail público no GitHub, use a API da lista de 
 | Chave de E-mail do Usuário | `$[?(@.primary==true)].email` |
 | Escopo | `user:email` |
 
-Quando um `Public email` é selecionado no perfil GitHub, o padrão `https://api.github.com/user`
-O endpoint com `User Email Key = email` ainda pode ser usado. Basta mudar o e-mail de privado para
-Visível sem selecioná-lo, pois o e-mail público ainda pode fazer a API `/user` retornar `email: null`.
+Selecione um e-mail público no perfil do GitHub para usar `https://api.github.com/user` com `User Email Key = email`. Se retornar `email: null`, use a configuração de `/user/emails` acima.
 
 Referência: [Criando um App OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
 

@@ -38,6 +38,8 @@
    | `BACKEND_USE_MAIL_WASM_PARSER` | (オプション) メールを解析する際にWASMを使用するかどうか。`true`に設定すると有効になります。機能については、[WorkerをWASMメールパーサーで使用する設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。 |
    | `USE_WORKER_ASSETS`            | （オプション）フロントエンドアセットを含むWorkerをデプロイし、`true`に設定して有効にする                                                                         |
 
+バックエンドのワークフローでは、`BACKEND_USE_MAIL_WASM_PARSER` と `USE_WORKER_ASSETS` は対応するシークレットが空でなければ有効になります。無効にするにはシークレットを削除するか空にしてください。
+
 - ページフロントエンド `secrets`
 
    > [!warning] 注意

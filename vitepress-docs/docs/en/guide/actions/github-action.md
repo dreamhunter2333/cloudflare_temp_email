@@ -38,6 +38,8 @@ Then go to the repository page `Settings` -> `Secrets and variables` -> `Actions
    | `BACKEND_USE_MAIL_WASM_PARSER` | (Optional) Whether to use WASM to parse emails, set to `true` to enable. For features, refer to [Configure Worker to use WASM Email Parser](/en/guide/feature/mail_parser_wasm_worker) |
    | `USE_WORKER_ASSETS`            | (Optional) Deploy Worker with frontend assets, set to `true` to enable                                                                         |
 
+The backend workflow enables `BACKEND_USE_MAIL_WASM_PARSER` and `USE_WORKER_ASSETS` whenever the corresponding secret is non-empty. To disable either option, remove its secret or leave it empty.
+
 - Pages frontend `secrets`
 
    > [!warning] Notice

@@ -69,6 +69,8 @@ Zum Speichern einer nicht leeren Absendersperrliste in der Admin-Konsole braucht
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`
 
+Richten Sie vor der Aktivierung für alle Admin-Routen eine unabhängige Zugriffskontrolle ein. Diese Option überspringt die Prüfung des Admin-Passworts. Jeder mit Zugriff auf diese Routen kann Verwaltungsaktionen ausführen, auch Benutzer, die nur das Website-Passwort besitzen.
+
 ## IP-Blacklist / Whitelist {#ip-blacklist-whitelist}
 
 Konfigurieren Sie den Zugriffskontrolle im Admin Console → **IP Blacklist Settings**. Gilt für: Adresserstellung, E-Mail senden, externe E-Mail-Send-API, Benutzerregistrierung und Code-Endpunkte zur Verifizierung.

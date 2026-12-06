@@ -38,6 +38,8 @@ Gehen Sie dann zur Repositorie-Seite `Settings` -> `Secrets and variables` -> `A
    | `BACKEND_USE_MAIL_WASM_PARSER` | (Optional) Ob WASM für die Verarbeitung von E-Mails verwendet werden soll; auf `true` setzen, um dies zu aktivieren. Für weitere Funktionen siehe [Worker konfigurieren, um WASM-E-Mail-Parser zu verwenden](/de/guide/feature/mail_parser_wasm_worker) |
    | `USE_WORKER_ASSETS`            | (Opcional) Bereitstellen Sie den Worker mit Frontend-Assets, setzen Sie auf `true`, um die Funktion zu aktivieren                                                                         |
 
+Der Backend-Workflow aktiviert `BACKEND_USE_MAIL_WASM_PARSER` und `USE_WORKER_ASSETS`, wenn das jeweilige Secret einen Wert enthält. Entfernen Sie zum Deaktivieren das Secret oder lassen Sie es leer.
+
 - Seiten Frontend `secrets`
 
    > [!warning] Hinweis

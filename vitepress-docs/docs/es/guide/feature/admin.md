@@ -69,6 +69,8 @@ Para guardar una lista de remitentes con al menos una entrada en la consola de a
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`
 
+Antes de habilitar esta opción, restringe todas las rutas de administración con controles de acceso independientes. Se omite la comprobación de la contraseña de administración, por lo que cualquiera que pueda acceder a esas rutas, incluso con solo la contraseña del sitio, puede realizar operaciones administrativas.
+
 ## Lista negra / lista blanca de IPs {#ip-blacklist-whitelist}
 
 Configurar control de acceso en el Consola de Administración → **Configuración de Lista Negra de IPs**. Aplica a: creación de direcciones, envío de correos, API de envío de correos externos, registro de usuarios y endpoints de verificación de códigos.
