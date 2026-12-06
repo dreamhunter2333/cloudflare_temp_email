@@ -1,6 +1,6 @@
 # Release Notes Template
 
-Release notes body 使用以下格式，中文和英文内容分别从 `CHANGELOG_ZH.md` 和 `CHANGELOG.md` 的对应版本段落提取：
+Release notes body 使用以下格式，中文和英文内容分别从 `CHANGELOG.zhcn.md` 和 `CHANGELOG.md` 的对应版本段落提取：
 
 ```markdown
 ## What's Changed

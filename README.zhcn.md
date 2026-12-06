@@ -30,7 +30,7 @@
 
 <p align="center">
   <a href="README.md">English</a> |
-  <a href="README_ZH.md">中文</a> |
+  <a href="README.zhcn.md">简体中文</a> |
   <a href="README_JA.md">日本語</a>
 </p>
 
@@ -55,7 +55,7 @@
 
 ## 更新日志
 
-查看 [CHANGELOG](CHANGELOG_ZH.md) 了解最新更新内容。
+查看 [CHANGELOG](CHANGELOG.zhcn.md) 了解最新更新内容。
 
 ## 在线体验
 

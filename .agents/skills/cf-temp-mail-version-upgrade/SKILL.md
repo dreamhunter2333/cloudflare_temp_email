@@ -15,7 +15,7 @@ Upgrade the version number of the cloudflare_temp_email project.
 4. `pages/package.json` — `version` field
 5. `vitepress-docs/package.json` — `version` field
 6. `CHANGELOG.md` — add new version placeholder
-7. `CHANGELOG_ZH.md` — add new version placeholder (Chinese)
+7. `CHANGELOG.zhcn.md` — add new version placeholder (Chinese)
 
 ## Upgrade workflow
 
@@ -27,7 +27,7 @@ Upgrade the version number of the cloudflare_temp_email project.
 3. Update the `version` field in every `package.json` listed above.
 4. Update the `VERSION` constant in `worker/src/constants.ts`.
 5. Insert a new version placeholder at the top of `CHANGELOG.md`.
-6. Insert a new version placeholder at the top of `CHANGELOG_ZH.md`.
+6. Insert a new version placeholder at the top of `CHANGELOG.zhcn.md`.
 7. Rename the previous version heading in both changelogs from `## v{OLD_VERSION}(main)` to `## v{OLD_VERSION}` so only the new active development version keeps `(main)`.
 
 ## CHANGELOG format
@@ -52,7 +52,7 @@ After inserting the new placeholder, update the old heading:
 +## v{OLD_VERSION}
 ```
 
-`CHANGELOG_ZH.md` uses the same format and must receive the same old-heading update.
+`CHANGELOG.zhcn.md` uses the same format and must receive the same old-heading update.
 
 ## Commit message format
 
