@@ -31,7 +31,7 @@
 <p align="center">
   <a href="README.md">English</a> |
   <a href="README.ZH-CN.md">简体中文</a> |
-  <a href="docs/README.JA.md">日本語</a>
+  <a href="docs/translations/README.JA.md">日本語</a>
 </p>
 
 > This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
