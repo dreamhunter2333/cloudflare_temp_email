@@ -1,4 +1,6 @@
 import {
+  arDZ,
+  dateArDZ,
   dateDeDE,
   dateEnUS,
   dateEsAR,
@@ -26,6 +28,7 @@ type LocaleRegistryEntry = {
   browserMatches: string[]
   naive: NaiveLocaleConfig
   turnstileLocale: string
+  dir?: 'rtl' | 'ltr'
 }
 
 export const LOCALE_REGISTRY = [
@@ -71,6 +74,14 @@ export const LOCALE_REGISTRY = [
     naive: { locale: deDE, dateLocale: dateDeDE },
     turnstileLocale: 'de',
   },
+  {
+    locale: 'ar',
+    label: 'العربية',
+    browserMatches: ['ar'],
+    naive: { locale: arDZ, dateLocale: dateArDZ },
+    turnstileLocale: 'ar',
+    dir: 'rtl',
+  },
 ] as const satisfies readonly LocaleRegistryEntry[]
 
 export type SupportedLocale = (typeof LOCALE_REGISTRY)[number]['locale']
@@ -99,6 +110,10 @@ export const getLocaleOptions = () => {
 
 export const getNaiveLocaleConfig = (locale: SupportedLocale) => {
   return getLocaleRegistryEntry(locale).naive
+}
+
+export const getLocaleDirection = (locale: SupportedLocale): 'rtl' | 'ltr' => {
+  return getLocaleRegistryEntry(locale).dir ?? 'ltr'
 }
 
 export const getTurnstileLocale = (locale: SupportedLocale) => {

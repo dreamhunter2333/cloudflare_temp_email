@@ -8,6 +8,7 @@ import { generateMailText, getMailProcessingProvider } from './providers';
 const LANGUAGES = new Map([
     ['zh', 'Simplified Chinese'], ['en', 'English'], ['ja', 'Japanese'],
     ['de', 'German'], ['es', 'Spanish'], ['pt-br', 'Brazilian Portuguese'],
+    ['ar', 'Arabic'],
 ]);
 const DEFAULT_INPUT_LENGTH = 24_000;
 const MAX_INPUT_LENGTH = 120_000;
