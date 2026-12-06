@@ -23,6 +23,7 @@
 ### Correções de erros
 
 - fix: |CI| Limitar a leitura o acesso do fluxo de trabalho do PR-Agent ao conteúdo do repositório.
+- fix: |Internacionalização do frontend| Escapar o caractere literal `@` como `{'@'}` nas mensagens de en, zh, de, es, ja e pt-BR, incluindo o texto de exemplo `forward@example.com` e a dica sobre o formato do endereço de e-mail no OAuth2. Isso evita o erro «Invalid linked format» do vue-i18n. O novo teste renderiza todas as mensagens de todos os idiomas.
 - fix: |Envio de e-mails| `/admin/send_mail_by_binding` aceita anexos com `encoding: "base64"` e decodifica-os em bytes antes de entregá-los para `SEND_MAIL`, de modo que os destinatários não recebam o texto em base64 como arquivo; anexos sem marcação permanecem inalterados
 - fix: |Worker| Registre a causa subjacente quando a criação de endereço retorna um erro genérico.
 - fix: |Caixa postal| Aumente o tempo de espera compartilhado e o limite de saída do modelo para resumos e traduções de e-mails.
