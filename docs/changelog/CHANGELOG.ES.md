@@ -32,6 +32,7 @@
 
 ### Mejoras
 
+- docs: |Documentación| Mostrar los resúmenes de la versión en chino e inglés agrupados por tema y admitir ambos formatos en la notificación de Telegram.
 - docs: |Documentación| Revisar las traducciones al japonés, español, portugués de Brasil y alemán, corregir los enlaces por idioma y restaurar los ejemplos de despliegue.
 - docs: |Documentación| Haga que el inglés sea el README y el changelog por defecto. Publique READMEs completos, historias de lanzamiento y guías de despliegue en seis idiomas, con capturas de pantalla de buzones localizadas y explicaciones ilustradas de las funciones.
 - feat: |Análisis de correo| Exponer el formato de cuerpo original como `bodyFormat` en ambos paquetes WASM, excluyendo los anexos y preservando el resultado de cuerpo existente

@@ -1,6 +1,6 @@
 ---
 name: cf-temp-mail-release-notify
-description: Announce a cloudflare_temp_email GitHub release to the project's Telegram channel topic. Use when the user asks to notify/announce/broadcast a release to Telegram, push release notes to the channel, or send a release to the topic after running cf-temp-mail-release. Posts bilingual (中文 + English) changelog excerpts plus the release URL.
+description: Announce a cloudflare_temp_email GitHub release to the project's Telegram channel topic. Use when the user asks to notify/announce/broadcast a release to Telegram, push release notes to the channel, or send a release to the topic after running cf-temp-mail-release. Posts bilingual (中文 + English) release summaries plus the release URL.
 ---
 
 # Release Notify Workflow
@@ -20,11 +20,11 @@ Post an existing GitHub release's notes to the project's Telegram channel topic.
    ```bash
    uv run scripts/send_release_to_telegram.py vX.Y.Z
    ```
-   The script fetches the release via `gh`, splits the body into zh/en sections, strips PR collapsibles and the cache-clearing link, truncates to fit Telegram's 4096-char limit, and posts to the configured `chat_id` + `message_thread_id`.
+   The script fetches the release via `gh`, reads visible zh/en summaries or earlier collapsible English sections, strips contributor references and the cache-clearing link, truncates to fit Telegram's 4096-char limit, and posts to the configured `chat_id` + `message_thread_id`.
 3. **Verify**: The script prints `ok: message_id=<id>` on success. Report the message id.
 
 ## Notes
 
 - Message uses `parse_mode: MarkdownV2`; all content is escaped (via `md_escape`) to avoid parse errors on reserved chars `_ * [ ] ( ) ~ \` > # + - = | { } . !`.
-- Only the zh/en changelog sections are posted. PRs list and the cache-clearing discussion link are stripped to keep the message concise.
+- Only the zh/en release summaries are posted. PRs list and the cache-clearing discussion link are stripped to keep the message concise.
 - For very long release bodies, zh and en are each truncated to ~half of the 3500-char body budget.

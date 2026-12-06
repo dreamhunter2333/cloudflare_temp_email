@@ -32,6 +32,7 @@
 
 ### Verbesserungen
 
+- docs: |Dokumentation| Chinesische und englische Versionsübersichten sichtbar nach Themen gliedern und beide Formate für Telegram-Benachrichtigungen unterstützen.
 - docs: |Dokumentation| Die japanische, spanische, brasilianisch-portugiesische und deutsche Übersetzung prüfen, Sprachlinks korrigieren und betroffene Bereitstellungsbeispiele wiederherstellen.
 - docs: |Dokumentation| Machen Sie Englisch die Standard-README- und Changelog-Dateien. Veröffentlichen Sie vollständige READMEs, Release-Historien und Deployment-Guides in sechs Sprachen, samt lokalisierten E-Mail-Screenshots und illustrierten Feature-Erklärungen.
 - feat: |E-Mail-Analyse| Das ursprüngliche Körperformat wird in beiden WASM-Paketen als `bodyFormat` ausgegeben, ohne Anhänge, und die bestehende Körperausgabe bleibt erhalten.

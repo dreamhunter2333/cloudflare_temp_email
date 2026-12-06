@@ -30,6 +30,9 @@ TG_API = "https://api.telegram.org"
 TG_HARD_LIMIT = 4096
 BODY_BUDGET = 3500  # leave room for header + footer
 EN_MARKER_RE = re.compile(r"<details>\s*<summary>English</summary>", re.IGNORECASE)
+ZH_HEADING_RE = re.compile(r"^##[ \t]+中文[ \t]*$", re.MULTILINE)
+EN_HEADING_RE = re.compile(r"^##[ \t]+English[ \t]*$", re.IGNORECASE | re.MULTILINE)
+REFERENCE_HEADING_RE = re.compile(r"^##[ \t]+Contributors and pull requests[ \t]*$", re.IGNORECASE | re.MULTILINE)
 MDV2_ESCAPE_RE = re.compile(r"([_*\[\]()~`>#+\-=|{}.!\\])")
 MDV2_CODE_ESCAPE_RE = re.compile(r"([`\\])")
 MD_INLINE_RE = re.compile(r"\*\*(.+?)\*\*|`([^`]+)`")
@@ -100,6 +103,14 @@ def fetch_release(tag: str) -> dict:
 
 
 def extract_sections(body: str) -> tuple[str, str]:
+    zh_heading = ZH_HEADING_RE.search(body)
+    if zh_heading and (en_heading := EN_HEADING_RE.search(body, zh_heading.end())):
+        en = body[en_heading.end():]
+        references = REFERENCE_HEADING_RE.search(en)
+        if references:
+            en = en[:references.start()]
+        return body[zh_heading.end():en_heading.start()].strip(), en.strip()
+
     m = EN_MARKER_RE.search(body)
     if not m:
         return body.strip(), ""
