@@ -34,9 +34,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><kbd>&nbsp;<img src="../assets/readme/guide.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Guia de implantação</strong>&nbsp;</kbd></a>
-  <a href="https://mail.awsl.uk/"><kbd>&nbsp;<img src="../assets/readme/demo.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Demonstração</strong>&nbsp;</kbd></a>
-  <a href="https://t.me/cloudflare_temp_email"><kbd>&nbsp;<img src="../assets/readme/telegram.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Comunidade no Telegram</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-guide"><img src="../assets/readme/buttons.svg#pt-br-guide" width="175" height="36" alt="Guia de implantação"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-demo"><img src="../assets/readme/buttons.svg#pt-br-demo" width="137" height="36" alt="Demonstração"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-telegram"><img src="../assets/readme/buttons.svg#pt-br-telegram" width="206" height="36" alt="Comunidade no Telegram"></picture></a>
 </p>
 
 > Este projeto destina-se ao aprendizado e ao uso pessoal. Não o utilize em atividades ilegais. Você é responsável pelas consequências do uso.
@@ -76,9 +76,9 @@
 ## Guia de implantação
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><kbd>&nbsp;<img src="../assets/readme/terminal.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Implantar pela CLI</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><kbd>&nbsp;<img src="../assets/readme/cloudflare.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Implantar pelo painel da Cloudflare</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/actions/github-action"><kbd>&nbsp;<img src="../assets/readme/github-actions.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Implantar com GitHub Actions</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-terminal"><img src="../assets/readme/buttons.svg#pt-br-terminal" width="160" height="36" alt="Implantar pela CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-cloudflare"><img src="../assets/readme/buttons.svg#pt-br-cloudflare" width="264" height="36" alt="Implantar pelo painel da Cloudflare"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-github-actions"><img src="../assets/readme/buttons.svg#pt-br-github-actions" width="232" height="36" alt="Implantar com GitHub Actions"></picture></a>
 </p>
 
 [Documentação](https://temp-mail-docs.awsl.uk/pt-BR/) | [Guia de recursos](https://temp-mail-docs.awsl.uk/pt-BR/guide/features/overview)

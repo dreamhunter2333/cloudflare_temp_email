@@ -34,9 +34,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><kbd>&nbsp;<img src="docs/assets/readme/guide.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Deployment guide</strong>&nbsp;</kbd></a>
-  <a href="https://mail.awsl.uk/"><kbd>&nbsp;<img src="docs/assets/readme/demo.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Live demo</strong>&nbsp;</kbd></a>
-  <a href="https://t.me/cloudflare_temp_email"><kbd>&nbsp;<img src="docs/assets/readme/telegram.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Telegram community</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-guide"><img src="docs/assets/readme/buttons.svg#en-guide" width="162" height="36" alt="Deployment guide"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-demo"><img src="docs/assets/readme/buttons.svg#en-demo" width="112" height="36" alt="Live demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-telegram"><img src="docs/assets/readme/buttons.svg#en-telegram" width="176" height="36" alt="Telegram community"></picture></a>
 </p>
 
 > This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
@@ -76,9 +76,9 @@
 ## Deployment Documentation - Quick Start
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><kbd>&nbsp;<img src="docs/assets/readme/terminal.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Deploy with the CLI</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><kbd>&nbsp;<img src="docs/assets/readme/cloudflare.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Deploy with Cloudflare Dashboard</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><kbd>&nbsp;<img src="docs/assets/readme/github-actions.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Deploy with GitHub Actions</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-terminal"><img src="docs/assets/readme/buttons.svg#en-terminal" width="168" height="36" alt="Deploy with the CLI"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-cloudflare"><img src="docs/assets/readme/buttons.svg#en-cloudflare" width="259" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-github-actions"><img src="docs/assets/readme/buttons.svg#en-github-actions" width="217" height="36" alt="Deploy with GitHub Actions"></picture></a>
 </p>
 
 [Documentation](https://temp-mail-docs.awsl.uk/en/) | [Feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview)

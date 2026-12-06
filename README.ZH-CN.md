@@ -34,9 +34,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><kbd>&nbsp;<img src="docs/assets/readme/guide.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>部署指南</strong>&nbsp;</kbd></a>
-  <a href="https://mail.awsl.uk/"><kbd>&nbsp;<img src="docs/assets/readme/demo.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>在线体验</strong>&nbsp;</kbd></a>
-  <a href="https://t.me/cloudflare_temp_email"><kbd>&nbsp;<img src="docs/assets/readme/telegram.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>Telegram 社群</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-guide"><img src="docs/assets/readme/buttons.svg#zh-guide" width="101" height="36" alt="部署指南"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-demo"><img src="docs/assets/readme/buttons.svg#zh-demo" width="101" height="36" alt="在线体验"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-telegram"><img src="docs/assets/readme/buttons.svg#zh-telegram" width="135" height="36" alt="Telegram 社群"></picture></a>
 </p>
 
 > 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
@@ -76,9 +76,9 @@
 ## 部署文档 - 快速开始
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><kbd>&nbsp;<img src="docs/assets/readme/terminal.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>使用命令行部署</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/ui/d1"><kbd>&nbsp;<img src="docs/assets/readme/cloudflare.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>使用 Cloudflare 控制台部署</strong>&nbsp;</kbd></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action"><kbd>&nbsp;<img src="docs/assets/readme/github-actions.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;<strong>使用 GitHub Actions 部署</strong>&nbsp;</kbd></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-terminal"><img src="docs/assets/readme/buttons.svg#zh-terminal" width="140" height="36" alt="使用命令行部署"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-cloudflare"><img src="docs/assets/readme/buttons.svg#zh-cloudflare" width="211" height="36" alt="使用 Cloudflare 控制台部署"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-github-actions"><img src="docs/assets/readme/buttons.svg#zh-github-actions" width="199" height="36" alt="使用 GitHub Actions 部署"></picture></a>
 </p>
 
 [部署文档](https://temp-mail-docs.awsl.uk/zh/) | [功能介绍](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)
