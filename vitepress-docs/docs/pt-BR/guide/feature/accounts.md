@@ -19,7 +19,7 @@
 
 ## Gerenciar endereços vinculados {#manage-linked-addresses}
 
-- Vincule uma caixa postal ao seu conta e abra-a na lista de endereços.
+- Vincule uma caixa postal à sua conta e abra-a na lista de endereços.
 - A lista também oferece ações de transferência e desvincular.
 - A caixa postal do Centro de Usuários permite buscar entre os endereços vinculados.
 - Abrir uma caixa postal leva você às suas próprias configurações e ao leitor.

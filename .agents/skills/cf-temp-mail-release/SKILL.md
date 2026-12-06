@@ -9,6 +9,9 @@ description: Create a GitHub release for cloudflare_temp_email project. Use when
 
 1. **Pin the release commit**: Fetch the current remote main branch and release tags. Use the full SHA throughout preparation and publication.
    ```bash
+   if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+     git fetch --unshallow origin
+   fi
    git fetch origin main --tags
    RELEASE_TARGET="$(git rev-parse origin/main)"
    PREVIOUS_TAG="$(gh release view --json tagName --jq '.tagName')"

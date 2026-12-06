@@ -26,11 +26,13 @@
 From the repository root, apply the same parser patch used by the release workflow.
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch
-cd worker
-pnpm install
-pnpm add mail-parser-wasm-worker@0.2.3
+git apply .github/config/mail-parser-wasm-worker.patch &&
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
 ```
+
+Continue to deployment only after the patch and dependency installation succeed.
 
 ### Deploy
 

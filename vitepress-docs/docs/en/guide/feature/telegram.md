@@ -97,7 +97,7 @@ Can be deployed via command line or UI interface
 
 ### UI Deployment
 
-For other steps, refer to `Frontend and Backend Separation Deployment` in [UI Deployment](/en/guide/ui/pages)
+[EN · Cloudflare Pages](/en/guide/ui/pages)
 
 > [!NOTE]
 > Download the zip from here, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -111,20 +111,26 @@ For other steps, refer to `Frontend and Backend Separation Deployment` in [UI De
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# Edit .env.prod and set VITE_IS_TELEGRAM=true
-# --project-name can create a separate pages for mini app, you can also share one pages, but may encounter js loading issues
-pnpm run deploy:telegram --project-name=<your_project_name>
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-In `.env.prod`, also set `VITE_API_BASE` to the HTTPS Worker URL without a trailing slash.
+Set both deployment variables before building. Use the name of your Telegram Pages project in the commands below.
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+```bash
+pnpm run deploy:telegram --project-name=temp-email-telegram
+```
 
 > [!WARNING]
 > Windows users: The inline `VITE_IS_TELEGRAM=true` environment variable in npm scripts does not work on Windows.
 > Please set `VITE_IS_TELEGRAM=true` in your `.env.prod` file manually, then use the regular build command instead:
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
 > ```
 
 - After deployment, please fill in the web URL in the `Settings` -> `Telegram Mini App` page `Telegram Mini App URL` in the admin backend.

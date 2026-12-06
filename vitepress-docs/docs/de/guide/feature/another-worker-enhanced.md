@@ -94,8 +94,9 @@ Wählen Sie den in der vorherigen Schritt erstellten Dienst für die Dienstbindu
 
 ### Konfigurieren über wrangler.toml {#configure-via-wrangler-toml-1}
 
+Fügen Sie die Variablen in den vorhandenen Abschnitt `[vars]` der Datei `wrangler.toml` ein.
+
 ```toml
-[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

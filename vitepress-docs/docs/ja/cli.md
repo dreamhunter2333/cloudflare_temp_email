@@ -172,7 +172,7 @@ WorkerのURLは、ワーカーズダッシュボードで見つけてテスト�
 
 ![worker](/readme_assets/worker.png)
 
-デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。
+デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。 `DEFAULT_DOMAINS` に `DOMAINS` 内の既定ドメインを設定します。`[]` を指定すると `DOMAINS` のすべてを使用します。
 
 ```bash
 pnpm run deploy
@@ -193,10 +193,10 @@ pnpm run deploy
 ```bash
 cd ../frontend
 pnpm install
-cp .env.example .env.local
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-`.env.example` をコピーしてから `.env.local` を編集し、`VITE_API_BASE` に末尾のスラッシュを除いた Worker の HTTPS URL を設定します。
+`.env.prod` が存在しない場合のみ `.env.example` をコピーします。`.env.prod` の `VITE_API_BASE` に、末尾のスラッシュを除いた Worker の HTTPS URL を入力します。本番ビルドでは `.env.prod` が `.env.local` より優先されます。
 
 ```bash
 pnpm build --emptyOutDir

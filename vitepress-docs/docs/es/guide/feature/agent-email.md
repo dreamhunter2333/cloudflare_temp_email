@@ -77,6 +77,8 @@ La dirección JWT se coloca en `Authorization: Bearer`, y la JWT del usuario se 
 
 ### 1. Realizar prueba de humo con JWT {#_1-smoke-test-the-jwt}
 
+Para los ejemplos, pasa la contraseña del sitio mediante la variable de entorno `SITE_PASSWORD` si está configurada.
+
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }

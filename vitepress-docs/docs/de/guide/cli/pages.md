@@ -7,7 +7,7 @@ Beginnen Sie beide Pages-Verfahren im Stammverzeichnis des Repositorys.
 
 ## Ausführen des Workers mit Frontend-Assets {#deploy-worker-with-frontend-assets}
 
-Siehe [Deploy Worker](/de/guide/cli/worker#deploy-worker-with-frontend-optional)
+Wenn Sie das Frontend im Worker ausliefern, beginnen Sie mit der vollständigen [Worker-Bereitstellung](./worker) und führen den optionalen Frontend-Build aus. Danach erfolgt die Bereitstellung aus dem Verzeichnis `worker`.
 
 ## Getrente Frontend- und Backend-Deployment {#separate-frontend-and-backend-deployment}
 

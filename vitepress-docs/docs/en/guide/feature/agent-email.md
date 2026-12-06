@@ -77,6 +77,8 @@ Address JWT goes in `Authorization: Bearer`, User JWT goes in `x-user-token`. Mi
 
 ### 1. Smoke-test the JWT
 
+Pass an optional site password to the examples via the `SITE_PASSWORD` environment variable.
+
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }

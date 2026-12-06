@@ -46,7 +46,7 @@ print(res.json())
 ### オプション：有効期限 (`expiresAt`) {#optional-expiration-time-expiresat}
 
 この機能は`ENABLE_ADDRESS_EXPIRY`によって制御されます（デフォルトは`false`）：
-- **Enablingの前に移行する**:既存のデプロイメントは、`v0.0.11`データベースのマイグレーション(`Admin -> Quick Setup -> Database -> Migrate Database`、`POST /admin/db_migration`、または`db/2026-11-18-address-expires-at.sql`) を行ってから `ENABLE_ADDRESS_EXPIRY = true` に設定します。 バージョン記録がない既存データベースでは、実際のスキーマを確認し、足りない旧バージョンの SQL パッチを適用してから `POST /admin/db_migration` を実行します。
+- **Enablingの前に移行する**:既存のデプロイメントは、`v0.0.11`データベースのマイグレーション(`Admin -> Quick Setup -> Database -> Migrate Database`、`POST /admin/db_migration`、または`db/2026-11-18-address-expires-at.sql`) を行ってから `ENABLE_ADDRESS_EXPIRY = true` に設定します。 バージョン記録がない既存データベースでは、実際のスキーマを確認し、足りない旧バージョンの SQL パッチを適用してから `POST /admin/db_migration` を実行します。 有効期限を使う前に、Worker のリリースに必要なデータベース移行を完了します。`db/2026-11-18-address-expires-at.sql` は `v0.0.10` 向けの有効期限パッチで、スキーマバージョンは記録しません。
 - **無効化された動作**: `ENABLE_ADDRESS_EXPIRY`が`false`（デフォルト）の場合、有効期限UIのコントロールは隠れ、有効期限チェックとクリーンアップは一時停止されます（以前に保存された`expires_at`値は削除されません）。また、`expiresAt` に null 以外の値を渡すと、静かにメールボックスが作成されるのではなく、エラー（`403`）が返されます。
 
 `ENABLE_ADDRESS_EXPIRY = true`が`/api/new_address`と`/admin/new_address`の両方がオプションの`expiresAt`フィールドを受け入れるとき:
@@ -143,7 +143,7 @@ def generate_and_save_emails(num_emails):
     def open_private(path, flags):
         return os.open(path, flags, 0o600)
 
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a', encoding='utf-8', opener=open_private) as file:
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'x', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):

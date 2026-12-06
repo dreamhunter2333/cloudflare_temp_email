@@ -77,6 +77,8 @@ Die Adresse im JWT geht in `Authorization: Bearer`, das Benutzer-JWT geht in `x-
 
 ### 1. Smoke-testen des JWT {#_1-smoke-test-the-jwt}
 
+Geben Sie ein gegebenenfalls konfiguriertes Website-Passwort über die Umgebungsvariable `SITE_PASSWORD` an die Beispiele weiter.
+
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }

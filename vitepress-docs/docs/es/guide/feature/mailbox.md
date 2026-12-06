@@ -45,6 +45,8 @@
 
 Activa `ENABLE_AUTO_REPLY` en el Worker antes de configurar la regla del buzón. Escribe las expresiones regulares entre barras, como `/@example\.com$/`.
 
+La respuesta automática requiere un Message-ID. Una copia reenviada internamente no activa la respuesta automática del buzón de destino.
+
 [![Formulario de respuesta automática y filtro de remitentes](/screenshots/auto-reply-es.webp)](/screenshots/auto-reply-es.webp)
 
 ## Apariencia y diseño de lectura {#appearance-and-reading-layout}

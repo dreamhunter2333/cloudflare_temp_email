@@ -45,6 +45,8 @@
 
 Ative `ENABLE_AUTO_REPLY` no Worker antes de configurar a regra. Delimite expressões regulares com barras, por exemplo `/@example\.com$/`.
 
+A resposta automática exige um Message-ID. Cópias encaminhadas internamente não acionam a resposta automática no destino.
+
 [![Formulário de resposta automática e filtro de remetente](/screenshots/auto-reply-pt-BR.webp)](/screenshots/auto-reply-pt-BR.webp)
 
 ## Aparência e layout de leitura {#appearance-and-reading-layout}

@@ -71,6 +71,8 @@ Die für den Benutzer zugänglichen Endpunkte zur Einlösung überspringen die A
 
 Die IP-Ratenbegrenzung gilt mit einer konfigurierten `RATE_LIMITER`-Bindung, sofern Cloudflare die Client-IP bereitstellt.
 
+Für den Abruf muss der Code aktiv und gültig sein. Ein individuelles Postfach muss weiterhin vorhanden sein. `POST /redeem_api/result` liefert Adresse, JWT und gegebenenfalls Passwort. Ein erneuter Aufruf von `POST /redeem_api/redeem` liefert das vollständige Ergebnis.
+
 ## Hinzufügen von Vorteiltypen {#adding-benefit-types}
 
 Um einen Vorteil zu hinzufügen, registrieren Sie einen neuen `redeem_type`-Handler mit strenger `value`-Validierung, einer Vorschau ohne vertrauliche Daten und seiner Geschäftslogik. Die Tabelle `redeem_codes` muss nicht geändert werden.

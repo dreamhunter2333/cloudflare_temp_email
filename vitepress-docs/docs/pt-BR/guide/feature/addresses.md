@@ -9,6 +9,8 @@
 
 [Métodos de login](../login) · [Subdomínios](./subdomain) · [API de criação de endereços](./new-address-api)
 
+A senha da caixa postal está disponível com `ENABLE_ADDRESS_PASSWORD`. No modo de senha obrigatória, o token expira após 30 dias se não for renovado. Guarde a senha para entrar novamente.
+
 [![Login em uma caixa postal ou criação de um endereço](/screenshots/mailbox-login-pt-BR.webp)](/screenshots/mailbox-login-pt-BR.webp)
 
 [![Criação de endereço no console de administração](/screenshots/create-pt-BR.webp)](/screenshots/create-pt-BR.webp)

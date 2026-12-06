@@ -46,7 +46,7 @@ print(res.json())
 ### Tiempo de expiración opcional (`expiresAt`) {#optional-expiration-time-expiresat}
 
 Esta función está controlada por `ENABLE_ADDRESS_EXPIRY` (por defecto `false`):
-- **Migrar antes de habilitar**: Las implementaciones existentes deben ejecutar la migración de base de datos `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, o `db/2026-11-18-address-expires-at.sql`) **antes** de establecer `ENABLE_ADDRESS_EXPIRY = true`. Si una base existente carece de registro de versión, comprueba su esquema y aplica los parches SQL anteriores que falten antes de ejecutar `POST /admin/db_migration`.
+- **Migrar antes de habilitar**: Las implementaciones existentes deben ejecutar la migración de base de datos `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, o `db/2026-11-18-address-expires-at.sql`) **antes** de establecer `ENABLE_ADDRESS_EXPIRY = true`. Si una base existente carece de registro de versión, comprueba su esquema y aplica los parches SQL anteriores que falten antes de ejecutar `POST /admin/db_migration`. Completa la migración de la versión actual del Worker antes de habilitar la caducidad. `db/2026-11-18-address-expires-at.sql` es solo el parche de caducidad para `v0.0.10` y no registra la versión del esquema.
 - **Comportamiento deshabilitado**: Cuando `ENABLE_ADDRESS_EXPIRY` es `false` (valor por defecto), los controles de la interfaz de expiración se ocultan, las verificaciones de expiración y la limpieza se detienen (sin borrar los valores de `expires_at` guardados previamente), y al pasar explícitamente `expiresAt` se genera un error (`403`) en lugar de crear silenciosamente una bandeja de correo permanente.
 
 Cuando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` como `/admin/new_address` aceptan el campo opcional `expiresAt`:
@@ -143,7 +143,7 @@ def generate_and_save_emails(num_emails):
     def open_private(path, flags):
         return os.open(path, flags, 0o600)
 
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a', encoding='utf-8', opener=open_private) as file:
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'x', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):

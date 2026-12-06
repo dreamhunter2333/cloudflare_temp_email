@@ -172,7 +172,7 @@ database_id = "xxx" # D1 database ID
 
 ![worker](/readme_assets/worker.png)
 
-部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。
+部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。 把 `DEFAULT_DOMAINS` 改成 `DOMAINS` 中的实际默认域名，或设为 `[]` 以使用 `DOMAINS` 全部域名。
 
 ```bash
 pnpm run deploy
@@ -193,10 +193,10 @@ pnpm run deploy
 ```bash
 cd ../frontend
 pnpm install
-cp .env.example .env.local
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-先复制 `.env.example`，再编辑 `.env.local`，将 `VITE_API_BASE` 设置为 Worker 的 HTTPS 地址，末尾不加斜杠。
+仅当 `.env.prod` 不存在时复制 `.env.example`。再编辑 `.env.prod`，将 `VITE_API_BASE` 设为 Worker 的 HTTPS 地址，末尾不加斜杠。生产构建中 `.env.prod` 优先于 `.env.local`。
 
 ```bash
 pnpm build --emptyOutDir

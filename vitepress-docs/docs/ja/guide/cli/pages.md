@@ -7,7 +7,7 @@ Pages の手順は、どちらもリポジトリのルートで始めます。
 
 ## フロントエンドアセットを使用したWorkerのデプロイ {#deploy-worker-with-frontend-assets}
 
-[Workerのデプロイ](/ja/guide/cli/worker#deploy-worker-with-frontend-optional)を参照してください
+フロントエンドを Worker に含める場合は、[Worker のデプロイ手順](./worker)を最初から進め、オプションのフロントエンドビルドを行います。その後 `worker` ディレクトリからデプロイします。
 
 ## フロントエンドとバックエンドのデプロイを分離する {#separate-frontend-and-backend-deployment}
 

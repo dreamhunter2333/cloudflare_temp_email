@@ -94,8 +94,9 @@ Select the service created in the previous step for service binding, for example
 
 ### Configure via wrangler.toml
 
+Add these variables to the existing `[vars]` table in `wrangler.toml`.
+
 ```toml
-[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

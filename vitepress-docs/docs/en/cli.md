@@ -172,7 +172,7 @@ you can find and test the worker's url in the  workers dashboard
 
 ![worker](/readme_assets/worker.png)
 
-Before deploying, edit `wrangler.toml`. Under `[[d1_databases]]`, keep `binding = "DB"` and enter the name and ID of the D1 database you created. Set `DOMAINS` and replace the example `JWT_SECRET` with a random value, for example from `openssl rand -hex 32`. If you enable `ADMIN_PASSWORDS` or `PASSWORDS`, choose your own passwords.
+Before deploying, edit `wrangler.toml`. Under `[[d1_databases]]`, keep `binding = "DB"` and enter the name and ID of the D1 database you created. Set `DOMAINS` and replace the example `JWT_SECRET` with a random value, for example from `openssl rand -hex 32`. If you enable `ADMIN_PASSWORDS` or `PASSWORDS`, choose your own passwords. Set `DEFAULT_DOMAINS` to real defaults from `DOMAINS`, or use `[]` to use all domains in `DOMAINS`.
 
 ```bash
 pnpm run deploy
@@ -193,10 +193,10 @@ The first deployment will prompt you to create a project. Please fill in `produc
 ```bash
 cd ../frontend
 pnpm install
-cp .env.example .env.local
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-Copy `.env.example` first. Then edit `.env.local` and set `VITE_API_BASE` to the HTTPS Worker URL without the trailing slash.
+Copy `.env.example` to `.env.prod` only if it does not exist. Edit `.env.prod` and set `VITE_API_BASE` to the HTTPS Worker URL without a trailing slash. The production build gives `.env.prod` priority over `.env.local`.
 
 ```bash
 pnpm build --emptyOutDir

@@ -28,7 +28,7 @@ wrangler kv:namespace create DEV
 > [!NOTE] 注意
 > 更多变量的配置请查看 [worker变量说明](/zh/guide/worker-vars)
 
-部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。
+部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。 把 `DEFAULT_DOMAINS` 改成 `DOMAINS` 中的实际默认域名，或设为 `[]` 以使用 `DOMAINS` 全部域名。
 
 ```toml
 name = "cloudflare_temp_email"

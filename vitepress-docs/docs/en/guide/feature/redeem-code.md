@@ -71,6 +71,8 @@ User-facing redemption endpoints bypass address, user, and Admin authentication;
 
 IP rate limiting applies when the `RATE_LIMITER` binding is configured and Cloudflare supplies the client IP.
 
+The result lookup requires an enabled, unexpired code. For a custom mailbox, the mailbox must still exist. `POST /redeem_api/result` returns the address, JWT and any password, while repeat redemption via `POST /redeem_api/redeem` returns the complete result.
+
 ## Adding benefit types
 
 To add a benefit, register a new `redeem_type` handler with strict `value` validation, a safe preview, and its business logic. The `redeem_codes` table does not need to change.

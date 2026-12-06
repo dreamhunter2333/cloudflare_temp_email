@@ -71,6 +71,8 @@ Os endpoints de resgate voltados para usuários contornam a autenticação de en
 
 O limite de solicitações por IP se aplica quando há um binding `RATE_LIMITER` e a Cloudflare fornece o IP do cliente.
 
+O código precisa estar ativo e dentro da validade para consultar o resultado. A caixa postal personalizada ainda deve existir. `POST /redeem_api/result` retorna endereço, JWT e eventual senha. Repetir `POST /redeem_api/redeem` retorna o resultado completo.
+
 ## Adicionar tipos de benefício {#adding-benefit-types}
 
 Para adicionar um benefício, registre um novo manipulador `redeem_type` com validação rigorosa de `value`, uma visualização segura e sua lógica de negócios. A tabela `redeem_codes` não precisa ser alterada.

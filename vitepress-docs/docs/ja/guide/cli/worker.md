@@ -28,7 +28,7 @@ wrangler kv:namespace create DEV
 > [!NOTE] 注意
 > より多くの変数設定については、[Worker Variables Documentation](/ja/guide/worker-vars)をご確認ください。
 
-デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。
+デプロイ前に `wrangler.toml` を編集します。`[[d1_databases]]` の `binding = "DB"` はそのままにし、作成した D1 データベースの名前と ID を入力します。`DOMAINS` を設定し、サンプルの `JWT_SECRET` は `openssl rand -hex 32` などで生成したランダムな値に置き換えてください。`ADMIN_PASSWORDS` や `PASSWORDS` を有効にする場合も、独自のパスワードを設定します。 `DEFAULT_DOMAINS` に `DOMAINS` 内の既定ドメインを設定します。`[]` を指定すると `DOMAINS` のすべてを使用します。
 
 ```toml
 name = "cloudflare_temp_email"

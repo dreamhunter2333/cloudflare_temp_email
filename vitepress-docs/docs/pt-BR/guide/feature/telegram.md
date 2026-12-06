@@ -111,20 +111,26 @@ Para outros passos, consulte `Frontend and Backend Separation Deployment` em [UI
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# Edit .env.prod and set VITE_IS_TELEGRAM=true
-# --project-name can create a separate pages for mini app, you can also share one pages, but may encounter js loading issues
-pnpm run deploy:telegram --project-name=<your_project_name>
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-Em `.env.prod`, defina também `VITE_API_BASE` com a URL HTTPS do Worker, sem barra final.
+Configure as duas variáveis antes de compilar. Use o nome do projeto do Telegram no Pages nos comandos abaixo.
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+```bash
+pnpm run deploy:telegram --project-name=temp-email-telegram
+```
 
 > [!WARNING]
 > Usuários do Windows: A variável de ambiente `VITE_IS_TELEGRAM=true` inserida nos scripts npm não funciona no Windows.
 > Por favor, defina `VITE_IS_TELEGRAM=true` manualmente no arquivo `.env.prod`, e depois use a comando de build normal:
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
 > ```
 
 - Após a implantação, por favor, preencha o URL da web na página `Telegram Mini App URL` em `Settings` -> `Telegram Mini App` no backend administrativo.

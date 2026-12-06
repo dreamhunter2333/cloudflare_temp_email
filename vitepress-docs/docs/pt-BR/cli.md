@@ -172,7 +172,7 @@ Você pode encontrar e testar o URL do worker no painel de controle dos workers.
 
 ![worker](/readme_assets/worker.png)
 
-Edite `wrangler.toml` antes de implantar. Mantenha `binding = "DB"` em `[[d1_databases]]` e informe o nome e o ID do banco D1 que você criou. Configure `DOMAINS` e troque o valor de exemplo de `JWT_SECRET` por um valor aleatório, gerado, por exemplo, com `openssl rand -hex 32`. Se ativar `ADMIN_PASSWORDS` ou `PASSWORDS`, defina suas próprias senhas.
+Edite `wrangler.toml` antes de implantar. Mantenha `binding = "DB"` em `[[d1_databases]]` e informe o nome e o ID do banco D1 que você criou. Configure `DOMAINS` e troque o valor de exemplo de `JWT_SECRET` por um valor aleatório, gerado, por exemplo, com `openssl rand -hex 32`. Se ativar `ADMIN_PASSWORDS` ou `PASSWORDS`, defina suas próprias senhas. Defina `DEFAULT_DOMAINS` com os domínios padrão de `DOMAINS`, ou use `[]` para utilizar todos os domínios de `DOMAINS`.
 
 ```bash
 pnpm run deploy
@@ -193,10 +193,10 @@ A primeira implantação solicitará que você crie um projeto. Por favor, preen
 ```bash
 cd ../frontend
 pnpm install
-cp .env.example .env.local
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-Copie `.env.example` e, depois, edite `.env.local`. Defina `VITE_API_BASE` como a URL HTTPS do Worker, sem a barra final.
+Copie `.env.example` para `.env.prod` apenas se o arquivo não existir. Edite `.env.prod` e informe a URL HTTPS do Worker em `VITE_API_BASE`, sem barra final. A compilação de produção prioriza `.env.prod` em relação a `.env.local`.
 
 ```bash
 pnpm build --emptyOutDir

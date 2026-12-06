@@ -99,7 +99,7 @@ volumes:
 | 方式 | 用户名 | 密码 | 说明 |
 |------|--------|------|------|
 | JWT 凭证 | 邮箱地址 | JWT token | 从前端获取的地址凭证，直接认证 |
-| 地址+密码 | 邮箱地址 | 地址密码 | 通过后端 `/api/address_login` 验证 |
+| 地址和密码 | 邮箱地址 | 邮箱密码的 SHA-256 小写十六进制摘要 | 通过后端 `/api/address_login` 验证 |
 
 系统会自动识别密码格式：以 `eyJ` 开头的三段式字符串视为 JWT，其他视为密码并调用后端验证。
 
@@ -107,6 +107,6 @@ volumes:
 
 下载 [Thunderbird](https://www.thunderbird.net/en-US/)
 
-密码填写 `邮箱地址凭证` 或 `邮箱地址密码`
+填写邮箱地址 JWT 或邮箱密码的 SHA-256 小写十六进制摘要。
 
 ![imap](/feature/imap.png)

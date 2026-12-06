@@ -9,6 +9,8 @@
 
 [登录方式](../login) · [子域名邮箱](./subdomain) · [创建地址 API](./new-address-api)
 
+启用 `ENABLE_ADDRESS_PASSWORD` 后才可使用邮箱密码。在仅密码登录模式下，会话令牌有效期为 30 天，续期可延长。请保存邮箱密码，以便令牌过期后重新登录。
+
 [![登录单个邮箱或创建新地址](/screenshots/mailbox-login-zh.webp)](/screenshots/mailbox-login-zh.webp)
 
 [![管理后台的邮箱地址创建表单](/screenshots/create-zh.webp)](/screenshots/create-zh.webp)

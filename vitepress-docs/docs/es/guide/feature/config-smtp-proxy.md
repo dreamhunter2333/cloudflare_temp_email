@@ -99,7 +99,7 @@ Se soportan dos métodos de inicio de sesión:
 | Método | Nombre de usuario | Contraseña | Descripción |
 |--------|----------|----------|-------------|
 | Credencial JWT | Dirección de correo electrónico | Token JWT | Recibir credenciales desde el frontend, autenticación directa |
-| Dirección + Contraseña | Dirección de correo electrónico | Contraseña de dirección | Verificado a través del backend `/api/address_login` |
+| Dirección y contraseña | Dirección de correo | Resumen SHA-256 en hexadecimal minúsculo de la contraseña del buzón | Verificado a través del backend `/api/address_login` |
 
 El sistema detecta automáticamente el formato de la contraseña: una cadena de tres segmentos que comienza con `eyJ` se trata como un JWT; de lo contrario, se trata como una contraseña y se verifica a través del backend.
 
@@ -107,6 +107,6 @@ El sistema detecta automáticamente el formato de la contraseña: una cadena de 
 
 Descarga [Thunderbird](https://www.thunderbird.net/en-US/)
 
-Para contraseña, introduzca el `email address credential` o `email address password`
+Introduce el JWT de la dirección o el resumen SHA-256 en hexadecimal minúsculo de la contraseña del buzón.
 
 ![imap](/feature/imap.png)

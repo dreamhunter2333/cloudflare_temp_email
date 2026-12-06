@@ -26,11 +26,13 @@
 Wenden Sie im Stammverzeichnis des Repositorys denselben Parser-Patch wie im Release-Workflow an.
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch
-cd worker
-pnpm install
-pnpm add mail-parser-wasm-worker@0.2.3
+git apply .github/config/mail-parser-wasm-worker.patch &&
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
 ```
+
+Fahren Sie erst mit der Bereitstellung fort, wenn der Patch und die Installation der Abhängigkeiten erfolgreich abgeschlossen sind.
 
 ### Bereitstellen {#deploy}
 

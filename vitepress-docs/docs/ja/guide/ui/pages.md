@@ -38,7 +38,7 @@ const validateDomain = (value) => {
             return "バックエンドAPIのURLはhttps://で始まらなければなりません。"
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "パス、クエリ、ハッシュなしで、バックエンドAPIのルートURLのみを入力してください"
+            return "ユーザー名、パスワード、パス、クエリー、フラグメントを含まない HTTPS API URL を入力します。"
         }
     } catch {
         return "バックエンドAPIのURL形式が有効ではありません"

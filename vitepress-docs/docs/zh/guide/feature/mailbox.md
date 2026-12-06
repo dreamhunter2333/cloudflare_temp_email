@@ -43,6 +43,8 @@
 
 先在 Worker 中启用 `ENABLE_AUTO_REPLY` 再设置邮箱规则。正则表达式用斜杠包住，例如 `/@example\.com$/`。
 
+自动回复要求来信带有 Message-ID。内部转发副本不会触发目标邮箱的自动回复。
+
 [![自动回复表单与发件人过滤条件](/screenshots/auto-reply-zh.webp)](/screenshots/auto-reply-zh.webp)
 
 ## 外观与阅读布局 {#appearance-and-reading-layout}

@@ -97,7 +97,7 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 
 ### UI 部署
 
-其他步骤参考 [UI 部署](/zh/guide/ui/pages) 中的 `前后端分离部署`
+修改下方的 `telegram-frontend.zip` 后，参照 [Pages 控制台上传步骤](/zh/guide/ui/pages) 部署该压缩包。
 
 > [!NOTE]
 > 从这里下载 zip, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -111,20 +111,26 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# 修改 .env.prod 文件，设置 VITE_IS_TELEGRAM=true
-# --project-name 可以单独为 mini app 创建一个 pages, 你也可以公用一个 pages，但是可能遇到 js 加载不了的问题
-pnpm run deploy:telegram --project-name=<你的项目名称>
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-另在 `.env.prod` 中将 `VITE_API_BASE` 设置为 Worker 的 HTTPS 地址，末尾不加斜杠。
+构建前请配置以上两个环境变量。下面的命令使用 Telegram 专用的 Pages 项目名。
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+```bash
+pnpm run deploy:telegram --project-name=temp-email-telegram
+```
 
 > [!WARNING]
 > Windows 用户请注意：`npm scripts` 中的 `VITE_IS_TELEGRAM=true` 内联环境变量写法在 Windows 上不生效。
 > 请在 `.env.prod` 文件中手动设置 `VITE_IS_TELEGRAM=true`，然后使用普通的 build 命令代替：
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
 > ```
 
 - 部署完成后，请在 admin 后台的 `设置` -> `电报小程序` 页面 `电报小程序 URL` 中填写网页 URL。

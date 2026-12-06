@@ -94,8 +94,9 @@ Selecione o serviço criado no passo anterior para vinculação de serviço, por
 
 ### Configurar via wrangler.toml {#configure-via-wrangler-toml-1}
 
+Adicione essas variáveis à seção `[vars]` existente em `wrangler.toml`.
+
 ```toml
-[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

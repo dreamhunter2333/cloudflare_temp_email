@@ -46,7 +46,7 @@ print(res.json())
 ### Optional Expiration Time (`expiresAt`)
 
 This feature is controlled by `ENABLE_ADDRESS_EXPIRY` (default `false`):
-- **Migrate Before Enabling**: Existing deployments must run the `v0.0.11` database migration (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, or `db/2026-11-18-address-expires-at.sql`) **before** setting `ENABLE_ADDRESS_EXPIRY = true`. For an existing database with no version record, check its actual schema and apply the missing older SQL patches before running `POST /admin/db_migration`.
+- **Migrate Before Enabling**: Existing deployments must run the `v0.0.11` database migration (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, or `db/2026-11-18-address-expires-at.sql`) **before** setting `ENABLE_ADDRESS_EXPIRY = true`. For an existing database with no version record, check its actual schema and apply the missing older SQL patches before running `POST /admin/db_migration`. Apply the complete migration for your Worker release before enabling expiry. The standalone SQL file `db/2026-11-18-address-expires-at.sql` is only the expiry patch for `v0.0.10` and does not record a new schema version.
 - **Disabled Behavior**: When `ENABLE_ADDRESS_EXPIRY` is `false` (default), expiry UI controls are hidden, expiry checks and cleanup are paused (without erasing any previously saved `expires_at` values), and passing a non-null `expiresAt` returns an error (`403`) rather than silently creating a permanent mailbox.
 
 When `ENABLE_ADDRESS_EXPIRY = true`, both `/api/new_address` and `/admin/new_address` accept the optional `expiresAt` field:
@@ -143,7 +143,7 @@ def generate_and_save_emails(num_emails):
     def open_private(path, flags):
         return os.open(path, flags, 0o600)
 
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a', encoding='utf-8', opener=open_private) as file:
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'x', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):

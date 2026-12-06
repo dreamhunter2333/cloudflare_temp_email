@@ -26,11 +26,13 @@
 在仓库根目录应用发布工作流使用的同一份解析器补丁。
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch
-cd worker
-pnpm install
-pnpm add mail-parser-wasm-worker@0.2.3
+git apply .github/config/mail-parser-wasm-worker.patch &&
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
 ```
+
+补丁应用并安装依赖成功后，再执行下面的部署步骤。
 
 ### 部署
 

@@ -28,7 +28,7 @@
 | API de Caixa de Correios | [Criar um endereço](./new-address-api), usar suas credenciais para [ler e-mails](./mail-api) ou [enviar e-mails](./send-mail-api), e depois [remover o endereço](./delete-address) quando terminar. |
 | Agente de IA | Em **Configurações da caixa de correio**, abra o painel de credenciais. Insira a URL base da API e as credenciais da caixa postal na habilidade incluída para ler mensagens processadas ou enviar uma resposta. [Configuração do agente](./agent-email) |
 
-Ative `ENABLE_AGENT_EMAIL_INFO` para usar o painel de credenciais.
+A janela de credenciais mostra as instruções de conexão para agentes de IA quando `ENABLE_AGENT_EMAIL_INFO` está ativo.
 
 [![Configuração do agente de IA com credenciais de exemplo](/screenshots/agent-pt-BR.webp)](/screenshots/agent-pt-BR.webp)
 

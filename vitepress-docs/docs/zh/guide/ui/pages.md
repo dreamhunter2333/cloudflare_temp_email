@@ -38,7 +38,7 @@ const validateDomain = (value) => {
             return "后端 API 地址必须以 https:// 开头"
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "请填写后端 API 根地址，不要带路径、参数或锚点"
+            return "请输入不含用户名、密码、路径、查询参数或片段的 HTTPS API 地址。"
         }
     } catch {
         return "后端 API 地址格式不正确"

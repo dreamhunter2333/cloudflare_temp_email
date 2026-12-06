@@ -99,7 +99,7 @@ Zwei Anmeldefunktionen sind unterstützt:
 | Methode | Benutzername | Passwort | Beschreibung |
 |--------|----------|----------|-------------|
 | JWT Credential | E-Mail-Adresse | JWT-Token | Anmeldeinformationen vom Frontend abrufen, direkte Authentifizierung |
-| Adresse+Passwort | E-Mail-Adresse | Adresspasswort | Überprüft über das Backend `/api/address_login` |
+| Adresse und Passwort | E-Mail-Adresse | SHA-256-Hash des Postfachpassworts in hexadezimalen Kleinbuchstaben | Überprüft über das Backend `/api/address_login` |
 
 Das System erkennt automatisch die Passwortformatierung: Eine dreiteilige Zeichenkette, die mit `eyJ` beginnt, wird als JWT behandelt; ansonsten wird sie als Passwort verwendet und über das Backend verifiziert.
 
@@ -107,6 +107,6 @@ Das System erkennt automatisch die Passwortformatierung: Eine dreiteilige Zeiche
 
 Laden Sie [Thunderbird](https://www.thunderbird.net/en-US/) herunter
 
-Für das Passwort geben Sie die `email address credential` oder `email address password` ein
+Geben Sie das Adress-JWT oder den SHA-256-Hash des Postfachpassworts in hexadezimalen Kleinbuchstaben ein.
 
 ![imap](/feature/imap.png)

@@ -94,8 +94,9 @@ service = "auth-inbox"
 
 ### wrangler.tomlを通じて設定する {#configure-via-wrangler-toml-1}
 
+これらの変数は `wrangler.toml` にある既存の `[vars]` に追加します。
+
 ```toml
-[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

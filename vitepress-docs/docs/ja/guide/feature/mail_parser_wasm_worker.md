@@ -26,11 +26,13 @@
 リポジトリのルートから、リリースワークフローと同じメール解析パッチを適用します。
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch
-cd worker
-pnpm install
-pnpm add mail-parser-wasm-worker@0.2.3
+git apply .github/config/mail-parser-wasm-worker.patch &&
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
 ```
+
+パッチの適用と依存関係のインストールに成功してからデプロイに進みます。
 
 ### デプロイ {#deploy}
 

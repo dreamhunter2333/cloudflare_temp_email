@@ -77,6 +77,8 @@ Address JWT 走 `Authorization: Bearer`，用户 JWT 走 `x-user-token`，两种
 
 ### 1. 自检 JWT
 
+示例通过环境变量 `SITE_PASSWORD` 读取可选的站点密码。
+
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }

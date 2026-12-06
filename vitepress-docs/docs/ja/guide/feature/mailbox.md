@@ -45,6 +45,8 @@
 
 メールボックスのルールを設定する前に Worker の `ENABLE_AUTO_REPLY` を有効にします。正規表現は `/@example\.com$/` のようにスラッシュで囲みます。
 
+自動返信には Message-ID が必要です。内部転送されたコピーでは、転送先の自動返信は実行されません。
+
 [![自動返信フォームと送信者フィルター](/screenshots/auto-reply-ja.webp)](/screenshots/auto-reply-ja.webp)
 
 ## 見た目と読みやすさのレイアウト {#appearance-and-reading-layout}

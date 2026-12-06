@@ -45,6 +45,8 @@
 
 Aktivieren Sie `ENABLE_AUTO_REPLY` im Worker, bevor Sie die Postfachregel einrichten. Setzen Sie reguläre Ausdrücke zwischen Schrägstriche, etwa `/@example\.com$/`.
 
+Automatische Antworten erfordern eine Message-ID. Intern weitergeleitete Kopien lösen die automatische Antwort des Zielpostfachs nicht aus.
+
 [![Automatisches Antwortformular und Senderfilter](/screenshots/auto-reply-de.webp)](/screenshots/auto-reply-de.webp)
 
 ## Darstellung und Leselayout {#appearance-and-reading-layout}

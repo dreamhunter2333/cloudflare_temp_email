@@ -28,7 +28,7 @@ wrangler kv:namespace create DEV
 > [!NOTE] Note
 > For more variable configurations, please check [Worker Variables Documentation](/en/guide/worker-vars)
 
-Before deploying, edit `wrangler.toml`. Under `[[d1_databases]]`, keep `binding = "DB"` and enter the name and ID of the D1 database you created. Set `DOMAINS` and replace the example `JWT_SECRET` with a random value, for example from `openssl rand -hex 32`. If you enable `ADMIN_PASSWORDS` or `PASSWORDS`, choose your own passwords.
+Before deploying, edit `wrangler.toml`. Under `[[d1_databases]]`, keep `binding = "DB"` and enter the name and ID of the D1 database you created. Set `DOMAINS` and replace the example `JWT_SECRET` with a random value, for example from `openssl rand -hex 32`. If you enable `ADMIN_PASSWORDS` or `PASSWORDS`, choose your own passwords. Set `DEFAULT_DOMAINS` to real defaults from `DOMAINS`, or use `[]` to use all domains in `DOMAINS`.
 
 ```toml
 name = "cloudflare_temp_email"

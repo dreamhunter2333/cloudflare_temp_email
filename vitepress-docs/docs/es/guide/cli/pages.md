@@ -7,7 +7,7 @@ Inicia cualquiera de los métodos de Pages desde la raíz del repositorio.
 
 ## Desplegar Worker con activos frontend {#deploy-worker-with-frontend-assets}
 
-Consulte [Deploy Worker](/es/guide/cli/worker#deploy-worker-with-frontend-optional)
+Si quieres incluir el frontend en el Worker, sigue la [guía completa de despliegue del Worker](./worker), incluida la compilación opcional del frontend. Continúa con el despliegue desde la carpeta `worker`.
 
 ## Despliegue separado de Frontend y Backend {#separate-frontend-and-backend-deployment}
 

@@ -26,11 +26,13 @@
 Na raiz do repositório, aplique o mesmo patch do analisador usado pelo fluxo de publicação.
 
 ```bash
-git apply .github/config/mail-parser-wasm-worker.patch
-cd worker
-pnpm install
-pnpm add mail-parser-wasm-worker@0.2.3
+git apply .github/config/mail-parser-wasm-worker.patch &&
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
 ```
+
+Continue a implantação depois que a aplicação do patch e a instalação das dependências terminarem com sucesso.
 
 ### Implantar {#deploy}
 

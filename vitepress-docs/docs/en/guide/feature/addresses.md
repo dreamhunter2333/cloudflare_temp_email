@@ -9,6 +9,8 @@
 
 [Login methods](../login) · [Subdomains](./subdomain) · [Address creation API](./new-address-api)
 
+A mailbox password is available when `ENABLE_ADDRESS_PASSWORD` is enabled. In password-only mode, the session token expires after 30 days unless renewed. Save the mailbox password so you can sign in again when the token expires.
+
 [![Sign in to an individual mailbox or create an address](/screenshots/mailbox-login-en.webp)](/screenshots/mailbox-login-en.webp)
 
 [![Address creation in the admin console](/screenshots/create-en.webp)](/screenshots/create-en.webp)

@@ -7,7 +7,7 @@
 
 ## 部署带有前端资源的 Worker
 
-参考 [部署 Worker](/zh/guide/cli/worker#部署带有前端页面的-worker-可选)
+如将前端资源随 Worker 部署，请从完整的[部署 Worker 指南](./worker)开始，完成其中的可选前端构建后，回到 `worker` 目录执行部署。
 
 ## 前后端分离部署
 

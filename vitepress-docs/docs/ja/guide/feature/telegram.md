@@ -97,7 +97,7 @@ Telegram Botは**ユーザーごとのプッシュ通知**をサポートしま�
 
 ### UI展開 {#ui-deployment}
 
-その他の手順については、[UI展開](/ja/guide/ui/pages) の `Frontend and Backend Separation Deployment` を参照してください。
+下記の `telegram-frontend.zip` を編集し、[Pages ダッシュボードの手順](/ja/guide/ui/pages) に沿ってアップロードします。
 
 > [!NOTE]
 > ここからzipファイルをダウンロードしてください。[telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
@@ -111,20 +111,26 @@ Telegram Botは**ユーザーごとのプッシュ通知**をサポートしま�
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
-# Edit .env.prod and set VITE_IS_TELEGRAM=true
-# --project-name can create a separate pages for mini app, you can also share one pages, but may encounter js loading issues
-pnpm run deploy:telegram --project-name=<your_project_name>
+test -e .env.prod || cp .env.example .env.prod
 ```
 
-`.env.prod` の `VITE_API_BASE` には、末尾にスラッシュのない Worker の HTTPS URL を設定します。
+ビルド前に両方の環境変数を設定します。コマンドには Telegram 専用の Pages プロジェクト名を指定してください。
+
+```dotenv
+VITE_IS_TELEGRAM=true
+VITE_API_BASE=https://temp-email-api.example.com
+```
+
+```bash
+pnpm run deploy:telegram --project-name=temp-email-telegram
+```
 
 > [!WARNING]
 > Windowsユーザー向け：npmスクリプトにおけるインラインの`VITE_IS_TELEGRAM=true`環境変数はWindowsでは動作しません。
 > `.env.prod`ファイルに`VITE_IS_TELEGRAM=true`を手動で設定し、その後通常のビルドコマンドを使用してください。
 > ```bash
 > pnpm run build
-> pnpm exec wrangler pages deploy ./dist --branch production
+> pnpm exec wrangler pages deploy ./dist --branch production --project-name=temp-email-telegram
 > ```
 
 - デプロイ後、管理画面の`Settings` -> `Telegram Mini App`ページの`Telegram Mini App URL`にウェブURLを入力してください。

@@ -46,7 +46,7 @@ print(res.json())
 ### 可选过期时间（`expiresAt`）
 
 该功能受环境变量 `ENABLE_ADDRESS_EXPIRY` 控制（默认 `false` 关闭）：
-- **先迁移再开启**：现有部署必须先完成 `v0.0.11` 数据库迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema`、`POST /admin/db_migration` 或执行 `db/2026-11-18-address-expires-at.sql`），再将 `ENABLE_ADDRESS_EXPIRY` 设为 `true`。已有数据库若没有版本记录，先核对实际表结构，补齐缺失的旧版 SQL 迁移，再运行 `POST /admin/db_migration`。
+- **先迁移再开启**：现有部署必须先完成 `v0.0.11` 数据库迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema`、`POST /admin/db_migration` 或执行 `db/2026-11-18-address-expires-at.sql`），再将 `ENABLE_ADDRESS_EXPIRY` 设为 `true`。已有数据库若没有版本记录，先核对实际表结构，补齐缺失的旧版 SQL 迁移，再运行 `POST /admin/db_migration`。 开启邮箱过期前，先完成当前 Worker 版本要求的数据库迁移。`db/2026-11-18-address-expires-at.sql` 仅是从 `v0.0.10` 添加过期字段的单独补丁，不会写入数据库版本。
 - **关闭状态语义**：关闭时隐藏过期时间相关界面控件，暂停过期校验与过期清理（不会抹掉数据库中已保存的 `expires_at`），且 API 显式传入 `expiresAt` 时会明确返回错误（`403`），避免悄悄创建永久邮箱。
 
 开启 `ENABLE_ADDRESS_EXPIRY = true` 后，`/api/new_address` 和 `/admin/new_address` 均支持可选参数 `expiresAt`：
@@ -142,7 +142,7 @@ def generate_and_save_emails(num_emails):
     def open_private(path, flags):
         return os.open(path, flags, 0o600)
 
-    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'a', encoding='utf-8', opener=open_private) as file:
+    with ThreadPoolExecutor(max_workers=30) as executor, open('email.txt', 'x', encoding='utf-8', opener=open_private) as file:
         futures = [executor.submit(fetch_email_data, generate_random_name()) for _ in range(num_emails)]
 
         for future in as_completed(futures):

@@ -38,7 +38,7 @@ const validateDomain = (value) => {
             return "Die Backend-API-URL muss mit https:// beginnen."
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "Bitte geben Sie nur die Root-URL der Backend-API ein, ohne Pfad, Query oder Hash."
+            return "Geben Sie die HTTPS-API-Origin ohne Benutzername, Passwort, Pfad, Query oder Fragment ein."
         }
     } catch {
         return "Die URL-Formate für die Backend-API sind ungültig"

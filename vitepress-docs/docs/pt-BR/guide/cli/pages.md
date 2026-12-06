@@ -7,7 +7,7 @@ Comece qualquer um dos métodos do Pages na raiz do repositório.
 
 ## Implantar Worker com Ativos Frontend {#deploy-worker-with-frontend-assets}
 
-Consulte [Deploy Worker](/pt-BR/guide/cli/worker#deploy-worker-with-frontend-optional)
+Para incluir o frontend no Worker, siga o [guia de implantação do Worker](./worker), inclusive a compilação opcional do frontend. Conclua a implantação no diretório `worker`.
 
 ## Desenvolvimento Separado de Frontend e Backend {#separate-frontend-and-backend-deployment}
 

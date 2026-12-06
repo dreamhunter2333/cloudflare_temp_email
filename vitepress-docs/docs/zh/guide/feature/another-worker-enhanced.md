@@ -94,8 +94,9 @@ service = "auth-inbox"
 
 ### 通过 wrangler.toml 配置
 
+请将这些变量加入 `wrangler.toml` 已有的 `[vars]` 表。
+
 ```toml
-[vars]
 ENABLE_ANOTHER_WORKER = true
 ANOTHER_WORKER_LIST ="""
 [

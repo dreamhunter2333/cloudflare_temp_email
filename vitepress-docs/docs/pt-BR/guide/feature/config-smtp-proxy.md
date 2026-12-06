@@ -99,7 +99,7 @@ Dois métodos de login são suportados:
 | Método | Nome de usuário | Senha | Descrição |
 |--------|----------|----------|-------------|
 | Credencial JWT | Endereço de e-mail | Token JWT | Obter credenciais do frontend, autenticação direta |
-| Endereço+Senha | Endereço de e-mail | Endereço senha | Verificado via backend `/api/address_login` |
+| Endereço e senha | Endereço de e-mail | Resumo SHA-256 em hexadecimal minúsculo da senha da caixa postal | Verificado via backend `/api/address_login` |
 
 O sistema detecta automaticamente o formato da senha: uma string de três segmentos começando com `eyJ` é tratada como JWT; caso contrário, é tratada como senha e verificada pelo backend.
 
@@ -107,6 +107,6 @@ O sistema detecta automaticamente o formato da senha: uma string de três segmen
 
 Baixe [Thunderbird](https://www.thunderbird.net/en-US/)
 
-Para senha, digite `email address credential` ou `email address password`
+Informe o JWT do endereço ou o resumo SHA-256 em hexadecimal minúsculo da senha da caixa postal.
 
 ![imap](/feature/imap.png)

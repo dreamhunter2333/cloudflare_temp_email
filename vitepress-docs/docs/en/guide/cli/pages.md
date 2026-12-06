@@ -7,7 +7,7 @@ Run either Pages deployment method from the repository root.
 
 ## Deploy Worker with Frontend Assets
 
-Refer to [Deploy Worker](/en/guide/cli/worker#deploy-worker-with-frontend-optional)
+For the Worker assets method, start with the complete [Worker deployment guide](./worker), including the optional frontend build. Continue through its deployment step from the `worker` directory.
 
 ## Separate Frontend and Backend Deployment
 

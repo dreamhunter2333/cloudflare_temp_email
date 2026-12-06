@@ -77,6 +77,8 @@ Address JWTは`Authorization: Bearer`に、User JWTは`x-user-token`に記載し
 
 ### 1. JWTのスモークテストを行う {#_1-smoke-test-the-jwt}
 
+サイトパスワードが必要な場合は、サンプルを実行する環境の `SITE_PASSWORD` に設定します。
+
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
 # → { "address": "abc123@example.com", "send_balance": 0 }

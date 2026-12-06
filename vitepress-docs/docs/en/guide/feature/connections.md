@@ -28,7 +28,7 @@
 | Mailbox API | [Create an address](./new-address-api), use its credential to [read mail](./mail-api) or [send mail](./send-mail-api), then [remove the address](./delete-address) when finished. |
 | AI agent | In **Mailbox Settings**, open the credentials panel. Supply the API base URL and the mailbox credential to the bundled skill to read parsed messages or send a reply. [Agent setup](./agent-email) |
 
-The credentials panel requires `ENABLE_AGENT_EMAIL_INFO` to be enabled.
+The AI agent instructions in the credentials dialog are shown when `ENABLE_AGENT_EMAIL_INFO` is enabled.
 
 [![AI agent settings with a sample mailbox credential](/screenshots/agent-en.webp)](/screenshots/agent-en.webp)
 

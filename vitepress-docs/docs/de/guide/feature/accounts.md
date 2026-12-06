@@ -4,7 +4,7 @@
 
 - Das **Benutzerbereich** verwaltet eine Sammlung von Postfächern.
 - Registrieren oder sich mit einer Account-E-Mail und Passwort anmelden.
-- Die Websites bieten außerdem E-Mail-Verifizierung, Kontoaufbau, OAuth2 oder einen Passkey an.
+- Die Websites bieten außerdem E-Mail-Verifizierung, Kontowiederherstellung, OAuth2 oder einen Passkey an.
 - Die Account-E-Mail und die temporäre Postfach sind separate Identitäten.
 
 [Anmeldepunkte](../login) · [OAuth2-Einstellungen](./user-oauth2)

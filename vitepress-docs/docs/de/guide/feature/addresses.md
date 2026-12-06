@@ -9,6 +9,8 @@
 
 [Anmeldemethoden](../login) · [Subdomains](./subdomain) · [Adresserstellung-API](./new-address-api)
 
+Postfachpasswörter sind verfügbar, wenn `ENABLE_ADDRESS_PASSWORD` aktiviert ist. Im reinen Passwortmodus läuft der Sitzungstoken nach 30 Tagen ab, sofern er nicht erneuert wird. Bewahren Sie das Postfachpasswort für die erneute Anmeldung auf.
+
 [![Einzelnes Postfach öffnen oder Adresse anlegen](/screenshots/mailbox-login-de.webp)](/screenshots/mailbox-login-de.webp)
 
 [![Erstellung einer Adresse im Admin-Konsole](/screenshots/create-de.webp)](/screenshots/create-de.webp)

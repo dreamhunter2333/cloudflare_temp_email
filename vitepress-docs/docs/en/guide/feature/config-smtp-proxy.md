@@ -99,7 +99,7 @@ Two login methods are supported:
 | Method | Username | Password | Description |
 |--------|----------|----------|-------------|
 | JWT Credential | Email address | JWT token | Address credential from frontend, direct authentication |
-| Address+Password | Email address | Address password | Verified via backend `/api/address_login` |
+| Address+Password | Email address | Lowercase hexadecimal SHA-256 digest of the mailbox password | Verified via backend `/api/address_login` |
 
 The system automatically detects the password format: a three-segment string starting with `eyJ` is treated as a JWT; otherwise it is treated as a password and verified via the backend.
 
@@ -107,6 +107,6 @@ The system automatically detects the password format: a three-segment string sta
 
 Download [Thunderbird](https://www.thunderbird.net/en-US/)
 
-For password, enter the `email address credential` or `email address password`
+Enter the Address JWT or the lowercase hexadecimal SHA-256 digest of the mailbox password.
 
 ![imap](/feature/imap.png)

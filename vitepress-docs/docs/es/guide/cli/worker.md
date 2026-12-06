@@ -28,7 +28,7 @@ wrangler kv:namespace create DEV
 > [!NOTE] Nota
 > Para más configuraciones de variables, por favor consulte la [Documentación de Variables del Worker](/es/guide/worker-vars).
 
-Antes de desplegar, edita `wrangler.toml`. Conserva `binding = "DB"` en `[[d1_databases]]` e indica el nombre y el ID de la base D1 que creaste. Configura `DOMAINS` y sustituye el valor de ejemplo de `JWT_SECRET` por uno aleatorio generado, por ejemplo, con `openssl rand -hex 32`. Si habilitas `ADMIN_PASSWORDS` o `PASSWORDS`, define tus propias contraseñas.
+Antes de desplegar, edita `wrangler.toml`. Conserva `binding = "DB"` en `[[d1_databases]]` e indica el nombre y el ID de la base D1 que creaste. Configura `DOMAINS` y sustituye el valor de ejemplo de `JWT_SECRET` por uno aleatorio generado, por ejemplo, con `openssl rand -hex 32`. Si habilitas `ADMIN_PASSWORDS` o `PASSWORDS`, define tus propias contraseñas. Configura `DEFAULT_DOMAINS` con los dominios predeterminados de `DOMAINS`, o usa `[]` para utilizar todos los dominios de `DOMAINS`.
 
 ```toml
 name = "cloudflare_temp_email"

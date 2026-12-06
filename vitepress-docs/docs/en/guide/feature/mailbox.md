@@ -45,6 +45,8 @@
 
 Enable `ENABLE_AUTO_REPLY` on the Worker before configuring the mailbox rule. Wrap regular expressions in slashes, for example `/@example\.com$/`.
 
+Automatic replies require a Message-ID. Internally forwarded copies skip the target mailbox’s auto-reply rule.
+
 [![Automatic reply form and sender filter](/screenshots/auto-reply-en.webp)](/screenshots/auto-reply-en.webp)
 
 ## Appearance and reading layout {#appearance-and-reading-layout}

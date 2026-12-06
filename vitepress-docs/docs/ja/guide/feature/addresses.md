@@ -9,6 +9,8 @@
 
 [ログイン方法](../login) · [サブドメイン](./subdomain) · [アドレス作成API](./new-address-api)
 
+メールボックスパスワードは `ENABLE_ADDRESS_PASSWORD` が有効な場合に使えます。パスワード限定モードではセッショントークンが更新されないまま 30 日経つと失効します。再ログインに使うパスワードを保存してください。
+
 [![メールボックスのログイン・アドレス作成画面](/screenshots/mailbox-login-ja.webp)](/screenshots/mailbox-login-ja.webp)
 
 [![管理コンソールでのアドレス作成](/screenshots/create-ja.webp)](/screenshots/create-ja.webp)
