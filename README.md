@@ -157,7 +157,7 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 The Vue frontend runs on Cloudflare Pages. Cloudflare Workers handle mail, Cloudflare Email Routing delivers incoming messages, and D1 stores mailbox data.
 
-[System architecture, tech stack and components](doc/ARCHITECTURE.md)
+[System architecture, tech stack and components](docs/architecture/ARCHITECTURE.md)
 
 ## Changelog
 

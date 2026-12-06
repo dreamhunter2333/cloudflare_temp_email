@@ -157,7 +157,7 @@ Experimentar a caixa postal → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 O frontend em Vue roda no Cloudflare Pages. O Cloudflare Workers processa os e-mails, o Cloudflare Email Routing entrega as mensagens recebidas e o D1 armazena os dados das caixas postais.
 
-[Arquitetura, tecnologias e componentes](../../doc/ARCHITECTURE.PT-BR.md)
+[Arquitetura, tecnologias e componentes](../architecture/ARCHITECTURE.PT-BR.md)
 
 ## Histórico de alterações
 

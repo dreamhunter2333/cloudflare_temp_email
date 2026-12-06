@@ -157,7 +157,7 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 Das Vue-Frontend läuft auf Cloudflare Pages. Cloudflare Workers verarbeiten E-Mails, Cloudflare Email Routing stellt eingehende Nachrichten zu und D1 speichert die Postfachdaten.
 
-[Systemarchitektur, Technologien und Komponenten](../../doc/ARCHITECTURE.DE.md)
+[Systemarchitektur, Technologien und Komponenten](../architecture/ARCHITECTURE.DE.md)
 
 ## Änderungsprotokoll
 

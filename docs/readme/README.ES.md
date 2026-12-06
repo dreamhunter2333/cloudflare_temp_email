@@ -157,7 +157,7 @@ Probar el buzón → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 El frontend de Vue se ejecuta en Cloudflare Pages. Cloudflare Workers procesa el correo, Cloudflare Email Routing entrega los mensajes entrantes y D1 almacena los datos de los buzones.
 
-[Arquitectura, tecnologías y componentes](../../doc/ARCHITECTURE.ES.md)
+[Arquitectura, tecnologías y componentes](../architecture/ARCHITECTURE.ES.md)
 
 ## Historial de cambios
 

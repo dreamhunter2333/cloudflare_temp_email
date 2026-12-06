@@ -158,7 +158,7 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 Vue 前端部署在 Cloudflare Pages，后端由 Cloudflare Workers 处理邮件。Cloudflare Email Routing 接收来信，D1 存储邮箱数据。
 
-[系统架构、技术栈与组件](doc/ARCHITECTURE.ZH-CN.md)
+[系统架构、技术栈与组件](docs/architecture/ARCHITECTURE.ZH-CN.md)
 
 ## 更新日志
 

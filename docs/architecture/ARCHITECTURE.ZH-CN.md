@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [简体中文](ARCHITECTURE.ZH-CN.md) | [日本語](ARCHITECTURE.JA.md) | [Español](ARCHITECTURE.ES.md) | [Português (Brasil)](ARCHITECTURE.PT-BR.md) | [Deutsch](ARCHITECTURE.DE.md)
 
-← [README.ZH-CN.md](../README.ZH-CN.md)
+← [README.ZH-CN.md](../../README.ZH-CN.md)
 
 Vue 前端部署在 Cloudflare Pages，后端由 Cloudflare Workers 处理邮件。Cloudflare Email Routing 接收来信，D1 存储邮箱数据。
 

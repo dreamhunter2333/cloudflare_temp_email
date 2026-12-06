@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [简体中文](ARCHITECTURE.ZH-CN.md) | [日本語](ARCHITECTURE.JA.md) | [Español](ARCHITECTURE.ES.md) | [Português (Brasil)](ARCHITECTURE.PT-BR.md) | [Deutsch](ARCHITECTURE.DE.md)
 
-← [README.JA.md](../docs/readme/README.JA.md)
+← [README.JA.md](../readme/README.JA.md)
 
 Vue のフロントエンドは Cloudflare Pages で動作します。Cloudflare Workers がメールを処理し、Cloudflare Email Routing が受信メールを届け、D1 がメールボックスのデータを保存します。
 

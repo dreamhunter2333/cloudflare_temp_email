@@ -102,7 +102,7 @@ After completing any feature, bug fix, or improvement, **always check**:
    - `guide/ui/` — Frontend deployment docs
    - `guide/feature/` — Feature-specific docs
    - `api/` — API reference docs
-3. **Translations** — keep the six documentation and changelog editions in sync. Localized READMEs outside the repository root live in `docs/readme/`.
+3. **Translations** — keep the six documentation and changelog editions in sync. Localized READMEs outside the repository root live in `docs/readme/`. Keep detailed architecture in `docs/architecture/`.
 
 ## Config
 

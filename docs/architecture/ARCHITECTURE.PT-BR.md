@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [简体中文](ARCHITECTURE.ZH-CN.md) | [日本語](ARCHITECTURE.JA.md) | [Español](ARCHITECTURE.ES.md) | [Português (Brasil)](ARCHITECTURE.PT-BR.md) | [Deutsch](ARCHITECTURE.DE.md)
 
-← [README.PT-BR.md](../docs/readme/README.PT-BR.md)
+← [README.PT-BR.md](../readme/README.PT-BR.md)
 
 O frontend em Vue roda no Cloudflare Pages. O Cloudflare Workers processa os e-mails, o Cloudflare Email Routing entrega as mensagens recebidas e o D1 armazena os dados das caixas postais.
 

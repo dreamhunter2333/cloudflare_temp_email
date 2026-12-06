@@ -157,7 +157,7 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 Vue のフロントエンドは Cloudflare Pages で動作します。Cloudflare Workers がメールを処理し、Cloudflare Email Routing が受信メールを届け、D1 がメールボックスのデータを保存します。
 
-[システム構成・技術スタック・コンポーネント](../../doc/ARCHITECTURE.JA.md)
+[システム構成・技術スタック・コンポーネント](../architecture/ARCHITECTURE.JA.md)
 
 ## 変更履歴
 
