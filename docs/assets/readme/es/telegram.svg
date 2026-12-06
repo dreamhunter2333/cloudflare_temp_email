@@ -1,25 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="198" height="36" viewBox="0 0 198 36" id="dark" xml:lang="es" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="36" viewBox="0 0 198 36" xml:lang="es" role="img" aria-labelledby="title">
   <title id="title">Comunidad de Telegram</title>
-  <style>
-    :root {
-      --surface: #f0f6f3;
-      --label: #17352f;
-      --ring: #dcecf4;
-      --outline: #75878a;
-      --icon: #146e9d;
-    }
-    :root:target {
-      --surface: #293c38;
-      --label: #eaf5ef;
-      --ring: #35576a;
-      --outline: #7a8f92;
-      --icon: #72caff;
-    }
-  </style>
-  <rect x=".5" y=".5" width="197" height="35" rx="17.5" fill="var(--surface, #f0f6f3)" stroke="var(--outline, #75878a)"/>
-  <circle cx="17" cy="18" r="12" fill="var(--ring, #dcecf4)"/>
-  <g transform="translate(10 11) scale(0.58333333)" fill="var(--icon, #146e9d)">
+  <rect x=".5" y=".5" width="197" height="35" rx="17.5" fill="#f0f6f3" stroke="#75878a"/>
+  <circle cx="17" cy="18" r="12" fill="#dcecf4"/>
+  <g transform="translate(10 11) scale(0.58333333)" fill="#146e9d">
     <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
   </g>
-  <text x="35" y="22.5" fill="var(--label, #17352f)" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="150" lengthAdjust="spacingAndGlyphs">Comunidad de Telegram</text>
+  <text x="35" y="22.5" fill="#17352f" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="150" lengthAdjust="spacingAndGlyphs">Comunidad de Telegram</text>
 </svg>
