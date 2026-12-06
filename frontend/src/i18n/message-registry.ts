@@ -1991,8 +1991,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "邮箱正则表达式"
     },
     "userEmailFormatTip": {
-      "en": "Use regex to transform email. Example: ^(.+)@old\\.com$ with $1@new.com",
-      "zh": "使用正则转换邮箱。示例: ^(.+)@old\\.com$ 配合 $1@new.com"
+      "en": "Use regex to transform email. Example: ^(.+){'@'}old\\.com$ with $1{'@'}new.com",
+      "zh": "使用正则转换邮箱。示例: ^(.+){'@'}old\\.com$ 配合 $1{'@'}new.com"
     },
     "userEmailReplace": {
       "en": "Replace Template",
@@ -2896,8 +2896,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "转发地址不能为空"
     },
     "forward_placeholder": {
-      "en": "forward@example.com",
-      "zh": "forward@example.com"
+      "en": "forward{'@'}example.com",
+      "zh": "forward{'@'}example.com"
     },
     "forwarding_rule_warning": {
       "en": "Each rule will run independently. Forward address needs to be a verified address.",
