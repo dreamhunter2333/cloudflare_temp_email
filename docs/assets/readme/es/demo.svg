@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36" xml:lang="es" role="img" aria-labelledby="title">
   <title id="title">Demo en directo</title>
-  <rect x=".5" y=".5" width="149" height="35" rx="17.5" fill="#f0f6f3" stroke="#75878a"/>
-  <circle cx="17" cy="18" r="12" fill="#d3e6dc"/>
-  <g transform="translate(10 11) scale(0.875)" fill="#17352f">
+  <rect x=".5" y=".5" width="149" height="35" rx="17.5" fill="#e9ecf1" stroke="#828a98"/>
+  <circle cx="17" cy="18" r="12" fill="#dce2ea"/>
+  <g transform="translate(10 11) scale(0.875)" fill="#383a42">
     <path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25Z"/>
     <path d="M6 10.559V5.442a.25.25 0 0 1 .379-.215l4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559Z"/>
   </g>
-  <text x="35" y="22.5" fill="#17352f" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="102" lengthAdjust="spacingAndGlyphs">Demo en directo</text>
+  <text x="35" y="22.5" fill="#383a42" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="102" lengthAdjust="spacingAndGlyphs">Demo en directo</text>
 </svg>
