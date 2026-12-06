@@ -33,6 +33,12 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
+<p align="center">
+  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/guide-dark.png"><img src="../assets/readme/es/guide.png" width="164" height="36" alt="Guía de despliegue"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/demo-dark.png"><img src="../assets/readme/es/demo.png" width="148" height="36" alt="Demo en directo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/telegram-dark.png"><img src="../assets/readme/es/telegram.png" width="196" height="36" alt="Comunidad de Telegram"></picture></a>
+</p>
+
 > Este proyecto es para aprendizaje y uso personal. No lo utilices para actividades ilegales. Eres responsable de las consecuencias de su uso.
 
 **Envía y recibe correo temporal en tu propio dominio con Cloudflare.**
@@ -61,12 +67,6 @@
 </details>
 
 ## Guía de despliegue
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/es/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/guide-dark.png"><img src="../assets/readme/es/guide.png" width="164" height="36" alt="Guía de despliegue"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/demo-dark.png"><img src="../assets/readme/es/demo.png" width="148" height="36" alt="Demo en directo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/telegram-dark.png"><img src="../assets/readme/es/telegram.png" width="196" height="36" alt="Comunidad de Telegram"></picture></a>
-</p>
 
 <p>
   <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/es/terminal-dark.png"><img src="../assets/readme/es/terminal.png" width="173" height="36" alt="Desplegar con la CLI"></picture></a>

@@ -33,6 +33,12 @@
   <a href="docs/readme/README.DE.md">Deutsch</a>
 </p>
 
+<p align="center">
+  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/guide-dark.png"><img src="docs/assets/readme/zh/guide.png" width="100" height="36" alt="部署指南"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/demo-dark.png"><img src="docs/assets/readme/zh/demo.png" width="100" height="36" alt="在线体验"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/telegram-dark.png"><img src="docs/assets/readme/zh/telegram.png" width="136" height="36" alt="Telegram 社群"></picture></a>
+</p>
+
 > 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
 
 使用 Cloudflare Workers 和 Pages，在自己的域名上搭建临时邮箱，收发邮件。
@@ -61,12 +67,6 @@
 </details>
 
 ## 部署文档 - 快速开始
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/zh/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/guide-dark.png"><img src="docs/assets/readme/zh/guide.png" width="100" height="36" alt="部署指南"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/demo-dark.png"><img src="docs/assets/readme/zh/demo.png" width="100" height="36" alt="在线体验"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/telegram-dark.png"><img src="docs/assets/readme/zh/telegram.png" width="136" height="36" alt="Telegram 社群"></picture></a>
-</p>
 
 <p>
   <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/zh/terminal-dark.png"><img src="docs/assets/readme/zh/terminal.png" width="139" height="36" alt="使用命令行部署"></picture></a>

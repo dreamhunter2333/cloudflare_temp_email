@@ -33,6 +33,12 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
+<p align="center">
+  <a href="https://temp-mail-docs.awsl.uk/de/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/guide-dark.png"><img src="../assets/readme/de/guide.png" width="193" height="36" alt="Bereitstellungsanleitung"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/demo-dark.png"><img src="../assets/readme/de/demo.png" width="113" height="36" alt="Live-Demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/telegram-dark.png"><img src="../assets/readme/de/telegram.png" width="178" height="36" alt="Telegram-Community"></picture></a>
+</p>
+
 > Dieses Projekt ist für Lernzwecke und den persönlichen Gebrauch bestimmt. Eine rechtswidrige Verwendung ist untersagt. Für die Folgen bist du selbst verantwortlich.
 
 **Mit Cloudflare kannst du unter deiner eigenen Domain temporäre E-Mails senden und empfangen.**
@@ -61,12 +67,6 @@
 </details>
 
 ## Bereitstellung
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/de/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/guide-dark.png"><img src="../assets/readme/de/guide.png" width="193" height="36" alt="Bereitstellungsanleitung"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/demo-dark.png"><img src="../assets/readme/de/demo.png" width="113" height="36" alt="Live-Demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/telegram-dark.png"><img src="../assets/readme/de/telegram.png" width="178" height="36" alt="Telegram-Community"></picture></a>
-</p>
 
 <p>
   <a href="https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/de/terminal-dark.png"><img src="../assets/readme/de/terminal.png" width="170" height="36" alt="Per CLI bereitstellen"></picture></a>

@@ -33,6 +33,12 @@
   <a href="docs/readme/README.DE.md">Deutsch</a>
 </p>
 
+<p align="center">
+  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/guide-dark.png"><img src="docs/assets/readme/en/guide.png" width="158" height="36" alt="Deployment guide"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/demo-dark.png"><img src="docs/assets/readme/en/demo.png" width="110" height="36" alt="Live demo"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/telegram-dark.png"><img src="docs/assets/readme/en/telegram.png" width="175" height="36" alt="Telegram community"></picture></a>
+</p>
+
 > This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
 
 Self-host a temporary email service on your own domain with Cloudflare Workers and Pages.
@@ -61,12 +67,6 @@ Self-host a temporary email service on your own domain with Cloudflare Workers a
 </details>
 
 ## Deployment Documentation - Quick Start
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/en/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/guide-dark.png"><img src="docs/assets/readme/en/guide.png" width="158" height="36" alt="Deployment guide"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/demo-dark.png"><img src="docs/assets/readme/en/demo.png" width="110" height="36" alt="Live demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/telegram-dark.png"><img src="docs/assets/readme/en/telegram.png" width="175" height="36" alt="Telegram community"></picture></a>
-</p>
 
 <p>
   <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/en/terminal-dark.png"><img src="docs/assets/readme/en/terminal.png" width="165" height="36" alt="Deploy with the CLI"></picture></a>

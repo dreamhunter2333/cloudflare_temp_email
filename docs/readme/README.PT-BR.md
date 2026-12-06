@@ -33,6 +33,12 @@
   <a href="README.DE.md">Deutsch</a>
 </p>
 
+<p align="center">
+  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/guide-dark.png"><img src="../assets/readme/pt-br/guide.png" width="172" height="36" alt="Guia de implantação"></picture></a>
+  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/demo-dark.png"><img src="../assets/readme/pt-br/demo.png" width="136" height="36" alt="Demonstração"></picture></a>
+  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/telegram-dark.png"><img src="../assets/readme/pt-br/telegram.png" width="203" height="36" alt="Comunidade no Telegram"></picture></a>
+</p>
+
 > Este projeto destina-se ao aprendizado e ao uso pessoal. Não o utilize em atividades ilegais. Você é responsável pelas consequências do uso.
 
 **Envie e receba e-mails temporários no seu domínio com a Cloudflare.**
@@ -61,12 +67,6 @@
 </details>
 
 ## Guia de implantação
-
-<p>
-  <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/guide-dark.png"><img src="../assets/readme/pt-br/guide.png" width="172" height="36" alt="Guia de implantação"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/demo-dark.png"><img src="../assets/readme/pt-br/demo.png" width="136" height="36" alt="Demonstração"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/telegram-dark.png"><img src="../assets/readme/pt-br/telegram.png" width="203" height="36" alt="Comunidade no Telegram"></picture></a>
-</p>
 
 <p>
   <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/pt-br/terminal-dark.png"><img src="../assets/readme/pt-br/terminal.png" width="157" height="36" alt="Implantar pela CLI"></picture></a>
