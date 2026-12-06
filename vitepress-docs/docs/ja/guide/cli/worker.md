@@ -1,4 +1,4 @@
-# Cloudflare Worker Backend {#cloudflare-worker-backend}
+# Cloudflare Workers バックエンド {#cloudflare-worker-backend}
 
 > [!warning] 注意
 > `worker.dev`ドメインは中国ではアクセスできません。カスタムドメインを使用してください。
@@ -104,14 +104,14 @@ database_id = "xxx" # D1 database ID
 > `wrangler.toml`からパスワードを除外するために、`ADMIN_PASSWORDS`および`PASSWORDS`を秘密情報として設定することもできます。 シークレットは常に文字列なので、JSON配列として入力します。例: `["my-password"]`。 単純な `my-password` では解析に失敗する：有効でない `PASSWORDS` が返されるため、パスワード保護が無効になる代わりに `500 / Invalid PASSWORDS configuration` が表示される。また、`ADMIN_PASSWORDS` でのJSON解析失敗により、管理パスワードでのログインができない。
 >
 > ```bash
-> pnpm wrangler secret に ADMIN_PASSWORDS を設定する
+> pnpm wrangler secret put ADMIN_PASSWORDS
 > ```
 
-## フロントエンドを使用したワーカーのデプロイ（オプション） {#deploy-worker-with-frontend-optional}
+## フロントエンドを使用したWorkerのデプロイ（オプション） {#deploy-worker-with-frontend-optional}
 
 > [!NOTE]
 > [フロントエンド付きワーカー]が不要な場合は、このステップを省略できます。
-> フロントエンドとバックエンドのデプロイについては、後ほどフロントエンドデプロイドメドライトを参照してください。
+> フロントエンドとバックエンドのデプロイについては、後ほどフロントエンドのデプロイガイドを参照してください。
 
 フロントエンドアセットが`frontend/dist`ディレクトリに構築されていることを確認してください。
 

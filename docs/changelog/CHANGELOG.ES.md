@@ -31,6 +31,7 @@
 
 ### Mejoras
 
+- docs: |Documentación| Revisar las traducciones al japonés, español, portugués de Brasil y alemán, corregir los enlaces por idioma y restaurar los ejemplos de despliegue.
 - docs: |Documentación| Haga que el inglés sea el README y el changelog por defecto. Publique READMEs completos, historias de lanzamiento y guías de despliegue en seis idiomas, con capturas de pantalla de buzones localizadas y explicaciones ilustradas de las funciones.
 - feat: |Análisis de correo| Exponer el formato de cuerpo original como `bodyFormat` en ambos paquetes WASM, excluyendo los anexos y preservando el resultado de cuerpo existente
 - feat: |Buzón| Mostrar una etiqueta de estado `Expired (Pending Deletion)` en Admin `Mailbox Management -> Mailboxes` y listas de buzón de usuario para buzones caducados esperando la limpieza programada o manual
@@ -300,7 +301,7 @@
 - feat: |Telegram| Soporte para enviar archivos adjuntos por correo electrónico en el push de Telegram (límite de 50 MB por archivo), múltiples archivos adjuntos enviados mediante `sendMediaGroup`, controlado por la variable de entorno `ENABLE_TG_PUSH_ATTACHMENT` (#894).
 - feat: |Almacenamiento de correo| Soporte para activar el almacenamiento de correos comprimidos con gzip mediante la variable `ENABLE_MAIL_GZIP` (#823)
   - Ejecute la migración de la base de datos antes de activarla: `Admin -> Quick Setup -> Database -> Migrate Database`, o llame a `POST /admin/db_migration`.
-  - Los nuevos correos electrónicos se almacenan en `raw_blob` y los lecturas siguen siendo compatibles con `raw` / `raw_blob`; la compresión y descompresión añaden sobrecarga en la CPU, por lo que se recomienda un plan de Worker de pago.
+  - Los nuevos correos electrónicos se almacenan en `raw_blob` y los lecturas siguen siendo compatibles con `raw` / `raw_blob`; la compresión y descompresión añaden sobrecarga en la CPU, por lo que se recomienda un plan del Worker de pago.
 
 ### Correcciones de errores
 
@@ -315,7 +316,7 @@
 
 ### Documentación
 
-- docs: |Crear dirección| Actualizar la API create-address, las variables de trabajador y los documentos de subdominios para aclarar la diferencia entre subdominios especificados explícitamente y subdominios aleatorios.
+- docs: |Crear dirección| Actualizar la API create-address, las variables del Worker y los documentos de subdominios para aclarar la diferencia entre subdominios especificados explícitamente y subdominios aleatorios.
 - docs: |API| Añada aclaraciones entre Address JWT y User JWT para evitar confusión; reorganice la estructura del menú de documentación con una sección dedicada a los endpoints de la API (#910).
 - docs: |Telegram| Añadir documentación sobre envío de correos por usuario y envío global (#769)
 - docs: |Webhook| Añada ejemplos de plantillas de webhook para Bot de Telegram, WeChat Work, Discord y otras plataformas de push comunes
@@ -500,7 +501,7 @@
 
 - feat: |UI| Anuncios: soporte para formato HTML
 - feat: |UI| `COPYRIGHT` soporta formato html
-- feat: |Doc| Optimize deployment documentation, supplement `Github Actions Deployment Documentation`, add `Worker Variable Description`
+- feat: |Doc| Mejorar la documentación de despliegue, ampliar la guía de GitHub Actions y añadir una referencia de variables del Worker
 
 ## v0.8.5
 
@@ -514,7 +515,7 @@
 - fix: |UI| Corregir error en la API de eliminación del portal de administradores cuando no hay correo electrónico destinatario
 - feat: |Bot de Telegram| Comando para limpiar bots de Telegram: credenciales de dirección inválidas
 - feat: Agregar la configuración `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` para deshabilitar la creación de correos electrónicos para usuarios anónimos; solo permitir que los usuarios autenticados creen direcciones de correo.
-- feat: Agregar la configuración de trabajador `ENABLE_ANOTHER_WORKER` y `ANOTHER_WORKER_LIST`, para llamar a otras interfaces RPC de trabajador (#547)
+- feat: Agregar la configuración del Worker `ENABLE_ANOTHER_WORKER` y `ANOTHER_WORKER_LIST`, para llamar a otras interfaces RPC del Worker (#547)
 - feat: |UI| Actualización automática de la configuración guardada en el navegador, con intervalo de actualización configurable
 - feat: La detección de spam añade la lista `JUNK_MAIL_CHECK_LIST` de comprobación cuando existe en la configuración.
 - feat: |Worker| Añadir la clase `ParsedEmailContext` para almacenar en caché el contenido de los correos electrónicos procesados, reduciendo los tiempos de procesamiento
@@ -549,7 +550,7 @@
 
 ### Cambios incompatibles
 
-El trabajador de despliegue de UI necesita hacer clic en Configuración -> Runtime, modificar las banderas de compatibilidad y agregar `nodejs_compat`.
+El Worker de despliegue de UI necesita hacer clic en Configuración -> Runtime, modificar las banderas de compatibilidad y agregar `nodejs_compat`.
 
 ![worker-runtime](../../vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
@@ -623,7 +624,7 @@ Cambios en la base de datos: Se añadió la tabla de roles de usuario. Es necesa
 
 ### Cambios
 
-El archivo de configuración del trabajador añade `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`; consulte la documentación [configuración del trabajador](https://temp-mail-docs.awsl.uk/es/guide/cli/worker.html).
+El archivo de configuración API del Worker añade `DEFAULT_DOMAINS`, `USER_ROLES`, `USER_DEFAULT_ROLE`; consulte la documentación [configuración API del Worker](https://temp-mail-docs.awsl.uk/es/guide/cli/worker.html).
 
 - Elimine el código relacionado con `apiV1` y las tablas de base de datos correspondientes.
 - Actualizar la API `admin/statistics`, agregar información de estadísticas de usuarios
@@ -669,7 +670,7 @@ El archivo de configuración del trabajador añade `DEFAULT_DOMAINS`, `USER_ROLE
 - Carga lenta de la interfaz de usuario
 - El bot de Telegram añade la función de notificación global para usuarios (usuarios administradores)
 - Añadir soporte para usuarios verificados de Cloudflare que envían correos electrónicos
-- Añada `resend` para enviar correos electrónicos; `resend` ofrece una API HTTP y SMTP, más fácil de usar. Documentación: https://temp-mail-docs.awsl.uk/en/guide/config-send-mail.html
+- Añada `resend` para enviar correos electrónicos; `resend` ofrece una API HTTP y SMTP, más fácil de usar. Documentación: https://temp-mail-docs.awsl.uk/es/guide/config-send-mail.html
 
 ## v0.4.4
 
@@ -701,7 +702,7 @@ Archivo de configuración `main = "src/worker.js"` cambiado a `main = "src/worke
 
 - Corregir algunos errores en el servidor proxy SMTP IMAP
 - Corregir errores en el texto de la interfaz de usuario, la interfaz añade el número de versión
-- Añadir documentación del bot de Telegram https://temp-mail-docs.awsl.uk/en/guide/feature/telegram.html
+- Añadir documentación del bot de Telegram https://temp-mail-docs.awsl.uk/es/guide/feature/telegram.html
 
 * fix: Servidor IMAP por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/227>
 * fix: Mantenimiento de etiqueta incorrecta por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/229>
@@ -852,11 +853,11 @@ set
 
 - `ENABLE_USER_DELETE_EMAIL` si permite a los usuarios eliminar cuentas y correos electrónicos
 - `ENABLE_AUTO_REPLY` Indica si habilitar respuesta automática
-- Prompt de mejora para fetchAddressError
+- Mejorar el mensaje de error de fetchAddressError
 - La actualización automática muestra un cronómetro.
 
 * feat: Actualización de documentación por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/165>
-* feat: add ENABLE_USER_DELETE_EMAIL && ENABLE_AUTO_REPLY && modify fetchAddressError i18n && UI: mostrar autoRefreshInterval por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
+* feat: Agregar ENABLE_USER_DELETE_EMAIL y ENABLE_AUTO_REPLY, corregir la traducción de fetchAddressError y mostrar el intervalo de actualización automática · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
 
 ## v0.2.9
 
@@ -873,7 +874,7 @@ set
 - Algunas correcciones de errores
 
 - feat: Permitir que el usuario elimine correos electrónicos && notificar cuando el acceso a la envíación cambie por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/132>
-- feat: request_send_mail_access default 1 saldo por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
+- feat: Establecer el saldo predeterminado de request_send_mail_access en 1 · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
 - fix: RATE_LIMITER no llama a jwt por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/146>
 - fix: delete_address no delete address_sender por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/153>
 - fix: send_balance no se actualiza al hacer clic en sendmail por @dreamhunter2333 en <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/155>

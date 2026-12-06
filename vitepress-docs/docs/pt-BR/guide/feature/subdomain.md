@@ -12,15 +12,15 @@ Referência
 
 ## Crie endereços de subdomínio de segundo nível aleatórios {#create-random-second-level-subdomain-addresses}
 
-Se o roteamento de e-mails do domínio base já estiver configurado, você também pode permitir que os usuários criem caixas de correio
+Se o roteamento de e-mails do domínio base já estiver configurado, você também pode permitir que os usuários criem caixas postais
 endereços com um subdomínio de segundo nível aleatório gerado automaticamente, por exemplo:
 
 - Domínio base: `abc.com`
 - Endereço criado: `name@x7k2p9q1.abc.com`
 
-Isso é útil para a isolação de caixas de correio e para reduzir acessos repetidos ao mesmo endereço.
+Isso é útil para a isolação de caixas postais e para reduzir acessos repetidos ao mesmo endereço.
 
-Adicione estas variáveis de trabalhador:
+Adicione estas variáveis do Worker:
 
 ```toml
 RANDOM_SUBDOMAIN_DOMAINS = ["abc.com"]
@@ -52,13 +52,13 @@ Use **Random Subdomain** e **Use Custom Subdomain** como modos de escolha única
 insira apenas `team`; o frontend combina como `team.abc.com`.
 
 > [!NOTE]
-> Esta funcionalidade apenas adiciona um subdomínio de segundo nível aleatório quando a caixa de correio é criada.
+> Esta funcionalidade apenas adiciona um subdomínio de segundo nível aleatório quando a caixa postal é criada.
 >
 > Atualmente, não existe um switch de backend que force globalmente subdomínios aleatórios; chamadas de API que fazem
 > Se não definir `enableRandomSubdomain: true`, o randômico não será feito automaticamente.
 
 > [!IMPORTANT] Um registro MX DNS de wildcard é necessário para subdomínios aleatórios
-> O trabalhador gera apenas endereços como `name@<random>.abc.com` — **mesmo que a mensagem realmente
+> O Worker gera apenas endereços como `name@<random>.abc.com` — **mesmo que a mensagem realmente
 > Chega depende inteiramente de DNS / Roteamento de E-mail sendo configurado para `*.abc.com`**, e
 > O Roteamento de E-mails da Cloudflare **não** propaga a configuração do domínio base para subdomínios.
 > Veja Cloudflare [Roteamento por e-mail — Subdomínios](https://developers.cloudflare.com/email-routing/setup/subdomains/)
@@ -75,9 +75,9 @@ insira apenas `team`; o frontend combina como `team.abc.com`.
 >    O painel de controle e a configuração de sua regra de roteamento DNS + Catch-all devem ser feitas separadamente. Isso abrange apenas o
 >    Subdomínio específico que você adiciona, então não é adequado para subdomínios aleatórios.
 >
-> Para caixas de correio de subdomínio aleatório, a opção **(1)** é o caminho recomendado. Sem ela,
+> Para caixas postais de subdomínio aleatório, a opção **(1)** é o caminho recomendado. Sem ela,
 > A funcionalidade de subdomínio aleatório parecerá funcionar na UI, mas os e-mails de entrada nunca chegarão ao
-> Trabalhador.
+> Worker.
 >
 > Problema de referência: [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035)
 

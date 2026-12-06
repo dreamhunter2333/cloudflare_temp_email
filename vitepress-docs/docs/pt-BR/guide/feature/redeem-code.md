@@ -32,16 +32,16 @@ redeem_type = send_balance
 value = 100
 ```
 
-Isso adiciona ao `address_sender.balance` para o endereço de destino inserido na página de resgate. Caixas de correio sem registro do remetente recebem primeiro `DEFAULT_SEND_BALANCE`, seguido pelos créditos resgatados; registros existentes não recebem créditos padrão novamente. Os créditos pertencem a um endereço de e-mail. A reemissão não reativa um endereço desativado por um administrador.
+Isso adiciona ao `address_sender.balance` para o endereço de destino inserido na página de resgate. Caixas postais sem registro do remetente recebem primeiro `DEFAULT_SEND_BALANCE`, seguido pelos créditos resgatados; registros existentes não recebem créditos padrão novamente. Os créditos pertencem a um endereço de e-mail. A reemissão não reativa um endereço desativado por um administrador.
 
-### Caixa de correio personalizada {#custom-mailbox}
+### Caixa postal personalizada {#custom-mailbox}
 
 ```text
 redeem_type = address_prefix_once
 value = vip
 ```
 
-`value` aceita letras minúsculas e dígitos, ou pode estar vazio, e deve deixar pelo menos um caractere abaixo de `MAX_ADDRESS_LEN` para entrada do usuário. O módulo de resgate adiciona diretamente ao input do usuário, e depois cria o endereço com o prefixo do sistema desativado; a regex e a lista de bloqueio do nome de endereço configurados ainda são aplicados. Portanto, um valor vazio cria um endereço sem prefixo. A primeira redenção cria um endereço e escreve a resposta completa para `result` em formato criptografado. A página exibe apenas o endereço e as credenciais; não muda para ou vincula a caixa de correio automaticamente. Mais resgates antes da expiração retornam o mesmo resultado completo. Se a limpeza do endereço temporário remover sua linha, o resultado não estará mais disponível e o sistema não criará novamente o endereço.
+`value` aceita letras minúsculas e dígitos, ou pode estar vazio, e deve deixar pelo menos um caractere abaixo de `MAX_ADDRESS_LEN` para entrada do usuário. O módulo de resgate adiciona diretamente ao input do usuário, e depois cria o endereço com o prefixo do sistema desativado; a regex e a lista de bloqueio do nome de endereço configurados ainda são aplicados. Portanto, um valor vazio cria um endereço sem prefixo. A primeira redenção cria um endereço e escreve a resposta completa para `result` em formato criptografado. A página exibe apenas o endereço e as credenciais; não muda para ou vincula a caixa postal automaticamente. Mais resgates antes da expiração retornam o mesmo resultado completo. Se a limpeza do endereço temporário remover sua linha, o resultado não estará mais disponível e o sistema não criará novamente o endereço.
 
 ## Admin {#admin}
 

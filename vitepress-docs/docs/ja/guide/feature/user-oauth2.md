@@ -1,4 +1,4 @@
-# OAuth2 サードパーティーログイン {#oauth2-third-party-login}
+# OAuth2 でログイン {#oauth2-third-party-login}
 
 > [!WARNING] 注意
 > サードパーティのログインでは、ユーザーのメールを使用して自動的にアカウントが登録されます（同じアドレスを持つメールは同一のアカウントとみなされます）。

@@ -12,19 +12,19 @@
 
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk/ja/" target="_blank">
-    <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
+    <img alt="ドキュメント" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest" target="_blank">
-    <img alt="GitHub release" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
+    <img alt="GitHub リリース" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/LICENSE" target="_blank">
     <img alt="MIT License" src="https://img.shields.io/github/license/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/graphs/contributors" target="_blank">
-   <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
+   <img alt="コントリビューター" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
   </a>
-  <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
-  <img alt="GitHub commit" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
+  <img alt="主な使用言語" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
+  <img alt="最終コミット" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
 </p>
 
 <p align="center">
@@ -62,7 +62,7 @@ Cloudflare Workers と Pages を使って、独自ドメインで一時メール
 [ドキュメント](https://temp-mail-docs.awsl.uk/ja/) | [機能ガイド](https://temp-mail-docs.awsl.uk/ja/guide/feature/overview.html) | [GitHub Actions デプロイガイド](https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action.html)
 
 <a href="https://temp-mail-docs.awsl.uk/ja/guide/actions/github-action.html">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
+  <img src="https://deploy.workers.cloudflare.com/button" alt="Cloudflare Workers にデプロイ" height="32">
 </a>
 
 <details>
@@ -87,8 +87,8 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 | サービス | 監視 |
 | --- | --- |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-email-api.awsl.uk/) | [![デプロイ状態（バックエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![デプロイ状態（フロントエンド）](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
 
 </details>
 
@@ -119,8 +119,8 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ### ユーザー管理
 
-- [x] `credentials` を使用して、以前利用したメールボックスへ再ログインできます
-- [x] 完全なユーザー登録・ログイン機能を備えています。メールアドレスを紐付けると、そのアドレスのメール JWT 資格情報を自動取得し、複数のメールボックスを切り替えられます
+- [x] 認証情報を使用して、以前利用したメールボックスへ再ログインできます
+- [x] 完全なユーザー登録・ログイン機能を備えています。メールアドレスを紐付けると、そのアドレスのメールボックスの JWT 認証情報を自動取得し、複数のメールボックスを切り替えられます
 - [x] `OAuth2` によるサードパーティログイン（Github、Authentik など）に対応します
 - [x] `Passkey` によるパスワードレスログインに対応します
 - [x] 複数ロールのドメインおよびプレフィックスを設定できるユーザーロール管理に対応します
@@ -183,19 +183,19 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## 変更履歴
 
-最新の更新内容については [CHANGELOG](../changelog/CHANGELOG.JA.md) を参照してください。
+最新の更新内容については [変更履歴](../changelog/CHANGELOG.JA.md) を参照してください。
 
 ## コミュニティに参加
 
 - [Telegram](https://t.me/cloudflare_temp_email)
 
 <details>
-<summary>Star History</summary>
+<summary>GitHub スターの推移</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="GitHub スターの推移" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
 </picture>
 
 </details>

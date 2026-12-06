@@ -28,7 +28,7 @@ Cada solicitud `/api/send_mail` coincide con los canales en orden; **el primer h
 | — | Ninguno de los anteriores | Lanza excepción | — |
 
 > [!NOTE]
-> Los fallos al enviar el enlace devuelven un error directamente.
+> Si falla el envío a través del binding, se devuelve el error directamente.
 
 ## Usar el enlace de binding `send_email` de Cloudflare (Recomendado) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -192,7 +192,7 @@ Un correo electrónico necesita su propio saldo de envío para enviar correos. E
 >
 > Capa 1 (`verifiedAddressList` hit) no deduce saldo, pero sigue contando para los límites de envío; las capas 2/3/4 deducen todo el saldo.
 >
-> Los límites de envío se aplican a **todos** los canales de envío, incluyendo los extremos de envío administrativos.
+> Los límites de envío se aplican a **todos** los canales de envío, incluyendo los rutas de envío administrativos.
 >
 > Las ventanas diaria y mensual se calculan en **UTC**.
 >

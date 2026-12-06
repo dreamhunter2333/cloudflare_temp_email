@@ -12,19 +12,19 @@
 
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk/de/" target="_blank">
-    <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
+    <img alt="Dokumentation" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest" target="_blank">
-    <img alt="GitHub release" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
+    <img alt="GitHub-Release" src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/LICENSE" target="_blank">
     <img alt="MIT License" src="https://img.shields.io/github/license/dreamhunter2333/cloudflare_temp_email">
   </a>
   <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/graphs/contributors" target="_blank">
-   <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
+   <img alt="Mitwirkende" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
   </a>
-  <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
-  <img alt="GitHub commit" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
+  <img alt="Vorwiegende Programmiersprache" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
+  <img alt="Letzter Commit" src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
 </p>
 
 <p align="center">
@@ -62,7 +62,7 @@
 [Dokumentation](https://temp-mail-docs.awsl.uk/de/) | [Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/feature/overview.html) | [Bereitstellung mit GitHub Actions](https://temp-mail-docs.awsl.uk/de/guide/actions/github-action.html)
 
 <a href="https://temp-mail-docs.awsl.uk/de/guide/actions/github-action.html">
-  <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
+  <img src="https://deploy.workers.cloudflare.com/button" alt="Auf Cloudflare Workers bereitstellen" height="32">
 </a>
 
 <details>
@@ -87,8 +87,8 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 | Dienst | Überwachung |
 | --- | --- |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-email-api.awsl.uk/) | [![Backend-Bereitstellung](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | [![Frontend-Bereitstellung](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
 
 </details>
 
@@ -130,9 +130,9 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 - [x] Den Dienst über die Administrationskonsole verwalten.
 - [x] Postfächer ohne Präfix in der Konsole anlegen.
-- [x] Verknüpfte Adressen jedes Benutzers einsehen.
+- [x] Verknüpfte Adressen jedes Benutzers in der Admin-Konsole einsehen.
 - [x] Bereinigung nach unterschiedlichen Kriterien planen.
-- [x] Eigene Postfachnamen zulassen und einzelne Namen sperren.
+- [x] Eigene Postfachnamen zulassen und eine Sperrliste in der Admin-Konsole verwalten.
 - [x] Eine private Instanz mit einem Zugangspasswort schützen.
 
 ### Sprachen und Oberfläche
@@ -183,7 +183,7 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
 ## Änderungsprotokoll
 
-Die letzten Änderungen stehen im [CHANGELOG](../changelog/CHANGELOG.DE.md).
+Die letzten Änderungen stehen im [Änderungsprotokoll](../changelog/CHANGELOG.DE.md).
 
 ## Community
 
@@ -195,7 +195,7 @@ Die letzten Änderungen stehen im [CHANGELOG](../changelog/CHANGELOG.DE.md).
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <img alt="GitHub-Sterne im Zeitverlauf" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
 </picture>
 
 </details>

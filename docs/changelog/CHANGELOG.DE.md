@@ -15,7 +15,7 @@
 ### Neue Funktionen
 
 - feat: |Postfach| Optional: Lesen der gespeicherten E-Mails für Zusammenfassungen und Übersetzungen (standardmäßig deaktiviert); beide Modi verwenden einen konfigurierbaren Eingabemaximalwert für das Modell, der standardmäßig 24.000 Zeichen beträgt.
-- feat: |Postfach| Hinzufügen von auf Anfrage erstellten Zusammenfassungen und direkter Übersetzungen, einschließlich HTML-E-Mails. Leser können während des Ladevorgangs einer Zusammenfassung zurück zur ursprünglichen Version wechseln, und der Wechsel zwischen Desktop- und Mobillesern erstellt die ursprüngliche Version wieder. Erhöhen Sie den AI-Dienst des Sites mit `ENABLE_MAIL_PROCESSING` (standardmäßig deaktiviert). Es unterstützt Workers AI, OpenAI Chat Completions, OpenAI Responses und Claude Messages und nutzt die bestehende Liste der erlaubten AI-Adressen. Die Übersetzungssprache kann in den Mailbox-Einstellungen ausgewählt werden (#1243, #1244).
+- feat: |Postfach| Hinzufügen von auf Anfrage erstellten Zusammenfassungen und direkter Übersetzungen, einschließlich HTML-E-Mails. Leser können während des Ladevorgangs einer Zusammenfassung zurück zur ursprünglichen Version wechseln, und der Wechsel zwischen Desktop- und Mobillesern erstellt die ursprüngliche Version wieder. Erhöhen Sie den AI-Dienst des Sites mit `ENABLE_MAIL_PROCESSING` (standardmäßig deaktiviert). Es unterstützt Workers AI, OpenAI Chat Completions, OpenAI Responses und Claude Messages und nutzt die bestehende Liste der erlaubten AI-Adressen. Die Übersetzungssprache kann in den Postfach-Einstellungen ausgewählt werden (#1243, #1244).
 - feat: |Postfach| Fügen Sie die Feature-Flag `ENABLE_ADDRESS_EXPIRY` hinzu (Standardwert: `false`); wenn aktiviert, unterstützt sie die optionale `expiresAt`-Frist beim Erstellen von Adressen über die API (`/api/new_address`, `/admin/new_address`) und die Web-Oberfläche (Standard: nie ablaufend). Sie verpflichtet die Ablauffrist bei der Authentifizierung in geteilten Postfächern und bei der Überprüfung von Einzeladressen und beseitigt abgelaufene Adressen in begrenzten Cron-Batchs. Der Datenbankschema wird auf `v0.0.11` aktualisiert (migriere die Datenbank vor der Aktivierung; die tatsächliche Löschung hängt vom Cron-Plan und dem Fortschritt der Reinigung ab). Die Deaktivierung stoppt die Durchsetzung der Frist und die Reinigung, ohne die gespeicherten Deadlines zu löschen. Bestehende Deployment-Szenarien müssen `Admin -> Quick Setup -> Database -> Migrate Database` ausführen, oder `db/2026-11-18-address-expires-at.sql`, falls bereits auf `v0.0.10` gesetzt ist.
 - feat: |E-Mail-Speicher| Fügen Sie `ENABLE_RAW_MAIL_CHUNKS` (standardmäßig deaktiviert) hinzu: Wenn aktiviert, werden neue E-Mails, deren Rohinhalt (oder gzip-Daten) mehr als 1.000.000 Bytes beträgt, in Teilen in einer neuen Tabelle `raw_mail_chunks` gespeichert. Dadurch wird das D1-2MB-Einträumengebot nicht mehr verletzt; der E-Mail-Eintrag und alle Teile werden in einem Batch geschrieben, nach dem Lesen wieder zusammengesetzt und durch eine kaskadierende Fremdkey entfernt, wenn E-Mails, Adressen oder abgelaufene E-Mails gelöscht werden. Kleinere E-Mails sowie neue E-Mails behalten den bestehenden Format, während chunkierte E-Mails nach dem Deaktivieren des Flags weiterhin lesbar bleiben. Das Datenbankschema `v0.0.12` ist nur zur Aktivierung der chunkierten Schreibvorgänge erforderlich (`Admin -> Quick Setup -> Database -> Migrate Database` oder `db/2026-11-23-raw-mail-chunks.sql`, falls bereits auf `v0.0.11` gesetzt; bis dahin wird großer E-Mailinhalt auch mit dem Flag aktiviert wie bisher gespeichert).
 
@@ -25,15 +25,16 @@
 - fix: |Worker| Loggen Sie die zugrundeliegende Ursache, wenn die Erstellung einer Adresse ein allgemeines Fehlercode zurückgibt.
 - fix: |Postfach| Erhöhen Sie die gemeinsame Anfrage-Timerunde und die Modellausgabengrenze für E-Mail-Zusammenfassungen und Übersetzungen.
 - fix: |Postfach| Render Nachrichten im einzelnen Format in ihrem ursprünglichen Format, vermeiden ein weißes Hintergrundbild für E-Mails im dunklen Modus und zeigen die Formatumstellung nur dann an, wenn beide Inhalte vorhanden sind.
-- fix: |Postfach| Übersetzen der Ablaufzeit-Spalte der Postbox in den Admin- und Benutzerlisten ins Spanisch, Brasilianische Portugiesisch, Japanisch und Deutsch
+- fix: |Postfach| Übersetzen der Ablaufzeit-Spalte der Postfach in den Admin- und Benutzerlisten ins Spanisch, Brasilianische Portugiesisch, Japanisch und Deutsch
 - fix: |SMTP Proxy| Senden Sie `basic_password` als `x-custom-auth` beim Versenden von E-Mails, damit SMTP nicht mehr mit 401 fehlschlägt, wenn der Worker `PASSWORDS` setzt.
 - fix: |Postfach| Mit der Standardeinstellung `ADDRESS_REGEX` werden manuell eingegebene Adressnamen (einschließlich API-Aufrufe) vor der Filterung in kleinem Buchstaben gesetzt. So erzeugt `Alice` `alice@...` anstatt `lice@...`; benutzerdefinierte `ADDRESS_REGEX`-Regeln bleiben unverändert.
 
 ### Verbesserungen
 
+- docs: |Dokumentation| Die japanische, spanische, brasilianisch-portugiesische und deutsche Übersetzung prüfen, Sprachlinks korrigieren und betroffene Bereitstellungsbeispiele wiederherstellen.
 - docs: |Dokumentation| Machen Sie Englisch die Standard-README- und Changelog-Dateien. Veröffentlichen Sie vollständige READMEs, Release-Historien und Deployment-Guides in sechs Sprachen, samt lokalisierten E-Mail-Screenshots und illustrierten Feature-Erklärungen.
 - feat: |E-Mail-Analyse| Das ursprüngliche Körperformat wird in beiden WASM-Paketen als `bodyFormat` ausgegeben, ohne Anhänge, und die bestehende Körperausgabe bleibt erhalten.
-- feat: |Postfach| Zeigt einen `Expired (Pending Deletion)`-Statusetikett in der Admin-Oberfläche `Mailbox Management -> Mailboxes` sowie in den Benutzer-Mailboxlisten für abgelaufene Mailboxen an, die auf eine geplante oder manuelle Reinigung warten.
+- feat: |Postfach| Zeigt einen `Expired (Pending Deletion)`-Statusetikett in der Admin-Oberfläche `Mailbox Management -> Mailboxes` sowie in den Benutzer-Mailboxlisten für abgelaufene Postfächer an, die auf eine geplante oder manuelle Reinigung warten.
 - refactor: |E-Mail-Analyse| Aufgreifen der Backend-Mail-Parsing in ein gemeinsames Modul, ohne das Parsingverhalten oder die WASM-Wahl zu ändern
 - refactor: |Adresserfüllungszeitraum| Extrahieren gemeinsame Ablaufprüfungen, entfernen duplizierte Anfragen und Fallback-Wrapper, validieren die Formatierung und Zeitzone von `expiresAt` (eine gültige Zukunftsdatum vor 2100 UTC), entfernen `expires_at` aus Erstellungsantworten und fügen die Ablaufkolonne nur während der Versionumwandlung hinzu.
 
@@ -44,14 +45,14 @@
 - feat: |Postversand| Fügen Sie Regex-Filter für Adressen der Empfänger in die Versandregeln hinzu, um den internen Versand mit allen/allen Passagenen zu nutzen
 - feat: |Postfach-Anmeldung| Beibehalten des Sitzungs-Token-Zugriffs mit Ablaufdaten, Verdeckung des alten Kreditkartendateninhalts und Blockierung der alten Caching-Einstellungen im Passwort-basierten Modus, während die Caching-Entfernung beibehalten
 - feat: |Postfachsitzungen| Erweitern der erneuerbaren 30-tägigen JWT-Generierung auf die Erstellung von Postfächern sowie den Zugang für autorisierte Benutzer, Administratoren und Telegram.
-- feat: |Postfachsitzungen| Aktualisieren Sie nur die aktive Mailbox-JWT bei der Erneuerung, indem Sie den bestehenden String-Cache beibehalten; abgelaufene historische Tokens erfordern einen Login; zeigen Sie die Login-Methode-Spalten oder -Tags nur dann an, wenn beide Token-Typen in der Liste erscheinen.
-- feat: |Admin| Wechseln Sie zwischen Einzel- und Batch-Generierung, erstellen Sie Batches von bis zu 100 Mailboxen mit zufälligen Namen und exportieren Sie deren Authentifizierungslinks als tabellenkartenfesten oder verlustfreien CSV-Format.
+- feat: |Postfachsitzungen| Aktualisieren Sie nur die aktive Postfach-JWT bei der Erneuerung, indem Sie den bestehenden String-Cache beibehalten; abgelaufene historische Tokens erfordern einen Login; zeigen Sie die Login-Methode-Spalten oder -Tags nur dann an, wenn beide Token-Typen in der Liste erscheinen.
+- feat: |Admin| Wechseln Sie zwischen Einzel- und Batch-Generierung, erstellen Sie Batches von bis zu 100 Postfächer mit zufälligen Namen und exportieren Sie deren Authentifizierungslinks als tabellenkartenfesten oder verlustfreien CSV-Format.
 - feat: |Admin-Statistiken| Fügen Sie ein Dashboard hinzu mit Informationen zu E-Mails, Postfächern, Benutzern und Gesamtzahlen der gesendeten E-Mails, den Postfächern und Benutzeraktivitäten über 7 und 30 Tage sowie Trends auf Website-Ebene nach Datum.
 - feat: |Postversand| Route-Übertragungsregeln intern durch konfigurierte Domains mit unabhängiger Empfangsbearbeitung, Extraktion und Benachrichtigungen – keine zweite Übertragung, nur eine automatische Antwort; optional kann das ursprüngliche Element am Ende gelöscht werden, während die globale Übertragung weiterhin ausschließlich extern verfügbar bleibt und ihr bestehendes Verhalten beibehält.
 - feat: |Benutzer-System| Fügen Sie `DISABLE_USER_SYSTEM` hinzu, um die Benutzer-APIs zu blockieren, Benutzer-Admin-Token zu deaktivieren und Benutzerinterfaces zu verbergen.
 - feat: |Postfachsitzungen| 30-Tage-JWTs beim Passwort-Anmelden, wenn der Passwort-Only-Modus aktiv ist, Validierung des Postfachzugriffs und Erneuerung über die unten angegebenen Einstellungen innerhalb von 7 Tagen
 - feat: |Postfach-Anmeldung| Fügen Sie eine Login-Seite hinzu, die nur mit einem Passwort funktioniert und E-Mail-Passwörter erfordert; bewahren Sie die bestehenden Zugangsdaten, Login-Links, API-Zugang und die Lebensdauer der Legacy-JWT-Token bei.
-- feat: |Postfach-Kennwort| Zeigen Sie im Klartext-Fenster des Zugangsdialogs ein QR-Code für den automatischen Anmelvorgang, um die Postbox auf dem Mobilgerät zu öffnen, mit einer Erinnerung, dass jeder, der den QR-Code hat, auf die Postbox zugreifen kann (Issue #1189)
+- feat: |Postfach-Kennwort| Zeigen Sie im Klartext-Fenster des Zugangsdialogs ein QR-Code für den automatischen Anmelvorgang, um die Postfach auf dem Mobilgerät zu öffnen, mit einer Erinnerung, dass jeder, der den QR-Code hat, auf die Postfach zugreifen kann (Issue #1189)
 
 ### Fehlerbehebungen
 
@@ -70,23 +71,23 @@
 - fix: |Inbox| Behalten Sie die fehlgeschlagenen Batch-Entfernungsauswahlbegriffe bei und zeigen Sie den Erfolg nur, wenn der Batch abgeschlossen wird
 - fix: |E-Mail-Verarbeitung| Verwenden Sie die neu gespeicherte Zeilenzugehörigkeit für Metadaten-Updates und Telegram-Links, um falsche Zeilen-Updates oder Links zu vermeiden, wenn der Message-ID wiederholt oder fehlt.
 - fix: |E-Mail Leser| Wiederherstellen der vererbten Anwendungsanpassungen in Shadow Mail und Verwendung der Browser-Standardfarben für normale Dokumente, während die Farben des Absenders erhalten bleiben
-- fix: |Telegram| Bereinigen Sie die aktuelle Bindung des Empfängers sowie die Push-Kopplung vor der Löschung des Admin-Mailboxes, um einen Platz freizugeben und vermeiden Sie veraltete Push-Benachrichtigungen bei der Wiederherstellung; Fehler bei der Bereinigung von KV-Elementen lassen den Mailbox-Container erhalten, um Wiederholungen zu ermöglichen, während Fehler bei der Löschung der Daten
+- fix: |Telegram| Bereinigen Sie die aktuelle Bindung des Empfängers sowie die Push-Kopplung vor der Löschung des Admin-Mailboxes, um einen Platz freizugeben und vermeiden Sie veraltete Push-Benachrichtigungen bei der Wiederherstellung; Fehler bei der Bereinigung von KV-Elementen lassen den Postfach-Container erhalten, um Wiederholungen zu ermöglichen, während Fehler bei der Löschung der Daten
 - fix: |CI| Beheben Sie die Veröffentlichungspfade für WASM npm, damit lokale Tarballs nicht als GitHub-Repositories interpretiert werden.
 - fix: |CI| Verwenden Sie die integrierten Tools der E2E-Image für Service-Proben, sodass die Build keine Ubuntu-Paket-Mirrors benötigt.
 - fix: |CI| Verhindern von intermittierenden Fehlern bei der Testumgebung für die Reinigung von E-Mails, wenn sie eine zweite Grenze überschreitet
 - fix: |CI| Warten Sie auf die Aktualisierung der Weiterleitungs Einstellungen nach der Speicherung, damit die Browsertests nicht intermittierend veraltete Einstellungen senden.
 - fix: |E-Mail-Parser| Upgradieren der Abhängigkeiten des WASM-Parser, verwenden nur Rohwerte für strukturierte Header, erhalten den dekodierten Text-Headers bei gleichzeitiger Behebung der `header.From` Webhook-Filter und der Verlust des Senders nach Entfernung der Anhangsdatei
 - fix: |E-Mail-Parser| Unterstützt die Semantik des first-header in postal-mime v4: Handhabt leere/fehlende „From“-Einträge bei der Fallback-Parseung und regeneriert MIME-Typ-/Kodierungs-Header, wenn Anhänge entfernt werden, um die gespeicherten Nachrichteninhalte zu erhalten.
-- fix: |Telegram| Speichern separate dauerhafte interne Bindungstoken, erhalten historische abgelaufene Bindungen und erteilen E-Mailbox-Credentials bei Zugriff, während interne Tokens an E-Mailbox-APIs abgelehnt werden.
+- fix: |Telegram| Speichern separate dauerhafte interne Bindungstoken, erhalten historische abgelaufene Bindungen und erteilen E-Postfach-Credentials bei Zugriff, während interne Tokens an E-Postfach-APIs abgelehnt werden.
 - fix: |Worker| Verarbeiten von unbekannten E-Mails, ungebundenen Adressen und leeren Adressen in begrenzten Batches, um D1-Timeout-Fehler bei großen Lasten zu vermeiden
 - fix: |Benutzer| Binden den Button für die Bestätigung der Postfachübertragung an den bestehenden Anfrage-Loading-Zustand an und beheben die undefinierten Loading-Variable.
 
 ### Verbesserungen
 
 - perf: |CI| Wiederbenutzen E2E-Bilder, planen Browser-Tests parallel, reduzieren Seitenladevorgänge, verbessern Wartezeiten und wiederholte Browseraktionen sowie beschleunigen die Installation des WASM-Tools
-- docs: |Dokumentation| Fügen Sie Anleitungen zu den Anmeldepunkten für Postbox, User Center und Admin Console hinzu; listen Sie den erforderlichen Zustand und den Standardverhalten jeder Worker-Variable auf; erklären Sie die benutzerdefinierten Rollen; vergleichen Sie die Versandkanäle; und aktualisieren Sie die Schritte zur Kompatibilität mit Node.js entsprechend der Kompatibilitätsdatum
+- docs: |Dokumentation| Fügen Sie Anleitungen zu den Anmeldepunkten für Postfach, User Center und Admin Console hinzu; listen Sie den erforderlichen Zustand und den Standardverhalten jeder Worker-Variable auf; erklären Sie die benutzerdefinierten Rollen; vergleichen Sie die Versandkanäle; und aktualisieren Sie die Schritte zur Kompatibilität mit Node.js entsprechend der Kompatibilitätsdatum
 - perf: |Datenbank| Upgradieren Sie das Schema auf `v0.0.10` mit einem abdeckenden Index für die Entfernung von unbekannten E-Mails und einem auf Ausdrücken basierenden kompositen Index für die Entfernung von Domains; vergleichen Sie die Haupt-, Neben- und Patchniveaus numerisch, um Fehler bei zwei-stelligen Versionen sowie Downgrades durch Version-Marker zu vermeiden.
-- docs: |Benutzer| Dokumentation der Mailbox-Bindung, der Abruf der Credentials einer gebundenen Mailbox sowie der Entbindung-APIs mit doppelter Authentifizierung-Anforderungen und Anforderungsbeispielen
+- docs: |Benutzer| Dokumentation der Postfach-Bindung, der Abruf der Credentials einer gebundenen Postfach sowie der Entbindung-APIs mit doppelter Authentifizierung-Anforderungen und Anforderungsbeispielen
 
 - perf: |CI| Organisieren Sie Testpakete und führen Sie eine spezielle Webhook-UI-Gruppe zusammen mit der API, anderen Browsertests und SMTP/IMAP durch, wobei nur die erforderlichen Dienste jeder Gruppe, separate Unit-/WASM-Tests und eine Gesamtschau ausgeführt werden.
 
@@ -117,7 +118,7 @@
 - feat: |Webhook| Unterstützt signierte Anhänger-URLs ohne S3, einfache URLs und Markdown-Linklisten – dabei sind die Signatur ohne Anfangsbuchstabe an die eingefügte E-Mail sowie die ursprünglichen Downloadnamen gebunden; die Anhänger-Download sind verweigert, wenn der Webhook deaktiviert ist (Issue #1142)
 - feat: |Worker| Fügen Sie `DISABLE_ADDRESS_UPDATED_AT` hinzu, um die individuelle und allgemeine Adressaktivität, die „keep-alive“-Aktualisierungen sowie die integrierte manuelle/zeitgesteuerte Reinigung von inaktiven Adressen zu deaktivieren und die D1-Schreiben zu reduzieren.
 - feat: |Frontend| Fügen Sie die `VITE_DEFAULT_LANG`-Build-Variable hinzu und unterstützen Sie die Übernehmen von Frontend-Einstellungen durch Laufzeitkonfiguration in `index.html`.
-- feat: |Einlösecodes| Hinzufügen von Rollen, Verwertung von Senden-Kredit und Custom-Mailbox mit Admin-Verwaltung, Konkurrenzschutz und Formvalidierung
+- feat: |Einlösecodes| Hinzufügen von Rollen, Verwertung von Senden-Kredit und Custom-Postfach mit Admin-Verwaltung, Konkurrenzschutz und Formvalidierung
 - feat: |E-Mail| Fügen Sie einen optionalen Lesen/Unlesen-Zustand hinzu mit Klick-lesen und manueller Zustandsumschaltung
 - feat: |Admin| Fügen Sie Details zur Speicherkapazität von D1 zur Datenbankseite hinzu, mit einer persistenten Auswahl der kostenlosen und bezahlten Workers-Plan sowie einer Vergleichstabelle zwischen der aktuellen Datenbankgröße und der Kapazitätsgrenze.
 - feat: |Admin| Fügen Sie die Möglichkeit zur einfachen Generierung eines zufälligen E-Mail-Namens zur Adresserstellungseite hinzu (Issue #1126)
@@ -135,7 +136,7 @@
 
 ### Verbesserungen
 
-- fix: |Frontend| Eineheitlich die Terminologie für Core-Mailbox, E-Mail-Adresse, Benutzerkonto und Admin-Console verwenden und die fehlenden zusätzlichen-Locale-Strings für den Mailstatus und Remote-Bilder ergänzen (Issue #1129)
+- fix: |Frontend| Eineheitlich die Terminologie für Core-Postfach, E-Mail-Adresse, Benutzerkonto und Admin-Console verwenden und die fehlenden zusätzlichen-Locale-Strings für den Mailstatus und Remote-Bilder ergänzen (Issue #1129)
 - feat: |E-Mail-Versand| Verbessern Sie die Informationshierarchie und das reaktive Layout der Benutzer- und Admin-Composern, mit einer Inhaltsformat-Toolbar, einem Entwurfsstatus, einem unteren Senden-Aktionenbereich und einer isolierten HTML-Vorschau.
 
 ### Tests
@@ -158,7 +159,7 @@
 
 - docs: |E-Mail-Versand| Dokumentieren Sie die Unterschiede zwischen Benutzerkonten, E-Mail-Adressen und Senderechte, einschließlich der Art und Weise, wie eine Genehmigung für die aktuell ausgewählte Adresse beantragt wird.
 
-- fix: |Worker| Die Adress-aktivitäten werden täglich nur einmal geschrieben, sodass die Benutzeranpassungen und der Zugang zur Postbox nicht wiederholt aktive Adressen aktualisieren – dadurch werden die D1-Schreiben reduziert (Issue #1103).
+- fix: |Worker| Die Adress-aktivitäten werden täglich nur einmal geschrieben, sodass die Benutzeranpassungen und der Zugang zur Postfach nicht wiederholt aktive Adressen aktualisieren – dadurch werden die D1-Schreiben reduziert (Issue #1103).
 
 - feat: |Benutzer| Fügen Sie eine Serverseitige Paginierung für gebundene Adressen hinzu, wobei die Gesamtzahlen nur auf der ersten Seite abgerufen werden; überprüfen Sie die Eigentumsrechte an der Benutzer-E-Mail-Liste mit einem JOIN und löschen Sie das Eigentum mit `EXISTS` anstatt alle gebundenen Adressen für große Benutzer zu laden (Issue #1103)
 
@@ -175,7 +176,7 @@
 
 - feat: |Admin| Fügen Sie `GET /admin/mails/:id` hinzu, damit Administratoren einzelne E-Mails anhand der ID über alle Postfächer abrufen können, inklusive Unterstützung für gzip-kompresierten Speicher (Issue #1096).
 - feat: |Frontend| Fügen Sie eine Schalterfunktion „Vollbreit Postfachlisteansicht“ in den Anzeigeeinstellungen hinzu. Wenn aktiviert, zeigt das Postfach standardmäßig eine vollbreite Liste der Themen und Voransichten des Inhalts an; beim Klicken auf eine E-Mail wird diese in eine zweiteilige Ansicht ausgedehnt, beim erneuten Klicken auf dieselbe E-Mail kehrt man zur Listeansicht zurück; im Mehrwahlmodus aktualisiert das Klicken auf eine E-Mail sowohl den markierten Zustand als auch die Voransicht auf der rechten Seite, während die Zusammenfassung derselben E-Mail deaktiviert bleibt – die geteilte Breite folgt weiterhin der Einstellung „Breite der linken Liste in der zweigeschachtelten Postfachansicht“. Standardmäßig aus, wodurch das ursprüngliche zweiteilige Verhalten beibehalten wird
-- feat: |Frontend| Fügen Sie „Körpervoransichtenlinien“ in die Erscheinungsweise-Einstellungen für den vollbreiten Postbox-Listeansicht hinzu, sodass Sie während des Betriebs die Körpervoransicht einstellen können. Standardmäßig sind 2 Linien vorgesehen, und 0 deaktiviert die Voransichten.
+- feat: |Frontend| Fügen Sie „Körpervoransichtenlinien“ in die Erscheinungsweise-Einstellungen für den vollbreiten Postfach-Listeansicht hinzu, sodass Sie während des Betriebs die Körpervoransicht einstellen können. Standardmäßig sind 2 Linien vorgesehen, und 0 deaktiviert die Voransichten.
 - feat: |Frontend| Fügen Sie eine Schalterfunktion „Automatisch laden von externen Bildern im E-Mail-Inhalt“ in den Erscheinungsweise-Einstellungen hinzu. Wenn deaktiviert, wird der E-Mail-Inhalt (einschließlich der Vollbildansicht) durch DOMPurify und eine Erlaubnisliste-Regelung verarbeitet: Nur Referenzen, die *beweisen* können, dass sie lokale sind, werden behalten (`cid:`, `data:image/`, `blob:` und relative Pfade desselben Origin), alles andere wird blockiert. Elemente, die selbstständig geladen werden oder die Art und Weise, wie relative URLs verarbeitet werden, verändern – `base`, `meta`, `script`, `link`, `iframe`, `object`, `embed`, `noscript` – werden in diesem Modus entfernt, während `<style>` beibehalten wird und remote `url()`, `image-set()` sowie `@import`-Referenzen ersetzt werden. Ein Banner über dem Inhalt meldet, wie viele Ressourcen blockiert wurden, und lädt diese nach Bedarf für diese E-Mail; standardmäßig auf „on“, sodass das vorherige Verhalten beibehalten wird (Issue #1073)
 
 ### Fehlerbehebungen
@@ -213,7 +214,7 @@
 
 ### Fehlerbehebungen
 
-- fix: |Admin| Hächen Sie die Passwörter im Frontend vor den Admin-Reset-Anfragen und lassen Sie den Backend nur die Hash-Dateien akzeptieren und speichern, anstatt den Plaintext.
+- fix: |Admin| Hächen Sie die Passwörter im Frontend vor den Admin-Reset-Anfragen und lassen Sie das Backend nur die Hash-Dateien akzeptieren und speichern, anstatt den Plaintext.
 - fix: |Adresse| Stoppen die Rückgabe der gespeicherten Adress-Passwort-Hashes aus den APIs der Admin-Adressliste und der Benutzer-bindeten-Adressliste, um sensible Daten nicht offenzulegen
 - fix: |Adresse| Normalisieren Sie den Leerraum und die Groß-/Kleinschreibung für konfigurierte Domains, Domains der eingehenden Empfänger sowie Präfixe in `DOMAINS`, `DEFAULT_DOMAINS`, `USER_ROLES.domains`, zufälligen Subdomains, Weiterleitungsregeln, SMTP und `SEND_MAIL`-Domain-Matching. Bewahren Sie die allgemeinen Weiterleitungsregeln für leere Domains bei und klären Sie, dass leere `DEFAULT_DOMAINS`/Rolldomains auf `DOMAINS` zurückfallen, um Fehler durch gemischte Groß-/Kleinschreibung oder eingehende Empfänger-Domains zu vermeiden (Issue #926).
 - fix: |AI Extraktion| Wechseln Sie das Standard-Workers AI-Modell für die Erkennung von AI-E-Mails auf das `@cf/meta/llama-3.1-8b-instruct-fast`, das mit dem JSON-Mode kompatibel ist und nicht deprimiert wurde, und dokumentieren Sie die Kompatibilitätshinweise für die strukturierte Ausgabe für `@cf/zai-org/glm-4.7-flash` (Issue #1029).
@@ -229,7 +230,7 @@
 - feat: |Frontend| Hinzufügen von sechs-Sprachigen Frontend-Unterstützung (`zh` / `en` / `es` / `pt-BR` / `ja` / `de`), `zh` bleibt als Standard-Lokalisierung; Routen ohne Lokalisierungs-Suffix (z. B. `/` und `/user`) werden standardmäßig auf Chinesisch angezeigt, während die Browsersprache weiterhin als gespeicherte Einstellung erhalten bleibt. Explicit locale-Switches werden gespeichert, und die aktuelle Route, die Query-String sowie die kanonische locale-URL bleiben während des Wechsels synchron.
 - feat: |API| Fügen Sie Serverseitige Endpunkte für das Parsen von E-Mails `/api/parsed_mails` und `/api/parsed_mail/:id` hinzu, die die Metadaten `sender` / `subject` / `text` / `html` / `attachments` direkt zurückgeben (wiederholt `commonParseMail`), sodass AI-Agenten keine Clientseitigen MIME-Parser mehr benötigen.
 - feat: |Fähigkeit| Bündeln Sie die Leserichtlinienfähige Fähigkeit `cf-temp-mail-agent-mail` (`skills/cf-temp-mail-agent-mail/`) so, dass AI-Agenten wie OpenClaw / Codex / Cursor eine Postfachverwaltung mit einem von dem Benutzer bereitgestellten Address-JWT + API-Base-URL verwenden können – E-Mails anzeigen, Verifizierungscodes abrufen usw. – indem sie die Turnstile-Hürde, die für die Erstellung einer Postfachverwaltung erforderlich ist, umgehen. Installieren mit `npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail`
-- docs: |Dokumentation| Fügen Sie die Dokumentation „AI Agent Mailbox Usage“ (`guide/feature/agent-email`) hinzu, die die `parsed_mail` API sowie einen lokalen Fallback-weg mit `mail-parser-wasm` + `postal-mime` (der das Frontend widerspiegelt) bei nicht verfügbaren Parsing-Endpunkten behandelt.
+- docs: |Dokumentation| Fügen Sie die Dokumentation „AI Agent Postfach Usage“ (`guide/feature/agent-email`) hinzu, die die `parsed_mail` API sowie einen lokalen Fallback-weg mit `mail-parser-wasm` + `postal-mime` (der das Frontend widerspiegelt) bei nicht verfügbaren Parsing-Endpunkten behandelt.
 - docs: |Dokumentation| Erkläre im Anfang von `quick-start`, `worker-vars` und `email-routing` (zh + en) explizit, dass die Cloudflare Email Routing-Einstellung vor der Installation mit den email DNS-Records aktiviert werden muss, die Catch-all-Regel nach der Installation des Workers festgelegt werden muss und Subdomains das Email-Routing des Parent-Domains nicht übernehmen – sodass Nutzer nicht mehr ohne eine nutzbare Domain starten können und letztendlich keine E-Mails erhalten (Issue #1004).
 - docs: |Fehler bei der Bereitstellung| Verbessern Sie die Dokumentation zu aktuellen UI-Deployment- und Upgradeschwierigkeiten: Dokumentieren Sie `nodejs_compat`, die erforderliche Großbuchstaben-basierte `DB` D1-Bindung, die Überprüfung von `/open_api/settings`, die Eingabe der Backend-API-URL, die von Cloudflare-Sicherheitsherausforderungen verursachten `Network Error`, die Größenbegrenzungen von D1 und die Reinigung von Cron Trigger, die GitHub OAuth-Publikums-E-Mail-Anforderungen, den Unterschied zwischen Admin-Passwörtern und Benutzerkonten sowie den `enableRandomSubdomain` API-Flag; verschieben Sie das Help/FAQ-Menü direkt nach der Core Configuration, damit es leichter zu finden ist.
 - docs: |Dokumentation| Beschreiben Sie, wie der Fall „Adresse bereits existiert“ behandelt werden soll, wenn eine alte Postfachadresse neu erstellt wird, und klären Sie das GitHub Actions-Werkzeugwerk für automatische Updates mit Page Functions, die Backend-Anfragen weiterleiten (Issues #947 #654).
@@ -355,7 +356,7 @@
 - style: |E-Mail-Liste| Verbessern des Ausdrucks des leeren Zustands für das Posteingangskorb und das versendete Korb, unterschiedliche Nachrichten anzeigen je nach Anzahl der E-Mails, semantische Icons hinzufügen
 - feat: |Admin| Fügen Sie einen IP-Überprüfungslink für die Quell-IP in der Adressliste hinzu, klicken Sie darauf, um die IP-Informationen schnell anzusehen.
 - docs: |Dokumentation| Beheben Sie den Fehler im Pfad zur Sprachwechsel-Funktion von VitePress – verwenden Sie eine duale Präfix-Konfiguration für Lokalisationen.
-- feat: |IMAP Proxy| Refactorieren Sie den IMAP-Server in separate Module (HTTP-Client, Mailbox, Nachricht), verwenden Sie `deferToThread` für asynchrone HTTP-Operationen, um den Twisted Reactor nicht zu blockieren, verwenden Sie den Backend-`id` als stabile UID, fügen Sie STARTTLS-Unterstützung hinzu, eine LRU-Nachrichten-Cache, Verwaltung von Session-lokalen Flaggen, Unterstützung für den SEARCH-Befehl, JWT-Credentials sowie die duale Anmeldemethode mit Adresse und Passwort, und ein umfassendes Testpaket.
+- feat: |IMAP Proxy| Refactorieren Sie den IMAP-Server in separate Module (HTTP-Client, Postfach, Nachricht), verwenden Sie `deferToThread` für asynchrone HTTP-Operationen, um den Twisted Reactor nicht zu blockieren, verwenden Sie das Backend-`id` als stabile UID, fügen Sie STARTTLS-Unterstützung hinzu, eine LRU-Nachrichten-Cache, Verwaltung von Session-lokalen Flaggen, Unterstützung für den SEARCH-Befehl, JWT-Credentials sowie die duale Anmeldemethode mit Adresse und Passwort, und ein umfassendes Testpaket.
 - fix: |IMAP Proxy| Beheben des Filterings von `getHeaders()` und des Crashes von `store()`
 - fix: |E-Mail-Parser| Beheben Sie `parse_email.py`, indem Sie den privaten `_payload`-Attribut verwenden, der Encoding-Fehler verursacht; verwenden Sie `get_payload(decode=True)`, um den E-Mail-Inhalt korrekt zu dekodieren.
 
@@ -398,7 +399,7 @@
 - fix: |GitHub Actions| Der Name der Container-Image muss in kleinem Buchstaben stehen
 - feat: |E-Mail-Rücksendung| Hinzufügen von Regex-Filterung für Quelladresse, Filterung nach Absenderadresse, vollständig rückwärtskompatibel
 - feat: |Quellenadresse| Fügen Sie eine Funktion zum Verfolgen der Adressquelle hinzu, indem die Quelle der Adresserstellung erfasst wird (Web-Protokolle enthalten IP-Adressen, Telegram-Protokolle enthalten Benutzer-ID, das Admin-Panel ist markiert).
-- feat: |E-Mail-Filterung| Entfernen Sie den Backend-Kennwortparameter, wechseln Sie zu einer Frontend-Filterung der E-Mails der aktuellen Seite, optimieren Sie die Abfrageleistung
+- feat: |E-Mail-Filterung| Entfernen Sie das Backend-Kennwortparameter, wechseln Sie zu einer Frontend-Filterung der E-Mails der aktuellen Seite, optimieren Sie die Abfrageleistung
 - feat: |Frontend| Eine Adresswechselschnittstelle in eine Dropdown-Komponente zusammenfassen, Unterstützung für den Wechsel im einfachen Modus bieten, Eintrag für Adressverwaltung auf der Hauptseite hinzufügen
 - feat: |Datenbank| Fügen Sie einen Index für das Feld `message_id` hinzu, um die E-Mail-Update-Aufgaben zu optimieren. Es ist notwendig, `db/2025-12-15-message-id-index.sql` auszuführen, um die Datenbank zu aktualisieren.
 - feat: |Admin| Fügen Sie einer Wartungsseite eine benutzerdefinierte SQL-Entfernungsfunktion hinzu, um die Ausführung von benutzerdefinierten Entfernungsanweisungen durch geplante
@@ -514,7 +515,7 @@
 - fix: |UI| Beheben Sie den Fehler der API-Anfrage zum Löschen im Admin-Portal, wenn kein Empfänger-E-Mail-Adresse vorhanden ist.
 - feat: |Telegram Bot| Telegram-Bot-Entfernung: Befehl für ungültige Adresskredenzahlen
 - feat: Fügen Sie die Arbeitserweiterung `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` hinzu, um die Erstellung von E-Mail-Adressen für anonyme Benutzer zu deaktivieren – nur eingeloggte Benutzer dürfen E-Mail-Adressen erstellen.
-- feat: Fügen Sie die Arbeiterkonfigurationen `ENABLE_ANOTHER_WORKER` und `ANOTHER_WORKER_LIST` hinzu, um andere Arbeiter-RPC-Interferenzen aufrufen zu können (#547)
+- feat: Fügen Sie die Arbeiterkonfigurationen `ENABLE_ANOTHER_WORKER` und `ANOTHER_WORKER_LIST` hinzu, um andere Worker-RPC-Interferenzen aufrufen zu können (#547)
 - feat: |UI| Automatische Aktualisierung der in den Browser gespeicherten Konfiguration, verstellbar auf Basis der Aktualisierungsintervallzeit
 - feat: Spam-Detektion fügt die Liste `JUNK_MAIL_CHECK_LIST` hinzu für die Prüfung, wenn sie vorhanden ist.
 - feat: |Worker| Fügen Sie die Klasse `ParsedEmailContext` hinzu, um den verarbeiteten E-Mail-Inhalt zu speichern und die Parsierungzeiten zu verringern.
@@ -586,7 +587,7 @@ Die `webhook`-Struktur fügt das `enabled`- Feld hinzu. Bestehende Konfiguration
 
 - fix: Der Worker fügt die Konfiguration `NO_LIMIT_SEND_ROLE` hinzu – Problem mit der Ladefehlerbehandlung
 - feat: Worker fügt `# ADDRESS_REGEX = "[^a-z.0-9]"`-Konfiguration hinzu, Regex zum Ersetzen illegaler Symbole, wenn nicht festgelegt, Standardwerte zu [^a-z0-9], Verwendung mit Vorsicht, einige Symbole können dazu führen, dass Probleme auftreten
-- feat: Der Arbeiter optimiert die Webhook-Logik, unterstützt die Konfiguration von globalen Webhooks durch Administratoren und fügt ein Beispiel für die Integration von `message pusher` hinzu.
+- feat: Der Worker optimiert die Webhook-Logik, unterstützt die Konfiguration von globalen Webhooks durch Administratoren und fügt ein Beispiel für die Integration von `message pusher` hinzu.
 
 ## v0.7.1
 
@@ -669,7 +670,7 @@ Das Arbeitserweiterungsdatei fügt `DEFAULT_DOMAINS`, `USER_ROLES` und `USER_DEF
 - UI Lazy-Load
 - Telegram-Bot fügt einer globalen Push-Funktion für Benutzer hinzu (Admin-Benutzer)
 - Hinzufügen von Unterstützung für Cloudflare-verifizierte Benutzer, die E-Mails senden
-- Fügen Sie `resend` hinzu, um E-Mails zu versenden. `resend` bietet eine HTTP- und SMTP-API, die einfacher zu verwenden ist. Dokumentation: https://temp-mail-docs.awsl.uk/en/guide/config-send-mail.html
+- Fügen Sie `resend` hinzu, um E-Mails zu versenden. `resend` bietet eine HTTP- und SMTP-API, die einfacher zu verwenden ist. Dokumentation: https://temp-mail-docs.awsl.uk/de/guide/config-send-mail.html
 
 ## v0.4.4
 
@@ -701,7 +702,7 @@ Konfigurationsdatei `main = "src/worker.js"` wurde auf `main = "src/worker.ts"` 
 
 - Beheben einige Fehler im SMTP IMAP-Proxy-Server
 - Beheben UI-Interface-Textfehler, die Schnittstelle fügt die Versionnummer hinzu
-- Hinzufügen der Dokumentation zum Telegram-Bot: https://temp-mail-docs.awsl.uk/en/guide/feature/telegram.html
+- Hinzufügen der Dokumentation zum Telegram-Bot: https://temp-mail-docs.awsl.uk/de/guide/feature/telegram.html
 
 * fix: IMAP-Server von @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/227>
 * fix: Wiederholte Fehler bei der Wartung durch @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/229>
@@ -811,7 +812,7 @@ Hinzugefügt die `settings`-Tabelle zur Speicherung von allgemeinen Konfiguratio
 * feat: Support-Admin: Adresse erstellen && ENABLE_USER_CREATE_EMAIL hinzufügen von @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/175>
 * feat: Hinzufügen von SMTP-Proxy-Server durch @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/177>
 * fix: cf ui var ist ein String von @dreamhunter2333 auf <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/178>
-* fix: UI-Mailbox von 100vh bis 80vh von @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/179>
+* fix: UI-Postfach von 100vh bis 80vh von @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/179>
 * fix: smtp_proxy_server Hostname && Docker-Image für Linux/arm64 von @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/180> hinzufügen
 * fix: Einige Browser unterstützen WASM nicht, von @dreamhunter2333 auf <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/182>.
 * feat: Fügen Sie das Copyright von @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/183> hinzu.
@@ -852,11 +853,11 @@ set
 
 - `ENABLE_USER_DELETE_EMAIL` ob Benutzer die Möglichkeit haben, Konto und E-Mails zu löschen
 - `ENABLE_AUTO_REPLY` – ob die Autoreply aktiviert werden soll
-- Prompt Verbesserung für fetchAddressError
+- Fehlermeldung für fetchAddressError verbessern
 - Die automatische Aktualisierung zeigt eine Zeitdauer an
 
 * feat: Dokumentation-Update von @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/165>
-* feat: add ENABLE_USER_DELETE_EMAIL && ENABLE_AUTO_REPLY && modifizieren fetchAddressError i18n && UI: Auto-Refresh-Zeitintervall anzeigen durch @dreamhunter2333 unter <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
+* feat: ENABLE_USER_DELETE_EMAIL und ENABLE_AUTO_REPLY hinzufügen, die Übersetzung von fetchAddressError korrigieren und das Aktualisierungsintervall anzeigen · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
 
 ## v0.2.9
 
@@ -873,7 +874,7 @@ set
 - Einige Fehlerbehebungen
 
 - feat: Benutzer erlaubt das Löschen von E-Mails && Benachrichtigung, wenn der Zugriff auf die Sendung durch @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/132> geändert wird
-- feat: request_send_mail_access default 1 Saldo durch @dreamhunter2333 auf <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
+- feat: Standardguthaben für request_send_mail_access auf 1 setzen · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
 - fix: RATE_LIMITER ruft nicht auf jwt durch @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/146>
 - fix: delete_address nicht delete address_sender von @dreamhunter2333 auf <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/153>
 - fix: send_balance wird nicht aktualisiert, wenn man auf „sendmail“ klickt – von @dreamhunter2333 auf <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/155>.

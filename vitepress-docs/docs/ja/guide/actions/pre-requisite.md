@@ -1,4 +1,4 @@
-# GitHub Actionsのデプロイに必要な前提条件 {#github-actions-deployment-prerequisites}
+# GitHub Actions のデプロイに必要な前提条件 {#github-actions-deployment-prerequisites}
 
 ## GitHubアカウント {#github-account}
 

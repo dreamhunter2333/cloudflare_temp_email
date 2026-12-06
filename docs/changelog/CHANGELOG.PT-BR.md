@@ -16,7 +16,7 @@
 
 - feat: |Caixa postal| Opcionalmente ler e resumir e traduzir e-mails armazenados (desativado por padrão); ambos os modos compartilham um limite de entrada do modelo configurável, que é 24.000 caracteres por padrão.
 - feat: |Caixa postal| Adicione resumos sob demanda e traduções no local, incluindo e-mails em HTML. Os leitores podem voltar para o original enquanto o resumo está carregando, e mudar entre leitores de desktop e móvel restaura o original. Ative o serviço de IA do site com `ENABLE_MAIL_PROCESSING` (desativado por padrão). Suporta Workers AI, OpenAI Chat Completions, OpenAI Responses e Claude Messages, e utiliza a lista de permissões de endereços de IA existente. A linguagem de tradução pode ser selecionada nas Configurações do Mailbox (#1243, #1244).
-- feat: |Caixa postal| Adicione a bandeira de recursos `ENABLE_ADDRESS_EXPIRY` (padrão `false`); quando ativada, suporte a opcional `expiresAt` de expiração ao criar endereços via API (`/api/new_address`, `/admin/new_address`) e UI web (padrão: nunca expira); imponha a expiração na autenticação de caixas de correio compartilhadas e nas verificações de usuários com um único endereço; e limpe endereços expirados em lotes cron limitados; atualize o esquema do banco de dados para `v0.0.11` (migre o banco de dados antes de ativar; a exclusão real depende do cron e do progresso da limpeza; desativar interrompe a aplicação da expiração e a limpeza sem apagar os prazos salvos; implantações existentes devem executar `Admin -> Quick Setup -> Database -> Migrate Database`, ou `db/2026-11-18-address-expires-at.sql` se já estiverem na versão `v0.0.10`).
+- feat: |Caixa postal| Adicione a bandeira de recursos `ENABLE_ADDRESS_EXPIRY` (padrão `false`); quando ativada, suporte a opcional `expiresAt` de expiração ao criar endereços via API (`/api/new_address`, `/admin/new_address`) e UI web (padrão: nunca expira); imponha a expiração na autenticação de caixas postais compartilhadas e nas verificações de usuários com um único endereço; e limpe endereços expirados em lotes cron limitados; atualize o esquema do banco de dados para `v0.0.11` (migre o banco de dados antes de ativar; a exclusão real depende do cron e do progresso da limpeza; desativar interrompe a aplicação da expiração e a limpeza sem apagar os prazos salvos; implantações existentes devem executar `Admin -> Quick Setup -> Database -> Migrate Database`, ou `db/2026-11-18-address-expires-at.sql` se já estiverem na versão `v0.0.10`).
 - feat: |Armazenamento de e-mails| Adicione `ENABLE_RAW_MAIL_CHUNKS` (desativado por padrão): quando ativado, e-mails cujo conteúdo bruto (ou dados gzip) excede 1.000.000 bytes são armazenados em blocos em uma nova tabela `raw_mail_chunks`, evitando o limite de 2MB de linhas do D1; a linha do e-mail e todos os blocos são escritos em um único lote, reorganizados em ordem ao serem lidos e removidos por meio de chaves estrangeiras em cascata quando o e-mail, endereços ou e-mails expirados são excluídos; e-mails menores e e-mails novos, enquanto a bandeira estiver desativada, mantêm o formato existente, e e-mails em blocos permanecem legíveis após a desativação da bandeira; o esquema de banco de dados `v0.0.12` é necessário apenas para habilitar escrita em blocos (`Admin -> Quick Setup -> Database -> Migrate Database`, ou `db/2026-11-23-raw-mail-chunks.sql` se já estiver na versão `v0.0.11`; até então, e-mails grandes são armazenados como antes, mesmo com a bandeira ativada).
 
 ### Correções de erros
@@ -25,15 +25,16 @@
 - fix: |Worker| Registre a causa subjacente quando a criação de endereço retorna um erro genérico.
 - fix: |Caixa postal| Aumente o tempo de espera compartilhado e o limite de saída do modelo para resumos e traduções de e-mails.
 - fix: |Caixa postal| Renderar mensagens de formato único no formato original, evitar fundo branco para e-mails de texto simples no modo escuro, e mostrar a opção de formato apenas quando ambos os conteúdos estiverem presentes
-- fix: |Caixa postal| Traduza a coluna de expiração da caixa de correio nas listas de administradores e usuários para espanhol, português do brasil, japonês e alemão
+- fix: |Caixa postal| Traduza a coluna de expiração da caixa postal nas listas de administradores e usuários para espanhol, português do brasil, japonês e alemão
 - fix: |Proxy SMTP| Envie `basic_password` como `x-custom-auth` ao enviar e-mails, para que o SMTP não falhe com 401 quando o worker definir `PASSWORDS`.
 - fix: |Caixa postal| Com o `ADDRESS_REGEX` padrão, os nomes de endereço em minúsculas fornecidos manualmente (incluindo chamadas de API) são filtrados antes, de modo que `Alice` cria `alice@...` em vez de `lice@...`; as regras personalizadas do `ADDRESS_REGEX` permanecem inalteradas.
 
 ### Melhorias
 
-- docs: |Documentação| Faça do inglês o README e o changelog padrão. Publique READMEs completos, histórias de lançamento e guias de implantação em seis idiomas, com capturas de tela localizadas da caixa de correio e explicações ilustradas das funcionalidades.
+- docs: |Documentação| Revisar as traduções para japonês, espanhol, português do Brasil e alemão, corrigir os links por idioma e restaurar os exemplos de implantação.
+- docs: |Documentação| Faça do inglês o README e o changelog padrão. Publique READMEs completos, histórias de lançamento e guias de implantação em seis idiomas, com capturas de tela localizadas da caixa postal e explicações ilustradas das funcionalidades.
 - feat: |Análise de e-mails| Exponha o formato de corpo original como `bodyFormat` em ambos os pacotes WASM, excluindo anexos e preservando a saída de corpo existente
-- feat: |Caixa postal| Mostre uma etiqueta de status `Expired (Pending Deletion)` no Admin. `Mailbox Management -> Mailboxes` e listas de caixa de correio do usuário para caixas de correio expiradas aguardando limpeza manual ou programada.
+- feat: |Caixa postal| Mostre uma etiqueta de status `Expired (Pending Deletion)` no Admin. `Mailbox Management -> Mailboxes` e listas de caixa postal do usuário para caixas postais expiradas aguardando limpeza manual ou programada.
 - refactor: |Análise de e-mails| Extraia a análise de e-mails do backend para um módulo compartilhado, sem alterar o comportamento de análise ou a seleção de WASM
 - refactor: |Expiração do endereço| Extraia os verificadores de expiração compartilhados, remova consultas duplicadas e as embalagens de fallback, valide o formato e o fuso horário de `expiresAt` (uma data futura válida antes de 2100 UTC), exclua `expires_at` das respostas de criação e adicione a coluna de expiração apenas durante a migração de versão.
 
@@ -43,15 +44,15 @@
 
 - feat: |Reenvio de E-mails| Adicione filtros de regex para endereço do destinatário nas regras de encaminhamento, reutilizando o envio interno com qualquer/ todos os correspondentes
 - feat: |Login da Caixa de Correios| Manter o acesso com token de sessão com detalhes de expiração, ocultar o conteúdo das credenciais legadas e bloquear as opções de cache legadas no modo de senha única, mantendo a remoção da cache
-- feat: |Sessões de Caixa de Correio| Estenda a emissão de JWT renovável de 30 dias para a criação de caixas de correio e acesso de usuário autorizado, administrador e Telegram
-- feat: |Sessões de Caixa de Correio| Atualize apenas a caixa de correio JWT ativa durante a renovação, mantendo o cache de string existente; tokens históricos expirados exigem login; mostre colunas ou tags do método de login apenas quando ambos os tipos de token aparecem na lista.
-- feat: |Admin| Mudar entre criação individual e em lotes, criar lotes de até 100 caixas de correio com nomes aleatórios e exportar seus links de autenticação automática como planilha segura ou CSV sem perda de dados
-- feat: |Estatísticas de Administrador| Adicione um painel de controle com total de e-mails, caixa de correio, usuários e e-mails enviados, atividades da caixa de correio e dos usuários nos 7 e 30 dias, e tendências em todo o site por data.
+- feat: |Sessões de Caixa de Correio| Estenda a emissão de JWT renovável de 30 dias para a criação de caixas postais e acesso de usuário autorizado, administrador e Telegram
+- feat: |Sessões de Caixa de Correio| Atualize apenas a caixa postal JWT ativa durante a renovação, mantendo o cache de string existente; tokens históricos expirados exigem login; mostre colunas ou tags do método de login apenas quando ambos os tipos de token aparecem na lista.
+- feat: |Admin| Mudar entre criação individual e em lotes, criar lotes de até 100 caixas postais com nomes aleatórios e exportar seus links de autenticação automática como planilha segura ou CSV sem perda de dados
+- feat: |Estatísticas de Administrador| Adicione um painel de controle com total de e-mails, caixa postal, usuários e e-mails enviados, atividades da caixa postal e dos usuários nos 7 e 30 dias, e tendências em todo o site por data.
 - feat: |Reenvio de E-mails| Regras de encaminhamento de rotas internamente por domínio configurado, com processamento independente de recebimento, extração e notificações, sem encaminhamento secundário e apenas uma resposta automática; opcionalmente, pode-se excluir o original no final e manter o encaminhamento global apenas externo, com seu comportamento existente.
 - feat: |Sistema de Usuário| Adicione `DISABLE_USER_SYSTEM` para bloquear as APIs do usuário, desativar os tokens de administrador do usuário e ocultar as interfaces do usuário
-- feat: |Sessões de Caixa de Correio| Issuem JWTs de 30 dias no login com senha quando o modo de senha única está ativo, validar acesso à caixa de correio e renovar por meio das configurações abaixo de 7 dias
-- feat: |Login da Caixa de Correios| Adicione uma opção de página de login que só permite acesso com senha, exigindo senhas de caixa de correio; preserve as credenciais existentes, links de login, acesso à API e os períodos de vida dos JWT legados.
-- feat: |Credenciais da Caixa de Correios| Mostre um código QR do link de autenticação em tempo real no diálogo de credenciais para abrir a caixa de correio no celular, com um lembrete de que qualquer pessoa com o código QR pode acessar a caixa de correio (problema #1189)
+- feat: |Sessões de Caixa de Correio| Issuem JWTs de 30 dias no login com senha quando o modo de senha única está ativo, validar acesso à caixa postal e renovar por meio das configurações abaixo de 7 dias
+- feat: |Login da Caixa de Correios| Adicione uma opção de página de login que só permite acesso com senha, exigindo senhas de caixa postal; preserve as credenciais existentes, links de login, acesso à API e os períodos de vida dos JWT legados.
+- feat: |Credenciais da Caixa de Correios| Mostre um código QR do link de autenticação em tempo real no diálogo de credenciais para abrir a caixa postal no celular, com um lembrete de que qualquer pessoa com o código QR pode acessar a caixa postal (problema #1189)
 
 ### Correções de erros
 
@@ -70,23 +71,23 @@
 - fix: |Inbox| Mantenha as seleções de exclusão de lote falhas e mostre o sucesso apenas quando o lote for concluído
 - fix: |Processamento de e-mails| Use o ID da linha recém-armazenado para atualizações de metadados e links do Telegram, evitando atualizações ou links incorretos quando o Message-ID é repetido ou ausente
 - fix: |Leitor de E-mail| Redefinir os valores padrão da aplicação herdados no Shadow Mail e usar as cores do sistema padrão do navegador para um documento normal, mantendo as cores do remetente
-- fix: |Telegram| Limpar a vinculação e o mapeamento de push do receptor atual antes da eliminação da caixa de correio administrativa, liberando um espaço e evitando pushs desatualizados na recriação; falhas na limpeza do KV mantêm a caixa de correio para tentativa de novo envio, enquanto falhas na eliminação do banco de dados podem deixá-la sem vinculação.
+- fix: |Telegram| Limpar a vinculação e o mapeamento de push do receptor atual antes da eliminação da caixa postal administrativa, liberando um espaço e evitando pushs desatualizados na recriação; falhas na limpeza do KV mantêm a caixa postal para tentativa de novo envio, enquanto falhas na eliminação do banco de dados podem deixá-la sem vinculação.
 - fix: |CI| Corrija os caminhos de publicação do WASM npm para que os arquivos tar locais não sejam interpretados como repositórios do GitHub
 - fix: |CI| Use as ferramentas integradas da imagem E2E para sondas de serviço, de modo que a construção não precise de espelhos de pacotes do Ubuntu
 - fix: |CI| Previne falhas intermitentes no teste de limpeza de e-mails recentes quando cruza uma segunda fronteira
 - fix: |CI| Espere a atualização das configurações de encaminhamento após o salvamento, para que os testes no navegador não enviem configurações desatualizadas de forma intermitente
 - fix: |Analisador de E-mails| Atualize as dependências do parser WASM e use apenas valores brutos para cabeçalhos estruturados, preservando os cabeçalhos de texto decodificados, enquanto corrige os filtros do webhook `header.From` e a perda do remetente após a remoção do anexo.
 - fix: |Analisador de E-mails| Suporte às semânticas do primeiro-cabeçalho do postal-mime v4: lidar com From vazio/ausente na análise de fallback e regenerar cabeçalhos de tipo MIME/codificação quando remover anexos, para preservar o corpo da mensagem armazenada.
-- fix: |Telegram| Armazenar tokens de vinculação internos permanentes separados, preservar vinculações históricas expiradas e emitir credenciais de caixa de correio ao acesso, enquanto rejeita tokens internos nas APIs da caixa de correio.
+- fix: |Telegram| Armazenar tokens de vinculação internos permanentes separados, preservar vinculações históricas expiradas e emitir credenciais de caixa postal ao acesso, enquanto rejeita tokens internos nas APIs da caixa postal.
 - fix: |Worker| Processar a limpeza de e-mails desconhecidos, endereços não vinculados e endereços vazios em lotes limitados, para evitar tempos de timeout D1 em grandes acumulações
-- fix: |Usuário| Vincule o botão de confirmação da transferência da caixa de correio ao estado de carregamento da solicitação existente, corrigindo a variável de carregamento indefinida
+- fix: |Usuário| Vincule o botão de confirmação da transferência da caixa postal ao estado de carregamento da solicitação existente, corrigindo a variável de carregamento indefinida
 
 ### Melhorias
 
 - perf: |CI| Reutilize imagens E2E, agende testes do navegador em paralelo, reduza recarregamentos de páginas, corrija esperas e ações do navegador repetidas, e acelerhe a instalação do ferramenta WASM
 - docs: |Documentação| Adicionar orientações para os pontos de entrada de login no mailbox, User Center e Admin Console; listar o status necessário e o comportamento padrão de cada variável Worker; explicar as funções personalizadas; comparar os canais de envio; e atualizar os passos de compatibilidade do Node.js com a data de compatibilidade.
 - perf: |Banco de dados| Atualize o esquema para `v0.0.10`, incluindo um índice de cobertura para a limpeza de e-mails desconhecidos e um índice composto baseado em expressões para a limpeza de domínios; compare as versões principais, secundárias e de correção numericamente para evitar erros de versão com dois dígitos e downgrades de marcadores de versão.
-- docs: |Usuário| Documentação sobre APIs de vinculação de caixa de correio, recuperação de credenciais de caixa de correio vinculada e desvinculação, com requisitos de autenticação dupla e exemplos de solicitações
+- docs: |Usuário| Documentação sobre APIs de vinculação de caixa postal, recuperação de credenciais de caixa postal vinculada e desvinculação, com requisitos de autenticação dupla e exemplos de solicitações
 
 - perf: |CI| Organize os conjuntos de testes e execute um grupo dedicado de UI para Webhook junto com a API, outros testes de navegador e SMTP/IMAP, com apenas os serviços necessários de cada grupo, testes unitários/WASM separados e uma verificação agregada.
 
@@ -95,7 +96,7 @@
 ### Novos recursos
 
 - feat: |Webhook| Adicione filtros de e-mail com nós de condição/AND/OR/NÃO, aninhamento, correspondência de string e regex nativa, edição visual/JSON e verificação de regras; preserve todos os cabeçalhos From originais, enquanto ainda remove anexos quando o From está ausente ou inválido (problema #1155)
-- feat: |Usuário| Procurar caixas de correio vinculadas por endereço de e-mail na gestão de endereços com paginação precisa (issue #1156)
+- feat: |Usuário| Procurar caixas postais vinculadas por endereço de e-mail na gestão de endereços com paginação precisa (issue #1156)
 - feat: |Extração AI| Adicione `AI_EXTRACT_MODE` para escolher explicitamente apenas regras locais (`local`) ou preferir o Workers AI (`ai`); o padrão é regras locais quando não definido, então o conteúdo da mensagem nunca é enviado ao AI. **Nota de atualização**: implantações que dependiam da associação do Workers AI para habilitar a extração de IA devem definir automaticamente `AI_EXTRACT_MODE = "ai"`
 
 ### Correções de erros
@@ -113,11 +114,11 @@
 
 ### Novos recursos
 
-- feat: |Webhook| Suporte a IDs de e-mail aleatórios ou especificados no diálogo de teste, com validação do corpo da solicitação, verificação da propriedade da caixa de correio, idiomas de interface existentes e erros em chinês/inglês
+- feat: |Webhook| Suporte a IDs de e-mail aleatórios ou especificados no diálogo de teste, com validação do corpo da solicitação, verificação da propriedade da caixa postal, idiomas de interface existentes e erros em chinês/inglês
 - feat: |Webhook| Suporte a URLs de anexos assinados sem S3, URLs puros e listas de links em Markdown, com assinaturas sem considerar a maiúscula/minúscula ligadas ao e-mail inserido e aos nomes de arquivo de download original; negar download de anexos quando o Webhook está desativado (problema #1142)
 - feat: |Worker| Adicione `DISABLE_ADDRESS_UPDATED_AT` para desativar as atualizações ativas de endereços individual e em todo o usuário, bem como a limpeza manual/agendada de endereços inativos, reduzindo as escritas D1.
 - feat: |Frontend| Adicione a variável de construção `VITE_DEFAULT_LANG` e suporte a sobreposição das configurações do frontend através da configuração em tempo de execução em `index.html`
-- feat: |Códigos de resgate| Adicionar papel, envio de crédito e resgate de caixa de correio personalizada com gerenciamento de administrador, proteção de concorrência e validação de formulários
+- feat: |Códigos de resgate| Adicionar papel, envio de crédito e resgate de caixa postal personalizada com gerenciamento de administrador, proteção de concorrência e validação de formulários
 - feat: |E-mail| Adicione um status opcional de lido/não lido com opção de clicar para ler e mudança de status manual
 - feat: |Admin| Adicione detalhes sobre a capacidade de armazenamento D1 na página do banco de dados, com seleção persistente dos planos Gratuito e Workers Pagado e uma comparação entre o tamanho atual do banco de dados e o limite de capacidade
 - feat: |Admin| Adicione a geração aleatória de nome de e-mail com um clique à página de criação de endereço (issue #1126)
@@ -126,7 +127,7 @@
 
 ### Correções de erros
 
-- fix: |Autenticação da Caixa de Correios| Corrigir credenciais de caixa de correio estagnadas que mantêm acesso à API, desconectar o Telegram sem autorização, reconectar de forma ineficaz e armazenar credenciais em e-mails enviados externamente; distinguir erros de autenticação para solicitar login correto no site e no Admin; mover os endpoints de teste E2E para fora do código de produção
+- fix: |Autenticação da Caixa de Correios| Corrigir credenciais de caixa postal estagnadas que mantêm acesso à API, desconectar o Telegram sem autorização, reconectar de forma ineficaz e armazenar credenciais em e-mails enviados externamente; distinguir erros de autenticação para solicitar login correto no site e no Admin; mover os endpoints de teste E2E para fora do código de produção
 - fix: |Frontend| Remova os atributos `data-onload` e `data-onerror` não suportados do script do AdSense
 - fix: |Admin| Evite exibir brevemente o diálogo de senha de administrador antes que as configurações de acesso sejam carregadas
 - fix: |Admin| Corrija as abas secundárias que ocasionalmente perdem o item ativo, escondem o conteúdo e deixam o indicador deslocado após a mudança para as abas principais
@@ -135,7 +136,7 @@
 
 ### Melhorias
 
-- fix: |Frontend| Unificar a terminologia de caixa de correio central, endereço de e-mail, conta de usuário e Consola de Administração, e preencher as strings ausentes de localização adicional para status de e-mail e imagens remotas (problema #1129).
+- fix: |Frontend| Unificar a terminologia de caixa postal central, endereço de e-mail, conta de usuário e Consola de Administração, e preencher as strings ausentes de localização adicional para status de e-mail e imagens remotas (problema #1129).
 - feat: |Envio de e-mails| Melhore a hierarquia de informações e o layout responsivo dos compositores usuários e administradores, com uma barra de ferramentas de formato de conteúdo, status de rascunho, área de ação de envio inferior e visualização isolada de HTML.
 
 ### Testes
@@ -152,13 +153,13 @@
 
 ### Correções de erros
 
-- fix: |Frontend| Reclassifique as configurações da caixa de correio e as ações de exclusão como operações de endereço de e-mail, e esclareça que a permissão de envio e o saldo são gerenciados de forma independente para o endereço de e-mail atual.
+- fix: |Frontend| Reclassifique as configurações da caixa postal e as ações de exclusão como operações de endereço de e-mail, e esclareça que a permissão de envio e o saldo são gerenciados de forma independente para o endereço de e-mail atual.
 
 ### Melhorias
 
 - docs: |Envio de e-mails| Documente as diferenças entre contas de usuário, endereços de e-mail e permissões de envio, incluindo como solicitar permissão para o endereço atualmente selecionado.
 
-- fix: |Worker| Limitar os toques de endereço-atividade a uma escrita por dia, de modo que as configurações do usuário e o acesso à caixa de correio não atualizem repetidamente os endereços recentemente ativos, reduzindo as escritas D1 (problema #1103)
+- fix: |Worker| Limitar os toques de endereço-atividade a uma escrita por dia, de modo que as configurações do usuário e o acesso à caixa postal não atualizem repetidamente os endereços recentemente ativos, reduzindo as escritas D1 (problema #1103)
 
 - feat: |Usuário| Adicione paginação do lado do servidor para endereços vinculados, com totais consultados apenas na primeira página; valide a propriedade da lista de e-mails do usuário com um JOIN e exclua a propriedade usando `EXISTS` em vez de carregar todos os endereços vinculados para usuários grandes (issue #1103)
 
@@ -173,10 +174,10 @@
 
 ### Novos recursos
 
-- feat: |Admin| Adicione `GET /admin/mails/:id` para que os administradores possam recuperar um e-mail específico por ID entre as caixas de correio, incluindo suporte ao armazenamento comprimido com gzip (problema #1096).
-- feat: |Frontend| Adicione um toggle para "Visualização de lista de caixas de correio em toda a largura" nas configurações de Aparência. Quando ativado, a caixa de correio exibe por padrão uma lista de tópicos e previews de corpo de e-mails em toda a largura; clicar em um e-mail a expande para a visualização dividida em duas telas, e clicar no mesmo e-mail novamente retorna à visualização de lista; no modo multi-seleção, clicar em um e-mail atualiza tanto seu estado marcado quanto a preview do lado direito, enquanto desativa o colapso do mesmo e-mail, e a largura dividida continua seguindo a configuração "Largura da lista esquerda na visualização de caixa de correio em duas colunas". Padrão é desligado, mantendo o comportamento original de duas abas
-- feat: |Frontend| Adicione "Linhas de Visualização de Conteúdo" nas configurações de Aparecimento para a visualização de lista de caixas de correio de largura total, permitindo controle em tempo de execução sobre o limite de visualização de conteúdo. O valor padrão é 2 linhas, e 0 desativa a visualização de previews.
-- feat: |Frontend| Adicione um toggle para "Carregar automaticamente imagens externas no corpo do e-mail" nas configurações de Aparecimento. Quando desativado, o corpo do e-mail (incluindo a visualização em tela cheia) é processado pelo DOMPurify e por uma política de lista de permissões: apenas referências que podem ser *provas* locais são mantidas (`cid:`, `data:image/`, `blob:` e caminhos relativos da mesma origem), todo o resto é bloqueado. Elementos que se carregam por conta própria ou alteram a forma como as URLs relativas são resolvidas — `base`, `meta`, `script`, `link`, `iframe`, `object`, `embed`, `noscript` — são removidos neste modo, enquanto o `<style>` é mantido, com referências remotas `url()`, `image-set()` e `@import` substituídas. O banner acima do corpo informa quantos recursos foram bloqueados e carrega-os conforme a necessidade; o padrão é "on", mantendo o comportamento anterior (issue #1073).
+- feat: |Admin| Adicione `GET /admin/mails/:id` para que os administradores possam recuperar um e-mail específico por ID entre as caixas postais, incluindo suporte ao armazenamento comprimido com gzip (problema #1096).
+- feat: |Frontend| Adicione um toggle para "Visualização de lista de caixas postais em toda a largura" nas configurações de Aparência. Quando ativado, a caixa postal exibe por padrão uma lista de tópicos e previews de corpo de e-mails em toda a largura; clicar em um e-mail a expande para a visualização dividida em duas telas, e clicar no mesmo e-mail novamente retorna à visualização de lista; no modo multi-seleção, clicar em um e-mail atualiza tanto seu estado marcado quanto a preview do lado direito, enquanto desativa o colapso do mesmo e-mail, e a largura dividida continua seguindo a configuração "Largura da lista esquerda na visualização de caixa postal em duas colunas". Padrão é desligado, mantendo o comportamento original de duas abas
+- feat: |Frontend| Adicione "Linhas de Visualização de Conteúdo" nas configurações de Aparência para a visualização de lista de caixas postais de largura total, permitindo controle em tempo de execução sobre o limite de visualização de conteúdo. O valor padrão é 2 linhas, e 0 desativa a visualização de previews.
+- feat: |Frontend| Adicione um toggle para "Carregar automaticamente imagens externas no corpo do e-mail" nas configurações de Aparência. Quando desativado, o corpo do e-mail (incluindo a visualização em tela cheia) é processado pelo DOMPurify e por uma política de lista de permissões: apenas referências que podem ser *provas* locais são mantidas (`cid:`, `data:image/`, `blob:` e caminhos relativos da mesma origem), todo o resto é bloqueado. Elementos que se carregam por conta própria ou alteram a forma como as URLs relativas são resolvidas — `base`, `meta`, `script`, `link`, `iframe`, `object`, `embed`, `noscript` — são removidos neste modo, enquanto o `<style>` é mantido, com referências remotas `url()`, `image-set()` e `@import` substituídas. O banner acima do corpo informa quantos recursos foram bloqueados e carrega-os conforme a necessidade; o padrão é "on", mantendo o comportamento anterior (issue #1073).
 
 ### Correções de erros
 
@@ -198,7 +199,7 @@
 ### Melhorias
 
 - docs: |README| Adicione um README completo em japonês e links de navegação em japonês aos READMEs em chinês e inglês
-- feat: |Frontend| Reduzir o valor mínimo de "Largura da lista esquerda na visualização de caixa de correio de duas colunas" de 0.25 para 0, para que a aba da lista esquerda possa fechar completamente, permitindo uma visualização de conteúdo quase em tela inteira, com a adição do valor 0; aplica-se tanto à divisão em duas abas da caixa de entrada quanto da caixa de envio, e esclarece a etiqueta da configuração de Aparecimento para que fique claro que o valor controla a largura da lista de e-mails esquerda.
+- feat: |Frontend| Reduzir o valor mínimo de "Largura da lista esquerda na visualização de caixa postal de duas colunas" de 0.25 para 0, para que a aba da lista esquerda possa fechar completamente, permitindo uma visualização de conteúdo quase em tela inteira, com a adição do valor 0; aplica-se tanto à divisão em duas abas da caixa de entrada quanto da caixa de envio, e esclarece a etiqueta da configuração de Aparência para que fique claro que o valor controla a largura da lista de e-mails esquerda.
 
 ## v1.9.0
 
@@ -228,11 +229,11 @@
 
 - feat: |Frontend| Adicionar suporte frontal de seis idiomas (`zh` / `en` / `es` / `pt-BR` / `ja` / `de`), manter `zh` como local padrão; rotas não prefixadas (por exemplo `/` e `/user`) renderizar em chinês por padrão enquanto ainda gravando a linguagem do navegador como a preferência armazenada. As mudanças explícitas de localização são preservadas, e a rota atual, a string de consulta e a URL de localização canônica permanecem sincronizadas durante a mudança.
 - feat: |API| Adicione endpoints de análise de e-mails do lado do servidor `/api/parsed_mails` e `/api/parsed_mail/:id` que retornam diretamente os metadados `sender` / `subject` / `text` / `html` / `attachments` (reutilizando `commonParseMail`), para que os agentes de IA não precisem mais de um parser MIME do lado do cliente.
-- feat: |Habilidade| Bundle a habilidade de acesso somente leitura `cf-temp-mail-agent-mail` (`skills/cf-temp-mail-agent-mail/`) para que agentes de IA como OpenClaw / Codex / Cursor possam consumir uma caixa de correio com um JWT de Endereço fornecido pelo usuário + URL base da API — listar e-mails, verificar códigos de verificação, etc. — contornando o desafio do Turnstile necessário para criar uma caixa de correio. Instale com `npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail`
+- feat: |Habilidade| Bundle a habilidade de acesso somente leitura `cf-temp-mail-agent-mail` (`skills/cf-temp-mail-agent-mail/`) para que agentes de IA como OpenClaw / Codex / Cursor possam consumir uma caixa postal com um JWT de Endereço fornecido pelo usuário + URL base da API — listar e-mails, verificar códigos de verificação, etc. — contornando o desafio do Turnstile necessário para criar uma caixa postal. Instale com `npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail`
 - docs: |Documentação| Adicione o documento "Uso do AI Agent Mailbox" (`guide/feature/agent-email`) que aborda a API `parsed_mail` e um fallback local-parse usando `mail-parser-wasm` + `postal-mime` (que reflete o frontend) quando os endpoints de análise não estiverem disponíveis
 - docs: |Documentação| Deve ser especificado no início de `quick-start`, `worker-vars` e `email-routing` (zh + en) que "um domínio é uma condição pré-requisito difícil", explicando que o Cloudflare Email Routing deve ser ativado com registros DNS de e-mail provisionados antes da implantação, a regra Catch-all deve ser vinculada após a implantação do Worker, e subdomínios não herdam o Email Routing do domínio pai — assim, os usuários não podem mais começar a implantar sem um domínio funcional e acabam não conseguindo receber e-mails (problema #1004).
 - docs: |Solução de problemas de implantação| Melhore os documentos sobre problemas recentes de implantação e atualização da UI: documente `nodejs_compat`, a binding `DB` D1 em maiúsculas necessária, verificação de `/open_api/settings`, inserção da URL da API de backend, desafios de segurança da Cloudflare que causam `Network Error`, limites de tamanho da D1 e limpeza de Cron Trigger, requisitos de e-mail público do GitHub OAuth, a diferença entre senhas de administrador e contas de usuário, e a flag da API `enableRandomSubdomain`; mova o menu Help/FAQ diretamente após a Configuração Principal para facilitar a localização.
-- docs: |Documentação| Descreva como lidar com o caso de "endereço já existente" ao recriar uma caixa de correio antiga, e esclareça o fluxo de trabalho do GitHub Actions para atualizações automáticas com as Funções de Página que encaminham solicitações de backend (issues #947 #654).
+- docs: |Documentação| Descreva como lidar com o caso de "endereço já existente" ao recriar uma caixa postal antiga, e esclareça o fluxo de trabalho do GitHub Actions para atualizações automáticas com as Funções de Página que encaminham solicitações de backend (issues #947 #654).
 - docs: |OAuth2| Documentar a configuração de login por e-mail privado no GitHub, utilizando `https://api.github.com/user/emails`, o campo de e-mail do JSONPath e o escopo `user:email` para ler o e-mail principal (issue #655).
 
 ### Correções de erros
@@ -260,7 +261,7 @@
 
 - fix: |Envio de e-mails| Autoinicializa o saldo padrão de envio para endereços que ainda não têm uma linha `address_sender` quando `DEFAULT_SEND_BALANCE > 0`, na primeira leitura das configurações de envio ou na chamada da API de envio (`ON CONFLICT DO NOTHING`). Linhas existentes — incluindo aquelas desativadas pelo administrador ou editadas por ele — nunca são sobrescritas pelo caminho de execução, então os usuários não precisam mais solicitar manualmente permissão antes de enviar (#925 #985)
 - fix: |Caixa de E-mail do Usuário| Corrija um problema em que o centro de usuários ainda exibia ações de exclusão e ainda podia excluir e-mails via `/user_api/mails/:id` quando `ENABLE_USER_DELETE_EMAIL` estava desativado (#978)
-- fix: |Endereço| Use letras minúsculas nos prefixos configurados ao criar endereços para evitar nomes de caixa de correio com mistura de casas; os dados existentes devem ser migrados para letras minúsculas manualmente pelo usuário (#930)
+- fix: |Endereço| Use letras minúsculas nos prefixos configurados ao criar endereços para evitar nomes de caixa postal com mistura de casas; os dados existentes devem ser migrados para letras minúsculas manualmente pelo usuário (#930)
 
 ### Melhorias
 
@@ -300,7 +301,7 @@
 - feat: |Telegram| Suporte ao envio de anexos de e-mail no Telegram push (limite de 50MB por arquivo), vários anexos enviados por meio de `sendMediaGroup`, controlado pela variável de ambiente `ENABLE_TG_PUSH_ATTACHMENT` (#894).
 - feat: |Armazenamento de e-mails| Suporte para habilitar armazenamento de e-mails comprimidos com gzip através da variável `ENABLE_MAIL_GZIP` (#823)
   - Execute a migração do banco de dados antes de ativá-lo: `Admin -> Quick Setup -> Database -> Migrate Database`, ou chame `POST /admin/db_migration`.
-  - Os novos e-mails são armazenados em `raw_blob` e as leituras continuam compatíveis com `raw` / `raw_blob`; a compressão e descompressão adicionam sobrecarga de CPU, por isso recomenda-se um plano de Worker pago.
+  - Os novos e-mails são armazenados em `raw_blob` e as leituras continuam compatíveis com `raw` / `raw_blob`; a compressão e descompressão adicionam sobrecarga de CPU, por isso recomenda-se um plano do Worker pago.
 
 ### Correções de erros
 
@@ -355,7 +356,7 @@
 - style: |Lista de e-mail| Melhore a exibição do estado vazio para a caixa de entrada e a caixa enviada, mostre mensagens diferentes com base no número de e-mails, adicione ícones semânticos
 - feat: |Admin| Adicione o link de busca ip.im para o IP de origem na lista de endereços, clique para visualizar rapidamente as informações do IP
 - docs: |Documentação| Corrija o erro no caminho de comutação de idioma do VitePress i18n, use a configuração de localização com prefixo duplo
-- feat: |Proxy IMAP| Refatorar o servidor IMAP em módulos separados (cliente HTTP, caixa de correio, mensagem), usar `deferToThread` para HTTP assíncrono para evitar bloqueio no Twisted reactor, usar `id` como UID estável no backend, adicionar suporte a STARTTLS, cache de mensagens LRU, gerenciamento de flags locais na sessão, suporte ao comando SEARCH, métodos de login duplo com credenciais JWT e endereço+senha, e um conjunto completo de testes.
+- feat: |Proxy IMAP| Refatorar o servidor IMAP em módulos separados (cliente HTTP, caixa postal, mensagem), usar `deferToThread` para HTTP assíncrono para evitar bloqueio no Twisted reactor, usar `id` como UID estável no backend, adicionar suporte a STARTTLS, cache de mensagens LRU, gerenciamento de flags locais na sessão, suporte ao comando SEARCH, métodos de login duplo com credenciais JWT e endereço+senha, e um conjunto completo de testes.
 - fix: |Proxy IMAP| Corrija o filtrado de `getHeaders()` e o crash de `store()`
 - fix: |Analisador de E-mails| Corrija o `parse_email.py` usando o atributo privado `_payload`, que causa erros de codificação; use `get_payload(decode=True)` para decodificar corretamente o corpo do e-mail.
 
@@ -413,7 +414,7 @@
   - Páginas de lista e detalhes de frontend exibem resultados da extração
   - É necessário configurar a variável de ambiente `ENABLE_AI_EMAIL_EXTRACT` e o binding de IA.
   - É necessário executar o SQL no arquivo `db/2025-12-06-metadata.sql` para atualizar o banco de dados `D1`, ou clicar no botão de atualização do banco de dados na página de manutenção administrativa.
-- feat: |Admin| Adicionar funcionalidade para limpar endereços com caixas de correio vazias com mais de n dias na página de manutenção
+- feat: |Admin| Adicionar funcionalidade para limpar endereços com caixas postais vazias com mais de n dias na página de manutenção
 - fix: Corrigir problema na função de senha de autenticação personalizada (erro no nome da propriedade do frontend e/ou interface open_api bloqueada)
 
 ## v1.0.7
@@ -478,7 +479,7 @@
 
 - feat: |UI| Suporte a anúncios do Google
 - feat: |UI| Use Shadow DOM para evitar poluição de estilos
-- feat: |UI| URL de suporte: parâmetro jwt para autenticação automática na caixa de correio; o parâmetro jwt substitui o jwt do navegador.
+- feat: |UI| URL de suporte: parâmetro jwt para autenticação automática na caixa postal; o parâmetro jwt substitui o jwt do navegador.
 - fix: |LIMPEZA| Corrija e-mails de limpeza quando o tempo de limpeza excede 30 dias – erro bug
 - feat: Página de gerenciamento de usuários administrativos: adicionar funcionalidade de visualização do endereço do usuário
 - feat: | Anexos S3| Adicionar funcionalidade de exclusão de anexos S3
@@ -536,7 +537,7 @@
 ## v0.8.1
 
 - feat: |Doc| Atualize a documentação de instalação do UI
-- feat: |UI| Ocultar o ID do conta de caixa de correio para os usuários
+- feat: |UI| Ocultar o ID do conta de caixa postal para os usuários
 - feat: |UI| Adicione o botão `Forward` na página de detalhes do e-mail
 
 ## v0.8.0
@@ -549,7 +550,7 @@
 
 ### Mudanças incompatíveis
 
-O trabalhador de implantação do UI precisa clicar em Configurações -> Runtime, modificar as bandeiras de compatibilidade e adicionar `nodejs_compat`.
+O Worker de implantação do UI precisa clicar em Configurações -> Runtime, modificar as bandeiras de compatibilidade e adicionar `nodejs_compat`.
 
 ![worker-runtime](../../vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
@@ -661,7 +662,7 @@ O arquivo de configuração do Worker adiciona `DEFAULT_DOMAINS`, `USER_ROLES` e
 
 ## v0.4.6
 
-- O arquivo de configuração do trabalhador adiciona `TITLE = "Custom Title"`, pode personalizar o título do site
+- O arquivo de configuração do Worker adiciona `TITLE = "Custom Title"`, pode personalizar o título do site
 - Corrigir problema de KV não vinculado, impossível de excluir o endereço
 
 ## v0.4.5
@@ -669,7 +670,7 @@ O arquivo de configuração do Worker adiciona `DEFAULT_DOMAINS`, `USER_ROLES` e
 - Carregamento lento do UI
 - O bot do Telegram adiciona a funcionalidade de notificação global para usuários (usuários administradores)
 - Adicionar suporte para usuários verificados da Cloudflare enviando e-mails
-- Adicione `resend` para enviar e-mails. `resend` oferece APIs HTTP e SMTP, mais fácil de usar. Documentação: https://temp-mail-docs.awsl.uk/en/guide/config-send-mail.html
+- Adicione `resend` para enviar e-mails. `resend` oferece APIs HTTP e SMTP, mais fácil de usar. Documentação: https://temp-mail-docs.awsl.uk/pt-BR/guide/config-send-mail.html
 
 ## v0.4.4
 
@@ -701,7 +702,7 @@ Arquivo de configuração `main = "src/worker.js"` alterado para `main = "src/wo
 
 - Corrija alguns bugs no servidor proxy SMTP IMAP
 - Corrija erros no texto da interface do UI, a interface adiciona o número da versão
-- Adicione a documentação do bot do Telegram: https://temp-mail-docs.awsl.uk/en/guide/feature/telegram.html
+- Adicione a documentação do bot do Telegram: https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram.html
 
 * fix: Servidor IMAP por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/227>
 * fix: Manutenção de rótulo incorreto por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/229>
@@ -765,7 +766,7 @@ Ativar a verificação de e-mail para registro de usuários requer `KV`
 * feat: Adicione o botão “Deploy to Cloudflare Workers” por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/205>
 * feat: Adicione os documentos sobre Deploy para Cloudflare Workers por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/206>
 * feat: Adicione o UserLogin por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/209>
-* feat: admin busca caixa de correio && fixar generateName multi dot && user jwt exp em 30 dias && UI globalTabplacement && usarSideMargin por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/214>
+* feat: admin busca caixa postal && fixar generateName multi dot && user jwt exp em 30 dias && UI globalTabplacement && usarSideMargin por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/214>
 * feat: Verifique a UI de openSettings na página de Login por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/215>
 * feat: Mudar o UI de AdminContact para comum por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/217>
 * feat: docs por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/218>
@@ -852,11 +853,11 @@ set
 
 - `ENABLE_USER_DELETE_EMAIL` se permite que usuários apaguem contas e e-mails
 - `ENABLE_AUTO_REPLY` se ativar resposta automática
-- Prompt de melhoria para fetchAddressError
+- Melhorar a mensagem de erro de fetchAddressError
 - O atualização automática mostra o contador regressivo
 
 * feat: Atualização dos documentos por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/165>
-* feat: add ENABLE_USER_DELETE_EMAIL && ENABLE_AUTO_REPLY && modify fetchAddressError i18n && UI: mostrar autoRefreshInterval por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
+* feat: Adicionar ENABLE_USER_DELETE_EMAIL e ENABLE_AUTO_REPLY, corrigir a tradução de fetchAddressError e exibir o intervalo de atualização automática · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
 
 ## v0.2.9
 
@@ -873,7 +874,7 @@ set
 - Algumas correções de bugs
 
 - feat: Permitir que o usuário apague e-mails && notificar quando o acesso ao envio foi alterado por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/132>
-- feat: request_send_mail_access default 1 saldo por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
+- feat: Definir o saldo padrão de request_send_mail_access como 1 · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
 - fix: O RATE_LIMITER não chama jwt por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/146>
 - fix: delete_address não delete address_sender por @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/153>
 - fix: O send_balance não é atualizado quando clicar em sendmail pelo @dreamhunter2333 em <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/155>

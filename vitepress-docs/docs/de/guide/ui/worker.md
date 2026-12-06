@@ -23,7 +23,7 @@
 
 4. Laden Sie [worker.js](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/worker.js) herunter
 
-5. Gehen Sie zurück zu `Overview`, finden Sie den Arbeiter, den Sie gerade erstellt haben, klicken Sie auf `Edit Code`, löschen Sie das ursprüngliche File, übertragen Sie `worker.js` und klicken Sie auf `Deploy`.
+5. Gehen Sie zurück zu `Overview`, finden Sie den Worker, den Sie gerade erstellt haben, klicken Sie auf `Edit Code`, löschen Sie das ursprüngliche File, übertragen Sie `worker.js` und klicken Sie auf `Deploy`.
 
     > [!NOTE]
     > Um hochzuladen, klicken Sie zuerst auf Explorer im linken Menü.

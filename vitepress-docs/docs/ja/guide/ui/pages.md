@@ -122,7 +122,7 @@ const generate = async () => {
     ![pages](/ui_install/pages.png)
 
 3. デプロイされたワーカーアドレスを入力してください。これはバックエンドAPIのルートURLで、`https://`で始まり、末尾に`/`が付かない必要があります。「生成」をクリックすると、成功した場合にダウンロードボタンが表示されます。zipパッケージが得られます。
-    - ここでのワーカードメインはバックエンドAPIドメインです。例えば、`https://temp-email-api.awsl.uk`でデプロイした場合は、`https://temp-email-api.awsl.uk`と入力してください。
+    - ここでのWorkerドメインはバックエンドAPIドメインです。例えば、`https://temp-email-api.awsl.uk`でデプロイした場合は、`https://temp-email-api.awsl.uk`と入力してください。
     - ドメインが `https://temp-email-api.xxx.workers.dev` の場合は、`https://temp-email-api.xxx.workers.dev` と入力してください。
     - フロントエンドの`Pages`ドメインにアクセスしないこと、および`/admin`や`/api`のようなパスを含めないこと。そうしないとフロントエンドのリクエストが間違ったアドレスに到達し、`Cannot read properties of undefined (reading 'map')`や`405 Method Not Allowed`が表示される可能性があります。
     - 入力する前に、ブラウザで `https://your-worker-domain/open_api/settings` を開き、JSONが返されることを確認します。HTML、404、405、またはCloudflareのチャレンジページが表示される場合は、まずWorkerのバインディング、変数、またはセキュリティポリシーを修正してください。

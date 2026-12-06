@@ -1,19 +1,19 @@
 # Extensión mediante otro Worker {#enhancement-via-another-worker}
 
-> La capacidad principal del correo temporal es la gestión de correos electrónicos. Otros trabajadores pueden mejorar la funcionalidad del correo temporal; por ejemplo, la IA de auth-inbox puede analizar códigos de verificación o enlaces de activación.
-> Esta función solo activa a otros trabajadores y se ejecuta después del webhook.
+> La capacidad principal del correo temporal es la gestión de correos electrónicos. Otros Workers pueden mejorar la funcionalidad del correo temporal; por ejemplo, la IA de auth-inbox puede analizar códigos de verificación o enlaces de activación.
+> Esta función solo activa a otros Workers y se ejecuta después del webhook.
 > [!NOTE]
-> Si desea utilizar la mejora para trabajadores, por favor cree un trabajador que pueda ser llamado mediante RPC de antemano; más detalles a continuación.
+> Si desea utilizar la mejora para Workers, por favor cree un Worker que pueda ser llamado mediante RPC de antemano; más detalles a continuación.
 > Referencias:
 > - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/rpc/
 > - https://developers.cloudflare.com/workers/runtime-apis/rpc/
 > - Proyecto auth-inbox: https://github.com/TooonyChen/AuthInbox
 
-## Crear otro trabajador (usando el análisis del código de verificación de la IA auth-inbox como ejemplo) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
+## Crear otro Worker (usando el análisis del código de verificación de la IA auth-inbox como ejemplo) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
 
-### Transformar Trabajador para Extender TrabajadorEntrypoint {#transform-worker-to-extend-workerentrypoint}
+### Transformar Worker para Extender TrabajadorEntrypoint {#transform-worker-to-extend-workerentrypoint}
 
-Un código de trabajador simple que actúa como destinatario de llamadas al método RPC es el siguiente (el método rpcEmail es un ejemplo).
+Un código del Worker simple que actúa como destinatario de llamadas al método RPC es el siguiente (el método rpcEmail es un ejemplo).
 (Use el proyecto ya modificado https://github.com/oneisall8955/AuthInbox-fork)
 
 archivo src/index.ts
@@ -62,11 +62,11 @@ export default class extends WorkerEntrypoint<Env> {
 }
 ```
 
-### Desplegar otro trabajador {#deploy-another-worker}
+### Desplegar otro Worker {#deploy-another-worker}
 
 Después de la modificación, o utilizando AuthInbox como ejemplo, implemente en Cloudflare Worker. Véase https://github.com/TooonyChen/AuthInbox, o utilice el proyecto ya modificado https://github.com/oneisall8955/AuthInbox-fork
 
-## Configurar el servicio de correo temporal para utilizar la mejora del trabajador especificado {#configure-temporary-email-service-to-use-specified-worker-enhancement}
+## Configurar el servicio de correo temporal para utilizar la mejora API del Worker especificado {#configure-temporary-email-service-to-use-specified-worker-enhancement}
 
 ## Servicio de enlace {#bind-service}
 
@@ -111,11 +111,11 @@ ANOTHER_WORKER_LIST ="""
 ```
 
 Explicación de la variable de entorno:
-- ENABLE_ANOTHER_WORKER = true: El valor por defecto es false; se establece en true para habilitar a otros trabajadores para procesar correos electrónicos
+- ENABLE_ANOTHER_WORKER = true: El valor por defecto es false; se establece en true para habilitar a otros Workers para procesar correos electrónicos
 - ANOTHER_WORKER_LIST es un array JSON; cada objeto contiene 3 campos.
     - Enlace: *Requerido, debe coincidir con el enlace = "XXX" especificado en la sección de servicios*, en el ejemplo es AUTH_INBOX
-    - Método: Opcional; el valor por defecto es rpcEmail. Se refiere al método RPC de este trabajador que se debe llamar para el procesamiento.
-    - Palabras clave: Array de palabras clave, sin distinción de mayúsculas/minúsculas. Se utiliza para filtrado: si el *texto del correo parseado* coincide con estas palabras clave, este trabajador se activa y se llama al método `method` del trabajador.
+    - Método: Opcional; el valor por defecto es rpcEmail. Se refiere al método RPC de el Worker que se debe llamar para el procesamiento.
+    - Palabras clave: Array de palabras clave, sin distinción de mayúsculas/minúsculas. Se utiliza para filtrado: si el *texto del correo parseado* coincide con estas palabras clave, el Worker se activa y se llama al método `method` API del Worker.
 
 ### Configuración de Interfaz de Usuario {#user-interface-configuration-1}
 
@@ -139,6 +139,6 @@ En Configuración - Variables de entorno, agrega variables de entorno.
 
 ## Pruebas {#testing}
 
-Envíe un correo electrónico a la bandeja de correo temporal, observe los registros del trabajador o verifique el código de verificación en el panel proporcionado por auth-inbox
+Envíe un correo electrónico a la bandeja de correo temporal, observe los registros API del Worker o verifique el código de verificación en el panel proporcionado por auth-inbox
 
 ![another-worker-enhanced-04.png](/feature/another-worker-enhanced-04.png)

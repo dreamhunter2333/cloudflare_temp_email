@@ -8,11 +8,11 @@
 | Problema                                                  | Solución                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Enviar correos electrónicos a direcciones de reenvío autenticadas utilizando Cloudflare Workers | Utilice la API de CF para enviar, solo admite direcciones de destinatarios vinculadas a CF, es decir, las direcciones de destino de reenvío de correo de CF. |
-| Vincular múltiples dominios                               | Cada dominio debe configurar el reenvío de correos electrónicos al trabajador                                         |
+| Vincular múltiples dominios                               | Cada dominio debe configurar el reenvío de correos electrónicos al Worker                                         |
 | El subdominio no puede recibir correos electrónicos                         | Los subdominios deben tener el correo electrónico Routing **habilitado por separado** on Cloudflare con sus propios registros DNS y regla de Catch-all. Habilitarlo sólo en el dominio del ápice NO cubre subdominios. [Enrutamiento de correos electrónicos](/es/guide/email-routing) |
 | Recrear una bandeja de correo utilizada anteriormente muestra que la dirección ya existe | La dirección puede haber sido recreada o vinculada por otro usuario después de que haya expirado o sido desvinculada, por lo que un usuario normal no puede recuperarla directamente. Si tiene acceso administrativo, busque la dirección en la lista de direcciones administrativas, obtenga sus credenciales de dirección y luego vuelva a vincularla al usuario objetivo. |
 
-## Trabajador relacionado {#worker-related}
+## Worker relacionado {#worker-related}
 
 | Problema                                                              | Solución                                                                    |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@
 | Problema           | Solución                                                  |
 | --------------- | --------------------------------------------------------- |
 | `Network Error` | Primero, utilice el modo incógnito o limpie la caché del navegador y la caché de DNS; luego, inspeccione la URL de la solicitud fallida, el código de estado y el cuerpo de respuesta en el panel de Redes de los DevTools del navegador. |
-| La implementación de las páginas muestra el error `map`, o las solicitudes de API como `/admin/users` / `/admin/new_address` devuelven `405 Method Not Allowed`. | Esto generalmente se debe a una dirección incorrecta entre frontend y backend. Verifique `VITE_API_BASE`, la URL ingresada al generar el zip en la guía de UI, o `FRONTEND_ENV`: para la implementación separada de frontend/backend que se comunica directamente con Worker, debe ser la URL raíz de la API de Worker de backend, comenzando con `https://` y sin final `/`; si utiliza `PAGE_TOML` para proxyar solicitudes de backend a través de Page Functions, `VITE_API_BASE` puede quedar vacío para usar solicitudes de origen mismo. Véase [Implementación de Frontend en Pages](/es/guide/ui/pages) |
+| La implementación de las páginas muestra el error `map`, o las solicitudes de API como `/admin/users` / `/admin/new_address` devuelven `405 Method Not Allowed`. | Esto generalmente se debe a una dirección incorrecta entre frontend y backend. Verifique `VITE_API_BASE`, la URL ingresada al generar el zip en la guía de UI, o `FRONTEND_ENV`: para la implementación separada de frontend/backend que se comunica directamente con Worker, debe ser la URL raíz de la API del Worker de backend, comenzando con `https://` y sin final `/`; si utiliza `PAGE_TOML` para proxyar solicitudes de backend a través de Page Functions, `VITE_API_BASE` puede quedar vacío para usar solicitudes de origen mismo. Véase [Implementación de Frontend en Pages](/es/guide/ui/pages) |
 | Actualizar la página o visitar directamente `/admin`, `/user` devuelve 404 | Este proyecto es una aplicación de una sola página (SPA). Al implementar Páginas a través de la UI, establece "Manejo no encontrado" para `Single-page application (SPA)` en las opciones avanzadas. Ver [Páginas Despliegue de Frontend](/es/guide/ui/pages) |
 | Admin login muestra `Network Error` y la solicitud es `/open_api/admin_login` | Verifique que la URL raíz de la API de backend utilizada al generar el archivo zip del frontend sea el dominio Worker, y no el dominio Pages; no debe incluir `/admin`, `/api` ni un `/` final. También confirme que la respuesta no sea una página de desafío de seguridad de Cloudflare. |
 
@@ -53,7 +53,7 @@
 | Problema                                                                      | Solución                                                       |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `Telgram Bot failed to get email: 400: Bad Request:BUTTON_URL_INVALID`    | La URL de la app mini tg está incorrecta; debería ser la URL de las páginas.          |
-| `Telegram bot bind error: bind adress count reach the limit`               | Necesario establecer la variable de trabajador `TG_MAX_ADDRESS`                   |
+| `Telegram bot bind error: bind adress count reach the limit`               | Necesario establecer la variable del Worker `TG_MAX_ADDRESS`                   |
 
 ## Github Actions {#github-actions}
 

@@ -169,7 +169,7 @@ database_id = "xxx" # D1 database ID
 # simple = { limit = 10, period = 60 }
 ```
 
-ワーカーのURLは、ワーカーズダッシュボードで見つけてテストできます。
+WorkerのURLは、ワーカーズダッシュボードで見つけてテストできます。
 
 ![worker](/readme_assets/worker.png)
 
@@ -177,7 +177,7 @@ database_id = "xxx" # D1 database ID
 
 メールアドレスをWorkerに紐付ける前に、Email Routingを有効にし、少なくとも1つの認証済みメールアドレスを持っている必要があります。
 
-メールルートを有効にし、ワーカーにキャッチオールとしてメールを転送する設定を実施する
+メールルートを有効にし、Workerにキャッチオールとしてメールを転送する設定を実施する
 
 ![email](/readme_assets/email.png)
 

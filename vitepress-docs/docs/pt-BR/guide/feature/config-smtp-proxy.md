@@ -1,4 +1,4 @@
-# Configurando o Serviço de Proxy SMTP IMAP {#setting-up-smtp-imap-proxy-service}
+# Configurar o proxy SMTP/IMAP {#setting-up-smtp-imap-proxy-service}
 
 ::: warning Atenção
 Se você estiver usando `resend`, pode usar diretamente o serviço `SMTP` do `resend` sem precisar desse serviço
@@ -62,7 +62,7 @@ services:
 | `smtp_tls_key` | vazio | Caminho do arquivo chave privada SMTP TLS (PEM) |
 | `imap_tls_cert` | vazio | Caminho do arquivo de certificado IMAP TLS (PEM), habilita STARTTLS quando configurado |
 | `imap_tls_key` | vazio | Caminho do arquivo chave privada IMAP TLS (PEM) |
-| `imap_cache_size` | `500` | Máximo de mensagens armazenadas em cache por caixa de correio |
+| `imap_cache_size` | `500` | Máximo de mensagens armazenadas em cache por caixa postal |
 | `imap_http_timeout` | `30.0` | Tempo limite da solicitação HTTP de backend (segundos) |
 | `imap_flag_db_path` | `data/imap_flags.db` | Arquivo SQLite que armazena flags IMAP (por exemplo, `\Seen`), para que `STORE` (marcar como lido) continue funcionando após reconexões do cliente. Monte um volume sobre a pasta pai, para que persista após reinicializações do container. |
 

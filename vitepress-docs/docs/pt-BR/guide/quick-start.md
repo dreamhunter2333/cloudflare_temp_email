@@ -30,7 +30,7 @@ Então reveja todas as mudanças da sua versão atual em diante, note que `Break
 
 Então, consulte a documentação abaixo para usar `CLI` ou `UI` para redeployar o `worker` e `pages` sobre a implantação anterior.
 
-A atualização não significa editar o código antigo que já está em execução na consola do Cloudflare. Significa reimplantar os artefatos da nova versão sobre a implantação existente de Worker e Pages:
+A atualização não significa editar o código antigo que já está em execução na consola do Cloudflare. Significa reimplantar os artefatos da nova versão sobre a implantação existente do Worker e Pages:
 
 - Se você usar implantação de UI, baixe a versão mais recente `worker.js` e `frontend.zip`, e depois faça o upload novamente usando o mesmo método de implantação.
 - Se você usa o GitHub Actions, sincronize seu fork primeiro e execute novamente o fluxo de trabalho correspondente.
@@ -46,7 +46,7 @@ A atualização não significa editar o código antigo que já está em execuç�
 ### Implantação de UI {#ui-deployment}
 
 - [Atualizar D1 por meio da Interface do Usuário](/pt-BR/guide/ui/d1)
-- [Implantar Trabalhador por meio da Interface do Usuário](/pt-BR/guide/ui/worker)
+- [Implantar Worker por meio da Interface do Usuário](/pt-BR/guide/ui/worker)
 - [Implantar Páginas por meio da Interface do Usuário](/pt-BR/guide/ui/pages)
 
 ### Implantação com Github Actions {#github-actions-deployment}

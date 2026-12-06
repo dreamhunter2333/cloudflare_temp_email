@@ -164,15 +164,15 @@ Esses conceitos estão relacionados, mas identificam objetos diferentes:
 
 | Conceito | Descrição |
 |---------|-------------|
-| Conta de usuário | Acesse o centro de usuários e possa vincular e gerenciar várias caixas de correio. O e-mail da conta não é automaticamente uma endereço de envio ou recebimento. |
-| Caixa de correio | O objeto visível para o usuário que contém uma caixa de entrada, e-mails enviados, capacidade de envio e configurações da caixa de correio |
-| Endereço de e-mail | O valor concreto que identifica uma caixa de correio, como `name@example.com`. A caixa de correio atual é autenticada por seu JWT de endereço. |
+| Conta de usuário | Acesse o centro de usuários e possa vincular e gerenciar várias caixas postais. O e-mail da conta não é automaticamente uma endereço de envio ou recebimento. |
+| Caixa postal | O objeto visível para o usuário que contém uma caixa de entrada, e-mails enviados, capacidade de envio e configurações da caixa postal |
+| Endereço de e-mail | O valor concreto que identifica uma caixa postal, como `name@example.com`. A caixa postal atual é autenticada por seu JWT de endereço. |
 | Enviar permissão e saldo | Os registros de permissão e saldo em `address_sender` são gerenciados de forma independente **por endereço de e-mail**; os papéis do usuário configurados por `NO_LIMIT_SEND_ROLE` podem contornar os verificações de saldo de endereço. |
 
 Várias endereços de e-mail vinculados ao mesmo conta de usuário, portanto, não compartilham permissão de envio ou saldo. Para solicitar permissão para um endereço:
 
-1. Mudar para a caixa de correio que precisa enviar e-mails
-2. Abra a página **Enviar E-mail**
+1. Mudar para a caixa postal que precisa enviar e-mails
+2. Abra a página **Enviar e-mail**
 3. Clique em **Solicitar Acesso**
 
 O pedido afeta apenas o endereço selecionado naquela hora. Após mudar para outro endereço, verifique o saldo desse endereço e solicite permissão separadamente, se necessário. Um endereço de e-mail também pode ter permissão para enviar sem estar vinculado a uma conta de usuário.

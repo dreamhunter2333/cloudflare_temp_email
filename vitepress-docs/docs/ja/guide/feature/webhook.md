@@ -3,13 +3,13 @@
 > [!NOTE]
 > Webhookを使用したい場合は、まず `KV` を結合し、`worker` 変数を `ENABLE_WEBHOOK = true` に設定してください。
 >
-> Webhookにより強力なメール解析機能を実装したい場合は、[ワーサムを使用してメール解析を行うワーカーの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> Webhookにより強力なメール解析機能を実装したい場合は、[ワーサムを使用してメール解析を行うWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
 
 ## 前提条件 {#prerequisites}
 
 `webhook service`を設定したり、`third-party platform`を使用する必要があります。 このサービスは、`POST`リクエストを受信し、`json`データを解析できるようにする必要があります。
 
-このプロジェクトでは、[songquanpeng/message-pusher](https://github.com/songquanpeng/message-pusher)をウェブホックサービスの例として使用しています。
+このプロジェクトでは、[songquanpeng/message-pusher](https://github.com/songquanpeng/message-pusher)をWebhookサービスの例として使用しています。
 
 - [msgpusher.com](https://msgpusher.com)が提供するサービスを利用できます。
 - `message-pusher`サービスを自前でホストすることも可能です。[songquanpeng/message-pusher](https://github.com/songquanpeng/message-pusher)を参照してください。
@@ -30,7 +30,7 @@
 
 ![Webhookフィルターエディタ](/feature/webhook-filter.webp)
 
-管理用メールウェブホックまたはメールボックスウェブホックの設定に条件を追加する。 各Webハックは、独自のフィルターを独立して評価します。 不一致が発生した場合、そのWebhookのみがスキップされます。メール保存、ブラックリスト、転送、Telegram通知には影響しません。 新しい環境変数やデータベースのマイグレーションは不要です。
+管理用メールWebhookまたはメールボックスWebhookの設定に条件を追加する。 各Webハックは、独自のフィルターを独立して評価します。 不一致が発生した場合、そのWebhookのみがスキップされます。メール保存、ブラックリスト、転送、Telegram通知には影響しません。 新しい環境変数やデータベースのマイグレーションは不要です。
 
 この式は、`url`、`headers`、および`body`と共にオプションの`filter`プロパティに保存され、Bodyテンプレートの中には含まれません。欠落または`null`のフィルターは既存の動作を維持します：すべてのメッセージを送信します。ビジュアルエディタとJSONエディタは同じ構造を使用します。
 
@@ -109,7 +109,7 @@ JSONとセレクターは同じ演算子を使用し、大文字小文字の区�
 
 ### テストと再利用 {#testing-and-reuse}
 
-**Check only**はフィルターエリアに専用ダイアログを開き、ランダムなメールや指定されたIDを選択します。ウェブホックを送信せずに現在の草案を評価します。実際のメールが必要であり、選択されたIDにはメールボックスの所有権チェックが適用されます。
+**Check only**はフィルターエリアに専用ダイアログを開き、ランダムなメールや指定されたIDを選択します。Webhookを送信せずに現在の草案を評価します。実際のメールが必要であり、選択されたIDにはメールボックスの所有権チェックが適用されます。
 
 元の **試験結果** ボタンとダイアログは、その動作を保持します: 独自にメールを選択し、フィルタの不一致やそのドラフトが無効であっても、設定された webhook **フィルターを使わずに** を送信します。 接続性とボディレンダリングのテストに使用します。 2つの操作は、メールの選択と読み込み状態が独立しています。 実際の受信メールは、保存されたフィルターを使用して配信を決定しています。
 
@@ -209,7 +209,7 @@ Webhookを通じて直接Telegram Bot APIを呼び出すことで、メール通
 
 出力例:`{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. 添付ファイルのないメールは、`[]`を生成します。 添付 URL は BACKEND_URL を使用しており、直接使用できます。 添付文書は署名に含まれていますので、インデックスを変更すると、別の添付ファイルへのアクセスを許可できません。 リンクは一時的なアクセス資格情報です: HTTPS を使用して、それらを公に共有しないでください。
 
-URLを取得するには、ワーカーの`FRONTEND_URL`をフロントエンドのアドレスに設定する必要があります。または、`id` = `${FRONTEND_URL}?mail_id=${id}`を使って自分でURLを構築することもできます。
+URLを取得するには、Workerの`FRONTEND_URL`をフロントエンドのアドレスに設定する必要があります。または、`id` = `${FRONTEND_URL}?mail_id=${id}`を使って自分でURLを構築することもできます。
 
 ```json
 {

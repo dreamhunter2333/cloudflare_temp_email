@@ -3,9 +3,9 @@
 > [!warning] 注意
 > 以下の方法のいずれかを選択してください
 
-## フロントエンドアセットを使用したワーカーのデプロイ {#deploy-worker-with-frontend-assets}
+## フロントエンドアセットを使用したWorkerのデプロイ {#deploy-worker-with-frontend-assets}
 
-[ワーカーのデプロイ](/ja/guide/cli/worker#deploy-worker-with-frontend-optional)を参照してください
+[Workerのデプロイ](/ja/guide/cli/worker#deploy-worker-with-frontend-optional)を参照してください
 
 ## フロントエンドとバックエンドのデプロイを分離する {#separate-frontend-and-backend-deployment}
 
@@ -47,11 +47,11 @@ pnpm run deploy
 
 ## ページ機能を通じてフロントエンドリクエストを転送する {#forward-backend-requests-through-page-functions}
 
-ページ関数からワーカーバックエンドへのリクエスト転送により、応答時間が短縮されます。
+ページ関数からWorker バックエンドへのリクエスト転送により、応答時間が短縮されます。
 
 最初のデプロイでは、プロジェクトを作成するよう求められます。`production`ブランチの場合は、`production`と入力してください。
 
-ワーカーバックエンド名が`cloudflare_temp_email`でない場合は、`pages/wrangler.toml`を修正してください。
+Worker バックエンド名が`cloudflare_temp_email`でない場合は、`pages/wrangler.toml`を修正してください。
 
 デフォルト言語を設定するには、`frontend/.env.pages.local`に`VITE_DEFAULT_LANG=en`を追加してください。同じオリジンリクエストでは`VITE_API_BASE`は不要です。その他の設定については[Frontend Variables](/ja/guide/frontend-vars)を参照してください。
 

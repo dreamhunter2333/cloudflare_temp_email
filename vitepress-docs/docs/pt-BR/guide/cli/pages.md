@@ -51,7 +51,7 @@ Encaminhar solicitações das funções da página para o backend do worker pode
 
 A primeira implantação solicitará que você crie um projeto. Para a ramificação `production`, insira `production`.
 
-Se o nome do backend do trabalhador não for `cloudflare_temp_email`, por favor, modifique `pages/wrangler.toml`.
+Se o nome do backend do Worker não for `cloudflare_temp_email`, por favor, modifique `pages/wrangler.toml`.
 
 Para definir o idioma padrão, adicione `VITE_DEFAULT_LANG=en` ao `frontend/.env.pages.local`. Pedidos de mesma origem não exigem `VITE_API_BASE`; consulte [Variáveis do Frontend](/pt-BR/guide/frontend-vars) para outras configurações.
 

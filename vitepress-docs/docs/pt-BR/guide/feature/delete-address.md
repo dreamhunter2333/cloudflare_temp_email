@@ -20,7 +20,7 @@ Exemplo de resposta:
 
 ## API de Excluir Endereço do Usuário {#user-delete-address-api}
 
-Excluir caixa de correio por endereço JWT. A solicitação requer permissão do token de endereço e exclui os dados relacionados (e-mails recebidos, itens enviados, dados de resposta automática, vinculações de remetente, vinculações de usuário e registros de vinculação do Telegram).
+Excluir caixa postal por endereço JWT. A solicitação requer permissão do token de endereço e exclui os dados relacionados (e-mails recebidos, itens enviados, dados de resposta automática, vinculações de remetente, vinculações de usuário e registros de vinculação do Telegram).
 
 ```bash
 DELETE /api/delete_address

@@ -20,7 +20,7 @@ Beispielantwort:
 
 ## Benutzer-Adresse-Löschen API {#user-delete-address-api}
 
-Löschen der Postbox durch Adresse JWT. Die Anfrage erfordert die Berechtigung für Adress-Token und löscht die damit verbundenen Daten (eingegangene E-Mails, gesendete Nachrichten, Auto-Reply-Daten, Senderbindungen, Benutzerbindungen, Telegram-Bindungsdaten).
+Löschen der Postfach durch Adresse JWT. Die Anfrage erfordert die Berechtigung für Adress-Token und löscht die damit verbundenen Daten (eingegangene E-Mails, gesendete Nachrichten, Auto-Reply-Daten, Senderbindungen, Benutzerbindungen, Telegram-Bindungsdaten).
 
 ```bash
 DELETE /api/delete_address

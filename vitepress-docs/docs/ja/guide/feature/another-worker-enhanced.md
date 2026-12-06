@@ -1,15 +1,15 @@
 # 他の Worker との連携 {#enhancement-via-another-worker}
 
 > 一時メールの核心的な機能はメール管理です。他の作業者が一時メールの機能を拡張することも可能で、例えば、Auth-inbox AIは認証コードやアクティベーションリンクを解析できます。
-> この機能は他のワーカーを起動し、Webhookの後に実行されます
+> この機能は他のWorkerを起動し、Webhookの後に実行されます
 > [!NOTE]
-> ワーカーエンハンシングを使用したい場合は、事前にRPCで呼び出せるワーカーを作成してください。詳細は下記です。
+> ワーカーエンハンシングを使用したい場合は、事前にRPCで呼び出せるWorkerを作成してください。詳細は下記です。
 > 参照：
 > - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/rpc/
 > - https://developers.cloudflare.com/workers/runtime-apis/rpc/
 > - auth-inboxプロジェクト: https://github.com/TooonyChen/AuthInbox
 
-## 別のワーカーを作成する（例として auth-inbox AI検証コードのパーサリングを使用） {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
+## 別のWorkerを作成する（例として auth-inbox AI検証コードのパーサリングを使用） {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
 
 ### Transform Workerを使用してWorkerEntrypointを拡張する {#transform-worker-to-extend-workerentrypoint}
 
@@ -62,7 +62,7 @@ export default class extends WorkerEntrypoint<Env> {
 }
 ```
 
-### 別のワーカーをデプロイする {#deploy-another-worker}
+### 別のWorkerをデプロイする {#deploy-another-worker}
 
 変更後、またはauth-inboxを例として使用して、Cloudflare Worker にデプロイします。 https://github.com/TooonyChen/AuthInbox, を参照するか、既に変更されたプロジェクト https://github.com/oneisall8955/AuthInbox-fork を使用する
 
@@ -78,7 +78,7 @@ binding = "AUTH_INBOX"
 service = "auth-inbox"
 ```
 
-ここでは、`binding = "AUTH_INBOX"`を任意の文字列にカスタマイズでき、`service = "auth-inbox"`はRPCインターフェース呼び出しを提供するデプロイされたワーカーの名前です。
+ここでは、`binding = "AUTH_INBOX"`を任意の文字列にカスタマイズでき、`service = "auth-inbox"`はRPCインターフェース呼び出しを提供するデプロイされたWorkerの名前です。
 
 ### ユーザーインターフェース設定 {#user-interface-configuration}
 
@@ -111,11 +111,11 @@ ANOTHER_WORKER_LIST ="""
 ```
 
 環境変数の説明：
-- ENABLE_ANOTHER_WORKER = true: デフォルトはfalseで、他のワーカーがメールを処理できるようにするにはtrueに設定します
+- ENABLE_ANOTHER_WORKER = true: デフォルトはfalseで、他のWorkerがメールを処理できるようにするにはtrueに設定します
 - ANOTHER_WORKER_LISTはJSON配列であり、各オブジェクトには3つのフィールドが含まれています
     - 結合: *必須、サービスセクションで指定されたバインディング = "XXX" に一致しなければなりません*、例えば AUTH_INBOX
-    - メソッド：オプション。デフォルトはrpcEmailです。このワーカーのどのRPCメソッドを呼び出して処理を行うかを指します。
-    - キーワード：キーワード配列、大文字小文字を区別しない。*解析された電子メールテキスト*がこれらのキーワードに合致する場合、このワーカーが起動され、ワーカーの`method`メソッドが呼び出されます。
+    - メソッド：オプション。デフォルトはrpcEmailです。このWorkerのどのRPCメソッドを呼び出して処理を行うかを指します。
+    - キーワード：キーワード配列、大文字小文字を区別しない。*解析された電子メールテキスト*がこれらのキーワードに合致する場合、このWorkerが起動され、Workerの`method`メソッドが呼び出されます。
 
 ### ユーザーインターフェース設定 {#user-interface-configuration-1}
 

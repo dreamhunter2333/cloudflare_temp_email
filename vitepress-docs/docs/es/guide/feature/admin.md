@@ -10,7 +10,7 @@ Necesita configurar `ADMIN_PASSWORDS` en el backend o asegurarse de que el rol d
 
 ## Exportación de enlace para creación y inicio de sesión en el buzón de lotes {#batch-mailbox-creation-and-login-link-export}
 
-En **Admin Console → Mailbox Management → Create Email Address**, cambie el modo de creación de la opción predeterminada **Single creation** a **Batch creation**. Seleccione el dominio, el prefijo y el subdominio aleatorio/personalizable opcional, luego ingrese un número de lotes entre **1 y 100** (por defecto 10) y haga clic en **Crear lote**. Cada buzón recibe un nombre aleatorio generado por el navegador. El modo único muestra el campo de nombre; el modo por lotes muestra el campo de cantidad. Ambos modos comparten la configuración del dominio.
+En **Consola de administración → Gestión de buzones → Crear dirección de correo**, cambie el modo de creación de la opción predeterminada **Creación individual** a **Creación por lotes**. Seleccione el dominio, el prefijo y el subdominio aleatorio/personalizable opcional, luego ingrese un número de lotes entre **1 y 100** (por defecto 10) y haga clic en **Crear lote**. Cada buzón recibe un nombre aleatorio generado por el navegador. El modo único muestra el campo de nombre; el modo por lotes muestra el campo de cantidad. Ambos modos comparten la configuración del dominio.
 
 La creación se realiza de forma secuencial y muestra el progreso completado/solicitado. Si la solicitud falla, la creación se detiene sin intentar volver a intentarla y conserva los éxitos confirmados. Una solicitud interrumpida podría haber creado una bandeja de correo con un resultado desconocido; verifique la lista de bandejas de correo antes de iniciar otro lote. Dejar la vista detiene las solicitudes futuras.
 

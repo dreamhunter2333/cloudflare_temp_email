@@ -7,7 +7,7 @@
 
 1. [worker-with-wasm-mail-parser.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/worker-with-wasm-mail-parser.zip)をダウンロードする
 
-2. `Overview`に戻り、先ほど作成したワーカーを探し、`Edit Code`をクリックし、元のファイルを削除して、`worker.js`および`wasm`拡張子のファイルをアップロードし、`Deploy`をクリックします。
+2. `Overview`に戻り、先ほど作成したWorkerを探し、`Edit Code`をクリックし、元のファイルを削除して、`worker.js`および`wasm`拡張子のファイルをアップロードし、`Deploy`をクリックします。
 
     > [!NOTE]
     > アップロードするには、まず左メニューから「Explorer」をクリックしてください。

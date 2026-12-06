@@ -10,11 +10,11 @@ Sie müssen `ADMIN_PASSWORDS` im Backend konfigurieren oder sicherstellen, dass 
 
 ## Batch-Briefkasten-Erstellung und Login-Link-Export {#batch-mailbox-creation-and-login-link-export}
 
-In **Admin Console → Mailbox Management → Create Email Address** wechseln Sie den Erstellungsmodus von der Standardeinstellung **Einzeler Erstellung** auf **Batch Erstellung**. Wählen Sie das Domänenname, den Präfix und den optionalen, zufälligen/individuellen Subdomänennamen aus, geben Sie anschließend eine Anzahl der Batches von **1 bis 100** (Standard: 10) ein und klicken Sie auf **Create batch**. Jeder Postfach erhält einen zufälligen Namen, der von einem Browser erstellt wird. Im Einzelfeldmodus wird der Namefeld angezeigt; im Batchmodus wird das Anzahlfeld angezeigt. Beide Modi teilen die Domainsetzungen.
+In **Admin-Konsole → Postfachverwaltung → E-Mail-Adresse erstellen** wechseln Sie den Erstellungsmodus von der Standardeinstellung **Einzeln erstellen** auf **Stapel erstellen**. Wählen Sie das Domänenname, den Präfix und den optionalen, zufälligen/individuellen Subdomänennamen aus, geben Sie anschließend eine Anzahl der Batches von **1 bis 100** (Standard: 10) ein und klicken Sie auf **Stapel erstellen**. Jeder Postfach erhält einen zufälligen Namen, der von einem Browser erstellt wird. Im Einzelfeldmodus wird der Namefeld angezeigt; im Batchmodus wird das Anzahlfeld angezeigt. Beide Modi teilen die Domainsetzungen.
 
-Die Erstellung erfolgt nacheinander und zeigt den abgeschlossenen bzw. angeforderten Fortschritt an. Wenn die Anfrage fehlschlägt, wird die Erstellung beendet, ohne erneut versucht zu werden, und die bestätigten Erfolge bleiben erhalten. Eine unterbrochene Anfrage könnte bereits eine Postfachverwaltung mit unbekanntem Ergebnis erstellt haben; überprüfen Sie die Postfachliste, bevor Sie eine weitere Batch starten. Bei Verlassen der Ansicht werden weitere Anfragen gestoppt.
+Die Erstellung erfolgt nacheinander und zeigt den abgeschlossenen bzw. angeforderten Fortschritt an. Wenn die Anfrage fehlschlägt, wird die Erstellung beendet, ohne erneut versucht zu werden, und die bestätigten Erfolge bleiben erhalten. Eine unterbrochene Anfrage könnte das Postfach bereits erstellt haben, auch wenn das Ergebnis unbekannt ist; überprüfen Sie die Postfachliste, bevor Sie eine weitere Batch starten. Bei Verlassen der Ansicht werden weitere Anfragen gestoppt.
 
-Klicken Sie auf **Export CSV**, um das Export-Dialogfeld zu öffnen, wählen Sie eine Formatierung aus und klicken Sie anschließend auf **Download CSV**, um einen UTF-8 CSV zu downloaden, der ausschließlich `address` und `login_url` enthält. Jeder Link öffnet die erstellte Postbox auf dieser Frontend-Seite. Erfolgreiche Zeilen häufen sich über Batches an und bleiben beim Umschalten der Erstellungsmodi erhalten, bis auf **Klare Ergebnisse** geklickt wird oder Sie die Ansicht verlassen; sie werden nur im Speicher gespeichert. Moduswechsel, gemeinsame Einstellungen, Export und Löschen sind während der Erstellung nicht verfügbar.
+Klicken Sie auf **Export CSV**, um das Export-Dialogfeld zu öffnen, wählen Sie eine Formatierung aus und klicken Sie anschließend auf **Download CSV**, um einen UTF-8 CSV zu downloaden, der ausschließlich `address` und `login_url` enthält. Jeder Link öffnet die erstellte Postfach auf dieser Frontend-Seite. Erfolgreiche Zeilen häufen sich über Batches an und bleiben beim Umschalten der Erstellungsmodi erhalten, bis auf **Klare Ergebnisse** geklickt wird oder Sie die Ansicht verlassen; sie werden nur im Speicher gespeichert. Moduswechsel, gemeinsame Einstellungen, Export und Löschen sind während der Erstellung nicht verfügbar.
 
 - **Spreadsheet-siches CSV** (`mailbox-login-links.csv`): für Excel oder Google Sheets. Eine Zelle, die mit `=`, `+`, `-`, `@`, Tab oder Carriage Return beginnt (z. B. eine Adresse aus einem solchen `PREFIX`), wird mit einem Anfangszahlzeichen `'` geschrieben, damit die Tabellenkalkulation sie als Text behandelt. Programme, die dieses File lesen, erkennen den `'` als Teil des Wertes.
 - **Verlustfreier CSV** (`mailbox-login-links-raw.csv`): für Skripte und Programme. Standardmäßig nur CSV-Quoting, sodass der CSV-Parser die ursprünglichen Adressen und Login-Links unverändert zurückgibt. Öffnen Sie es nicht in einer Tabellenkalkulation, wenn die Adresse mit einem der oben genannten Zeichen beginnt.
@@ -24,7 +24,7 @@ Jeder, der einen Loginlink besitzt, kann auf diese Postfachanlage zugreifen. Bet
 ## Admin-Passwörte vs. Benutzerkonten {#admin-passwords-vs-user-accounts}
 
 `ADMIN_PASSWORDS` ist das Passwort für den Admin-Console. Es handelt sich nicht um ein Benutzerkonto für den Website-Benutzer.
-und entspricht keiner Mailbox. Das Anmelden mit einem Admin-Passwort ermöglicht den Zugang
+und entspricht keiner Postfach. Das Anmelden mit einem Admin-Passwort ermöglicht den Zugang
 Die Konsole – aber das Anmelden selbst kann keine E-Mails empfangen.
 
 Die Benutzerkonten des Sites werden in der `users`-Tabelle gespeichert und verwenden den Benutzer-Anmeldungsprozess. Ob ein Benutzer zugelassen ist
@@ -40,7 +40,7 @@ Dasselbe Rollen für diesen Benutzer in der Benutzerverwaltung.
 
 Die Statistikseite zeigt die Gesamtzahlen auf Website-Ebene für eingegangene E-Mails, Postfächer, Benutzer und gesendete E-Mails sowie aktive Postfächer und Benutzer in den letzten 7 und 30 Tagen an. Die Aktivität basiert auf der letzten Aktualisierungszeit jedes Datensatzes.
 
-Verwenden Sie den Datumsempfänger, um Trends bei erhaltenen und gesendeten E-Mails, Mailbox-Erstellungen und Benutzerregistrierungen zu sehen. Die Diagramme zählen die behaltenen Aufzeichnungen nach UTC-Datum und können bis zu 30 Tage umfassen.
+Verwenden Sie den Datumsempfänger, um Trends bei erhaltenen und gesendeten E-Mails, Postfach-Erstellungen und Benutzerregistrierungen zu sehen. Die Diagramme zählen die behaltenen Aufzeichnungen nach UTC-Datum und können bis zu 30 Tage umfassen.
 
 ## Postfachliste Sortieren {#mailbox-list-sorting}
 

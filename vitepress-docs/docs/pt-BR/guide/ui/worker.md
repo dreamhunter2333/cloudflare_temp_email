@@ -5,7 +5,7 @@
 
 1. Clique em `Compute (Workers)` -> `Workers & Pages` -> `Create`
 
-    ![criar trabalhador](/ui_install/worker_home.png)
+    ![criar Worker](/ui_install/worker_home.png)
 
 2. Selecione `Worker`, clique em `Create Worker`, altere o nome e depois clique em `Deploy`.
 

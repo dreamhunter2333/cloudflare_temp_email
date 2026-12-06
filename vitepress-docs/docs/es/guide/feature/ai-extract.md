@@ -113,7 +113,7 @@ Esta configuración solo llamará a Workers AI para:
 
 ## Resúmenes y traducciones a petición {#mail-processing}
 
-Establezca `ENABLE_MAIL_PROCESSING = true` y configure un `MAIL_PROCESSING_PROVIDER` válido para mostrar **Resumir** y **Traducir** en las acciones de correo. Los resúmenes pueden ser descartados. La traducción reemplaza el tema y el cuerpo en el lector. Se pide al modelo que preserve el diseño HTML y los enlaces, pero los resultados pueden variar. Seleccione **Mostrar original** para volver al estado anterior. Ambos siguen el lenguaje de la interfaz por defecto. Expanda **Mail AI Assistant** en la parte inferior de **Mailbox Settings** para elegir un idioma de traducción diferente; solo este navegador guarda la preferencia. Abrir un mensaje nunca llama al modelo. Los resultados no se guardan, el mensaje original permanece sin cambios y no es necesaria ninguna migración de base de datos.
+Establezca `ENABLE_MAIL_PROCESSING = true` y configure un `MAIL_PROCESSING_PROVIDER` válido para mostrar **Resumir** y **Traducir** en las acciones de correo. Los resúmenes pueden ser descartados. La traducción reemplaza el tema y el cuerpo en el lector. Se pide al modelo que preserve el diseño HTML y los enlaces, pero los resultados pueden variar. Seleccione **Ver original** para volver al estado anterior. Ambos siguen el lenguaje de la interfaz por defecto. Expanda **Mail AI Assistant** en la parte inferior de **Configuración del buzón** para elegir un idioma de traducción diferente; solo este navegador guarda la preferencia. Abrir un mensaje nunca llama al modelo. Los resultados no se guardan, el mensaje original permanece sin cambios y no es necesaria ninguna migración de base de datos.
 
 | Proveedor | Valor | Configuración |
 | --- | --- | --- |

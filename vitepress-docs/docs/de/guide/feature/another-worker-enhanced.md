@@ -9,9 +9,9 @@
 > - https://developers.cloudflare.com/workers/runtime-apis/rpc/
 > - Auth-Inbox-Projekt: https://github.com/TooonyChen/AuthInbox
 
-## Einen weiteren Arbeiter erstellen (als Beispiel: Verwendung der Verifizierungscode-Parsing von auth-inbox AI) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
+## Einen weiteren Worker erstellen (als Beispiel: Verwendung der Verifizierungscode-Parsing von auth-inbox AI) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
 
-### Transformer Arbeiter um Extensivierung von WorkerEntrypoint {#transform-worker-to-extend-workerentrypoint}
+### Transformer Worker um Extensivierung von WorkerEntrypoint {#transform-worker-to-extend-workerentrypoint}
 
 Ein einfacher Worker-Code, der als Callee fungiert, der RPC-Methodenaufrufe bereitstellt, ist wie folgt (die rpcEmail-Methode ist ein Beispiel).
 (Verwendung des bereits angepasten Projekts https://github.com/oneisall8955/AuthInbox-fork)
@@ -62,7 +62,7 @@ export default class extends WorkerEntrypoint<Env> {
 }
 ```
 
-### Weitere Arbeiter deployen {#deploy-another-worker}
+### Weitere Worker deployen {#deploy-another-worker}
 
 Nach der Anpassung – oder beispielsweise mit Auth-inbox – wird das Projekt auf Cloudflare Worker deployt. Siehe https://github.com/TooonyChen/AuthInbox, oder verwenden Sie das bereits angepaste Projekt: https://github.com/oneisall8955/AuthInbox-fork
 
@@ -115,7 +115,7 @@ Erklärung der Umgebungsvariable:
 - ANOTHER_WORKER_LIST ist eine JSON-Array, jeder Objekt enthält 3 Felder
     - Bindung: *Pflicht, muss mit der in der Services-Seite angegebenen Bindung = „XXX“ übereinstimmen*, im Beispiel ist es AUTH_INBOX
     - Methode: Optional, Standardwert ist rpcEmail. Bezieht sich auf die RPC-Methode dieses Arbeiters, die für die Verarbeitung aufgerufen wird.
-    - Schlagwörter: Schlüsselwort-Array, unterscheidungslos. Verwendet zur Filterung – wenn der *verarbeitete E-Mail-Text* diese Schlüsselwörter enthält, wird dieser Arbeiter aktiviert und die `method` der Arbeiter wird aufgerufen.
+    - Schlagwörter: Schlüsselwort-Array, unterscheidungslos. Verwendet zur Filterung – wenn der *verarbeitete E-Mail-Text* diese Schlüsselwörter enthält, wird dieser Worker aktiviert und die `method` der Worker wird aufgerufen.
 
 ### Benutzerinterfacekonfiguration {#user-interface-configuration-1}
 
@@ -139,6 +139,6 @@ In Einstellungen – Umgebungsvariablen, fügen Sie Umgebungsvariablen hinzu.
 
 ## Tests {#testing}
 
-Senden Sie eine E-Mail an die temporäre Postbox, beobachten Sie die Arbeitsprotokolle oder überprüfen Sie den Verifizierungscode auf dem Panel, das von auth-inbox bereitgestellt wird.
+Senden Sie eine E-Mail an die temporäre Postfach, beobachten Sie die Arbeitsprotokolle oder überprüfen Sie den Verifizierungscode auf dem Panel, das von auth-inbox bereitgestellt wird.
 
 ![another-worker-enhanced-04.png](/feature/another-worker-enhanced-04.png)

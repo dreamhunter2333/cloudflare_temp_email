@@ -10,9 +10,9 @@
 | Enviar e-mails para endereços de encaminhamento autenticados usando Cloudflare Workers | Use a API do CF para enviar, apenas suporta endereços de destinatário vinculados ao CF, ou seja, endereços de destino de encaminhamento de e-mail do CF. |
 | Vincular múltiplos domínios                               | Cada domínio precisa configurar o encaminhamento de e-mails para o worker                                         |
 | O subdomínio não pode receber e-mails                         | Subdomínios devem ter roteamento por e-mail. **Ativado separadamente** "Continue" Cloudflare Ativando-o apenas no domínio do ápice não cobre subdomínios. [Roteamento de E-mails](/pt-BR/guide/email-routing) |
-| Recriar uma caixa de correio usada anteriormente mostra que o endereço já existe | O endereço pode ter sido recriado ou vinculado por outro usuário após expirar ou ser desvinculado, então um usuário normal não pode recuperá-lo diretamente. Se você tem acesso administrativo, encontre o endereço na lista de endereços administrativos, obtenha suas credenciais de endereço e depois vinculue-o novamente ao usuário alvo. |
+| Recriar uma caixa postal usada anteriormente mostra que o endereço já existe | O endereço pode ter sido recriado ou vinculado por outro usuário após expirar ou ser desvinculado, então um usuário normal não pode recuperá-lo diretamente. Se você tem acesso administrativo, encontre o endereço na lista de endereços administrativos, obtenha suas credenciais de endereço e depois vinculue-o novamente ao usuário alvo. |
 
-## Trabalhador Relacionado {#worker-related}
+## Worker Relacionado {#worker-related}
 
 | Problema                                                              | Solução                                                                    |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -23,7 +23,7 @@
 | `GitHub OAuth unable to get email` / `[400]: Failed to get user email from OAuth2 provider` | O GitHub Template lê o `email` Campo de `https://api.github.com/user`Se o GitHub conta esconde seu e-mail público, este campo é `null`- Selecione um. `Public email` na GitHub perfil, ou mudança `User Info URL` para `https://api.github.com/user/emails`, `User Email Key` para `$[?(@.primary==true)].email`, e `Scope` para `user:email` |
 | `Cannot read properties of undefined (reading 'map')` durante a inicialização da página. | Primeiro, verifique se `/open_api/settings` está retornando dados válidos. Em uma implantação direta do Worker, isso geralmente significa que as variáveis do Worker não foram configuradas corretamente. Portanto, verifique as variáveis no formato JSON, como `DOMAINS` e `ADMIN_PASSWORDS`. Se isso acontecer em uma implantação do Pages, pois as solicitações estão indo para o endereço de backend errado, continue com a seção de solução de problemas do Pages abaixo. |
 | O backend do Worker abre como `OK`, mas cada solicitação frontend exibe `Network Error` | Primeiro, abra o frontend em uma janela incognito para descartar um bundle de frontend antigo em cache. Em seguida, verifique se os modos de segurança do Cloudflare, como Under Attack, Bot Fight ou Managed Challenge, não estão aplicados ao domínio da API; esses desafios do navegador bloqueiam as solicitações XHR/API e aparecem como `Network Error`. |
-| O correio de repente pára de chegar, apagando alguns e-mails faz funcionar novamente, e os registros do trabalhador mostram `D1_ERROR: Exceeded maximum DB size` | A base de dados D1 atingiu seu limite de tamanho por base e não pode mais escrever `raw_mails`. Apague os e-mails antigos, ative a limpeza automática no console de administração e garanta que o Worker tenha um cronograma em `Settings -> Trigger Events -> Cron Triggers`; caso contrário, as configurações de limpeza de administrador não serão executadas automaticamente. |
+| O correio de repente pára de chegar, apagando alguns e-mails faz funcionar novamente, e os registros do Worker mostram `D1_ERROR: Exceeded maximum DB size` | A base de dados D1 atingiu seu limite de tamanho por base e não pode mais escrever `raw_mails`. Apague os e-mails antigos, ative a limpeza automática no console de administração e garanta que o Worker tenha um cronograma em `Settings -> Trigger Events -> Cron Triggers`; caso contrário, as configurações de limpeza de administrador não serão executadas automaticamente. |
 
 ## Páginas Relacionadas {#pages-related}
 
@@ -53,7 +53,7 @@
 | Problema                                                                      | Solução                                                       |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `Telgram Bot failed to get email: 400: Bad Request:BUTTON_URL_INVALID`    | A URL do aplicativo tg mini está incorreta; deve ser a URL das páginas.          |
-| `Telegram bot bind error: bind adress count reach the limit`               | É necessário definir a variável de trabalhador `TG_MAX_ADDRESS`                   |
+| `Telegram bot bind error: bind adress count reach the limit`               | É necessário definir a variável do Worker `TG_MAX_ADDRESS`                   |
 
 ## Github Actions {#github-actions}
 

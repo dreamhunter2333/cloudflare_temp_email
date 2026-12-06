@@ -1,6 +1,6 @@
 # Postfachzugriff für KI-Agenten {#ai-agent-mailbox-usage}
 
-Für KI-Agenten wie OpenClaw / Codex / Cursor: Verwenden Sie eine Temp-Mailbox direkt mit einem vom Benutzer bereitgestellten `Address JWT + API base URL` - listen Sie den Posteingang auf, holen Sie eine einzelne Mail ab, extrahieren Sie Verifizierungscodes / magische Links.
+Für KI-Agenten wie OpenClaw / Codex / Cursor: Verwenden Sie eine Temp-Postfach direkt mit einem vom Benutzer bereitgestellten `Address JWT + API base URL` - listen Sie den Posteingang auf, holen Sie eine einzelne Mail ab, extrahieren Sie Verifizierungscodes / magische Links.
 
 ## Voraussetzungen {#prerequisites}
 
@@ -30,7 +30,7 @@ Beim ersten Einsatz liest der Agent den Datei, falls sie existiert, andernfalls 
 
 Designbedingt geben `/api/mails` und `/api/mail/:id` rohe RFC822 (`raw`-Feld) zurück, so dass der Agent einen MIME-Parser versenden muss, um `subject` / `text` / `html` zu erhalten.
 
-Um den Agenten die Postbox direkt nutzen zu lassen, fügt das Projekt **server-parsed** Read-Only-Endpunkte hinzu, die die gleiche `postal-mime`-Logik wie das Frontend verwenden:
+Um den Agenten die Postfach direkt nutzen zu lassen, fügt das Projekt **server-parsed** Read-Only-Endpunkte hinzu, die die gleiche `postal-mime`-Logik wie das Frontend verwenden:
 
 | Aufgabe                    | Methode | Pfad                                 | Rückgabewert                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |

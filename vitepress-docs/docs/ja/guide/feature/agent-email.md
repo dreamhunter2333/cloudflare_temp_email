@@ -179,7 +179,7 @@ const parsed = await parseRaw(row.raw);
 
 - 3秒から開始、指数関数的バックオフは10秒まで制限
 - メールでデュペディング `id`
-- 1秒間に1回以下でポーリングを行わないこと
+- ポーリングは 1 秒に 1 回までにしてください。
 - `429`を尊重し、休憩して再試行する
 
 ## `cf-temp-mail-agent-mail` スキル {#cf-temp-mail-agent-mail-skill}

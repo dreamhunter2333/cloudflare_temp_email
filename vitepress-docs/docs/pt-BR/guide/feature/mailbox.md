@@ -2,15 +2,15 @@
 
 ## Leia e procure e-mails {#read-and-find-mail}
 
-Abra **Mailbox → Inbox** e selecione uma mensagem. O remetente, o assunto e a visualização prévia ajudam a distinguir mensagens semelhantes. A caixa de busca filtra a página atual. Use a paginação para e-mails mais antigos, ative a atualização automática para mensagens recebidas, ou selecione várias mensagens para ações em lote. Quando o rastreamento de leitura está ativado, o menu de mensagens permite marcar e-mails como lidos ou não lidos.
+Abra **Caixa de correio → Caixa de entrada** e selecione uma mensagem. O remetente, o assunto e a visualização prévia ajudam a distinguir mensagens semelhantes. A caixa de busca filtra a página atual. Use a paginação para e-mails mais antigos, ative a atualização automática para mensagens recebidas, ou selecione várias mensagens para ações em lote. Quando o rastreamento de leitura está ativado, o menu de mensagens permite marcar e-mails como lidos ou não lidos.
 
 [![Lista de entrada, mensagem selecionada e controles de leitura](/screenshots/inbox-pt-BR.webp)](/screenshots/inbox-pt-BR.webp)
 
-Abra **Mais** para ver as ações de mensagem disponíveis. Quando ativado, **Resumir** produz um resumo e **Traduzir** traduz a mensagem no local. Use **Mostrar original** para voltar à fonte. A extração automática de códigos e links é configurada separadamente. [Extração de IA, resumos e tradução](./ai-extract)
+Abra **Mais** para ver as ações de mensagem disponíveis. Quando ativado, **Resumir** produz um resumo e **Traduzir** traduz a mensagem no local. Use **Ver original** para voltar à fonte. A extração automática de códigos e links é configurada separadamente. [Extração de IA, resumos e tradução](./ai-extract)
 
 ## Escrever, responder e enviar {#compose-reply-and-forward}
 
-Use **Enviar E-mail** para escolher o remetente, inserir o destinatário e o assunto, e depois escreva em texto simples ou HTML. Use **Responder** ou **Enviar** no leitor para começar com a mensagem selecionada. Verifique **Enviado** após o envio. O site precisa de um método de envio configurado e a caixa de correio precisa de acesso de envio. [Configuração de envio](../config-send-mail) · [API de envio](./send-mail-api)
+Use **Enviar e-mail** para escolher o remetente, inserir o destinatário e o assunto, e depois escreva em texto simples ou HTML. Use **Responder** ou **Encaminhar** no leitor para começar com a mensagem selecionada. Verifique **Caixa de saída** após o envio. O site precisa de um método de envio configurado e a caixa postal precisa de acesso de envio. [Configuração de envio](../config-send-mail) · [API de envio](./send-mail-api)
 
 [![Formulário de composição mostrando o remetente, créditos restantes e editor](/screenshots/compose-pt-BR.webp)](/screenshots/compose-pt-BR.webp)
 
@@ -22,14 +22,14 @@ Abra uma mensagem para visualizar seus anexos e prever imagens suportadas. Se o 
 
 ## Respostas automáticas {#automatic-replies}
 
-Abra **Auto Reply**, ative a regra, insira o nome de exibição, assunto e resposta, e salve. Deixe o filtro de remetente vazio para corresponder a todos os remetentes, ou insira o prefixo ou expressão regular necessário. Mensagens novas que se encaixam acionam a resposta.
+Abra **Resposta automática**, ative a regra, insira o nome de exibição, assunto e resposta, e salve. Deixe o filtro de remetente vazio para corresponder a todos os remetentes, ou insira o prefixo ou expressão regular necessário. Mensagens novas que se encaixam acionam a resposta.
 
 [![Formulário de resposta automática e filtro de remetente](/screenshots/auto-reply-pt-BR.webp)](/screenshots/auto-reply-pt-BR.webp)
 
 ## Aparência e layout de leitura {#appearance-and-reading-layout}
 
-Use a cabeça para mudar o tema ou o idioma. **Aparecimento** controla a largura da janela dividida, o modo de lista de tamanho completo, as linhas de visualização e o intervalo de atualização. **Modo Simples** abre um leitor compacto. Os e-mails HTML são exibidos separadamente dos estilos da página.
+Use o cabeçalho da interface para trocar o tema ou o idioma. **Aparência** controla a largura da janela dividida, o modo de lista de tamanho completo, as linhas de visualização e o intervalo de atualização. **Modo simples** abre um leitor compacto. Os e-mails HTML são exibidos separadamente dos estilos da página.
 
-[![Layout da caixa de correio, visualização e controles de atualização](/screenshots/appearance-pt-BR.webp)](/screenshots/appearance-pt-BR.webp)
+[![Layout da caixa postal, visualização e controles de atualização](/screenshots/appearance-pt-BR.webp)](/screenshots/appearance-pt-BR.webp)
 
 [![Uma mensagem no modo compacto](/screenshots/simple-pt-BR.webp)](/screenshots/simple-pt-BR.webp)

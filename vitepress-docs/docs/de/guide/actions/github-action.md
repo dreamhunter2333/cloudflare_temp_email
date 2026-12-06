@@ -1,4 +1,4 @@
-# Deplizieren über GitHub Actions {#deploy-via-github-actions}
+# Mit GitHub Actions bereitstellen {#deploy-via-github-actions}
 
 ::: warning Hinweis
 Derzeit unterstützt es nur die Deployment von Worker und Pages.
@@ -29,14 +29,14 @@ Gehen Sie dann zur Repositorie-Seite `Settings` -> `Secrets and variables` -> `A
    | `CLOUDFLARE_API_TOKEN`  | Cloudflare API-Token, [Referenzdokumentation](https://developers.cloudflare.com/workers/wrangler/ci-cd/#api-token)           |
    | `UPSTREAM_SYNC_TOKEN`  | (Opcional) Nur von `Upstream Sync` verwendet. Verwenden Sie eine fein abgestufte PAT, die ausschließlich auf Ihrem Fork beschränkt ist, mit `Contents: Read and write` und `Workflows: Read and write`; bei Nichterstellen wird standardmäßig `GITHUB_TOKEN` verwendet. Siehe [auto-update-Konfiguration](./auto-update.md) |
 
-- Arbeiter-Backend `secrets`
+- Worker-Backend `secrets`
 
    | Name                           | Beschreibung                                                                                                                                    |
    | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
    | `BACKEND_TOML`                 | Backend-Konfigurationsdatei, [sehen Sie hier](/de/guide/cli/worker.html#modify-wrangler-toml-configuration-file)                                      |
    | `DEBUG_MODE`                   | (Optional) Ob der Debug-Modus aktiviert werden soll – bei `true` wird er aktiviert. Standardmäßig werden die Arbeitsprozess-Deployment-Protokolle nicht auf die GitHub Actions-Seite ausgegeben; diese Einstellung führt dazu, dass sie ausgegeben werden. |
    | `BACKEND_USE_MAIL_WASM_PARSER` | (Optional) Ob WASM für die Verarbeitung von E-Mails verwendet werden soll; auf `true` setzen, um dies zu aktivieren. Für weitere Funktionen siehe [Worker konfigurieren, um WASM-E-Mail-Parser zu verwenden](/de/guide/feature/mail_parser_wasm_worker) |
-   | `USE_WORKER_ASSETS`            | (Opcional) Deplizieren Sie den Worker mit Frontend-Assets, setzen Sie auf `true`, um die Funktion zu aktivieren                                                                         |
+   | `USE_WORKER_ASSETS`            | (Opcional) Bereitstellen Sie den Worker mit Frontend-Assets, setzen Sie auf `true`, um die Funktion zu aktivieren                                                                         |
 
 - Seiten Frontend `secrets`
 
@@ -51,7 +51,7 @@ Gehen Sie dann zur Repositorie-Seite `Settings` -> `Secrets and variables` -> `A
    | `PAGE_TOML`        | (Optional) Wird nur vom `Deploy Frontend with page function`-Workflow verwendet. Erforderlich bei der Verwendung von Seitenfunktionen zur Weiterleitung von Backend-Anfragen. Bitte kopieren Sie den Inhalt aus `pages/wrangler.toml` und ändern Sie das Feld `service` in Ihren Worker-Backend-Namen entsprechend der tatsächlichen Situation. Dieser Workflow erstellt das Frontend im Pages-Modus und verwendet Anfragen gleichen Ursprungs, so dass es nicht `FRONTEND_ENV` liest. |
    | `TG_FRONTEND_NAME` | (Optional) Der Projektname, den Sie in Cloudflare Pages erstellt haben, gleich wie `FRONTEND_NAME`. Füllen Sie diesen aus, wenn Sie die Funktionen der Telegram Mini App benötigen.                                  |
 
-### Deplizieren {#deploy}
+### Bereitstellen {#deploy}
 
 - Öffnen Sie die `Actions`-Seite des Repositoriums
 - Finden Sie `Deploy Backend` und klicken Sie auf `Run workflow`, um einen Branch auszuwählen und den Deployment manuell durchzuführen.

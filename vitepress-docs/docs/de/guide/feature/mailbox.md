@@ -2,34 +2,34 @@
 
 ## E-Mails lesen und finden {#read-and-find-mail}
 
-Öffnen Sie **Mailbox → Inbox** und wählen Sie eine Nachricht aus. Der Absender, das Thema und der Vorschau helfen dabei, ähnliche Nachrichten zu unterscheiden. Die Suchbox filtriert die aktuelle Seite. Verwenden Sie Paginierung für ältere E-Mails, aktivieren Sie die automatische Aktualisierung für eingehende Nachrichten oder wählen Sie mehrere Nachrichten für Batch-Aktionen aus. Wenn die Leseverfolgung aktiviert ist, ermöglicht das Nachrichtenmenü es Ihnen, E-Mails als gelesen oder ungeöffnet markieren.
+Öffnen Sie **Postfach → Posteingang** und wählen Sie eine Nachricht aus. Der Absender, der Betreff und die Vorschau helfen dabei, ähnliche Nachrichten zu unterscheiden. Die Suchbox filtriert die aktuelle Seite. Verwenden Sie Paginierung für ältere E-Mails, aktivieren Sie die automatische Aktualisierung für eingehende Nachrichten oder wählen Sie mehrere Nachrichten für Batch-Aktionen aus. Wenn die Leseverfolgung aktiviert ist, ermöglicht das Nachrichtenmenü es Ihnen, E-Mails als gelesen oder ungeöffnet markieren.
 
-[![Inbox-Liste, ausgewählte Nachricht und Leseverwaltung](/screenshots/inbox-de.webp)](/screenshots/inbox-de.webp)
+[![Posteingangsliste, ausgewählte Nachricht und Leseverwaltung](/screenshots/inbox-de.webp)](/screenshots/inbox-de.webp)
 
-Öffnen Sie **Mehr**, um die verfügbaren Nachrichtenaktionen zu sehen. Wenn aktiviert, erstellt **Summarize** eine Zusammenfassung und **Translate** übersetzt die Nachricht vor Ort. Verwenden Sie **Show original**, um zur Quelle zurückzukehren. Die automatische Extraktion von Codes und Links wird separat konfiguriert. [AI-Extraktion, Zusammenfassungen und Übersetzungen](./ai-extract)
+Öffnen Sie **Mehr**, um die verfügbaren Nachrichtenaktionen zu sehen. Wenn aktiviert, erstellt **Zusammenfassen** eine Zusammenfassung und **Übersetzen** übersetzt die Nachricht vor Ort. Verwenden Sie **Original anzeigen**, um zur Originalnachricht zurückzukehren. Die automatische Extraktion von Codes und Links wird separat konfiguriert. [AI-Extraktion, Zusammenfassungen und Übersetzungen](./ai-extract)
 
 ## Komponieren, antworten und versenden {#compose-reply-and-forward}
 
-Verwenden Sie **Send Mail**, um den Absender auszuwählen, den Empfänger und den Thema einzugeben, und dann in Text oder HTML zu schreiben. Verwenden Sie **Reply** oder **Forward** im Leser, um mit der ausgewählten Nachricht zu beginnen. Prüfen Sie **Gesendet** nach der Versendung. Der Site ist eine konfigurierte Versandmethode erforderlich, und die Postbox benötigt Zugriff auf den Versand. [Versandkonfiguration](../config-send-mail) · [Versand-API](./send-mail-api)
+Verwenden Sie **E-Mail senden**, um den Absender auszuwählen, den Empfänger und den Betreff einzugeben, und dann in Text oder HTML zu schreiben. Verwenden Sie **Antworten** oder **Weiterleiten** im Leser, um mit der ausgewählten Nachricht zu beginnen. Prüfen Sie **Postausgang** nach der Versendung. Der Site ist eine konfigurierte Versandmethode erforderlich, und die Postfach benötigt Zugriff auf den Versand. [Versandkonfiguration](../config-send-mail) · [Versand-API](./send-mail-api)
 
 [![Compose-Formular mit Angabe des Absenders, verbleibenden Krediten und des Editors](/screenshots/compose-de.webp)](/screenshots/compose-de.webp)
 
 ## Anhänge {#attachments}
 
-Öffnen Sie eine Nachricht, um deren Anhänge anzusehen und unterstützte Bilder vorzustellen. Wenn der Administrator S3 oder R2 konfiguriert hat, speichern Sie die Anhangdatei der Nachricht und öffnen anschließend **S3 Attachment**, um die gespeicherte Kopie herunterzuladen oder zu löschen. [Speicherkonfiguration und beispielhafte Darstellung](./s3-attachment)
+Öffnen Sie eine Nachricht, um deren Anhänge anzusehen und unterstützte Bilder vorzustellen. Wenn der Administrator S3 oder R2 konfiguriert hat, speichern Sie die Anhangdatei der Nachricht und öffnen anschließend **S3-Anhang**, um die gespeicherte Kopie herunterzuladen oder zu löschen. [Speicherkonfiguration und beispielhafte Darstellung](./s3-attachment)
 
 [![Speicherter Anhang mit Download- und Löschen-Controls](/screenshots/attachments-de.webp)](/screenshots/attachments-de.webp)
 
 ## Automatische Antworten {#automatic-replies}
 
-Öffnen Sie **Auto-Reply**, aktivieren Sie die Regel, geben Sie den Anzeigenamen, Betreff und Antwort ein und speichern Sie sie. Lassen Sie den Sender-Filter leer, um alle Sender zu erfassen, oder geben Sie den erforderlichen Präfix oder regulären Ausdruck ein. Neue passende Nachrichten lösen die Antwort aus.
+Öffnen Sie **Automatische Antwort**, aktivieren Sie die Regel, geben Sie den Anzeigenamen, Betreff und Antwort ein und speichern Sie sie. Lassen Sie den Sender-Filter leer, um alle Sender zu erfassen, oder geben Sie den erforderlichen Präfix oder regulären Ausdruck ein. Neue passende Nachrichten lösen die Antwort aus.
 
 [![Automatisches Antwortformular und Senderfilter](/screenshots/auto-reply-de.webp)](/screenshots/auto-reply-de.webp)
 
-## Erscheinungsbild und Lesepositionierung {#appearance-and-reading-layout}
+## Darstellung und Leselayout {#appearance-and-reading-layout}
 
-Verwenden Sie den Header, um den Thema- oder Sprachmodus zu wechseln. **Erscheinungsbild** steuert die Breite des geteilten Fensters, den vollbreiten Liste-Modus, die Voransichtlinien und die Aktualisierungsintervalle. **Einfacher Modus** öffnet einen kompakten Leser. HTML-E-Mails werden getrennt von den Seitenstilen angezeigt.
+Verwenden Sie den Header, um das Farbschema oder die Sprache zu wechseln. **Darstellung** steuert die Breite des geteilten Fensters, den vollbreiten Liste-Modus, die Voransichtlinien und die Aktualisierungsintervalle. **Einfacher Modus** öffnet einen kompakten Leser. HTML-E-Mails werden getrennt von den Seitenstilen angezeigt.
 
-[![Anordnung der Postbox, Vorherinformationen und Aktualisierungssteuerungen](/screenshots/appearance-de.webp)](/screenshots/appearance-de.webp)
+[![Anordnung der Postfach, Vorherinformationen und Aktualisierungssteuerungen](/screenshots/appearance-de.webp)](/screenshots/appearance-de.webp)
 
 [![Nachricht in der Kompaktansicht](/screenshots/simple-de.webp)](/screenshots/simple-de.webp)

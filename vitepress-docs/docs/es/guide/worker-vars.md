@@ -26,7 +26,7 @@ A menos que una entrada o sus notas describan un fallback diferente, un booleano
 | `MAIL_PROCESSING_PROVIDER` | Texto        | Cuando está activado | Proveedor de modelos de sitio para resúmenes y traducciones a demanda | Ninguno | `workers-ai` |
 | `MAIL_PROCESSING_MODEL`    | Texto        | Para APIs externas | Nombre del modelo para el procesamiento de correos a petición | Solo el modo predeterminado de Workers AI | `@cf/meta/llama-3.1-8b-instruct-fast` |
 | `MAIL_PROCESSING_BASE_URL` | Texto        | No       | Prefijo de API HTTPS opcional para el proveedor externo seleccionado | Proveedor por defecto | `https://api.openai.com/v1` |
-| `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Clave de API para el proveedor configurado | Ninguno | Establecer como secreto del trabajador |
+| `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Clave de API para el proveedor configurado | Ninguno | Establecer como secreto API del Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texto | No | Instrucciones personalizadas para resúmenes | Instrucciones integradas | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Texto | No | Instrucciones personalizadas para las traducciones | Instrucciones integradas | `Preserve paragraph breaks.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Texto/JSON   | No       | Habilita la expiración opcional por dirección (`expiresAt`), la aplicación de la expiración y la limpieza con cron. Actualice la base de datos a `v0.0.11` antes de habilitarlo; deshabilitar pausa de la aplicación de la expiración y la limpieza sin borrar los plazos guardados. | `false` | `true` |
@@ -93,13 +93,13 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 > `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` es independiente de esos modos frontend. Permite la API
 > Los llamadores **especifican directamente** subdominios como `foo.example.com` bajo otros dominios base permitidos.
 >
-> Precedencia de `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH`: si el entorno se establece explícitamente en `false`,
-> La función se desactiva globalmente; de lo contrario, la configuración administrativa persistida tiene prioridad, y el entorno
-> El valor se utiliza únicamente como alternativa cuando no se ha guardado ninguna configuración de administrador.
+> Si se establece explícitamente `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` en `false`, la función se deshabilita en todo el sitio.
+> En el resto de los casos, tiene prioridad la configuración guardada en el panel de administración.
+> Si el panel carece de configuración para esta opción, se usa el valor de la variable de entorno.
 >
-> El panel de administración muestra tres estados explícitos: **Seguir Variable de Entorno**, **Habilitar Forzadamente**,
-> y **Forzar deshabilitación**. Al guardar **Seguir variable de entorno**, se elimina la sobrerregla de administrador y se vuelve a la configuración original.
-> La función para el comportamiento de fallback “desactivado”.
+> El panel ofrece tres opciones: **Seguir variable de entorno**, **Forzar habilitación** y **Forzar deshabilitación**.
+> Al guardar **Seguir variable de entorno**, se elimina la configuración específica del panel
+> y se recupera el comportamiento previsto para una opción sin configurar.
 >
 > `SEND_MAIL_DOMAINS` solo afecta al camino de fallback de `SEND_MAIL`.
 > `/admin/send_mail_by_binding`. No afecta a Resend, SMTP ni a `verifiedAddressList`.
@@ -133,13 +133,13 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 > [!NOTE]
 > Los resultados de autenticación siguen sus estándares: SPF `none` significa que no se encontró ningún dominio o registro SPF utilizable, y SPF `neutral` debe tratarse como `none`. DKIM `none` significa que el mensaje no está firmado, y DKIM `neutral` también se trata como no firmado; DMARC `none` significa que no se encontró ninguna política DMARC aplicable. Los resultados no registrados y las versiones de métodos no soportados se ignoran. `JUNK_MAIL_CHECK_LIST` trata estos resultados como ausentes, mientras que `JUNK_MAIL_FORCE_PASS_LIST` todavía requiere un `pass` explícito y soportado.
 >
-> `ENABLE_MAIL_GZIP` aumenta el costo de CPU para la compresión con gzip al escribir y la descompresión al leer. Los trabajadores de plan gratuito son más propensos a alcanzar los límites de CPU, por lo que se recomienda un plan de pago antes de activarlo.
+> `ENABLE_MAIL_GZIP` aumenta el costo de CPU para la compresión con gzip al escribir y la descompresión al leer. Los Workers de plan gratuito son más propensos a alcanzar los límites de CPU, por lo que se recomienda un plan de pago antes de activarlo.
 >
-> `Junk mail checking` y `attachment removal` requieren persing por correo electrónico, CPU de nivel libre es limitado, puede causar un gran tiempo de intersección de correo electrónico
+> `Junk mail checking` y `attachment removal` requieren análisis por correo electrónico, CPU de nivel libre es limitado, puede causar un gran tiempo de intersección de correo electrónico
 >
 > Si desea capacidades más potentes de análisis de correos electrónicos
 >
-> Consulte [Configurar el trabajador para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
+> Consulte [Configurar el Worker para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
 
 ## Variables relacionadas con Webhook {#webhook-related-variables}
 
@@ -154,7 +154,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 >
 > Si desea capacidades más potentes de análisis de correos electrónicos
 >
-> Consulte [Configurar el trabajador para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
+> Consulte [Configurar el Worker para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
 
 ## Variables relacionadas con el usuario {#user-related-variables}
 
@@ -180,7 +180,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 
 | Nombre de la variable              | Tipo        | Requerido | Descripción                                                              | Predeterminado / Cuando no establecido | Ejemplo               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error del trabajador, soporta `zh`/`en`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
+| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error API del Worker, soporta `zh`/`en`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
 | `TITLE`                    | Texto        | No       | Título de la página frontend personalizada del sitio web, soporta HTML                        | Título localizado integrado | `Custom Title`    |
 | `ANNOUNCEMENT`             | Texto        | No       | Anuncio de página frontend personalizada, soporta HTML                         | Vacio; oculto        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Texto/JSON   | No       | ¿Mostrar siempre un anuncio incluso cuando no haya cambios?               | `false`              | `true`                |
@@ -207,7 +207,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 >
 > Si desea capacidades más potentes de análisis de correos electrónicos
 >
-> Consulte [Configurar el trabajador para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
+> Consulte [Configurar el Worker para usar WASM para el análisis de correos](/es/guide/feature/mail_parser_wasm_worker)
 
 ## Variables relacionadas con el reenvío de correos electrónicos {#email-forwarding-related-variables}
 
@@ -235,8 +235,8 @@ Admin or `SUBDOMAIN_FORWARD_ADDRESS_LIST` rules targeting addresses under domain
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """
 > [
->     {"domains":[""],"forward":"xxx1@xxx.com"}
->     {"domains":["subdomain-1.domain.com","subdomain-2.domain.com"],"forward":"xxx2@xxx.com"}
+>     {"domains":[""],"forward":"xxx1@xxx.com"},
+>     {"domains":["subdomain-1.domain.com","subdomain-2.domain.com"],"forward":"xxx2@xxx.com"},
 >     {"domains":["example.com"],"forward":"admin@xxx.com","sourcePatterns":[".*@github.com",".*@gitlab.com"],"sourceMatchMode":"any"}
 > ]
 > """
@@ -246,7 +246,7 @@ Admin or `SUBDOMAIN_FORWARD_ADDRESS_LIST` rules targeting addresses under domain
 
 | Nombre de la variable           | Tipo      | Requerido | Descripción                                                                                                                                                                                                                                                   | Predeterminado / Cuando no establecido | Ejemplo   |
 | ----------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `ENABLE_ANOTHER_WORKER` | Texto/JSON | No       | ¿Activar a otros trabajadores para procesar correos electrónicos?                                                                                                                                                                                                             | `false`              | `true`    |
+| `ENABLE_ANOTHER_WORKER` | Texto/JSON | No       | ¿Activar a otros Workers para procesar correos electrónicos?                                                                                                                                                                                                             | `false`              | `true`    |
 | `ANOTHER_WORKER_LIST`   | JSON      | No       | - Configuración para otros Workers para procesar correos electrónicos; se pueden configurar múltiples Workers <br/> - Filtro por palabras clave y llamar al método del Worker vinculado (el nombre del método por defecto es `rpcEmail`)<br/> - `keywords` es obligatorio; de lo contrario, el Worker no se activa | `[]` | Véase abajo |
 
 > [!NOTE]
@@ -256,11 +256,11 @@ Admin or `SUBDOMAIN_FORWARD_ADDRESS_LIST` rules targeting addresses under domain
 > #ANOTHER_WORKER_LIST ="""
 > #[
 > #    {
-> #        “binding”: “AUTH_INBOX”
-> #        “método”: “rpcEmail”
-> #        “palabras clave”:[
+> #        "binding":"AUTH_INBOX",
+> #        "method":"rpcEmail",
+> #        "keywords":[
 > #            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
-> #            "cuenta","activación","verificar","verificación","activar","confirmación","email","código","validar","registro","inicio de sesión","código","vencimiento","confirmar"
+> #            "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
 > #        ]
 > #    }
 > #]

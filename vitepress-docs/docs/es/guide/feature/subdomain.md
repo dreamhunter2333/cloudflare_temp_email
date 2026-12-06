@@ -20,7 +20,7 @@ direcciones con un subdominio secundario aleatorio generado automáticamente, po
 
 Esto es útil para la aislación de buzones y reducir los intentos repetidos en la misma dirección.
 
-Añada estas variables de trabajador:
+Añada estas variables del Worker:
 
 ```toml
 RANDOM_SUBDOMAIN_DOMAINS = ["abc.com"]
@@ -58,7 +58,7 @@ Introduzca solo `team`; el frontend lo combina como `team.abc.com`.
 > Si no se pasa `enableRandomSubdomain: true`, no se realizará el aleatorio automáticamente.
 
 > [!IMPORTANT] Se requiere un registro MX DNS de wildcard para subdominios aleatorios
-> El trabajador solo genera direcciones como `name@<random>.abc.com` — **ya sea que el correo realmente
+> El Worker solo genera direcciones como `name@<random>.abc.com` — **ya sea que el correo realmente
 > La llegada depende completamente de que el enrutamiento de DNS/Email esté configurado para `*.abc.com`**, y
 > El enrutamiento de correos de Cloudflare **no** propaga la configuración del dominio base a los subdominios.
 > Ver Cloudflare's [Correo electrónico Routing — Subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/)
@@ -70,14 +70,14 @@ Introduzca solo `team`; el frontend lo combina como `team.abc.com`.
 >    Registro en `abc.com`** para alojar `*`, preservando la **prioridad** y el valor de destino de cada registro.
 >    Esto hace que `*.abc.com` se resuelva a los mismos destinos MX que el apex, de modo que los correos fluyen hacia
 >    La misma zona de enrutamiento de correo electrónico de Cloudflare, y es recogida por la regla Catch-all de apex que apunta a
->    en el Trabajador. No se necesita ninguna acción adicional por parte de Cloudflare.
+>    en el Worker. No se necesita ninguna acción adicional por parte de Cloudflare.
 > 2. **Panel de control de Cloudflare "Añadir subdominio"** — Agrega el subdominio específico en el Enrutamiento de Correos
 >    El panel de control y la configuración de su regla de enrutamiento DNS + Catch-all se realizan por separado. Esto abarca únicamente
 >    El subdominio específico que agregas, por lo que no es adecuado para subdominios aleatorios arbitrarios.
 >
 > Para buzones de correo de subdominio aleatorio, la opción **(1)** es el camino recomendado. Sin ella,
 > La función de subdominio aleatorio parecerá funcionar en la interfaz, pero los correos entrantes nunca llegarán al
-> Trabajador.
+> Worker.
 >
 > Problema de referencia: [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035)
 

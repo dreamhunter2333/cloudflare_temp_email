@@ -5,10 +5,10 @@ Dies ist eine vorübergehende E-Mail-Dienstleistung, die Cloudflare Workers verw
 ## Neue Funktionen {#features}
 
 - [x] Cloudflare D1 als Datenbank
-- [x] Deplizieren Sie das Frontend mit Cloudflare Pages
-- [x] Deplizieren Sie den Backend mit Cloudflare Workers
+- [x] Bereitstellen Sie das Frontend mit Cloudflare Pages
+- [x] Bereitstellen Sie das Backend mit Cloudflare Workers
 - [x] E-Mail-Fernleitung mit Cloudflare Email Routing
-- [x] Verwenden Sie Ihr Passwort, um erneut in die vorherige Postbox einzutreten.
+- [x] Verwenden Sie Ihr Passwort, um erneut in die vorherige Postfach einzutreten.
 - [x] Eigene Namen-E-Mail erhalten
 - [x] Mehrere Sprachen unterstützen
 - [x] Fügen Sie eine Zugriffautorisierung hinzu, die als private Website verwendet werden kann
@@ -18,7 +18,7 @@ Dies ist eine vorübergehende E-Mail-Dienstleistung, die Cloudflare Workers verw
 - [x] Support senden E-Mail
 - [x] DKIM-Unterstützung
 
-## Deplizieren {#deploy}
+## Bereitstellen {#deploy}
 
 [Installieren/Updaten Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/)
 
@@ -169,7 +169,7 @@ database_id = "xxx" # D1 database ID
 # simple = { limit = 10, period = 60 }
 ```
 
-Sie können die URL des Arbeiters im Arbeitsplattendashboard finden und testen.
+Sie können die URL des Workers im Arbeitsplattendashboard finden und testen.
 
 ![Worker](/readme_assets/worker.png)
 
@@ -177,7 +177,7 @@ Sie können die URL des Arbeiters im Arbeitsplattendashboard finden und testen.
 
 Bevor Sie eine E-Mail-Adresse an Ihren Worker binden können, müssen Sie die E-Mail-Routing-Funktion aktivieren und mindestens eine verifizierte E-Mail-Adresse haben.
 
-Erhöhen der E-Mail-Route und Konfiguration: E-Mail-Forwarding für alle Anfragen an den Arbeiter
+Erhöhen der E-Mail-Route und Konfiguration: E-Mail-Forwarding für alle Anfragen an den Worker
 
 ![E-Mail](/readme_assets/email.png)
 

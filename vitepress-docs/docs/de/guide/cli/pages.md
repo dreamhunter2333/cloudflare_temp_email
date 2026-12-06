@@ -3,7 +3,7 @@
 > [!warning] Hinweis
 > Wählen Sie eine der folgenden Methoden aus
 
-## Ausführen des Arbeiters mit Frontend-Assets {#deploy-worker-with-frontend-assets}
+## Ausführen des Workers mit Frontend-Assets {#deploy-worker-with-frontend-assets}
 
 Siehe [Deploy Worker](/de/guide/cli/worker#deploy-worker-with-frontend-optional)
 

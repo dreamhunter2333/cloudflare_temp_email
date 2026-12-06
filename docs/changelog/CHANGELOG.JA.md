@@ -31,6 +31,7 @@
 
 ### 改善
 
+- docs: |ドキュメント| 日本語・スペイン語・ブラジルポルトガル語・ドイツ語の訳文を校正し、言語別リンクとデプロイの例を修正する。
 - docs: |ドキュメント| 英語をデフォルトのREADMEやchange logとして設定する。ローカライズされたメールボックスのスクリーンショットやイラスト付き機能説明ガイドと共に、6か国語で完全なREADME、リリース履歴、デプロイガイドを公開する。
 - feat: |メール解析| WASMパッケージの両方で、添付ファイルを除いた元のボディ形式を`bodyFormat`として公開し、既存のボディ出力を保持する
 - feat: |メールボックス| 管理者`Mailbox Management -> Mailboxes`で`Expired (Pending Deletion)`ステータスタグを表示し、期限切れのメールボックスリストがスケジュールまたは手動クリーンアップを待っています。
@@ -75,7 +76,7 @@
 - fix: |CI| E2E画像の内蔵ツールをサービスプローブ用に使用することで、Ubuntuパッケージミラーの使用を不要にする
 - fix: |CI| 最近のメールのクリーニングテストで2番目の境界を超える際の断続的な障害を防ぐ
 - fix: |CI| 保存後に転送設定が更新されるのを待ち、ブラウザテストが古い設定を間欠的に送信しないようにします。
-- fix: |メールパーサー| WASMパーサーの依存関係をアップグレードし、構造化ヘッダーには生の値のみを使用する。復号化されたテキストヘッダーは保持し、`header.From`ウェブホックのフィルターと添付ファイルの削除後の送信者喪失問題を解決する。
+- fix: |メールパーサー| WASMパーサーの依存関係をアップグレードし、構造化ヘッダーには生の値のみを使用する。復号化されたテキストヘッダーは保持し、`header.From`Webhookのフィルターと添付ファイルの削除後の送信者喪失問題を解決する。
 - fix: |メールパーサー| 郵便MIME v4のfirst-headerセマンティクスをサポート：フォールバック解析時に空/欠落したFromを処理し、添付ファイルを削除する際にMIMEタイプ/エンコーディングヘッダーを再生成して、保存されたメッセージ内容を保持する
 - fix: |Telegram| 独立した永続的な内部バインドトークンを保存し、過去の期限切れバインドを保持する。メールボックスAPIでは内部トークンを拒否しながら、アクセス時にメールボックス認証情報を発行する。
 - fix: |Worker| 大規模なバックログによるD1タイムアウトを避けるため、未知のメール、未バウンドアドレス、空のアドレスのクリーンアップを制限されたバッチで実行する
@@ -84,7 +85,7 @@
 ### 改善
 
 - perf: |CI| E2E画像の再利用、ブラウザテストの並列実行、ページリロードの削減、固定待ち時間の削除と繰り返しブラウザ操作、WASMツールのインストール速度向上
-- docs: |ドキュメント| メールボックス、ユーザーセンター、管理コンソールのログインポイントに関するガイダンスを追加する；各ワーカー変数の必要な状態とデフォルト動作をリストする；カスタムロールについて説明する；送信チャネルを比較する；そして、互換性日付に応じてNode.js互換性手順を更新する
+- docs: |ドキュメント| メールボックス、ユーザーセンター、管理コンソールのログインポイントに関するガイダンスを追加する；各Worker変数の必要な状態とデフォルト動作をリストする；カスタムロールについて説明する；送信チャネルを比較する；そして、互換性日付に応じてNode.js互換性手順を更新する
 - perf: |データベース| 未知メールのクリーニング用のカバーインデックスとドメインのクリーニング用の式ベースの複合インデックスを含む、`v0.0.10`のスキーマにアップグレードする。2桁のバージョン誤差やバージョンマーカーによるダウングレードを避けるため、メジャー、マイナー、パッチバージョンを数値で比較する。
 - docs: |ユーザー| メールボックスの結合、結合されたメールボックスの認証情報の取得、および解結するAPIについて、二重認証要件とリクエスト例を含む
 
@@ -118,7 +119,7 @@
 - feat: |Worker| `DISABLE_ADDRESS_UPDATED_AT`を追加することで、個人やユーザー全体のアドレス活動のキープアライブ更新、組み込みの手動/スケジュールされた非活動アドレスクリーニングを無効にし、D1の書き込みを減らすことができます。
 - feat: |フロントエンド| `VITE_DEFAULT_LANG`ビルド変数を追加し、`index.html`内の実行時設定を通じてフロントエンド設定を上書きできるようにする。
 - feat: |引換コード| Admin管理、並行処理保護、フォーム検証を含む、ロールの追加、送信クレジットの送信、カスタムメールボックスの利用可能化
-- feat: |メール| クリックで読む/手動でステータス切替の機能を備えた、オプションの読了/未読ステータスを追加
+- feat: |メール| クリックで読む/手動でステータス切替の機能を備えた、オプションの既読/未読ステータスを追加
 - feat: |管理者| データベースページにD1ストレージ容量の詳細を追加し、永続的なFreeプランとWorkers Paidプランの選択、および現在のデータベースサイズと容量制限の比較を表示する。
 - feat: |管理者| アドレス作成ページにワンクリックでランダムなメール名生成機能を追加する（issue #1126）
 - feat: |管理API| `ADMIN_API_IP_WHITELIST`を追加して、ソースIPによるすべての管理エンドポイントを制限する
@@ -187,9 +188,9 @@
 - fix: |AI のエキス| 元のリンクドメインを電子メールから保持するプロンプトを強化し、検証リンクドメイン(issue #1072)の書き換えから小さなモデルを防ぎます。
 - fix: |AI Extract| Workers AIに送信する前に、HTMLのみのメール本文をコンパクトで読みやすいテキストに変換し、長いテンプレートが4000文字の切り捨てウィンドウを超えて認証コードを送信することを防ぐ
 - fix: |フロントエンド| モバイル版のヘッダーページのパディングを追加し、タイトルやメニューボタンが画面の端に近づきすぎないようにする
-- fix: |IMAPプロキシ| IMAPの`STORE`機能が実際にメールを「読了」としてマークしない問題を解決：メッセージが再び`\Seen`にハードコードされることはなく、`SimpleMailbox`のフラグ変更はローカルのSQLiteファイルに保存されるようになり（新しい`imap_flag_db_path`設定）したため、クライアントが切断して再接続する際（例：Thunderbirdのポーリング）でも読了/未読の状態が保持される（以前は新しい接続ごとにリセットされていた問題 #1074）。
+- fix: |IMAPプロキシ| IMAPの`STORE`機能が実際にメールを「既読」としてマークしない問題を解決：メッセージが再び`\Seen`にハードコードされることはなく、`SimpleMailbox`のフラグ変更はローカルのSQLiteファイルに保存されるようになり（新しい`imap_flag_db_path`設定）したため、クライアントが切断して再接続する際（例：Thunderbirdのポーリング）でも既読/未読の状態が保持される（以前は新しい接続ごとにリセットされていた問題 #1074）。
 - fix: |IMAPプロキシ| `SEARCH UNSEEN`がすべてのメッセージを返す問題を解消：`SimpleMailbox.search()`は、保持されているフラグに対して`SEEN`/`UNSEEN`/`FLAGGED`/`DELETED`/`ANSWERED`/`DRAFT`およびその否定値を評価し、複数のキーをANDで結合するようになりました。評価できない検索キーについては、以前の「すべてをマッチさせる」動作が保持されます。
-- fix: |IMAPプロキシ| メールを読了としてマークしない問題を解消：`BODY[...]`、`RFC822`、および`RFC822.TEXT`の取得時には、RFC 3501に従って`\Seen`が設定されるが、`BODY.PEEK[...]`、`RFC822.HEADER`、およびメタデータのみの取得（例：`FLAGS`）ではそうではない。
+- fix: |IMAPプロキシ| メールを既読としてマークしない問題を解消：`BODY[...]`、`RFC822`、および`RFC822.TEXT`の取得時には、RFC 3501に従って`\Seen`が設定されるが、`BODY.PEEK[...]`、`RFC822.HEADER`、およびメタデータのみの取得（例：`FLAGS`）ではそうではない。
 
 ### テスト
 
@@ -204,9 +205,9 @@
 
 ### 新機能
 
-- feat: |AI Extract| Workers AIのバインディングが設定されていない場合は、内蔵の正規表現検証コード抽出器に戻ります（英語/中国語/日本語/韓語、年と`YYYYMMDD`日付の除外機能付き）。そのため、Workers AIのない自ホストデプロイメントでもTelegramプッシュやウェブホックでコードが表示されます。
+- feat: |AI Extract| Workers AIのバインディングが設定されていない場合は、内蔵の正規表現検証コード抽出器に戻ります（英語/中国語/日本語/韓語、年と`YYYYMMDD`日付の除外機能付き）。そのため、Workers AIのない自ホストデプロイメントでもTelegramプッシュやWebhookでコードが表示されます。
 - feat: |Telegram| Telegramの新着メール通知や `/mails` 履歴ビューに、認証コード、認証リンク、サービスリンク、サブスクリプションリンクを含むAI抽出結果を表示する
-- feat: |Webhook| メールウェブホックテンプレートにおけるAI抽出プレースホルダをサポートし、`aiExtractType`、`aiExtractResult`、`aiExtractResultText`を含む
+- feat: |Webhook| メールWebhookテンプレートにおけるAI抽出プレースホルダをサポートし、`aiExtractType`、`aiExtractResult`、`aiExtractResultText`を含む
 - feat: |フロントエンド| `DISABLE_SHOW_GITHUB_FOR_USER`を追加することで、通常のユーザーにはヘッダー「GitHub/バージョン」項目を隠し、管理者ユーザーには表示を維持する（issue #1041）
 - feat: |フロントエンド| アドレス認証ダイアログを「アドレス認証 & 接続方法」にアップグレードし、通常のユーザーと管理者が作成したアドレスの両方で使用できるようにする。また、`ENABLE_AGENT_EMAIL_INFO`によってAIエージェントのアクセスを、`SMTP_IMAP_PROXY_CONFIG`によってSMTP/IMAPクライアント設定を表示する機能もサポートする。
 - docs: |ランダムサブドメイン| 「Use Random Subdomain」フロントエンドのヒントや `subdomain` / `worker-vars` のドキュメント（zh & en）で、`name@<random>.abc.com` でメールを受信する場合、DNSの基本ドメイン下にワイルドカード`*` MXレコードが必要であることを明確にすべきです。なぜなら、Cloudflare Email Routingはサブドメインに最高レベルの設定を継承しないからです（issue #1035）。
@@ -315,11 +316,11 @@
 
 ### ドキュメント
 
-- docs: |アドレスを作成する| create-address API、ワーカー変数、サブドメインに関するドキュメントを更新し、明示的に指定されたサブドメインとランダムに指定されたサブドメインの違いを明確にする
+- docs: |アドレスを作成する| create-address API、Worker変数、サブドメインに関するドキュメントを更新し、明示的に指定されたサブドメインとランダムに指定されたサブドメインの違いを明確にする
 - docs: |API| 混乱を避けるためにAddress JWTとUser JWTの間に説明を追加する。専用のAPIエンドポイントセクションを設けることで、ドキュメントメニューの構造を再編成する (#910)
 - docs: |Telegram| ユーザーごとのメールプッシュとグローバルプッシュに関するドキュメントの追加 (#769)
-- docs: |Webhook| Telegram Bot、WeChat Work、Discordなどの一般的なプッシュプラットフォーム向けのウェブホックテンプレート例を追加
-- feat: |Webhook| Telegram Bot、WeChat Work、Discordのプレセットテンプレートをフロントエンドウェブホック設定に追加する
+- docs: |Webhook| Telegram Bot、WeChat Work、Discordなどの一般的なプッシュプラットフォーム向けのWebhookテンプレート例を追加
+- feat: |Webhook| Telegram Bot、WeChat Work、DiscordのプレセットテンプレートをフロントエンドWebhook設定に追加する
 
 ### 改善
 
@@ -518,7 +519,7 @@
 - feat: |UI| ブラウザに保存された設定を自動で更新し、更新間隔は設定可能
 - feat: スパム検出では、`JUNK_MAIL_CHECK_LIST`設定のcheck-when-existsリストが追加されます。
 - feat: |Worker| 解析されたメール内容をキャッシュするための`ParsedEmailContext`クラスを追加し、解析時間を短縮する
-- feat: |GitHub Action| ワーカーのデプロイでは、`DEBUG_MODE`の出力ログ記録や、メールをWASMで解析するかどうかの`BACKEND_USE_MAIL_WASM_PARSER`設定が追加されます。
+- feat: |GitHub Action| Workerのデプロイでは、`DEBUG_MODE`の出力ログ記録や、メールをWASMで解析するかどうかの`BACKEND_USE_MAIL_WASM_PARSER`設定が追加されます。
 
 ## v0.8.3
 
@@ -669,7 +670,7 @@ DBの変更点：ユーザー役割テーブルを追加。`D1`データベー�
 - UIの遅延ロード
 - Telegramボットがユーザー向けのグローバルプッシュ機能を追加（管理者ユーザー向け）
 - Cloudflare認証ユーザーがメールを送信する機能のサポートを追加
-- `resend`を使用してメールを送信できます。`resend`はHTTPおよびSMTP APIを提供し、使いやすいです。ドキュメント：https://temp-mail-docs.awsl.uk/en/guide/config-send-mail.html
+- `resend`を使用してメールを送信できます。`resend`はHTTPおよびSMTP APIを提供し、使いやすいです。ドキュメント：https://temp-mail-docs.awsl.uk/ja/guide/config-send-mail.html
 
 ## v0.4.4
 
@@ -686,7 +687,7 @@ DBの変更点：ユーザー役割テーブルを追加。`D1`データベー�
 ### 変更内容
 
 - `telegram bot`ホワイトリスト設定
-- `ENABLE_WEBHOOK` ウェブホックを有効にする
+- `ENABLE_WEBHOOK` Webhookを有効にする
 - UI: 管理ページは2層のタブを使用しています
 - UI: ログイン後、ホームページで直接アドレスを切り替え可能
 - UI: outboxも分割ビュー表示を採用しています（inboxと同様）
@@ -701,7 +702,7 @@ DBの変更点：ユーザー役割テーブルを追加。`D1`データベー�
 
 - SMTP IMAPプロキシサーバーのいくつかのバグを修正する
 - UIインターフェースのテキストエラーを修正、インターフェースにバージョン番号が追加される
-- Telegramボットのドキュメントを追加する https://temp-mail-docs.awsl.uk/en/guide/feature/telegram.html
+- Telegramボットのドキュメントを追加する https://temp-mail-docs.awsl.uk/ja/guide/feature/telegram.html
 
 * fix: <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/227>にある@dreamhunter2333によるIMAPサーバー
 * fix: <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/229>にある@dreamhunter2333による誤ったラベルの修正
@@ -852,11 +853,11 @@ set
 
 - `ENABLE_USER_DELETE_EMAIL` ユーザーがアカウントとメールを削除できるかどうか
 - `ENABLE_AUTO_REPLY` 自動返信を有効にするかどうか
-- fetchAddressErrorプロンプトの改善
+- fetchAddressError のエラーメッセージを改善
 - 自動更新ではカウントダウンが表示されます
 
 * feat: docsの更新：@dreamhunter2333による、<https://github.com/dreamhunter2333/cloudflare_temp_email/pull/165>
-* feat: ENABLE_USER_DELETE_EMAIL && ENABLE_AUTO_REPLY を追加し、fetchAddressError i18n を修正し、UIでは @dreamhunter2333 による autoRefreshInterval の表示を <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169> で実施する。
+* feat: 設定 ENABLE_USER_DELETE_EMAIL と ENABLE_AUTO_REPLY を追加し、fetchAddressError の翻訳を修正。画面に自動更新間隔を表示 · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/169>
 
 ## v0.2.9
 
@@ -873,7 +874,7 @@ set
 - いくつかのバグ修正
 
 - feat: ユーザーがメールを削除できるようにし、<https://github.com/dreamhunter2333/cloudflare_temp_email/pull/132>で@dreamhunter2333が送信アクセスを変更した際に通知する
-- feat: request_send_mail_access default 1 balance by @dreamhunter2333 in <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
+- feat: request_send_mail_access の初期残高を 1 に設定 · @dreamhunter2333 <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/143>
 - fix: RATE_LIMITERは、<https://github.com/dreamhunter2333/cloudflare_temp_email/pull/146>の@dreamhunter2333によってjwtを呼び出していない
 - fix: delete_address を削除せず、address_sender を @dreamhunter2333 によって削除する <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/153>
 - fix: send_balance は <https://github.com/dreamhunter2333/cloudflare_temp_email/pull/155> の @dreamhunter2333 によって送られるとき更新しません

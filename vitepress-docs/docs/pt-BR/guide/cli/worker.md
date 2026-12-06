@@ -1,4 +1,4 @@
-# Backend do Cloudflare Worker {#cloudflare-worker-backend}
+# Backend no Cloudflare Workers {#cloudflare-worker-backend}
 
 > [!warning] Atenção
 > O domínio `worker.dev` não é acessível na China, por favor use um domínio personalizado.
@@ -26,7 +26,7 @@ wrangler kv:namespace create DEV
 ## Modifique o arquivo de configuração `wrangler.toml` {#modify-wrangler-toml-configuration-file}
 
 > [!NOTE] Nota
-> Para mais configurações variáveis, por favor consulte [Documentação de Variáveis do Trabalhador](/pt-BR/guide/worker-vars)
+> Para mais configurações variáveis, por favor consulte [Documentação de Variáveis do Worker](/pt-BR/guide/worker-vars)
 
 ```toml
 name = "cloudflare_temp_email"
@@ -103,8 +103,8 @@ database_id = "xxx" # D1 database ID
 > [!NOTE]
 > Para manter as senhas fora de `wrangler.toml`, `ADMIN_PASSWORDS` e `PASSWORDS` também podem ser definidos como segredos. O segredo é sempre uma string, então insira a lista como um array JSON, por exemplo `["my-password"]`. A senha pura `my-password` não é解析ada: a configuração inválida `PASSWORDS` retorna `500 / Invalid PASSWORDS configuration` em vez de desativar a proteção de senha; uma falha na análise de JSON em `ADMIN_PASSWORDS` impede o login com senha de administrador.
 >
-> '``'bash
-> pnpm wrangler secret colocar ADMIN_PASSWORDS
+> ```bash
+> pnpm wrangler secret put ADMIN_PASSWORDS
 > ```
 
 ## Implantar Worker com Frontend (Opcional) {#deploy-worker-with-frontend-optional}

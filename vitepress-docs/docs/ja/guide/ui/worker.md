@@ -5,7 +5,7 @@
 
 1. `Compute (Workers)` -> `Workers & Pages` -> `Create`をクリック
 
-    ![ワーカーの作成](/ui_install/worker_home.png)
+    ![Workerの作成](/ui_install/worker_home.png)
 
 2. `Worker`を選択し、`Create Worker`をクリックして名前を変更した後、`Deploy`をクリックします。
 
@@ -23,7 +23,7 @@
 
 4. [worker.js](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/worker.js)をダウンロードする
 
-5. `Overview`に戻り、先ほど作成したワーカーを探し、`Edit Code`をクリックし、元のファイルを削除して`worker.js`をアップロードし、`Deploy`をクリックします。
+5. `Overview`に戻り、先ほど作成したWorkerを探し、`Edit Code`をクリックし、元のファイルを削除して`worker.js`をアップロードし、`Deploy`をクリックします。
 
     > [!NOTE]
     > アップロードするには、まず左メニューから「Explorer」をクリックしてください。
@@ -113,4 +113,4 @@
     > [!NOTE]
     > `cron`式を選択し、`0 0 * * *`と入力します（この式は深夜12時に実行することを意味します）。`Add`をクリックして追加します。この式はご自身のニーズに応じて調整してください。
     >
-    > 管理ページで自動クリーンアップを有効にしても、それだけでは不十分です。 ワーカーの`scheduled`イベントが実際に実行されるように、Cron Triggerを追加する必要があります。 D1がサイズ制限に達すると、`D1_ERROR: Exceeded maximum DB size`で失敗すると、新しいメールは保存できませんし、symptomは「突然到着を中止します。 いくつかのメールを削除しても再び機能します。」
+    > 管理ページで自動クリーンアップを有効にしても、それだけでは不十分です。 Workerの`scheduled`イベントが実際に実行されるように、Cron Triggerを追加する必要があります。 D1がサイズ制限に達すると、`D1_ERROR: Exceeded maximum DB size`で失敗すると、新しいメールは保存できませんし、symptomは「突然到着を中止します。 いくつかのメールを削除しても再び機能します。」

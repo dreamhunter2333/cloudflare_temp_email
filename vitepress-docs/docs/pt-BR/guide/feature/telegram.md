@@ -120,7 +120,7 @@ pnpm run deploy:telegram --project-name=<your_project_name>
 > [!WARNING]
 > Usuários do Windows: A variável de ambiente `VITE_IS_TELEGRAM=true` inserida nos scripts npm não funciona no Windows.
 > Por favor, defina `VITE_IS_TELEGRAM=true` manualmente no arquivo `.env.prod`, e depois use a comando de build normal:
-> '``'bash
+> ```bash
 > pnpm run build
 > ```
 

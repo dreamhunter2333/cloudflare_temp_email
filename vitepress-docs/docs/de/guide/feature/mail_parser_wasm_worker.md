@@ -7,7 +7,7 @@
 
 1. Laden Sie [worker-with-wasm-mail-parser.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/worker-with-wasm-mail-parser.zip) herunter
 
-2. Gehen Sie zurück zu `Overview`, finden Sie den Arbeiter, den Sie gerade erstellt haben, klicken Sie auf `Edit Code`, löschen Sie die ursprünglichen Dateien, übertragen Sie `worker.js` und Dateien mit der `wasm`-Erweiterung und klicken Sie auf `Deploy`.
+2. Gehen Sie zurück zu `Overview`, finden Sie den Worker, den Sie gerade erstellt haben, klicken Sie auf `Edit Code`, löschen Sie die ursprünglichen Dateien, übertragen Sie `worker.js` und Dateien mit der `wasm`-Erweiterung und klicken Sie auf `Deploy`.
 
     > [!NOTE]
     > Um hochzuladen, klicken Sie zuerst auf Explorer im linken Menü.
@@ -74,7 +74,7 @@ export const commonParseMail = async (raw_mail: string | undefined | null): Prom
 }
 ```
 
-### Deplizieren {#deploy}
+### Bereitstellen {#deploy}
 
 ```bash
 cd worker

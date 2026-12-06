@@ -1,7 +1,7 @@
 # Extensão com outro Worker {#enhancement-via-another-worker}
 
 > A principal capacidade do e-mail temporário é a gestão de e-mails. Outros funcionários podem aprimorar a funcionalidade do e-mail temporário, por exemplo, a IA Auth-inbox pode analisar códigos de verificação ou links de ativação.
-> Essa funcionalidade só ativa outros trabalhadores e é executada após o webhook.
+> Essa funcionalidade só ativa outros Workers e é executada após o webhook.
 > [!NOTE]
 > Se você deseja usar o aprimoramento do worker, por favor crie um worker que possa ser chamado via RPC com antecedência; detalhes abaixo.
 > Referências:
@@ -9,7 +9,7 @@
 > - https://developers.cloudflare.com/workers/runtime-apis/rpc/
 > - Projeto auth-inbox: https://github.com/TooonyChen/AuthInbox
 
-## Criar outro trabalhador (usando a análise do código de verificação da AI auth-inbox como exemplo) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
+## Criar outro Worker (usando a análise do código de verificação da AI auth-inbox como exemplo) {#create-another-worker-using-auth-inbox-ai-verification-code-parsing-as-an-example}
 
 ### Transformar Worker para Estender WorkerEntrypoint {#transform-worker-to-extend-workerentrypoint}
 
@@ -62,11 +62,11 @@ export default class extends WorkerEntrypoint<Env> {
 }
 ```
 
-### Implantar outro trabalhador {#deploy-another-worker}
+### Implantar outro Worker {#deploy-another-worker}
 
 Após a modificação, ou usando o AuthInbox como exemplo, implante no Cloudflare Worker. Veja https://github.com/TooonyChen/AuthInbox, ou use o projeto já modificado https://github.com/oneisall8955/AuthInbox-fork
 
-## Configure o Serviço de E-mail Temporário para Utilizar o Melhoramento do Trabalhador Especificado {#configure-temporary-email-service-to-use-specified-worker-enhancement}
+## Configure o Serviço de E-mail Temporário para Utilizar o Melhoramento do Worker Especificado {#configure-temporary-email-service-to-use-specified-worker-enhancement}
 
 ## Serviço de Bind {#bind-service}
 
@@ -111,11 +111,11 @@ ANOTHER_WORKER_LIST ="""
 ```
 
 Explicação da variável de ambiente:
-- ENABLE_ANOTHER_WORKER = true: O padrão é false; defina para true para habilitar outros trabalhadores a processar e-mails
+- ENABLE_ANOTHER_WORKER = true: O padrão é false; defina para true para habilitar outros Workers a processar e-mails
 - ANOTHER_WORKER_LIST é um array JSON, cada objeto contém 3 campos
     - ligação: *Obrigatório, deve corresponder à ligação = "XXX" especificada na seção de serviços*, no exemplo é AUTH_INBOX
     - Método: Opcional; padrão é rpcEmail. Refere-se ao método RPC a ser chamado neste worker para o processamento.
-    - Palavras-chave: Array de palavras-chave, case-insensitive. Usado para filtragem: se o *texto do e-mail analisado* corresponder a essas palavras-chave, o trabalhador é acionado e o método `method` do trabalhador é chamado.
+    - Palavras-chave: Array de palavras-chave, case-insensitive. Usado para filtragem: se o *texto do e-mail analisado* corresponder a essas palavras-chave, o Worker é acionado e o método `method` do Worker é chamado.
 
 ### Configuração da Interface de Usuário {#user-interface-configuration-1}
 
@@ -139,6 +139,6 @@ Em Configurações - Variáveis de Ambiente, adicione as variáveis de ambiente
 
 ## Testes {#testing}
 
-Envie um e-mail para a caixa de correio temporária, observe os logs do trabalhador ou verifique o código de verificação no painel fornecido pela auth-inbox
+Envie um e-mail para a caixa postal temporária, observe os logs do Worker ou verifique o código de verificação no painel fornecido pela auth-inbox
 
 ![another-worker-enhanced-04.png](/feature/another-worker-enhanced-04.png)

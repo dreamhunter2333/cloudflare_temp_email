@@ -172,7 +172,7 @@ Diese Konzepte sind miteinander verbunden, aber sie bezeichnen unterschiedliche 
 Mehrere E-Mail-Adressen, die mit demselben Benutzerkonto verbunden sind, teilen daher keine Senderechte oder Guthaben. Um eine Berechtigung für eine Adresse zu beantragen:
 
 1. Wechseln auf die Postfach, in die die E-Mails gesendet werden müssen
-2. Öffnen Sie die **Senden von E-Mails**-Seite
+2. Öffnen Sie die **E-Mail senden**-Seite
 3. Klicken Sie auf **Zugang anfordern**
 
 Die Anfrage betrifft nur die Adresse, die zu diesem Zeitpunkt ausgewählt wurde. Nach dem Wechsel zu einer anderen Adresse prüfen Sie den eigenen Saldo dieser Adresse und erteilen Sie bei Bedarf eine separate Genehmigung. Eine E-Mail-Adresse kann auch eine Versandberechtigung besitzen, ohne an ein Benutzerkonto gebunden zu sein.

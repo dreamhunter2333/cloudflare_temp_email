@@ -63,7 +63,7 @@ res = requests.post(
 
 ### Methode 3: Benutzer-JWT (`/user_api/address/:address_id/send_mail`) {#method-3-user-jwt-user-api-address-address-id-send-mail}
 
-Erhalten Sie `address_id` aus der pagierten Antwort von `GET /user_api/bind_address`. Der Backend überprüft, dass die Adresse zum aktuellen Benutzer gehört; Clients können keine beliebige Absenderadresse wählen.
+Erhalten Sie `address_id` aus der pagierten Antwort von `GET /user_api/bind_address`. Das Backend überprüft, dass die Adresse zum aktuellen Benutzer gehört; Clients können keine beliebige Absenderadresse wählen.
 
 Wenn die Website eine unbegrenzte Sendung für die Rolle des aktuellen Benutzers über `NO_LIMIT_SEND_ROLE` ermöglicht, senden Sie auch den `access_token`, der durch `GET /user_api/settings` zurückgegeben wird. Das Frontend handhabt diesen Token automatisch.
 

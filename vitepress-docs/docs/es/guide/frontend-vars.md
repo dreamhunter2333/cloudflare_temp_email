@@ -6,7 +6,7 @@ La configuración del frontend es pública en el navegador. No introduzca contra
 
 ### ENV {#env}
 
-Para la implementación en CLI, agregue las variables en `frontend/.env.prod`. Para la implementación de Activos de Trabajador o Funciones de Página, utilice `frontend/.env.pages.local`. Para el flujo de trabajo `Deploy Frontend` de GitHub Actions, coloque el mismo contenido en el secreto del repositorio `FRONTEND_ENV`. El flujo de trabajo `Deploy Frontend with page function` no lee este secreto.
+Para la implementación en CLI, agregue las variables en `frontend/.env.prod`. Para la implementación de Activos del Worker o Funciones de Página, utilice `frontend/.env.pages.local`. Para el flujo de trabajo `Deploy Frontend` de GitHub Actions, coloque el mismo contenido en el secreto del repositorio `FRONTEND_ENV`. El flujo de trabajo `Deploy Frontend with page function` no lee este secreto.
 
 ```ini
 VITE_API_BASE=https://temp-email-api.example.com

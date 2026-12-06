@@ -1,4 +1,4 @@
-# Cloudflare Worker Backend {#cloudflare-worker-backend}
+# Backend auf Cloudflare Workers {#cloudflare-worker-backend}
 
 > [!warning] Hinweis
 > Der Domainnamen `worker.dev` ist in China nicht zugänglich – verwenden Sie bitte einen benutzerdefinierten Domainnamen.
@@ -103,11 +103,11 @@ database_id = "xxx" # D1 database ID
 > [!NOTE]
 > Um Passwörter nicht in `wrangler.toml` zu haben, können `ADMIN_PASSWORDS` und `PASSWORDS` ebenfalls als Geheimnisse gesetzt werden. Ein Geheimnis ist immer eine Zeichenfolge, also geben Sie die Liste als JSON-Array ein, z. B. `["my-password"]`. Die einfache `my-password` kann nicht verarbeitet werden: die ungültige `PASSWORDS`-Einstellung liefert `500 / Invalid PASSWORDS configuration` anstatt die Passwortschutzfunktion zu deaktivieren; ein JSON-Parsefehler in `ADMIN_PASSWORDS` verhindert den Login mit dem Admin-Passwort.
 >
-> "Bash"
-> pnpm wrangler Secret setzen ADMIN_PASSWORDS
+> ```bash
+> pnpm wrangler secret put ADMIN_PASSWORDS
 > ```
 
-## Ausführen des Arbeiters mit Frontend (optional) {#deploy-worker-with-frontend-optional}
+## Ausführen des Workers mit Frontend (optional) {#deploy-worker-with-frontend-optional}
 
 > [!NOTE]
 > Wenn Sie keinen [Worker mit Frontend] benötigen, können Sie diesen Schritt überspringen.
@@ -141,7 +141,7 @@ Erstellen Sie einen Telegram-Bot, erhalten Sie dann den `token` und führen Sie 
 pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 ```
 
-## Deplizieren {#deploy}
+## Bereitstellen {#deploy}
 
 Die erste Ausführung wird Sie bitten, ein Projekt zu erstellen. Für die `production`-Branch geben Sie `production` ein.
 

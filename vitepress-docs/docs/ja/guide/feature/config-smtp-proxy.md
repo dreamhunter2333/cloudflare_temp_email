@@ -1,4 +1,4 @@
-# SMTP IMAPプロキシサービスの設定 {#setting-up-smtp-imap-proxy-service}
+# SMTP・IMAP プロキシを設定する {#setting-up-smtp-imap-proxy-service}
 
 ::: warning 注意
 `resend`を使用している場合、このサービスは不要で、`resend`の`SMTP`サービスを直接利用できます。
@@ -55,7 +55,7 @@ services:
 
 | 変数 | デフォルト | 説明 |
 |----------|---------|-------------|
-| `proxy_url` | `http://localhost:8787` | ワーカーバックエンドURL |
+| `proxy_url` | `http://localhost:8787` | Worker バックエンドURL |
 | `port` | `8025` | SMTPポート |
 | `imap_port` | `11143` | IMAPポート |
 | `smtp_tls_cert` | 空 | SMTP TLS証明書ファイルパス（PEM）、STARTTLSを設定時有効 |

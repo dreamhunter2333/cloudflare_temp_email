@@ -1,9 +1,9 @@
-# Criar Novo Endereço de E-mail API {#create-new-email-address-api}
+# API de criação de endereços {#create-new-email-address-api}
 
 ::: warning Nota: Comparar JWT do endereço vs JWT do usuário
 Esta página descreve o **Address JWT**, que é diferente do **User JWT**:
 
-- **Endereço JWT**: Retornado ao criar uma caixa de correio via `/api/new_address` ou `/admin/new_address`
+- **Endereço JWT**: Retornado ao criar uma caixa postal via `/api/new_address` ou `/admin/new_address`
   - Use o cabeçalho `Authorization: Bearer <jwt>`
   - Acessar os endpoints `/api/*` (visualizar e-mails, excluir e-mails, etc.)
 
@@ -45,7 +45,7 @@ print(res.json())
 
 Esta funcionalidade é controlada por `ENABLE_ADDRESS_EXPIRY` (padrão `false`):
 - **Migrar Antes de Habilitar**: As implantações existentes devem executar a migração do banco de dados `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, ou `db/2026-11-18-address-expires-at.sql`) **antes** de definir `ENABLE_ADDRESS_EXPIRY = true`. Para um banco de dados existente sem registro de versão, chame diretamente o endpoint de migração em vez de inicializá-lo novamente.
-- **Comportamento Desativado**: Quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles da interface de expiração são ocultados, as verificações de expiração e a limpeza são suspensas (sem apagar quaisquer valores `expires_at` salvos anteriormente), e a passagem explícita de `expiresAt` gera um erro (`403`) em vez de criar silenciosamente uma caixa de correio permanente.
+- **Comportamento Desativado**: Quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles da interface de expiração são ocultados, as verificações de expiração e a limpeza são suspensas (sem apagar quaisquer valores `expires_at` salvos anteriormente), e a passagem explícita de `expiresAt` gera um erro (`403`) em vez de criar silenciosamente uma caixa postal permanente.
 
 Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/new_address` aceitam o campo opcional `expiresAt`:
 - Omita ou passe `null` (padrão) para que o endereço nunca expire.
@@ -53,7 +53,7 @@ Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/n
 - Uma vez expira, a autenticação/cadastro do mailbox compartilhado e as ações do usuário com endereço único rejeitam o acesso imediatamente. As mensagens de entrada ainda seguem o `blockReceiveUnknowAddressEmail` até que a limpeza remova o endereço.
 - A exclusão real de endereços expirados e seus e-mails ocorre em lotes limitados durante o cron agendado (`expiredAddress`) quando `[triggers]` `crons` está ativado no `wrangler.toml` (comentado para fora por padrão no `wrangler.toml.template`), então o horário exato da remoção depende do cron e do progresso do backlog.
 
-### Crie um endereço de caixa de correio de subdomínio {#create-a-subdomain-mailbox-address}
+### Crie um endereço de caixa postal de subdomínio {#create-a-subdomain-mailbox-address}
 
 Se seu domínio base já estiver configurado em `DOMAINS` / `DEFAULT_DOMAINS` / `USER_ROLES`, e
 `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` está ativado (também pode ser ativado no painel administrativo),

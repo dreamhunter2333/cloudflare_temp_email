@@ -1,4 +1,4 @@
-# GitHub Actionsを通じてデプロイする {#deploy-via-github-actions}
+# GitHub Actions でデプロイ {#deploy-via-github-actions}
 
 ::: warning 注意
 現在はWorkerとPagesのデプロイのみ対応しています。
@@ -29,14 +29,14 @@
    | `CLOUDFLARE_API_TOKEN`  | Cloudflare APIトークン、[参照ドキュメント](https://developers.cloudflare.com/workers/wrangler/ci-cd/#api-token)           |
    | `UPSTREAM_SYNC_TOKEN`  | (オプション) `Upstream Sync` でのみ使用。`Contents: Read and write` および `Workflows: Read and write` を使用して、自分のフォークに限定された細かいPATを設定します。設定されていない場合はデフォルトで `GITHUB_TOKEN` が使用されます。[auto-update設定](./auto-update.md)を参照してください。 |
 
-- ワーカーバックエンド `secrets`
+- Worker バックエンド `secrets`
 
    | 名前                           | 説明                                                                                                                                    |
    | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
    | `BACKEND_TOML`                 | バックエンド設定ファイル、[こちらを参照](/ja/guide/cli/worker.html#modify-wrangler-toml-configuration-file)                                      |
-   | `DEBUG_MODE`                   | (オプション)デバッグモードを有効にするかどうか。`true`に設定すると有効になります。デフォルトでは、ワーカーのデプロイメントログはGitHub Actionsページに出力されませんが、これを有効にすると出力されます。 |
+   | `DEBUG_MODE`                   | (オプション)デバッグモードを有効にするかどうか。`true`に設定すると有効になります。デフォルトでは、WorkerのデプロイメントログはGitHub Actionsページに出力されませんが、これを有効にすると出力されます。 |
    | `BACKEND_USE_MAIL_WASM_PARSER` | (オプション) メールを解析する際にWASMを使用するかどうか。`true`に設定すると有効になります。機能については、[WorkerをWASMメールパーサーで使用する設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。 |
-   | `USE_WORKER_ASSETS`            | （オプション）フロントエンドアセットを含むワーカーをデプロイし、`true`に設定して有効にする                                                                         |
+   | `USE_WORKER_ASSETS`            | （オプション）フロントエンドアセットを含むWorkerをデプロイし、`true`に設定して有効にする                                                                         |
 
 - ページフロントエンド `secrets`
 
@@ -48,7 +48,7 @@
    | `FRONTEND_ENV`     | `Deploy Frontend`ワークフローで使用されるフロントエンド設定ファイル。`frontend/.env.example`の内容をコピーし、[フロントエンド変数](/ja/guide/frontend-vars)に従って変更してください。 |
    | `FRONTEND_NAME`    | Cloudflare Pagesで作成したプロジェクト名は、[UI](https://temp-mail-docs.awsl.uk/ja/guide/ui/pages.html)または[コマンドライン](https://temp-mail-docs.awsl.uk/ja/guide/cli/pages.html)を通じて作成できます。 |
    | `FRONTEND_BRANCH`  | (オプション)ページデプロイ用ブランチで、設定をしなくてもよい。デフォルトは`production`です。                                                                                      |
-   | `PAGE_TOML`        | (オプション) `Deploy Frontend with page function`ワークフローでのみ使用されます。バックエンドのリクエストを転送するためにページ機能を使用する場合に必要です。`pages/wrangler.toml`から内容をコピーし、`service`フィールドを実際の状況に応じてワーカーバックエンド名に変更してください。このワークフローではPagesモードでフロントエンドを構築し、同じオリジンリクエストを使用するため、`FRONTEND_ENV`を読み取りません。 |
+   | `PAGE_TOML`        | (オプション) `Deploy Frontend with page function`ワークフローでのみ使用されます。バックエンドのリクエストを転送するためにページ機能を使用する場合に必要です。`pages/wrangler.toml`から内容をコピーし、`service`フィールドを実際の状況に応じてWorker バックエンド名に変更してください。このワークフローではPagesモードでフロントエンドを構築し、同じオリジンリクエストを使用するため、`FRONTEND_ENV`を読み取りません。 |
    | `TG_FRONTEND_NAME` | （オプション）Cloudflare Pagesで作成したプロジェクト名。これは`FRONTEND_NAME`と同じです。Telegram Mini Appの機能が必要な場合はこれを入力してください。                                  |
 
 ### デプロイ {#deploy}

@@ -34,14 +34,14 @@ value = 100
 
 Dies fügt zu `address_sender.balance` für die auf der Rückzahlungsseite eingegebene Adresse hinzu. Postfächer ohne Empfängerverzeichnis erhalten zuerst `DEFAULT_SEND_BALANCE`, anschließend die zurückgezahlten Credits; bestehende Verzeichnisse erhalten die Standard-Credits nicht erneut. Die Credits gehören einer E-Mail-Adresse. Die Rückgabe aktiviert keine von einem Administrator deaktivierte Adresse erneut.
 
-### Benutzerdefinierte Postbox {#custom-mailbox}
+### Benutzerdefinierte Postfach {#custom-mailbox}
 
 ```text
 redeem_type = address_prefix_once
 value = vip
 ```
 
-`value` akzeptiert kleinere Buchstaben und Zahlen, oder kann leer sein. Es muss mindestens ein Zeichen unter `MAX_ADDRESS_LEN` für die Benutzerausgabe bleiben. Das Redemption-Modul fügt es direkt dem Benutzerinput hinzu und erstellt anschließend die Adresse – wobei der System-Prefix deaktiviert ist; die konfigurierte Regex für den Adressnamen und die Blockliste gelten weiterhin. Eine leere Wertegruppe erzeugt somit eine adressfreie Präfix-Adresse. Die erste Redemption erstellt eine Adresse und schreibt die vollständige Antwort in verschlüsselter Form in `result`. Die Seite zeigt nur die Adresse und die Zugangsdaten an; sie wechselt nicht automatisch zu oder bindet die Postbox. Weitere Rückzahlungen vor Ablauf des Zeitraums liefern denselben vollständigen Ergebnis. Wenn die temporäre Adressbereinigung seine Zeile entfernt, ist das Ergebnis nicht mehr verfügbar und das System erstellt die Adresse nicht erneut.
+`value` akzeptiert kleinere Buchstaben und Zahlen, oder kann leer sein. Es muss mindestens ein Zeichen unter `MAX_ADDRESS_LEN` für die Benutzerausgabe bleiben. Das Redemption-Modul fügt es direkt dem Benutzerinput hinzu und erstellt anschließend die Adresse – wobei der System-Prefix deaktiviert ist; die konfigurierte Regex für den Adressnamen und die Blockliste gelten weiterhin. Eine leere Wertegruppe erzeugt somit eine adressfreie Präfix-Adresse. Die erste Redemption erstellt eine Adresse und schreibt die vollständige Antwort in verschlüsselter Form in `result`. Die Seite zeigt nur die Adresse und die Zugangsdaten an; sie wechselt nicht automatisch zu oder bindet die Postfach. Weitere Rückzahlungen vor Ablauf des Zeitraums liefern denselben vollständigen Ergebnis. Wenn die temporäre Adressbereinigung seine Zeile entfernt, ist das Ergebnis nicht mehr verfügbar und das System erstellt die Adresse nicht erneut.
 
 ## Admin {#admin}
 

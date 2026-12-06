@@ -1,7 +1,7 @@
-# Implantar via GitHub Actions {#deploy-via-github-actions}
+# Implantar com GitHub Actions {#deploy-via-github-actions}
 
 ::: warning Atenção
-Atualmente, suporta apenas a implantação de Worker e Pages.
+Atualmente, suporta apenas a implantação do Worker e Pages.
 Se você encontrar qualquer problema, por favor relate-o através dos `GitHub Issues`. Obrigado.
 
 O domínio `worker.dev` é inacessível na China; por favor, use um domínio personalizado.

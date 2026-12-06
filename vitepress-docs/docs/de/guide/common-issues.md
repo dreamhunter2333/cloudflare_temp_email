@@ -10,9 +10,9 @@
 | E-Mails an autorisierte Versandadressen mit Cloudflare Workers senden | Verwenden Sie die API von CF zur Versandaufgabe – nur Adressen, die an CF gebunden sind, werden unterstützt, d.h. Adressen für das E-Mail-Fernleiten von CF. |
 | Mehrere Domains binden                               | Jeder Domain muss eine E-Mail-Rücksendung an die Arbeitsstation konfigurieren.                                         |
 | Das Subdomain kann E-Mails nicht empfangen                         | Subdomains müssen die E-Mail-Routing-Funktion **separat** auf Cloudflare aktiviert sein, mit eigenen DNS-Records und einer Catch-all-Regel. Die Aktivierung nur auf dem Hauptdomain schließt die Subdomains nicht ab. Siehe [E-Mail-Routing](/de/guide/email-routing) |
-| Die Wiederverwendung einer vorher verwendeten Postbox zeigt, dass die Adresse bereits existiert | Die Adresse kann nach ihrem Ablauf oder nach dem Entbinden von einem anderen Benutzer neu erstellt oder gebunden worden sein, sodass ein normaler Benutzer sie nicht direkt zurückholen kann. Wenn Sie Zugriff auf die Admin-Rechte haben, finden Sie die Adresse in der Admin-Adressliste, erhalten die Adresszertifikate und binden sie anschließend erneut an den Zielbenutzer. |
+| Die Wiederverwendung einer vorher verwendeten Postfach zeigt, dass die Adresse bereits existiert | Die Adresse kann nach ihrem Ablauf oder nach dem Entbinden von einem anderen Benutzer neu erstellt oder gebunden worden sein, sodass ein normaler Benutzer sie nicht direkt zurückholen kann. Wenn Sie Zugriff auf die Admin-Rechte haben, finden Sie die Adresse in der Admin-Adressliste, erhalten die Adresszertifikate und binden sie anschließend erneut an den Zielbenutzer. |
 
-## Arbeiterbezogene Inhalte {#worker-related}
+## Probleme mit dem Worker {#worker-related}
 
 | Problem                                                              | Lösung                                                                    |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |

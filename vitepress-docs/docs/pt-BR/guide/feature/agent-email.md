@@ -1,6 +1,6 @@
 # Uso da caixa postal com agentes de IA {#ai-agent-mailbox-usage}
 
-Para agentes de IA como OpenClaw / Codex / Cursor: consumir uma caixa de correio temporária diretamente usando um `Address JWT + API base URL` fornecido pelo usuário — listar a caixa de entrada, buscar um único correio, extrair códigos de verificação / links mágicos.
+Para agentes de IA como OpenClaw / Codex / Cursor: consumir uma caixa postal temporária diretamente usando um `Address JWT + API base URL` fornecido pelo usuário — listar a caixa de entrada, buscar um único correio, extrair códigos de verificação / links mágicos.
 
 ## Pré-requisitos {#prerequisites}
 
@@ -30,7 +30,7 @@ Na primeira utilização, o agente lê o arquivo se existir; caso contrário, pe
 
 Por design, `/api/mails` e `/api/mail/:id` retornam o formato raw RFC822 (campo `raw`), portanto, o agente deve incluir um parser MIME para obter `subject` / `text` / `html`.
 
-Para permitir que os agentes consumam a caixa de correio diretamente, o projeto adiciona endpoints de leitura única **server-parsed** que reutilizam a mesma lógica `postal-mime` usada pelo frontend:
+Para permitir que os agentes consumam a caixa postal diretamente, o projeto adiciona endpoints de leitura única **server-parsed** que reutilizam a mesma lógica `postal-mime` usada pelo frontend:
 
 | Tarefa                    | Método | Caminho                                 | Retorna                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |

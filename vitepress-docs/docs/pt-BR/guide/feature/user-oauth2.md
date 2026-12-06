@@ -1,4 +1,4 @@
-# Login de Terceiros OAuth2 {#oauth2-third-party-login}
+# Login com OAuth2 {#oauth2-third-party-login}
 
 > [!WARNING] Nota
 > O login de terceiros registrará automaticamente uma conta usando o e-mail do usuário (e-mails com o mesmo endereço serão considerados a mesma conta).

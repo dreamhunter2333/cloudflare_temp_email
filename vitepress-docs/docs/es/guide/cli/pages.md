@@ -47,11 +47,11 @@ Después de la implementación, puede ver su proyecto en la consola de Cloudflar
 
 ## Enviar solicitudes de backend a través de funciones de página {#forward-backend-requests-through-page-functions}
 
-Reenviar las solicitudes desde las funciones de la página al backend del trabajador puede lograr tiempos de respuesta más rápidos.
+Reenviar las solicitudes desde las funciones de la página al backend API del Worker puede lograr tiempos de respuesta más rápidos.
 
 La primera implementación te pedirá que cree un proyecto. Para la rama `production`, ingresa `production`.
 
-Si el nombre del backend del trabajador no es `cloudflare_temp_email`, por favor modifique `pages/wrangler.toml`.
+Si el nombre del backend API del Worker no es `cloudflare_temp_email`, por favor modifique `pages/wrangler.toml`.
 
 Para establecer el idioma predeterminado, agregue `VITE_DEFAULT_LANG=en` a `frontend/.env.pages.local`. Las solicitudes de mismo origen no requieren `VITE_API_BASE`; consulte [Variables de Frontend](/es/guide/frontend-vars) para otras configuraciones.
 

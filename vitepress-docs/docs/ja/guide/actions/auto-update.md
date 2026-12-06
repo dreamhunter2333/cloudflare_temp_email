@@ -1,4 +1,4 @@
-# GitHub Actionsデプロイメントの自動更新の設定方法 {#how-to-configure-auto-update-for-github-actions-deployment}
+# GitHub Actions デプロイメントの自動更新の設定方法 {#how-to-configure-auto-update-for-github-actions-deployment}
 
 ::: warning 注意
 何か問題が発生した場合は、`GitHub Issues`を通じて報告してください。ありがとうございます。

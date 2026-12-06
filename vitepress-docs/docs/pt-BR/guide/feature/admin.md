@@ -10,16 +10,16 @@ Após implantar o aplicativo frontend, clique no logotipo no canto superior esqu
 
 ## Exportação de Link de Criação e Login do Correio de Batida {#batch-mailbox-creation-and-login-link-export}
 
-Em **Admin Console → Mailbox Management → Create Email Address**, mude o modo de criação de **Single creation** padrão para **Batch creation**. Selecione o domínio, o prefixo e o subdomínio aleatório/personalizado opcional, depois insira um número de lote de **1 a 100** (padrão 10) e clique em **Criar lote**. Cada caixa de correio recebe um nome aleatório gerado pelo navegador. Modo único exibe o campo de nome; modo lota exibe o campo de contagem. Ambos os modos compartilham as configurações de domínio.
+Em **Painel administrativo → Gerenciamento de caixas de correio → Criar endereço de e-mail**, mude o modo de criação de **Criação individual** padrão para **Criação em lote**. Selecione o domínio, o prefixo e o subdomínio aleatório/personalizado opcional, depois insira um número de lote de **1 a 100** (padrão 10) e clique em **Criar lote**. Cada caixa postal recebe um nome aleatório gerado pelo navegador. Modo único exibe o campo de nome; modo em lote exibe o campo de contagem. Ambos os modos compartilham as configurações de domínio.
 
-A criação é realizada sequencialmente e exibe o progresso concluído/solicitado. Se a solicitação falhar, a criação é interrompida sem tentar novamente e preserva os sucessos confirmados. Uma solicitação interrompida pode já ter criado uma caixa de correio com um resultado desconhecido; verifique a lista de caixas de correio antes de iniciar outro lote. Sair da visualização interrompe futuros pedidos.
+A criação é realizada sequencialmente e exibe o progresso concluído/solicitado. Se a solicitação falhar, a criação é interrompida sem tentar novamente e preserva os sucessos confirmados. Uma solicitação interrompida pode já ter criado uma caixa postal com um resultado desconhecido; verifique a lista de caixas postais antes de iniciar outro lote. Sair da visualização interrompe futuros pedidos.
 
-Clique em **Exportar CSV** para abrir o diálogo de exportação, escolha um formato e, em seguida, clique em **Baixar CSV** para baixar um arquivo CSV em UTF-8 contendo apenas `address` e `login_url`. Cada link abre a caixa de correio criada neste frontend. Linhas bem-sucedidas se acumulam entre os lotes e permanecem quando mudamos os modos de criação, até que o **Limpar resultados** seja clicado ou você saia da visualização; elas são mantidas apenas na memória. Comutação de modos, configurações compartilhadas, exportação e limpeza não estão disponíveis durante a criação.
+Clique em **Exportar CSV** para abrir o diálogo de exportação, escolha um formato e, em seguida, clique em **Baixar CSV** para baixar um arquivo CSV em UTF-8 contendo apenas `address` e `login_url`. Cada link abre a caixa postal criada neste frontend. Linhas bem-sucedidas se acumulam entre os lotes e permanecem quando mudamos os modos de criação, até que o **Limpar resultados** seja clicado ou você saia da visualização; elas são mantidas apenas na memória. Comutação de modos, configurações compartilhadas, exportação e limpeza não estão disponíveis durante a criação.
 
 - **CSV seguro para planilhas** (`mailbox-login-links.csv`): para Excel ou Google Sheets. Uma célula que começa com `=`, `+`, `-`, `@`, tabulação ou retorno de carroca (por exemplo, um endereço de um `PREFIX`) é escrita com um `'` inicial, para que as planilhas a mantenham como texto. Os programas que lêem este arquivo veem o `'` como parte do valor.
 - **CSV sem perda** (`mailbox-login-links-raw.csv`): para scripts e programas. Apenas citações padrão em CSV, então um parser de CSV retorna os endereços e links de login originais inalterados. Não abra em uma planilha se o endereço começar com um dos caracteres acima.
 
-Qualquer pessoa que tenha um link de login pode acessar aquela caixa de correio. Trate o CSV como credenciais de acesso à caixa de correio e compartilhe-o de forma privada. As implantações privadas ainda exigem as credenciais de acesso ao site existentes; estas não estão incluídas na exportação.
+Qualquer pessoa que tenha um link de login pode acessar aquela caixa postal. Trate o CSV como credenciais de acesso à caixa postal e compartilhe-o de forma privada. As implantações privadas ainda exigem as credenciais de acesso ao site existentes; estas não estão incluídas na exportação.
 
 ## Senhas de Administrador vs Contas de Usuário {#admin-passwords-vs-user-accounts}
 
@@ -28,7 +28,7 @@ e não corresponde a nenhum correio. Entrar com uma senha de administrador permi
 A consola, mas o próprio login não pode receber e-mails.
 
 As contas de usuário do site são armazenadas na tabela `users` e utilizam o fluxo de login de usuário. Se um usuário pode
-Receber e-mails depende se eles criaram ou configuraram uma caixa de correio. Criar um usuário normal
+Receber e-mails depende se eles criaram ou configuraram uma caixa postal. Criar um usuário normal
 Quem tem o e-mail de conta `admin@example.com` não recebe automaticamente permissões de administrador.
 
 Se você deseja um conta de usuário para acessar o console de administração, configure `ADMIN_USER_ROLE` e atribua
@@ -38,9 +38,9 @@ Mesma função para aquele usuário na gestão de usuários.
 
 ## Estatísticas {#statistics}
 
-A página de Estatísticas mostra os totais em todo o site para e-mails recebidos, caixas de correio, usuários e e-mails enviados, além de caixas de correio e usuários ativos nos últimos 7 e 30 dias. A atividade é baseada no horário da última atualização de cada registro.
+A página de Estatísticas mostra os totais em todo o site para e-mails recebidos, caixas postais, usuários e e-mails enviados, além de caixas postais e usuários ativos nos últimos 7 e 30 dias. A atividade é baseada no horário da última atualização de cada registro.
 
-Use o seletor de data para visualizar tendências de e-mails recebidos e enviados, criação de caixas de correio e registros de usuários. Os gráficos contam registros mantidos por data UTC, e intervalos personalizados podem abranger até 30 dias.
+Use o seletor de data para visualizar tendências de e-mails recebidos e enviados, criação de caixas postais e registros de usuários. Os gráficos contam registros mantidos por data UTC, e intervalos personalizados podem abranger até 30 dias.
 
 ## Ordenação da Lista de Caixa de E-mails {#mailbox-list-sorting}
 

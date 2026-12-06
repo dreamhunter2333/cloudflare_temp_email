@@ -30,7 +30,7 @@ Este projeto utiliza [songquanpeng/message-pusher](https://github.com/songquanpe
 
 ![Editor de filtro de Webhook](/feature/webhook-filter.webp)
 
-Adicione condições nas configurações do webhook de e-mail administrativo ou do webhook da caixa de correio. Cada webhook avalia seu próprio filtro de forma independente. A incompatibilidade ignora apenas esse webhook; o armazenamento de e-mails, as listas negras, o encaminhamento e as notificações do Telegram não são afetados. Nenhuma nova variável de ambiente ou migração de banco de dados é necessária.
+Adicione condições nas configurações do webhook de e-mail administrativo ou do webhook da caixa postal. Cada webhook avalia seu próprio filtro de forma independente. A incompatibilidade ignora apenas esse webhook; o armazenamento de e-mails, as listas negras, o encaminhamento e as notificações do Telegram não são afetados. Nenhuma nova variável de ambiente ou migração de banco de dados é necessária.
 
 A expressão é armazenada em uma propriedade opcional `filter` junto com `url`, `headers` e `body`, e não dentro do template Body. Filtros ausentes ou `null` preservam o comportamento existente: enviar todas as mensagens. Os editores visual e JSON usam a mesma estrutura:
 
@@ -109,11 +109,11 @@ Operadores de texto não aceitam `options`. Valores vazios são permitidos; por 
 
 ### Testes e reutilização {#testing-and-reuse}
 
-**Check only** abre um diálogo dedicado na área de filtros, com seleção aleatória de e-mails ou ID especificados. Ele avalia o rascunho atual sem enviar um webhook. É necessário um e-mail real, e as verificações de propriedade da caixa de correio se aplicam aos IDs selecionados.
+**Check only** abre um diálogo dedicado na área de filtros, com seleção aleatória de e-mails ou ID especificados. Ele avalia o rascunho atual sem enviar um webhook. É necessário um e-mail real, e as verificações de propriedade da caixa postal se aplicam aos IDs selecionados.
 
 O botão e o diálogo **Test** original mantêm seu comportamento: selecionar e enviar e-mails de forma independente usando o webhook configurado **sem aplicar filtros**, mesmo quando o filtro não corresponde ou seu rascunho é inválido. Use-o para testar a conectividade e a renderização do corpo. As duas ações têm estado independente de seleção de e-mail e carregamento. A e-mail recebida atualmente ainda usa o filtro salvo para decidir a entrega.
 
-Os POST dedicados `/api/webhook/check_filter` e `/admin/mail_webhook/check_filter` aceitam apenas `{ "filter": expression, "mail_id": optionalMailId }` e retornam `{ "success": true, "matched": true/false }`. Nenhum URL, cabeçalhos ou corpo é necessário; nenhuma solicitação é enviada e nenhum link de anexo é gerado. Omitir o `filter` corresponde a todos os e-mails. É necessário um e-mail real, e as verificações de caixa de correio só podem ler os e-mails dessa caixa de correio.
+Os POST dedicados `/api/webhook/check_filter` e `/admin/mail_webhook/check_filter` aceitam apenas `{ "filter": expression, "mail_id": optionalMailId }` e retornam `{ "success": true, "matched": true/false }`. Nenhum URL, cabeçalhos ou corpo é necessário; nenhuma solicitação é enviada e nenhum link de anexo é gerado. Omitir o `filter` corresponde a todos os e-mails. É necessário um e-mail real, e as verificações de caixa postal só podem ler os e-mails dessa caixa postal.
 
 Erros de análise JSON nos salvamentos de configurações, verificações de regras e testes de entrega utilizam o processador de erros global existente e retornam 500. JSON válido com estrutura de solicitação inválida retorna 400. Os salvamentos e verificações também rejeitam filtros inválidos, sem substituir as configurações salvas.
 
@@ -230,7 +230,7 @@ Para obter a URL, você precisa configurar o `FRONTEND_URL` do worker para o end
 
 Quando a extração de e-mails com IA estiver ativada, os modelos de webhook podem usar os placeholders `aiExtractType`, `aiExtractResult` e `aiExtractResultText`. Eles são strings vazias quando nenhum resultado de extração está disponível.
 
-Clique em **Teste** para escolher um e-mail aleatório (padrão) ou especificar um ID de e-mail. E-mails especificados ausentes retornam um erro sem recorrer a um e-mail aleatório. Os testes de caixa de correio só podem usar os e-mails dessa caixa de correio; os administradores podem selecionar qualquer e-mail. Os endpoints existentes `/api/webhook/test` e `/admin/mail_webhook/test` aceitam um inteiro positivo opcional `mail_id` no corpo da requisição. Ignorá-lo preserva a seleção aleatória. A UI envia este campo apenas para teste, sem salvá-lo na configuração do Webhook.
+Clique em **Teste** para escolher um e-mail aleatório (padrão) ou especificar um ID de e-mail. E-mails especificados ausentes retornam um erro sem recorrer a um e-mail aleatório. Os testes de caixa postal só podem usar os e-mails dessa caixa postal; os administradores podem selecionar qualquer e-mail. Os endpoints existentes `/api/webhook/test` e `/admin/mail_webhook/test` aceitam um inteiro positivo opcional `mail_id` no corpo da requisição. Ignorá-lo preserva a seleção aleatória. A UI envia este campo apenas para teste, sem salvá-lo na configuração do Webhook.
 
 Cada `url` acessa diretamente o endpoint de anexo do backend. É assinado com `JWT_SECRET` e expira após 24 horas. As assinaturas utilizam 52 caracteres em minúsculas Base32, com verificação de assinatura sem considerar a casas do alfabeto e sem truncamento HMAC-SHA256. Arquivos que não sejam imagens PNG, JPEG, GIF ou WebP são disponibilizados para download. O endpoint não pode recuperar anexos após o e-mail ser excluído ou quando a configuração os remove antes do armazenamento.
 

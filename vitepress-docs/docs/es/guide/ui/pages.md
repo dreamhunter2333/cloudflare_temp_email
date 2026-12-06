@@ -121,8 +121,8 @@ const generate = async () => {
 
     ![pages](/ui_install/pages.png)
 
-3. Ingrese la dirección del trabajador desplegado. Debe ser la URL raíz de la API de backend, comenzar con `https://` y no contener un `/` al final. Haga clic en "generar" y, si es exitoso, aparecerá un botón de descarga. Recibirá un paquete zip.
-    - El dominio del trabajador aquí es el dominio de la API de backend. Por ejemplo, si implementé en `https://temp-email-api.awsl.uk`, entonces rellene `https://temp-email-api.awsl.uk`.
+3. Ingrese la dirección API del Worker desplegado. Debe ser la URL raíz de la API de backend, comenzar con `https://` y no contener un `/` al final. Haga clic en "generar" y, si es exitoso, aparecerá un botón de descarga. Recibirá un paquete zip.
+    - El dominio API del Worker aquí es el dominio de la API de backend. Por ejemplo, si implementé en `https://temp-email-api.awsl.uk`, entonces rellene `https://temp-email-api.awsl.uk`.
     - Si su dominio es `https://temp-email-api.xxx.workers.dev`, entonces rellene `https://temp-email-api.xxx.workers.dev`
     - No ingrese el dominio `Pages` del frontend, y no incluya rutas como `/admin` o `/api`. De lo contrario, las solicitudes del frontend llegarán al dirección incorrecta y podría aparecer `Cannot read properties of undefined (reading 'map')` o `405 Method Not Allowed`.
     - Antes de completarlo, abra `https://your-worker-domain/open_api/settings` en el navegador y confirme que devuelve JSON. Si devuelve HTML, 404, 405 o una página de desafío de Cloudflare, primero corrija el enlace al Worker, las variables o la política de seguridad.

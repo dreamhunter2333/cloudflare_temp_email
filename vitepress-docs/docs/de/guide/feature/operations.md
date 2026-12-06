@@ -4,9 +4,9 @@
 
 ## Postfächer, Benutzer und Rollen {#mailboxes-users-and-roles}
 
-In **Mailbox Management** können Adressen abgerufen oder sortiert werden, die Postenzahlen überprüft werden, Adressen in Batches erstellt und bestehende Postfächer verwaltet werden. Verwenden Sie den **E-Mails**-Abschnitt, um eingegangene, unbekannte-Adressen- und gesendete E-Mails zu überprüfen. Verwenden Sie die Empfängerzugriffs Einstellungen, um das Versenden zu erlauben oder einzuschränken. [Postfachverwaltung und Batch-Export](./admin) · [Versandkonfiguration](../config-send-mail)
+In **Postfachverwaltung** können Adressen abgerufen oder sortiert werden, die Postenzahlen überprüft werden, Adressen in Batches erstellt und bestehende Postfächer verwaltet werden. Verwenden Sie den **E-Mails**-Abschnitt, um eingegangene, unbekannte-Adressen- und gesendete E-Mails zu überprüfen. Verwenden Sie die Empfängerzugriffs Einstellungen, um das Versenden zu erlauben oder einzuschränken. [Postfachverwaltung und Batch-Export](./admin) · [Versandkonfiguration](../config-send-mail)
 
-[![Liste der Admin-Mailboxen mit Adressen-spezifischen Operationen](/screenshots/addresses-de.webp)](/screenshots/addresses-de.webp)
+[![Liste der Admin-Postfächer mit Adressen-spezifischen Operationen](/screenshots/addresses-de.webp)](/screenshots/addresses-de.webp)
 
 In **User** können Sie die gebundenen Adressen eines Accounts überprüfen, seine Rolle zuweisen oder den Zugriff verwalten. Die Per-Rolle-Limitierungen bestimmen, wie viele Adressen ein Benutzer binden kann. Die Arbeitswerkzeugs-Einstellungen können auch Domains und Präfixe nach Rolle beschränken. [Benutzerverwaltung](./admin-user-management) · [Arbeitswerkzeugs-Variablen](../worker-vars)
 
@@ -36,7 +36,7 @@ Wählen Sie einen Vorteilstyp aus, generieren Sie Codes in Batches, dann suchen 
 
 ## Datenbank, Statistiken und Reinigung {#database-statistics-and-cleanup}
 
-**Schnelle Einrichtung → Datenbank** zeigt die laufenden und erwarteten Schema-Versionen an. Verwenden Sie diese Seite, um die Datenbank zu initialisieren oder zu migrieren, wenn erforderlich. Wählen Sie den D1-Plan aus, um den Verbrauch mit seiner Kapazität zu vergleichen. Optionale Funktionen wie die Ablaufzeit der Adressen oder fragmentierte Rohe-Mails können eine Schema-Migration erfordern. [D1-Einstellungen](../ui/d1) · [Worker-Funktionsflaggen](../worker-vars)
+**Schnelleinrichtung → Datenbank** zeigt die laufenden und erwarteten Schema-Versionen an. Verwenden Sie diese Seite, um die Datenbank zu initialisieren oder zu migrieren, wenn erforderlich. Wählen Sie den D1-Plan aus, um den Verbrauch mit seiner Kapazität zu vergleichen. Optionale Funktionen wie die Ablaufzeit der Adressen oder fragmentierte Rohe-Mails können eine Schema-Migration erfordern. [D1-Einstellungen](../ui/d1) · [Worker-Funktionsflaggen](../worker-vars)
 
 [![Schema-Versionen und Speicherkapazität D1](/screenshots/database-de.webp)](/screenshots/database-de.webp)
 
@@ -44,6 +44,6 @@ Wählen Sie einen Vorteilstyp aus, generieren Sie Codes in Batches, dann suchen 
 
 [![Admin-Statistiken mit täglichen Trends aus Beispieldaten](/screenshots/statistics-de.webp)](/screenshots/statistics-de.webp)
 
-In **Maintenance** wählen Sie eine Reinigungskategorie und einen Alterstestwert aus. Überprüfen Sie es vor dem Ausführen der Reinigung oder der Aktivierung der Scheduled Task. Die geplante Reinigung erfordert einen Cron-Trigger für einen Worker. Policies decken alte Post, inaktive oder unbunden Postfächer sowie abgelaufene Adressen ab. [Cron-Konfiguration](../worker-vars)
+In **Wartung** wählen Sie eine Reinigungskategorie und einen Alterstestwert aus. Überprüfen Sie es vor dem Ausführen der Reinigung oder der Aktivierung der Scheduled Task. Die geplante Reinigung erfordert einen Cron-Trigger für einen Worker. Policies decken alte Post, inaktive oder unbunden Postfächer sowie abgelaufene Adressen ab. [Cron-Konfiguration](../worker-vars)
 
 [![Wartungskontrollen für geplante oder manuelle Reinigung](/screenshots/cleanup-de.webp)](/screenshots/cleanup-de.webp)

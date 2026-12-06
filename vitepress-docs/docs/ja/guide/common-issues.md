@@ -22,7 +22,7 @@
 | `Failed to send verify code: No balance`                           | 管理コンソールで無制限のメールを設定するか、送信権限ページでクォータを増やす |
 | `GitHub OAuth unable to get email` / `[400]: Failed to get user email from OAuth2 provider` | GitHubテンプレートは `https://api.github.com/user` から `email` フィールドを読み取ります。GitHubアカウントが公開のメールアドレスを隠している場合、このフィールドは `null` になります。GitHubプロフィールで `Public email` を選択するか、 `User Info URL` を `https://api.github.com/user/emails`、`User Email Key` を `$[?(@.primary==true)].email`、そして `Scope` を `user:email` に変更してください。 |
 | ページ初期化中に`Cannot read properties of undefined (reading 'map')`が発生しました | まず、`/open_api/settings`が有効なデータを返しているかを確認してください。直接Workerデプロイメントの場合、これは通常、Worker変数が正しく設定されていないことを意味します。そのため、`DOMAINS`や`ADMIN_PASSWORDS`などのJSON形式の変数を確認してください。もしPagesデプロイメントでこのような問題が発生する場合は、リクエストが間違ったバックエンドアドレスに送られるため、以下のPagesトラブルシューティングセクションに進んでください。 |
-| ワーカーバックエンドは`OK`となりますが、すべてのフロントエンドリクエストで`Network Error`が表示されます。 | まず、キャッシュされた古いフロントエンドバンドルを排除するために、インコグニ토ウィンドウでフロントエンドを開きます。次に、Cloudflareのセキュリティモード（Under Attack、Bot Fight、Managed Challengeなど）がAPIドメインに適用されていないことを確認してください。これらのブラウザの挑戦はXHR/APIリクエストをブロックし、`Network Error`として表示されます。 |
+| Worker バックエンドは`OK`となりますが、すべてのフロントエンドリクエストで`Network Error`が表示されます。 | まず、キャッシュされた古いフロントエンドバンドルを排除するために、インコグニ토ウィンドウでフロントエンドを開きます。次に、Cloudflareのセキュリティモード（Under Attack、Bot Fight、Managed Challengeなど）がAPIドメインに適用されていないことを確認してください。これらのブラウザの挑戦はXHR/APIリクエストをブロックし、`Network Error`として表示されます。 |
 | メールが急に到着し、いくつかのメールを削除しても再び動作し、ワーカーログは`D1_ERROR: Exceeded maximum DB size`を示しています | D1データベースはサイズ制限に達し、`raw_mails`の書き込みができなくなりました。古いメールを削除し、管理コンソールで自動クリーンアップを有効にし、Workerに`Settings -> Trigger Events -> Cron Triggers`のスケジュールを設定してください。そうしないと、管理者によるクリーンアップ設定が自動的に実行されません。 |
 
 ## 関連ページ {#pages-related}
@@ -53,7 +53,7 @@
 | 問題                                                                      | 解決策                                                       |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `Telgram Bot failed to get email: 400: Bad Request:BUTTON_URL_INVALID`    | tgミニアプリのURLが間違っています。ページのURLであるべきです。          |
-| `Telegram bot bind error: bind adress count reach the limit`               | ワーカー変数 `TG_MAX_ADDRESS` を設定する必要があります。                   |
+| `Telegram bot bind error: bind adress count reach the limit`               | Worker変数 `TG_MAX_ADDRESS` を設定する必要があります。                   |
 
 ## Github Actions {#github-actions}
 
@@ -61,4 +61,4 @@
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `Upstream Sync`は`workflow scope or permission to merge`を報告します | このトークンはワークフローファイルを同期する権限がありません。フォーク用に`UPSTREAM_SYNC_TOKEN`を`Contents: Read and write`および`Workflows: Read and write`に設定してください。[自動更新設定](/ja/guide/actions/auto-update)を参照してください。または、リポジトリのホームページで`Sync fork`を使用して手動で同期することもできます。 |
 | Github Actionのデプロイ後、CFは常にプレビューブランチを表示します | フロントエンドブランチがGithub Actionのフロントエンドデプロイブランチと一致しているか確認するには、CFページ設定に移動してください。 |
-| Page Functionsを通じてバックエンドリクエストを転送しながら、GitHub Actionsの自動更新を利用する | `Deploy Frontend with page function`ワークフローを有効にし、`PAGE_TOML`シークレットを設定します。`pages/wrangler.toml`を`PAGE_TOML`にコピーし、`service`を自分のWorkerバックエンド名に変更します。このワークフローは同じオリジンリクエストを使用し、`FRONTEND_ENV`は不要です。 |
+| Page Functionsを通じてバックエンドリクエストを転送しながら、GitHub Actions の自動更新を利用する | `Deploy Frontend with page function`ワークフローを有効にし、`PAGE_TOML`シークレットを設定します。`pages/wrangler.toml`を`PAGE_TOML`にコピーし、`service`を自分のWorkerバックエンド名に変更します。このワークフローは同じオリジンリクエストを使用し、`FRONTEND_ENV`は不要です。 |

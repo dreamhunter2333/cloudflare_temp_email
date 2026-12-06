@@ -8,7 +8,7 @@ En **Gestión de buzones**, realice búsquedas o ordena direcciones, examine sus
 
 [![Lista de buzones de administración con operaciones por dirección](/screenshots/addresses-es.webp)](/screenshots/addresses-es.webp)
 
-En **User**, inspecciona las direcciones vinculadas de una cuenta, asigna su rol o gestiona el acceso. Los límites por rol controlan cuántos direcciones puede asociar un usuario. Los ajustes del trabajador también pueden restringir dominios y prefijos según el rol. [Administración de usuarios](./admin-user-management) · [Variables del trabajador](../worker-vars)
+En **User**, inspecciona las direcciones vinculadas de una cuenta, asigna su rol o gestiona el acceso. Los límites por rol controlan cuántos direcciones puede asociar un usuario. Los ajustes API del Worker también pueden restringir dominios y prefijos según el rol. [Administración de usuarios](./admin-user-management) · [Variables API del Worker](../worker-vars)
 
 [![Lista de cuentas en el consola de administración](/screenshots/users-es.webp)](/screenshots/users-es.webp)
 
@@ -20,7 +20,7 @@ Utilice los ajustes **OAuth2** en **Usuario** para registrar un proveedor y conf
 
 ## Controles de abuso y IA {#abuse-controls-and-ai}
 
-La administración del buzón incluye restricciones de IP y ASN, bloqueo de huellas dactilares, límites de solicitudes y acceso para los remitentes. Los operadores también pueden configurar contraseñas del sitio, Turnstile, reglas de spam y reenvío. [Controles de acceso administrativo](./admin) · [Configuración de los trabajadores](../worker-vars)
+La administración del buzón incluye restricciones de IP y ASN, bloqueo de huellas dactilares, límites de solicitudes y acceso para los remitentes. Los operadores también pueden configurar contraseñas del sitio, Turnstile, reglas de spam y reenvío. [Controles de acceso administrativo](./admin) · [Configuración de los Workers](../worker-vars)
 
 [![Configuración de IP y límite de solicitudes](/screenshots/access-es.webp)](/screenshots/access-es.webp)
 
@@ -36,7 +36,7 @@ Elija un tipo de beneficio, genere códigos en lotes, luego busque, desactive o 
 
 ## Base de datos, estadísticas y limpieza {#database-statistics-and-cleanup}
 
-**Configuración Rápida → Base de Datos** muestra las versiones de esquema en ejecución y esperadas. Utilice esta página para inicializar o migrar la base de datos cuando sea necesario. Seleccione el plan D1 para comparar el uso con su capacidad. Funciones opcionales como la expiración de direcciones o correos brutos fragmentados pueden requerir una migración de esquema. [Configuración D1](../ui/d1) · [Indicadores de funciones de Worker](../worker-vars)
+**Configuración rápida → Base de datos** muestra las versiones de esquema en ejecución y esperadas. Utilice esta página para inicializar o migrar la base de datos cuando sea necesario. Seleccione el plan D1 para comparar el uso con su capacidad. Funciones opcionales como la expiración de direcciones o correos brutos fragmentados pueden requerir una migración de esquema. [Configuración D1](../ui/d1) · [Indicadores de funciones del Worker](../worker-vars)
 
 [![Versiones del esquema y capacidad de almacenamiento D1](/screenshots/database-es.webp)](/screenshots/database-es.webp)
 
@@ -44,6 +44,6 @@ Elija un tipo de beneficio, genere códigos en lotes, luego busque, desactive o 
 
 [![Estadísticas de administración con tendencias diarias de datos de muestra](/screenshots/statistics-es.webp)](/screenshots/statistics-es.webp)
 
-En **Maintenance**, seleccione una categoría de limpieza y umbral de edad. Revisa antes de ejecutar la limpieza o activar la tarea programada. La limpieza programada requiere un disparador de cron del Worker. Las políticas cubren correo antiguo, buzones inactivos o sin envoltura, y direcciones caducadas. [Configuración de Cron](../worker-vars)
+En **Mantenimiento**, seleccione una categoría de limpieza y umbral de edad. Revisa antes de ejecutar la limpieza o activar la tarea programada. La limpieza programada requiere un disparador de cron del Worker. Las políticas cubren correo antiguo, buzones inactivos o sin envoltura, y direcciones caducadas. [Configuración de Cron](../worker-vars)
 
 [![Controles de mantenimiento para limpiezas programadas o manuales](/screenshots/cleanup-es.webp)](/screenshots/cleanup-es.webp)

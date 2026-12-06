@@ -85,7 +85,7 @@ Um Kosten und Ressourcenverbrauch zu kontrollieren, können Sie eine Adress-Erla
 
 ### Konfiguration {#configuration}
 
-- **Erlaubnisliste deaktiviert**: Die AI-Extraktion für Arbeiter kann alle E-Mail-Adressen verarbeiten
+- **Erlaubnisliste deaktiviert**: Die AI-Extraktion für Worker kann alle E-Mail-Adressen verarbeiten
 - **Erlaubnisliste aktiviert**: Workers AI wird nur für Adressen in der Erlaubnisliste aufgerufen; Adressen außerhalb dieser Liste vermeiden den Einsatz von Workers AI und greifen stattdessen auf die lokale Verifizierungscode-Extraktion zurück.
 
 ### Erlaubnisliste Format {#allowlist-format}
@@ -113,7 +113,7 @@ Diese Konfiguration ruft nur die Workers AI für:
 
 ## On-Demand-Zusammenfassungen und Übersetzungen {#mail-processing}
 
-Setzen Sie `ENABLE_MAIL_PROCESSING = true` und konfigurieren Sie einen gültigen `MAIL_PROCESSING_PROVIDER`, damit **Zusammenfassen** und **Übersetzen** in den E-Mail-Aktionen angezeigt werden. Zusammenfassungen können ignoriert werden. Die Übersetzung ersetzt den Subjekt- und Körperteil im Leser. Der Modell wird gebeten, das HTML-Layout und die Links beizubehalten, doch die Ergebnisse können variieren. Wählen Sie **Original anzeigen**, um zurückzukehren. Beide folgen standardmäßig der Benutzeroberflächensprache. Erweitern Sie am unteren Rand von **Mailbox Settings** den Bereich **Mail AI Assistant**, um eine andere Übersetzungssprache auszuwählen; nur dieser Browser speichert die Einstellung. Das Öffnen einer Nachricht ruft das Modell nie auf. Die Ergebnisse werden nicht gespeichert, die ursprüngliche Nachricht bleibt unverändert, und eine Datenbankmigration ist nicht erforderlich.
+Setzen Sie `ENABLE_MAIL_PROCESSING = true` und konfigurieren Sie einen gültigen `MAIL_PROCESSING_PROVIDER`, damit **Zusammenfassen** und **Übersetzen** in den E-Mail-Aktionen angezeigt werden. Zusammenfassungen können ignoriert werden. Die Übersetzung ersetzt den Subjekt- und Körperteil im Leser. Der Modell wird gebeten, das HTML-Layout und die Links beizubehalten, doch die Ergebnisse können variieren. Wählen Sie **Original anzeigen**, um zurückzukehren. Beide folgen standardmäßig der Benutzeroberflächensprache. Erweitern Sie am unteren Rand von **Mailbox Settings** den Bereich **Postfacheinstellungen**, um eine andere Übersetzungssprache auszuwählen; nur dieser Browser speichert die Einstellung. Das Öffnen einer Nachricht ruft das Modell nie auf. Die Ergebnisse werden nicht gespeichert, die ursprüngliche Nachricht bleibt unverändert, und eine Datenbankmigration ist nicht erforderlich.
 
 | Anbieter | Wert | Einrichtung |
 | --- | --- | --- |

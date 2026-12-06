@@ -113,11 +113,11 @@ admin*@company.com
 
 ## オンデマンドの要約と翻訳 {#mail-processing}
 
-`ENABLE_MAIL_PROCESSING = true`を設定し、有効な`MAIL_PROCESSING_PROVIDER`を設定して、メール操作で**要約**と**翻訳**を表示させます。 要約は無視してもよい。 翻訳は、読者内の主題と本文を置き換えます。 モデルにはHTMLレイアウトとリンクを保持するよう要求されていますが、結果は異なる場合があります。 元の状態に戻すには、**Show original**を選択してください。 どちらもデフォルトでインターフェース言語に従っています。 **メールボックス設定**の下部で**Mail AI Assistant**を展開し、別の翻訳言語を選択してください。このブラウザのみが設定を保存します。 メッセージを開くことでモデルが呼び出されることはありません。 結果は保存されず、元のメッセージは変更されず、データベースの移行も不要です。
+`ENABLE_MAIL_PROCESSING = true`を設定し、有効な`MAIL_PROCESSING_PROVIDER`を設定して、メール操作で**要約**と**翻訳**を表示させます。 要約は無視してもよい。 翻訳は、読者内の主題と本文を置き換えます。 モデルにはHTMLレイアウトとリンクを保持するよう要求されていますが、結果は異なる場合があります。 元の状態に戻すには、**原文を表示**を選択してください。 どちらもデフォルトでインターフェース言語に従っています。 **メールボックス設定**の下部で**メールボックス設定**を展開し、別の翻訳言語を選択してください。このブラウザのみが設定を保存します。 メッセージを開くことでモデルが呼び出されることはありません。 結果は保存されず、元のメッセージは変更されず、データベースの移行も不要です。
 
 | プロバイダー | 値 | 設定 |
 | --- | --- | --- |
-| Workers AI | `workers-ai` | `AI`をワーカーにバインドします。デフォルトモデルは`@cf/meta/llama-3.1-8b-instruct-fast`です。 |
+| Workers AI | `workers-ai` | `AI`をWorkerにバインドします。デフォルトモデルは`@cf/meta/llama-3.1-8b-instruct-fast`です。 |
 | OpenAI Chat Completions | `openai-chat` | `MAIL_PROCESSING_MODEL`と`MAIL_PROCESSING_API_KEY`のシークレットを設定します。 |
 | OpenAIの回答 | `openai-responses` | `MAIL_PROCESSING_MODEL`と`MAIL_PROCESSING_API_KEY`のシークレットを設定します。 |
 | Claudeメッセージ | `claude-messages` | `MAIL_PROCESSING_MODEL`と`MAIL_PROCESSING_API_KEY`のシークレットを設定します。 |

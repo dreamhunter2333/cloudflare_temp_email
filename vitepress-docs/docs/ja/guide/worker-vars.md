@@ -34,7 +34,7 @@
 | `REDEEM_CODE_URL`          | テキスト        | いいえ       | 還元コードを取得するための外部URL                           | 空の状態；リンクは隠されている   | `https://example.com/redeem-codes` |
 
 > [!IMPORTANT] `DOMAINS`と`DEFAULT_DOMAINS`は、既にCloudflareで設定されている必要があります。
-> ここに入力するすべてのドメイン（`DEFAULT_DOMAINS`、`USER_ROLES.domains`、`RANDOM_SUBDOMAIN_DOMAINS`を含む）は、**Cloudflare Email Routingが有効であり、メールDNSレコードが設定されている必要があります**。 ワーカーがデプロイされた後、ドメインのCatch-allルールをそのワーカーに結びつけます。そうしないと、受信メールは決してワーカーに届きません。
+> ここに入力するすべてのドメイン（`DEFAULT_DOMAINS`、`USER_ROLES.domains`、`RANDOM_SUBDOMAIN_DOMAINS`を含む）は、**Cloudflare Email Routingが有効であり、メールDNSレコードが設定されている必要があります**。 Workerがデプロイされた後、ドメインのCatch-allルールをそのWorkerに結びつけます。そうしないと、受信メールは決してWorkerに届きません。
 > 設定手順については、[Cloudflare Email Routing](/ja/guide/email-routing)を参照してください。
 
 ## コンソール関連変数 {#console-related-variables}
@@ -93,13 +93,13 @@
 > `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH`は、それらのフロントエンドモードとは独立しています。APIを利用可能にします。
 > 呼び出し側は、他の許可されたベースドメインの下で、`foo.example.com`のようなサブドメインを**直接指定**します。
 >
-> `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH`の優先順位：環境が明示的に`false`に設定されている場合、
-> 機能は全グローバルに無効化されます。そうでない場合は、保持された管理設定が優先され、環境も同様です。
-> 値は、管理者設定が保存されていない場合の代替値としてのみ使用されます。
+> 環境変数で `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` を明示的に `false` にすると、この機能はサイト全体で無効になります。
+> それ以外の場合は管理画面で保存した設定が優先されます。
+> 管理画面で設定していなければ、環境変数の値が使われます。
 >
-> 管理パネルには3つの明示的な状態があります：**環境変数をフォローする**、**強制有効化**、
-> および**強制無効化**。**環境変数に従う**を保存すると、管理者のオーバーライドが解除され、元に戻ります。
-> 「unset」フォールバック動作への機能。
+> 管理画面には **環境変数に従う**、**強制的に有効化**、**強制的に無効化** の 3 つの選択肢があります。
+> **環境変数に従う** を保存すると管理画面での上書きが解除され、
+> 未設定時の動作に戻ります。
 >
 > `SEND_MAIL_DOMAINS`は`SEND_MAIL`バインドのフォールバックパスにのみ影響します。
 > `/admin/send_mail_by_binding`。これはResend、SMTP、または`verifiedAddressList`には影響しません。
@@ -139,7 +139,7 @@
 >
 > より強力なメール解析機能が必要な場合
 >
-> [メール解析にWASMを使用するワーカーの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> [メール解析にWASMを使用するWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
 
 ## Webhook関連変数 {#webhook-related-variables}
 
@@ -154,7 +154,7 @@
 >
 > より強力なメール解析機能が必要な場合
 >
-> [メール解析にWASMを使用するワーカーの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> [メール解析にWASMを使用するWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
 
 ## ユーザー関連変数 {#user-related-variables}
 
@@ -207,7 +207,7 @@
 >
 > より強力なメール解析機能が必要な場合
 >
-> [メール解析にWASMを使用するワーカーの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> [メール解析にWASMを使用するWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
 
 ## メール転送に関連する変数 {#email-forwarding-related-variables}
 
@@ -235,7 +235,7 @@
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """
 > [
->     {"domains":[""],"forward":"xxx1@xxx.com"}
+>     {"domains":[""],"forward":"xxx1@xxx.com"},
 >     {"domains":["subdomain-1.domain.com","subdomain-2.domain.com"],"forward":"xxx2@xxx.com"},
 >     {"domains":["example.com"],"forward":"admin@xxx.com","sourcePatterns":[".*@github.com",".*@gitlab.com"],"sourceMatchMode":"any"}
 > ]
@@ -246,8 +246,8 @@
 
 | 変数名           | タイプ      | 必要です | 説明                                                                                                                                                                                                                                                   | デフォルト / 設定されていない場合 | 例   |
 | ----------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `ENABLE_ANOTHER_WORKER` | テキスト/JSON | いいえ       | 他のワーカーがメールを処理できるようにするか                                                                                                                                                                                                             | `false`              | `true`    |
-| `ANOTHER_WORKER_LIST`   | JSON      | いいえ       | - メールを処理する他のワーカーの設定；複数のワーカーを設定可能 <br/> - キーワードでフィルタリングし、バインドされたワーカーのメソッドを呼び出す（デフォルトのメソッド名は`rpcEmail`）<br/> - `keywords`は必須；そうでないとワーカーはトリガーされない | `[]` | 以下をご覧ください |
+| `ENABLE_ANOTHER_WORKER` | テキスト/JSON | いいえ       | 他のWorkerがメールを処理できるようにするか                                                                                                                                                                                                             | `false`              | `true`    |
+| `ANOTHER_WORKER_LIST`   | JSON      | いいえ       | - メールを処理する他のWorkerの設定；複数のWorkerを設定可能 <br/> - キーワードでフィルタリングし、バインドされたWorkerのメソッドを呼び出す（デフォルトのメソッド名は`rpcEmail`）<br/> - `keywords`は必須；そうでないとワーカーはトリガーされない | `[]` | 以下をご覧ください |
 
 > [!NOTE]
 > `ANOTHER_WORKER_LIST`設定例
@@ -256,11 +256,11 @@
 > #ANOTHER_WORKER_LIST ="""
 > #[
 > #    {
-> #        “binding”: “AUTH_INBOX”
-> #        “method”: “rpcEmail”
+> #        "binding":"AUTH_INBOX",
+> #        "method":"rpcEmail",
 > #        "keywords":[
 > #            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
-> #            "アカウント","アクティベーション","検証","認証","アクティベーション","確認","メール","コード","検証","登録","ログイン","コード","有効期限","確認"
+> #            "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
 > #        ]
 > #    }
 > #]

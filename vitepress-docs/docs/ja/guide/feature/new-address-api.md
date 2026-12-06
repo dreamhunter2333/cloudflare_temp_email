@@ -1,4 +1,4 @@
-# 新しいメールアドレスを作成するAPI {#create-new-email-address-api}
+# メールアドレスを作成する API {#create-new-email-address-api}
 
 ::: warning 注：JWTとUser JWTの違い
 このページでは、**User JWT**とは異なる**Address JWT**について説明しています。

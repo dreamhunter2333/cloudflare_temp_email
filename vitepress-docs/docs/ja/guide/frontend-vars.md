@@ -6,14 +6,14 @@
 
 ### ENV {#env}
 
-CLIでのデプロイには、`frontend/.env.prod`に変数を追加してください。 ワーカーアセットやページ関数のデプロイには、`frontend/.env.pages.local`を使用してください。 GitHub Actionsの`Deploy Frontend`ワークフローについては、同じ内容を`FRONTEND_ENV`リポジトリのシークレットに設定してください。 `Deploy Frontend with page function`ワークフローはこの秘密を読み取りません。
+CLIでのデプロイには、`frontend/.env.prod`に変数を追加してください。 ワーカーアセットやページ関数のデプロイには、`frontend/.env.pages.local`を使用してください。 GitHub Actions の`Deploy Frontend`ワークフローについては、同じ内容を`FRONTEND_ENV`リポジトリのシークレットに設定してください。 `Deploy Frontend with page function`ワークフローはこの秘密を読み取りません。
 
 ```ini
 VITE_API_BASE=https://temp-email-api.example.com
 VITE_DEFAULT_LANG=en
 ```
 
-完全な手順については、[CLIデプロイメント](/ja/guide/cli/pages)と[GitHub Actionsデプロイメント](/ja/guide/actions/github-action)を参照してください。
+完全な手順については、[CLIデプロイメント](/ja/guide/cli/pages)と[GitHub Actions デプロイメント](/ja/guide/actions/github-action)を参照してください。
 
 ### index.html {#index-html}
 

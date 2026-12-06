@@ -177,7 +177,7 @@ Puede encontrar y probar la URL del worker en el panel de control de workers.
 
 Antes de poder asociar una dirección de correo electrónico con su Worker, necesita habilitar el Enrutamiento de Correos y tener al menos una dirección de correo electrónico verificada.
 
-Activar la ruta de correo electrónico y la configuración de reenvío de correo a el trabajador
+Activar la ruta de correo electrónico y la configuración de reenvío de correo a el Worker
 
 ![email](/readme_assets/email.png)
 

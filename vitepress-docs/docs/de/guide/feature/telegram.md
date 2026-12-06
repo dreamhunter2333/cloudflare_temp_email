@@ -106,7 +106,7 @@ Für andere Schritte beziehen sich auf `Frontend and Backend Separation Deployme
 >
 > Suchen Sie nach `https://temp-email-api.xxx.xxx`, ersetzen Sie es mit Ihrem Arbeitsbereich-Domain und setzen Sie dann die neue ZIP-Datei ein.
 
-### Befehlszeilenspezifische Implementierung {#command-line-deployment}
+### Bereitstellung per Kommandozeile {#command-line-deployment}
 
 ```bash
 cd frontend
@@ -120,7 +120,7 @@ pnpm run deploy:telegram --project-name=<your_project_name>
 > [!WARNING]
 > Windows-Benutzer: Die eingebundene Umgebungsvariable `VITE_IS_TELEGRAM=true` in npm-Skripten funktioniert auf Windows nicht.
 > Setzen Sie bitte `VITE_IS_TELEGRAM=true` manuell in Ihren `.env.prod`-File, und verwenden Sie anschließend den normalen Build-Befehl:
-> "Bash"
+> ```bash
 > pnpm run build
 > ```
 

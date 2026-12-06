@@ -1,4 +1,4 @@
-# OAuth2 Third-Party Login {#oauth2-third-party-login}
+# Anmeldung mit OAuth2 {#oauth2-third-party-login}
 
 > [!WARNING] Hinweis
 > Der Login von Drittanbietern registriert automatisch eine Account mit dem E-Mail-Adresse des Benutzers (E-Mail-Adressen mit derselben Adresse gelten als ein und derselbe Account).

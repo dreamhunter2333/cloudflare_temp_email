@@ -1,4 +1,4 @@
-# Erstellen eines neuen E-Mail-Adress-API {#create-new-email-address-api}
+# API zum Anlegen von E-Mail-Adressen {#create-new-email-address-api}
 
 ::: warning Hinweis: JWT vs. User JWT
 Diese Seite beschreibt **Address JWT**, das sich von **User JWT** unterscheidet:
@@ -45,7 +45,7 @@ print(res.json())
 
 Diese Funktion wird durch `ENABLE_ADDRESS_EXPIRY` gesteuert (Standardwert: `false`):
 - **Migriere vor der Aktivierung**: Bestehende Deployment-Szenarien müssen die `v0.0.11`-Datenbank-Migration durchführen (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration` oder `db/2026-11-18-address-expires-at.sql`) **vor** der Einstellung von `ENABLE_ADDRESS_EXPIRY = true`. Für eine bestehende Datenbank ohne Versionenverzeichnis rufen Sie den Migration-Endpunkt direkt auf, anstatt ihn erneut zu initialisieren.
-- **Deaktiviertes Verhalten**: Wenn `ENABLE_ADDRESS_EXPIRY` `false` ist (Standardwert), sind die Kontrollen der Ablaufzeit-UI versteckt, die Ablaufzeit-Überprüfungen und -reinigung werden pausiert (ohne dass vorher gespeicherte `expires_at`-Werte gelöscht werden), und die explizite Übermittlung von `expiresAt` liefert einen Fehler (`403`) anstatt eine dauerhafte Postbox stillschweigend zu erstellen.
+- **Deaktiviertes Verhalten**: Wenn `ENABLE_ADDRESS_EXPIRY` `false` ist (Standardwert), sind die Kontrollen der Ablaufzeit-UI versteckt, die Ablaufzeit-Überprüfungen und -reinigung werden pausiert (ohne dass vorher gespeicherte `expires_at`-Werte gelöscht werden), und die explizite Übermittlung von `expiresAt` liefert einen Fehler (`403`) anstatt eine dauerhafte Postfach stillschweigend zu erstellen.
 
 Wenn `ENABLE_ADDRESS_EXPIRY = true` ist, akzeptieren sowohl `/api/new_address` als auch `/admin/new_address` das optionale `expiresAt`- Feld:
 - Lassen Sie `null` (Standardwert) weg, damit die Adresse nie abläuft.
@@ -53,7 +53,7 @@ Wenn `ENABLE_ADDRESS_EXPIRY = true` ist, akzeptieren sowohl `/api/new_address` a
 - Sobald die Gültigkeit abgelaufen ist, werden die Authentifizierung/Anmeldung des gemeinsamen Postfachs und die Aktionen des einzelnen Benutzers sofort die Zugriffsmöglichkeit verweigern. Die eingehenden E-Mails folgen weiterhin dem Protokoll `blockReceiveUnknowAddressEmail`, bis die Adresse entfernt
 - Die tatsächliche Löschung abgelaufener Adressen und deren E-Mails erfolgt in begrenzten Batches während des geplanten Cron-Befehls (`expiredAddress`), wenn `[triggers]` `crons` in `wrangler.toml` aktiviert sind (standardmäßig kommentiert in `wrangler.toml.template`). Der genaue Zeitpunkt der Löschung hängt daher von Ihrer Cron-Planung und dem Fortschritt des Backlogs ab.
 
-### Erstellen eines Subdomain-Mailbox-Adresses {#create-a-subdomain-mailbox-address}
+### Erstellen eines Subdomain-Postfach-Adresses {#create-a-subdomain-mailbox-address}
 
 Wenn Ihr Basendomain bereits in `DOMAINS` / `DEFAULT_DOMAINS` / `USER_ROLES` konfiguriert ist, und
 `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` ist aktiviert (es kann auch im Admin-Panel eingeschaltet werden),

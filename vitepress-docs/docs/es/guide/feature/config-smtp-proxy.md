@@ -1,4 +1,4 @@
-# Configurar el servicio de proxy SMTP IMAP {#setting-up-smtp-imap-proxy-service}
+# Configurar el proxy SMTP/IMAP {#setting-up-smtp-imap-proxy-service}
 
 ::: warning Atención
 Si está utilizando `resend`, puede usar directamente el servicio `SMTP` de `resend` sin necesidad de este servicio.
@@ -55,7 +55,7 @@ services:
 
 | Variable | Predeterminado | Descripción |
 |----------|---------|-------------|
-| `proxy_url` | `http://localhost:8787` | URL del backend del trabajador |
+| `proxy_url` | `http://localhost:8787` | URL del backend API del Worker |
 | `port` | `8025` | Puerto SMTP |
 | `imap_port` | `11143` | Puerto IMAP |
 | `smtp_tls_cert` | vacío | Ruta del archivo de certificado SMTP TLS (PEM), habilita STARTTLS cuando está configurado |

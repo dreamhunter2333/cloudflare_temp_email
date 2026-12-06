@@ -18,7 +18,7 @@ Adressen mit einem automatisch generierten zufälligen zweiten Ebene-Subdomain, 
 - Basendomain: `abc.com`
 - Erstellte Adresse: `name@x7k2p9q1.abc.com`
 
-Das ist nützlich für die Mailbox-Isolation und zur Reduzierung wiederholter Anfragen an denselben Adresse.
+Das ist nützlich für die Postfach-Isolation und zur Reduzierung wiederholter Anfragen an denselben Adresse.
 
 Fügen Sie diese Arbeitsvariablen hinzu:
 
@@ -58,7 +58,7 @@ Eingeben Sie nur `team`; das Frontend kombiniert es als `team.abc.com`.
 > Das Passieren von `enableRandomSubdomain: true` wird nicht automatisch randomisiert.
 
 > [!IMPORTANT] Ein Wildcard-MX-DNS-Record ist erforderlich für zufällige Subdomains
-> Der Arbeiter erzeugt nur Adressen wie `name@<random>.abc.com` – **ob die E-Mail tatsächlich
+> Der Worker erzeugt nur Adressen wie `name@<random>.abc.com` – **ob die E-Mail tatsächlich
 > Die Ankunft hängt vollständig davon ab, ob die DNS-/E-Mail-Routing-Einstellungen für `*.abc.com` konfiguriert sind**, und
 > Cloudflare Email Routing verbreitet die Basis-Domain-Konfiguration **nicht** auf Subdomains.
 > Siehe Cloudflares [E-Mail-Routing – Subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/)
@@ -70,14 +70,14 @@ Eingeben Sie nur `team`; das Frontend kombiniert es als `team.abc.com`.
 >    Eintrag auf `abc.com`** zur Hosting von `*`, wobei die **Priorität und der Zielwert jedes Eintrags** erhalten bleiben.
 >    Das führt dazu, dass `*.abc.com` zu denselben MX-Zielen wie das Apex verweist, sodass die E-Mails weitergeleitet werden.
 >    Derselbe Cloudflare-E-Mail-Routing-Zone wird von der apex-Catch-all-Regel erfasst, die darauf verweist
->    bei dem Arbeiter. Keine zusätzliche Aktion von Cloudflare ist erforderlich.
+>    bei dem Worker. Keine zusätzliche Aktion von Cloudflare ist erforderlich.
 > 2. **Cloudflare-Dashboard „Add subdomain“** — Fügen Sie den spezifischen Subdomain hinzu in der Email-Routing-Verwaltung
 >    Dashboard und Konfiguration der DNS- sowie Catch-all-Routing-Regel getrennt voneinander. Dies gilt nur für
 >    Der spezielle Subdomain, den Sie hinzufügen, ist daher nicht geeignet für beliebige, zufällige Subdomains.
 >
-> Für zufällige Subdomain-E-Mailboxen ist die Option **(1)** der empfohlene Weg. Ohne sie…
+> Für zufällige Subdomain-E-Postfächer ist die Option **(1)** der empfohlene Weg. Ohne sie…
 > Die Funktion des zufälligen Subdomains scheint in der Benutzeroberfläche zu funktionieren, aber E-Mails aus dem Inbound-Netzwerk erreichen niemals den…
-> Arbeiter.
+> Worker.
 >
 > Referenzproblem: [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035)
 

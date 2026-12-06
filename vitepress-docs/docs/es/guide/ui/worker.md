@@ -5,7 +5,7 @@
 
 1. Haga clic en `Compute (Workers)` -> `Workers & Pages` -> `Create`
 
-    ![Crear trabajador](/ui_install/worker_home.png)
+    ![Crear Worker](/ui_install/worker_home.png)
 
 2. Seleccione `Worker`, haga clic en `Create Worker`, modifique el nombre y luego haga clic en `Deploy`.
 
@@ -41,7 +41,7 @@
     ![worker-var](/ui_install/worker-var.png)
 
     > [!NOTE] Nota
-    > Para más configuración de variables, consulte la [Documentación de Variables de Trabajador](/es/guide/worker-vars).
+    > Para más configuración de variables, consulte la [Documentación de Variables del Worker](/es/guide/worker-vars).
     >
     > Tenga en cuenta que las comillas más exteriores no son necesarias para variables de formato de cadena.
     >

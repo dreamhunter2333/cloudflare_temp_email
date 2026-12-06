@@ -17,14 +17,14 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `JWT_SECRET`               | Text/Geheimnis | Ja      | Geheime Schlüssel für die Signierung von JWTs, die bei Anmeldung und Authentifizierung verwendet werden. Verwenden Sie einen zufälligen String, z. B. generiert durch `openssl rand -hex 32`. | Keines | `a1b2c3d4...` |
 | `ADMIN_PASSWORDS`          | JSON        | Kein       | Admin-Konsole-Passwörte; das Anmelden mit dem Admin-Passwort ist deaktiviert, wenn nicht gesetzt.   | `[]`                 | `["123", "456"]`                     |
 | `DISABLE_USER_SYSTEM`      | Text/JSON   | Kein       | Blocken der Benutzer-System-APIs und verbergen der Benutzerinterfaces                        | `false`              | `true` |
-| `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer Mailboxen erstellen dürfen                             | `false`              | `true` |
+| `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer Postfächer erstellen dürfen                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer E-Mails löschen dürfen                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | Kein       | Ermöglicht den Zustand „gelesen/ungelesen“ der E-Mails. Erweitern Sie das Datenbankschema, bevor Sie das Feature aktivieren. | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | Kein       | Erhöhen Sie auf Anfrage Zusammenfassungen und Übersetzungen über den [Site AI-Dienst](./feature/ai-extract#mail-processing), unabhängig von der automatischen Extraktion | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | Kein | Lese und analysiere die gespeicherte E-Mail für Zusammenfassungen und Übersetzungen, anstatt den von dem Browser bereitgestellten Inhalt zu akzeptieren | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Text/JSON | Kein | Eingabengrenze für das Modell in beiden Modi: bis zu 120.000 Zeichen; die eigenen Grenzen des Modells gelten weiterhin. | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Text        | Wenn aktiviert | Anbieter von Site-Modellen für auf Anfrage erstellte Zusammenfassungen und Übersetzungen | Keines | `workers-ai` |
-| `MAIL_PROCESSING_MODEL`    | Text        | Für externe APIs | Modellname für die auf Anfrage erledigte E-Mail-Verarbeitung | Arbeiter-AI Standard nur | `@cf/meta/llama-3.1-8b-instruct-fast` |
+| `MAIL_PROCESSING_MODEL`    | Text        | Für externe APIs | Modellname für die auf Anfrage erledigte E-Mail-Verarbeitung | Workers AI Standard nur | `@cf/meta/llama-3.1-8b-instruct-fast` |
 | `MAIL_PROCESSING_BASE_URL` | Text        | Kein       | Optionaler HTTPS-API-Prefix für den ausgewählten externen Anbieter | Anbieter Standard | `https://api.openai.com/v1` |
 | `MAIL_PROCESSING_API_KEY`  | Geheimnis      | Für externe APIs | API-Schlüssel für den konfigurierten Anbieter | Keines | Setzen als Worker-Secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | Kein | Benutzerdefinierte Anleitungen für Zusammenfassungen | In内置anleitungen | `Highlight deadlines.` |
@@ -67,7 +67,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 | `ENABLE_AUTO_REPLY`                   | Text/JSON | Kein       | Automatische E-Mail-Antworten erlauben. Der Sender-Filter (`source_prefix`) unterstützt drei Modi: leer, um alle Sender zu erfassen, ein Präfix für die `startsWith`-Matchung oder die `/regex/`-Syntax für regex-Matchungen (z. B. `/@example\.com$/`). | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Zahl/Text | Kein     | Standardwert für die E-Mail-Sendmenge. Wenn dieser Wert größer als `0` ist, wird er automatisch initialisiert, wenn die Benutzer die Einstellungsseite öffnen oder zum ersten Mal eine E-Mail senden.                                                                   | `0`                  | `1`                                       |
 | `ENABLE_ADDRESS_PASSWORD`             | Text/JSON | Kein       | Erhöhen Sie die Unterstützung für Adresspasswörter; Passwörter werden für neue Adressen erstellt und können für Anmeldung und Änderung verwendet werden.                                                                                            | `false`              | `true`                                    |
-| `ADDRESS_PASSWORD_LOGIN_ONLY`         | Text/JSON | Kein       | Nur dann wirksam, wenn `ENABLE_ADDRESS_PASSWORD=true` gesetzt ist. Zeigt nur Passwortanmeldung an und erstellt bei Erstellung, Anmeldung und autorisiertem Zugriff erneuerbare 30-tägige Mailbox-JWTs. Alte Zugangsdaten, Links und API-Zugriff bleiben kompatibel. Siehe [Mailbox-Sessions](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
+| `ADDRESS_PASSWORD_LOGIN_ONLY`         | Text/JSON | Kein       | Nur dann wirksam, wenn `ENABLE_ADDRESS_PASSWORD=true` gesetzt ist. Zeigt nur Passwortanmeldung an und erstellt bei Erstellung, Anmeldung und autorisiertem Zugriff erneuerbare 30-tägige Postfach-JWTs. Alte Zugangsdaten, Links und API-Zugriff bleiben kompatibel. Siehe [Postfach-Sessions](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Text/JSON | Kein       | Zeigen der Zugriffsinformationen des AI-Agenten im Frontend-Dialog „Adresszertifikate & Verbindungsmethoden“ (Adress-JWT, parsed-mail-APIs, Skill-Link)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | Kein       | Zeige die SMTP/IMAP-Proxy-Verbindungsinformationen in der Frontend-Dialogbox „Adress- und Zugangsdaten sowie Verbindungsmethoden“ an; nur für Anzeige, startet das Proxy-Dienst nicht, welches separat implementiert werden muss.                         | Leer; versteckt        | Siehe Beispiel unten                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | Kein       | Einschränken, welche Absender-Domains die `SEND_MAIL` Bindung verwenden dürfen                                                                                                                                                     | `[]`; alle Domains erlaubt | `["example.com", "mail.example.com"]` |
@@ -93,13 +93,13 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 > `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` ist unabhängig von diesen Frontend-Modi. Es ermöglicht die API
 > Anrufer geben **direkt** Subdomains wie `foo.example.com` unter anderen erlaubten Basendomains an.
 >
-> Vorrang von `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH`: Wenn die Umgebung explizit auf `false` gesetzt ist,
-> Die Funktion wird weltweit deaktiviert; ansonsten hat die gespeicherte Admin-Einstellung Vorrang, und die Umgebung
-> Der Wert wird nur als Ersatz verwendet, wenn keine Admin-Einstellung gespeichert wurde.
+> Ist die Umgebungsvariable `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` ausdrücklich auf `false` gesetzt, ist die Funktion für die gesamte Instanz deaktiviert.
+> In den übrigen Fällen hat die gespeicherte Einstellung in der Admin-Konsole Vorrang.
+> Ohne gespeicherte Einstellung wird der Wert der Umgebungsvariable verwendet.
 >
-> Das Admin-Panel zeigt drei explizite Zustände an: **Follow Environment Variable**, **Force Enable**,
-> und **Force Disable**. Das Speichern von **Follow Environment Variable** löscht die Admin-Überrüstung und kehrt zurück
-> Die Funktion für das „unset“-Fallback-Verhalten.
+> Die Admin-Konsole bietet drei Optionen: **Umgebungsvariable folgen**, **Erzwingt aktivieren** und **Erzwingt deaktivieren**.
+> Beim Speichern von **Umgebungsvariable folgen** wird die bisherige Einstellung in der Admin-Konsole gelöscht.
+> Danach gilt das Verhalten für eine nicht gesetzte Einstellung.
 >
 > `SEND_MAIL_DOMAINS` beeinflusst nur den Fallback-Pfad der `SEND_MAIL`-Bindung
 > `/admin/send_mail_by_binding`. Es hat keinen Einfluss auf Resend, SMTP oder `verifiedAddressList`.
@@ -139,7 +139,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 >
 > Wenn Sie stärkere E-Mail-Parsing-Fähigkeiten wünschen
 >
-> Siehe [Konfigurieren des Arbeiters, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
+> Siehe [Konfigurieren des Workers, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
 
 ## Webhook-Bezogene Variablen {#webhook-related-variables}
 
@@ -154,7 +154,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 >
 > Wenn Sie stärkere E-Mail-Parsing-Fähigkeiten wünschen
 >
-> Siehe [Konfigurieren des Arbeiters, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
+> Siehe [Konfigurieren des Workers, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
 
 ## Benutzerbezogene Variablen {#user-related-variables}
 
@@ -163,7 +163,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 | `USER_DEFAULT_ROLE`                   | Text      | Kein       | Standardrolle für neue Benutzer – nur dann gültig, wenn die E-Mail-Verifizierung aktiviert ist                        | Leer; keine Rolle zugewiesen | `vip`  |
 | `ADMIN_USER_ROLE`                     | Text      | Kein       | Benutzer, deren Rolle `ADMIN_USER_ROLE` entspricht, können den Admin-Console zugänglich machen.                               | Leer – keine Rolle gewährt Admin-Zugriff | `admin` |
 | `USER_ROLES`                          | JSON      | Kein       | Benutzerrolle-Liste mit individuellen Eigenschaften; `role` ist ein benutzerdefinierter Name, während `vip` und `admin` nur Beispiele sind.             | `[]`                 | Siehe unten |
-| `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Text/JSON | Kein       | Deaktivieren der Erstellung von anonymen Benutzer-Mailboxen; wenn aktiviert, können Benutzer Adressen nur nach Anmeldung erstellen   | `false`              | `true`    |
+| `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Text/JSON | Kein       | Deaktivieren der Erstellung von anonymen Benutzer-Postfächer; wenn aktiviert, können Benutzer Adressen nur nach Anmeldung erstellen   | `false`              | `true`    |
 | `NO_LIMIT_SEND_ROLE`                  | Text      | Kein       | Rollen, die unbegrenzte E-Mails senden können, mehrere Rollen getrennt durch Kommas                             | Leer; alle Rollen führen Balance-Prüfungen durch | `vip,admin` |
 
 > [!NOTE] USER_ROLES Benutzerrolenkonfiguration
@@ -180,7 +180,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 
 | Variablenname              | Typ        | Erforderlich | Beschreibung                                                              | Standardwert / Wenn nicht gesetzt | Beispiel               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Arbeiterfehlermeldung, unterstützt `zh`/`en`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
+| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Worker-Fehlermeldungen, unterstützt `zh`/`en`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
 | `TITLE`                    | Text        | Kein       | Benutzerdefinierte Frontend-Seiten-Titel für Webseiten, unterstützt HTML                        | In内置e Lokalisierte Titel | `Custom Title`    |
 | `ANNOUNCEMENT`             | Text        | Kein       | Anzeige für eine benutzerdefinierte Frontend-Seite, unterstützt HTML                         | Leer; versteckt        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Text/JSON   | Kein       | Sollten immer eine Ankündigung angezeigt werden, auch wenn sie unverändert bleibt?               | `false`              | `true`                |
@@ -207,9 +207,9 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 >
 > Wenn Sie stärkere E-Mail-Parsing-Fähigkeiten wünschen
 >
-> Siehe [Konfigurieren des Arbeiters, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
+> Siehe [Konfigurieren des Workers, um WASM für die E-Mail-Parsing verwenden zu lassen](/de/guide/feature/mail_parser_wasm_worker)
 
-## E-Mail-Auslösung – Verwandte Variablen {#email-forwarding-related-variables}
+## Variablen für die E-Mail-Weiterleitung {#email-forwarding-related-variables}
 
 Admin- oder `SUBDOMAIN_FORWARD_ADDRESS_LIST`-Regeln, die Adressen unter den in `DOMAINS` aufgelisteten Domains zielgenau verwenden, nutzen die gleiche Verarbeitung für Speicherung, Extraktion und Benachrichtigungen, aber geben keine Weiterleitung oder automatische Antwort mehr aus. Unbekannte Adressen folgen der bestehenden Einstellung „Empfänger-Ablehnung“. Die Originale werden standardmäßig aufbewahrt; aktivieren Sie die Option „Original löschen nach Versand“ in einer Regel, um das aktuelle Original nach erfolgreichem Versand am Ende der Postversandabwicklung zu löschen. `FORWARD_ADDRESS_LIST` versendet nur an externe Adressen über Cloudflare und verwendet keine interne Postfachversandverfahren. Keine Datenbankmigration ist erforderlich.
 
@@ -228,14 +228,14 @@ Admin- oder `SUBDOMAIN_FORWARD_ADDRESS_LIST`-Regeln, die Adressen unter den in `
 > - `sourceMatchMode`: Matchmodus, `any` (jeden passenden Wert finden, Standardwert) oder `all` (alle passenden Werte finden)
 > - `recipientPatterns`, `recipientMatchMode`: Optionale Empfänger-Regex-Liste und `any` (Standard) / `all`-Matching-Modus, mit dem gleichen Verhalten wie Absenderfilter
 >
-> Domain-, Absender- und Empfänger-Filter müssen alle übereinstimmen; leere Filter werden ignoriert. Die Regex-Matchung ist gegenüber der vollen Adresse nicht an Groß-/Kleinschreibung gebunden, sondern nur an die MIME-Header. Zum Beispiel leitet `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` die Empfänger, die den Begriff `admin` enthalten, zur internen Admin-Mailbox. Deaktivieren „Blockieren der Empfang von E-Mails von unbekannten Adressen“, wenn der ursprüngliche Empfänger keine registrierte Postfachadresse ist. Das bestehende Verhalten bei Ablehnung, Weiterleitung und Löschung bleibt unverändert; keine Datenbankmigration ist erforderlich.
+> Domain-, Absender- und Empfänger-Filter müssen alle übereinstimmen; leere Filter werden ignoriert. Die Regex-Matchung ist gegenüber der vollen Adresse nicht an Groß-/Kleinschreibung gebunden, sondern nur an die MIME-Header. Zum Beispiel leitet `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` die Empfänger, die den Begriff `admin` enthalten, zur internen Admin-Postfach. Deaktivieren „Blockieren der Empfang von E-Mails von unbekannten Adressen“, wenn der ursprüngliche Empfänger keine registrierte Postfachadresse ist. Das bestehende Verhalten bei Ablehnung, Weiterleitung und Löschung bleibt unverändert; keine Datenbankmigration ist erforderlich.
 >
 > Die maximale Länge des Regex-Musters beträgt 200 Zeichen, um ReDoS-Angriffe zu verhindern
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """
 > [
->     {"domains":[""],"forward":"xxx1@xxx.com"}
+>     {"domains":[""],"forward":"xxx1@xxx.com"},
 >     {"domains":["subdomain-1.domain.com","subdomain-2.domain.com"],"forward":"xxx2@xxx.com"},
 >     {"domains":["example.com"],"forward":"admin@xxx.com","sourcePatterns":[".*@github.com",".*@gitlab.com"],"sourceMatchMode":"any"}
 > ]
@@ -246,8 +246,8 @@ Admin- oder `SUBDOMAIN_FORWARD_ADDRESS_LIST`-Regeln, die Adressen unter den in `
 
 | Variablenname           | Typ      | Erforderlich | Beschreibung                                                                                                                                                                                                                                                   | Standardwert / Wenn nicht gesetzt | Beispiel   |
 | ----------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `ENABLE_ANOTHER_WORKER` | Text/JSON | Kein       | Ob andere Arbeiter E-Mails verarbeiten dürfen                                                                                                                                                                                                             | `false`              | `true`    |
-| `ANOTHER_WORKER_LIST`   | JSON      | Kein       | - Konfiguration für andere Arbeiter, um E-Mails zu verarbeiten; mehrere Arbeiter können konfiguriert werden <br/> - Filterung nach Schlüsselwörtern und Aufruf des Methoden des gebundenen Arbeiters (der Standardmethodennamen ist `rpcEmail`)<br/> - `keywords` ist erforderlich; andernfalls wird der Arbeiter nicht aktiviert | `[]` | Siehe unten |
+| `ENABLE_ANOTHER_WORKER` | Text/JSON | Kein       | Ob andere Worker E-Mails verarbeiten dürfen                                                                                                                                                                                                             | `false`              | `true`    |
+| `ANOTHER_WORKER_LIST`   | JSON      | Kein       | - Konfiguration für andere Worker, um E-Mails zu verarbeiten; mehrere Worker können konfiguriert werden <br/> - Filterung nach Schlüsselwörtern und Aufruf des Methoden des gebundenen Arbeiters (der Standardmethodennamen ist `rpcEmail`)<br/> - `keywords` ist erforderlich; andernfalls wird der Worker nicht aktiviert | `[]` | Siehe unten |
 
 > [!NOTE]
 > `ANOTHER_WORKER_LIST` Konfigurationsbeispiel
@@ -256,11 +256,11 @@ Admin- oder `SUBDOMAIN_FORWARD_ADDRESS_LIST`-Regeln, die Adressen unter den in `
 > #ANOTHER_WORKER_LIST ="""
 > #[
 > #    {
-> #        „Binding“: „AUTH_INBOX“
-> #        „method“: „rpcEmail“
-> #        „Keywords”:[
+> #        "binding":"AUTH_INBOX",
+> #        "method":"rpcEmail",
+> #        "keywords":[
 > #            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
-> #            "Konto","Aktivierung","Verifizierung","Verifizierungsschritt","Aktivieren","Bestätigung","E-Mail","Code","Validieren","Anmeldung","Anmelden","Code","Ablaufzeit","Bestätigen"
+> #            "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
 > #        ]
 > #    }
 > #]

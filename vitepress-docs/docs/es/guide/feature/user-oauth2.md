@@ -1,4 +1,4 @@
-# Inicio de sesión con OAuth2 de terceros {#oauth2-third-party-login}
+# Inicio de sesión con OAuth2 {#oauth2-third-party-login}
 
 > [!WARNING] Nota
 > El inicio de sesión de terceros registrará automáticamente una cuenta utilizando el correo electrónico del usuario (los correos con la misma dirección se considerarán la misma cuenta).

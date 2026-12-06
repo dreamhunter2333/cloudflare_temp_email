@@ -11,9 +11,9 @@ Sie benötigen eine `good network environment` und eine `Cloudflare account`. Ö
 
 Wählen Sie eine der drei untenstehenden Deployment-Methoden aus:
 
-- [Deplizieren über die Befehlszeile](/de/guide/cli/pre-requisite)
-- [Deplizieren über Benutzerinterface](/de/guide/ui/d1)
-- [Deplizieren mit Github Actions](/de/guide/actions/pre-requisite)
+- [Bereitstellen über die Befehlszeile](/de/guide/cli/pre-requisite)
+- [Bereitstellen über Benutzerinterface](/de/guide/ui/d1)
+- [Bereitstellen mit Github Actions](/de/guide/actions/pre-requisite)
 
 ### Sie können auch die detaillierten Tutorials der Community verwenden. {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 
@@ -40,14 +40,14 @@ Die Aktualisierung bedeutet nicht, den bereits im Cloudflare-Konsole laufenden a
 ### CLI-Deployment {#cli-deployment}
 
 - [Update D1 über die Kommandozeile](/de/guide/cli/d1)
-- [Deplizieren des Arbeiters über die Befehlszeile](/de/guide/cli/worker)
-- [Deplizieren von Seiten über die Befehlszeile](/de/guide/cli/pages)
+- [Worker per Kommandozeile bereitstellen](/de/guide/cli/worker)
+- [Cloudflare Pages per Kommandozeile bereitstellen](/de/guide/cli/pages)
 
 ### UI-Deployment {#ui-deployment}
 
 - [Update D1 über die Benutzeroberfläche](/de/guide/ui/d1)
-- [Deplizieren des Arbeiters über die Benutzeroberfläche](/de/guide/ui/worker)
-- [Deplizieren von Seiten über die Benutzeroberfläche](/de/guide/ui/pages)
+- [Bereitstellen des Workers über die Benutzeroberfläche](/de/guide/ui/worker)
+- [Bereitstellen von Seiten über die Benutzeroberfläche](/de/guide/ui/pages)
 
 ### Github Actions Deployment {#github-actions-deployment}
 

@@ -30,7 +30,7 @@ A continuación, revise todos los cambios de su versión actual en adelante. Ten
 
 Luego, consulte la documentación a continuación para utilizar `CLI` o `UI` para redeployar `worker` y `pages` sobre la implementación anterior.
 
-La actualización no significa editar el código antiguo que ya está en funcionamiento en la consola de Cloudflare. Significa desplegar los artefactos de la nueva versión sobre el despliegue existente de Worker y Pages:
+La actualización no significa editar el código antiguo que ya está en funcionamiento en la consola de Cloudflare. Significa desplegar los artefactos de la nueva versión sobre el despliegue existente del Worker y Pages:
 
 - Si utiliza la implementación de UI, descargue la versión más reciente `worker.js` y `frontend.zip`, y luego vuelva a subirlas utilizando el mismo método de implementación.
 - Si utiliza GitHub Actions, sincronice su fork primero y vuelva a ejecutar el flujo de trabajo correspondiente.
@@ -40,13 +40,13 @@ La actualización no significa editar el código antiguo que ya está en funcion
 ### Despliegue CLI {#cli-deployment}
 
 - [Actualizar D1 mediante línea de comandos](/es/guide/cli/d1)
-- [Implementar trabajador mediante línea de comandos](/es/guide/cli/worker)
+- [Implementar Worker mediante línea de comandos](/es/guide/cli/worker)
 - [Implementar Páginas mediante Línea de Comandos](/es/guide/cli/pages)
 
 ### Despliegue de UI {#ui-deployment}
 
 - [Actualizar D1 a través de la interfaz de usuario](/es/guide/ui/d1)
-- [Implementar trabajador a través de interfaz de usuario](/es/guide/ui/worker)
+- [Implementar Worker a través de interfaz de usuario](/es/guide/ui/worker)
 - [Implementar Páginas a través de la Interfaz de Usuario](/es/guide/ui/pages)
 
 ### Despliegue con Github Actions {#github-actions-deployment}

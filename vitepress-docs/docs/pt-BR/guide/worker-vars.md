@@ -17,14 +17,14 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | `JWT_SECRET`               | Texto/Senha | Sim      | Chave secreta para assinar JWTs usada no login e autenticação. Use uma string aleatória, por exemplo, gerada via `openssl rand -hex 32`. | Nenhum | `a1b2c3d4...` |
 | `ADMIN_PASSWORDS`          | JSON        | Não       | Senhas do console administrativo; o login com senha de administrador é desativado quando não definido   | `[]`                 | `["123", "456"]`                     |
 | `DISABLE_USER_SYSTEM`      | Texto/JSON   | Não       | Bloquear as APIs do sistema de usuário e ocultar as interfaces do usuário                        | `false`              | `true` |
-| `ENABLE_USER_CREATE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários criem caixas de correio                             | `false`              | `true` |
+| `ENABLE_USER_CREATE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários criem caixas postais                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários apaguem e-mails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texto/JSON   | Não       | Permite o estado de e-mails lidos/não lidos. Atualize o esquema do banco de dados antes de habilitar. | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Texto/JSON   | Não       | Ative resumos sob demanda e tradução através do [serviço de IA do site](./feature/ai-extract#mail-processing), de forma independente da extração automática | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texto/JSON | Não | Leia e analise o e-mail armazenado para resumos e traduções, em vez de aceitar o conteúdo fornecido pelo navegador | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Texto/JSON | Não | Limite de caracteres de entrada do modelo para ambos os modos, até 120.000; os limites próprios do modelo ainda são aplicados | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Texto        | Quando ativado | Provedor de modelo de site para resumos e traduções sob demanda | Nenhum | `workers-ai` |
-| `MAIL_PROCESSING_MODEL`    | Texto        | Para APIs externas | Nome do modelo para processamento de e-mails sob demanda | Trabalhadores AI padrão apenas | `@cf/meta/llama-3.1-8b-instruct-fast` |
+| `MAIL_PROCESSING_MODEL`    | Texto        | Para APIs externas | Nome do modelo para processamento de e-mails sob demanda | Workers AI padrão apenas | `@cf/meta/llama-3.1-8b-instruct-fast` |
 | `MAIL_PROCESSING_BASE_URL` | Texto        | Não       | Prefixo opcional HTTPS API para o provedor externo selecionado | Fornecedor padrão | `https://api.openai.com/v1` |
 | `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Chave API para o provedor configurado | Nenhum | Definido como um segredo do Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texto | Não | Instruções personalizadas para resumos | Instruções integradas | `Highlight deadlines.` |
@@ -67,7 +67,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 | `ENABLE_AUTO_REPLY`                   | Texto/JSON | Não       | Permite respostas automáticas por e-mail. O filtro de remetente (`source_prefix`) suporta três modos: vazio para corresponder a todos os remetentes, prefixo para correspondência com `startsWith`, ou sintaxe `/regex/` para correspondência regex (por exemplo, `/@example\.com$/`). | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Número/Texto | Não     | Saldo padrão para envio de e-mails. Quando maior que `0`, é inicializado automaticamente quando os usuários abrem a página de configurações ou enviam um e-mail pela primeira vez.                                                                   | `0`                  | `1`                                       |
 | `ENABLE_ADDRESS_PASSWORD`             | Texto/JSON | Não       | Ative o suporte a senha de endereço; as senhas são geradas para novos endereços e podem ser usadas para login e modificação                                                                                            | `false`              | `true`                                    |
-| `ADDRESS_PASSWORD_LOGIN_ONLY`         | Texto/JSON | Não       | Só funciona com `ENABLE_ADDRESS_PASSWORD=true`. Mostra apenas o login com senha e emite JWTs para a caixa de correio renováveis de 30 dias na criação, login e acesso autorizado. Credenciais legadas, links e acesso à API continuam compatíveis. Veja [sessões de caixa de correio](./feature/mail-api#mailbox-password-jwt-validation-and-renewal). | `false` | `true` |
+| `ADDRESS_PASSWORD_LOGIN_ONLY`         | Texto/JSON | Não       | Só funciona com `ENABLE_ADDRESS_PASSWORD=true`. Mostra apenas o login com senha e emite JWTs para a caixa postal renováveis de 30 dias na criação, login e acesso autorizado. Credenciais legadas, links e acesso à API continuam compatíveis. Veja [sessões de caixa postal](./feature/mail-api#mailbox-password-jwt-validation-and-renewal). | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Texto/JSON | Não       | Exibir informações de acesso ao Agente de IA na caixa de diálogo "Credenciais de Endereço e Métodos de Conexão" do frontend (Endereço JWT, APIs de e-mail parseado, link de habilidade)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | Não       | Exiba informações de conexão de proxy SMTP/IMAP na caixa de diálogo "Credenciais de Endereço e Métodos de Conexão" no frontend; é apenas visual, não inicia o serviço de proxy, que deve ser implantado separadamente.                         | Vazio; oculto        | Veja o exemplo abaixo                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | Não       | Restringir quais domínios de remetente podem usar a assinatura `SEND_MAIL`                                                                                                                                                     | `[]`; todos os domínios permitidos | `["example.com", "mail.example.com"]` |
@@ -93,13 +93,13 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 > `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` é independente desses modos frontend. Ele permite a API
 > Os chamadores **especificam diretamente** subdomínios como `foo.example.com` sob outros domínios base permitidos.
 >
-> Prioridade de `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH`: se o ambiente for explicitamente definido como `false`,
-> A funcionalidade é desativada globalmente; caso contrário, a configuração de administrador persistida prevalece, e o ambiente
-> O valor é usado apenas como fallback quando nenhuma configuração de administrador foi salva.
+> Ao definir explicitamente `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` como `false`, o recurso fica desativado em todo o site.
+> Nos demais casos, prevalece a configuração salva no painel administrativo.
+> Se o painel não tiver uma configuração para essa opção, usa-se o valor da variável de ambiente.
 >
-> O painel de administração exibe três estados explícitos: **Seguir Variável de Ambiente**, **Ativar Forçadamente**,
-> e **Forçar Desativação**. Salvar **Seguir Variável de Ambiente** limpa a sobreposição do administrador e retorna
-> A funcionalidade para o comportamento de fallback "não definido".
+> O painel oferece três opções: **Seguir variável de ambiente**, **Forçar ativação** e **Forçar desativação**.
+> Ao salvar **Seguir variável de ambiente**, a configuração específica do painel é removida
+> e o recurso volta ao comportamento de uma opção ainda não configurada.
 >
 > `SEND_MAIL_DOMAINS` afeta apenas o caminho de fallback da associação `SEND_MAIL`
 > `/admin/send_mail_by_binding`. Isso não afeta o Resend, o SMTP ou a `verifiedAddressList`.
@@ -123,7 +123,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 | `ENABLE_CHECK_JUNK_MAIL`        | Texto/JSON | Não       | Se ativar a verificação de e-mails indesejados, usado com as duas listas a seguir                                                | `false`              | `true`                     |
 | `JUNK_MAIL_CHECK_LIST`          | JSON      | Não       | Verificação de existência; resultados de falha/erro registrados são inúteis, enquanto `none` e SPF/DKIM `neutral` são tratados como ausentes  | `[]`                 | `["spf", "dkim", "dmarc"]` |
 | `JUNK_MAIL_FORCE_PASS_LIST`     | JSON      | Não       | Verificação estrita de pass; cada item deve retornar explicitamente `pass`, caso contrário é tratado como lixo                           | `[]`                 | `["spf", "dkim", "dmarc"]` |
-| `FORWARD_ADDRESS_LIST`          | JSON      | Não       | Encaminhamento global apenas externo via Cloudflare; não utiliza entrega por caixa de correio interna                                | `[]`; desativado       | `["xxx@xxx.com"]`          |
+| `FORWARD_ADDRESS_LIST`          | JSON      | Não       | Encaminhamento global apenas externo via Cloudflare; não utiliza entrega por caixa postal interna                                | `[]`; desativado       | `["xxx@xxx.com"]`          |
 | `REMOVE_EXCEED_SIZE_ATTACHMENT` | Texto/JSON | Não       | Se o anexo exceder 2MB, remova-o; o e-mail pode perder algas informações devido à análise.                                   | `false`              | `true`                     |
 | `REMOVE_ALL_ATTACHMENT`         | Texto/JSON | Não       | Remova todos os anexos; o e-mail pode perder algumas informações devido à análise.                                                 | `false`              | `true`                     |
 | `ENABLE_MAIL_GZIP`              | Texto/JSON | Não       | Quando ativado, os novos e-mails são comprimidos com gzip e armazenados na coluna `raw_blob` para economizar espaço no banco de dados D1. Os dados `raw` em texto puro existentes são automaticamente compatíveis para leitura. **Execute a migração do banco de dados primeiro (`Admin -> Quick Setup -> Database -> Migrate Database` ou `POST /admin/db_migration`) para garantir que a coluna `raw_blob` exista antes de ativar. Esta funcionalidade adiciona sobrecarga de CPU de compressão/descompressão, portanto recomenda-se ativá-la em um plano de Cloudflare Worker pago.** | `false` | `true` |
@@ -163,7 +163,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 | `USER_DEFAULT_ROLE`                   | Texto      | Não       | Papel padrão para novos usuários, válido apenas quando a verificação de e-mail está ativada                        | Vazio; nenhum papel atribuído | `vip`  |
 | `ADMIN_USER_ROLE`                     | Texto      | Não       | Usuários cujo papel é igual a `ADMIN_USER_ROLE` podem acessar o Console de Administração                               | Vazio; nenhum papel concede acesso de Administrador | `admin` |
 | `USER_ROLES`                          | JSON      | Não       | Lista personalizada de papéis de usuário; `role` é um nome personalizado, enquanto `vip` e `admin` são apenas exemplos.             | `[]`                 | Veja abaixo |
-| `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Texto/JSON | Não       | Desativar a criação de caixas de correio de usuários anônimos; quando ativado, os usuários só podem criar endereços após o login   | `false`              | `true`    |
+| `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Texto/JSON | Não       | Desativar a criação de caixas postais de usuários anônimos; quando ativado, os usuários só podem criar endereços após o login   | `false`              | `true`    |
 | `NO_LIMIT_SEND_ROLE`                  | Texto      | Não       | Papéis que podem enviar e-mails ilimitados, vários papéis separados por vírgulas                             | Vazio; todas as funções usam verificações de equilíbrio | `vip,admin` |
 
 > [!NOTE] Configuração do papel do usuário do USER_ROLES
@@ -180,7 +180,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 
 | Nome da Variável              | Tipo        | Obrigatório | Descrição                                                              | Padrão / Quando não definido | Exemplo               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Texto        | Não       | Idioma padrão da mensagem de erro do trabalhador, suporta `zh`/`en`                | As APIs gerais recorrem a `en`; o Telegram recorre a `zh` | `zh` |
+| `DEFAULT_LANG`             | Texto        | Não       | Idioma padrão da mensagem de erro do Worker, suporta `zh`/`en`                | As APIs gerais recorrem a `en`; o Telegram recorre a `zh` | `zh` |
 | `TITLE`                    | Texto        | Não       | Título da página do site frontend personalizado, suporta HTML                        | Título localizado integrado | `Custom Title`    |
 | `ANNOUNCEMENT`             | Texto        | Não       | Anúncio de página frontend personalizada, suporta HTML                         | Vazio; oculto        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Texto/JSON   | Não       | Será exibido sempre um anúncio, mesmo quando não houver alterações               | `false`              | `true`                |
@@ -197,7 +197,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 
 | Nome da Variável        | Tipo      | Obrigatório | Descrição                                                                 | Padrão / Quando não definido | Exemplo |
 | -------------------- | --------- | -------- | --------------------------------------------------------------------------- | -------------------- | ------- |
-| `TG_MAX_ADDRESS`     | Número    | Não       | Número máximo de caixas de correio que podem ser vinculadas ao Bot do Telegram           | `5`                  | `5`     |
+| `TG_MAX_ADDRESS`     | Número    | Não       | Número máximo de caixas postais que podem ser vinculadas ao Bot do Telegram           | `5`                  | `5`     |
 | `TG_BOT_INFO`        | Texto      | Não       | As informações predefinidas do bot podem reduzir a latência do webhook                              | Vazio; consultado durante o tempo de execução | `{}` |
 | `TG_ALLOW_USER_LANG` | Texto/JSON | Não       | Permitir que os usuários mudem de idioma por meio do comando `/lang`                          | `false`              | `true`  |
 | `ENABLE_TG_PUSH_ATTACHMENT` | Texto/JSON | Não | Ative o envio de anexos de e-mail via push do Telegram, com limite de 50MB por arquivo | `false` | `true` |
@@ -211,7 +211,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 
 ## Redirecionamento de E-mail - Variáveis Relacionadas {#email-forwarding-related-variables}
 
-Regras do administrador ou `SUBDOMAIN_FORWARD_ADDRESS_LIST` direcionando endereços sob domínios listados no reuso do `DOMAINS` recebem processamento para armazenamento, extração e notificações, mas não reencaminham ou respondem automaticamente novamente. Endereços desconhecidos seguem a configuração existente de rejeição de destinatário. Os originais são mantidos por padrão; habilite “Excluir original após encaminhamento” em uma regra para excluir o original atual no final do processamento do e-mail após a entrega bem-sucedida. `FORWARD_ADDRESS_LIST` apenas encaminha para endereços externos através do Cloudflare e não utiliza o envio pelo caixa de correio interno. Não é necessária a migração do banco de dados.
+Regras do administrador ou `SUBDOMAIN_FORWARD_ADDRESS_LIST` direcionando endereços sob domínios listados no reuso do `DOMAINS` recebem processamento para armazenamento, extração e notificações, mas não reencaminham ou respondem automaticamente novamente. Endereços desconhecidos seguem a configuração existente de rejeição de destinatário. Os originais são mantidos por padrão; habilite “Excluir original após encaminhamento” em uma regra para excluir o original atual no final do processamento do e-mail após a entrega bem-sucedida. `FORWARD_ADDRESS_LIST` apenas encaminha para endereços externos através do Cloudflare e não utiliza o envio pelo caixa postal interno. Não é necessária a migração do banco de dados.
 
 | Nome da Variável                     | Tipo | Obrigatório | Descrição                                                                              | Padrão / Quando não definido | Exemplo   |
 | --------------------------------- | ---- | -------- | ---------------------------------------------------------------------------------------- | -------------------- | --------- |
@@ -228,15 +228,15 @@ Regras do administrador ou `SUBDOMAIN_FORWARD_ADDRESS_LIST` direcionando endere�
 > - `sourceMatchMode`: Modo de correspondência, `any` (corresponder a qualquer um, padrão) ou `all` (corresponder a todos)
 > - `recipientPatterns`, `recipientMatchMode`: Lista opcional de regex para destinatários e modo de correspondência `any` (padrão) / `all`, com o mesmo comportamento dos filtros de remetente
 >
-> Os filtros de domínio, remetente e destinatário devem coincidir; os filtros vazios são ignorados. A correspondência de regex é case-insensível em relação ao endereço completo do envelope, e não aos cabeçalhos MIME. Por exemplo, `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` redireciona destinatários que contêm `admin` para a caixa de correio interna de administrador. Desative “Bloquear recebimento de e-mails de endereços desconhecidos” se o destinatário original não for uma caixa de correio registrada. O comportamento atual de rejeição, encaminhamento e exclusão permanece inalterado; não é necessária nenhuma migração de banco de dados.
+> Os filtros de domínio, remetente e destinatário devem coincidir; os filtros vazios são ignorados. A correspondência de regex é case-insensível em relação ao endereço completo do envelope, e não aos cabeçalhos MIME. Por exemplo, `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` redireciona destinatários que contêm `admin` para a caixa postal interna de administrador. Desative “Bloquear recebimento de e-mails de endereços desconhecidos” se o destinatário original não for uma caixa postal registrada. O comportamento atual de rejeição, encaminhamento e exclusão permanece inalterado; não é necessária nenhuma migração de banco de dados.
 >
 > O comprimento máximo do padrão de regex é de 200 caracteres para evitar ataques ReDoS
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """
 > [
->     {"domínios":[""],"forward":"xxx1@xxx.com"}
->     {"domínios":["subdomain-1.domain.com","subdomain-2.domain.com"],"redirecionamento":"xxx2@xxx.com"},
+>     {"domains":[""],"forward":"xxx1@xxx.com"},
+>     {"domains":["subdomain-1.domain.com","subdomain-2.domain.com"],"forward":"xxx2@xxx.com"},
 >     {"domains":["example.com"],"forward":"admin@xxx.com","sourcePatterns":[".*@github.com",".*@gitlab.com"],"sourceMatchMode":"any"}
 > ]
 > """
@@ -256,11 +256,11 @@ Regras do administrador ou `SUBDOMAIN_FORWARD_ADDRESS_LIST` direcionando endere�
 > #ANOTHER_WORKER_LIST ="""
 > #[
 > #    {
-> #        "binding":"AUTH_INBOX"
-> #        "metodo":"rpcEmail"
+> #        "binding":"AUTH_INBOX",
+> #        "method":"rpcEmail",
 > #        "keywords":[
 > #            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
-> #            "conta","ativação","verificar","verificação","ativar","confirmação","e-mail","código","validar","registro","login","código","expira","confirmar"
+> #            "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
 > #        ]
 > #    }
 > #]

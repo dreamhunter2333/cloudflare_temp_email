@@ -1,7 +1,7 @@
-# Desplegar mediante GitHub Actions {#deploy-via-github-actions}
+# Desplegar con GitHub Actions {#deploy-via-github-actions}
 
 ::: warning Atención
-Actualmente solo soporta la implementación de Worker y Pages.
+Actualmente solo soporta la implementación del Worker y Pages.
 Si encuentra algún problema, por favor reportelo a través de `GitHub Issues`. Gracias.
 
 El dominio `worker.dev` no es accesible en China, por favor utilice un dominio personalizado.
@@ -29,14 +29,14 @@ Luego vaya a la página del repositorio `Settings` -> `Secrets and variables` ->
    | `CLOUDFLARE_API_TOKEN`  | Token de API de Cloudflare, [Documentación de referencia](https://developers.cloudflare.com/workers/wrangler/ci-cd/#api-token)           |
    | `UPSTREAM_SYNC_TOKEN`  | (Opcional) Utilizado únicamente por `Upstream Sync`. Utilice un PAT detallado cuyo ámbito sea exclusivamente su fork con `Contents: Read and write` y `Workflows: Read and write`; por defecto es `GITHUB_TOKEN` cuando no está establecido. Ver [configuración de auto-update](./auto-update.md). |
 
-- Backend de trabajador `secrets`
+- Backend del Worker `secrets`
 
    | Nombre                           | Descripción                                                                                                                                    |
    | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
    | `BACKEND_TOML`                 | Archivo de configuración de backend, [ver aquí](/es/guide/cli/worker.html#modify-wrangler-toml-configuration-file)                                      |
-   | `DEBUG_MODE`                   | (Opcional) Si desea activar el modo de depuración, pon `true` para activarlo. Por defecto, los registros de despliegue de trabajadores no se muestran en la página de GitHub Actions, pero esta opción los mostrará. |
+   | `DEBUG_MODE`                   | (Opcional) Si desea activar el modo de depuración, pon `true` para activarlo. Por defecto, los registros de despliegue de Workers no se muestran en la página de GitHub Actions, pero esta opción los mostrará. |
    | `BACKEND_USE_MAIL_WASM_PARSER` | (Opcional) Si se utilizará WASM para analizar correos electrónicos, seleccione `true` para activarlo. Para más detalles, consulte [Configurar el Worker para usar el Analizador de Correos WASM](/es/guide/feature/mail_parser_wasm_worker). |
-   | `USE_WORKER_ASSETS`            | (Opcional) Implementar el trabajador con los recursos frontend, establecer en `true` para activarlo                                                                         |
+   | `USE_WORKER_ASSETS`            | (Opcional) Implementar el Worker con los recursos frontend, establecer en `true` para activarlo                                                                         |
 
 - Páginas frontend `secrets`
 

@@ -3,7 +3,7 @@
 ここで試す：[@cf_temp_mail_bot](https://t.me/cf_temp_mail_bot)
 
 ::: warning 注意
-ワーカーのデフォルトの`worker.dev`ドメイン証明書はTelegramではサポートされていません。Telegram Botを設定する際は、カスタムドメインを使用してください。
+Workerのデフォルトの`worker.dev`ドメイン証明書はTelegramではサポートされていません。Telegram Botを設定する際は、カスタムドメインを使用してください。
 :::
 
 > [!NOTE]
@@ -11,7 +11,7 @@
 >
 > Telegram Botが必要でない場合は、このステップを飛ばすことができます。
 >
-> Telegramの電子メール解析機能をより強化したい場合は、[ワーサムを使用して電子メール解析を行うワーカーの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
+> Telegramの電子メール解析機能をより強化したい場合は、[ワーサムを使用して電子メール解析を行うWorkerの設定](/ja/guide/feature/mail_parser_wasm_worker)を参照してください。
 
 ## Telegram Botの設定 {#telegram-bot-configuration}
 
@@ -45,7 +45,7 @@ Telegram Botは中国語と英語の切り替えをサポートしています�
 
 ### 言語切替を有効にする {#enable-language-switching}
 
-この機能を有効にするには、ワーカー変数で`TG_ALLOW_USER_LANG = true`を設定する必要があります。
+この機能を有効にするには、Worker変数で`TG_ALLOW_USER_LANG = true`を設定する必要があります。
 
 ### 使用法 {#usage}
 
@@ -104,7 +104,7 @@ Telegram Botは**ユーザーごとのプッシュ通知**をサポートしま�
 >
 > zipファイル内のindex-xxx.jsファイルを修正する。ここでxxはランダムな文字列です。
 >
-> `https://temp-email-api.xxx.xxx`を検索し、自分のワーカードメインに置き換えて、新しいzipファイルをデプロイします。
+> `https://temp-email-api.xxx.xxx`を検索し、自分のWorkerドメインに置き換えて、新しいzipファイルをデプロイします。
 
 ### コマンドラインでのデプロイ {#command-line-deployment}
 

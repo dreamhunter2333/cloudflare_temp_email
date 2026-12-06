@@ -1,4 +1,4 @@
-# Einrichten des SMTP-IMAP-Proxy-Dienstes {#setting-up-smtp-imap-proxy-service}
+# SMTP/IMAP-Proxy einrichten {#setting-up-smtp-imap-proxy-service}
 
 ::: warning Hinweis
 Wenn Sie `resend` verwenden, können Sie direkt den `SMTP`-Dienst von `resend` nutzen, ohne diesen Dienst erforderlich zu haben.
@@ -97,9 +97,9 @@ Zwei Anmeldefunktionen sind unterstützt:
 | Methode | Benutzername | Passwort | Beschreibung |
 |--------|----------|----------|-------------|
 | JWT Credential | E-Mail-Adresse | JWT-Token | Anmeldeinformationen vom Frontend abrufen, direkte Authentifizierung |
-| Adresse+Passwort | E-Mail-Adresse | Adresspasswort | Überprüft über den Backend `/api/address_login` |
+| Adresse+Passwort | E-Mail-Adresse | Adresspasswort | Überprüft über das Backend `/api/address_login` |
 
-Das System erkennt automatisch die Passwortformatierung: Eine dreiteilige Zeichenkette, die mit `eyJ` beginnt, wird als JWT behandelt; ansonsten wird sie als Passwort verwendet und über den Backend verifiziert.
+Das System erkennt automatisch die Passwortformatierung: Eine dreiteilige Zeichenkette, die mit `eyJ` beginnt, wird als JWT behandelt; ansonsten wird sie als Passwort verwendet und über das Backend verifiziert.
 
 ## Thunderbird verwenden, um sich anzumelden {#using-thunderbird-to-login}
 

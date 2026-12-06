@@ -1,4 +1,4 @@
-# Crear nueva dirección de correo API {#create-new-email-address-api}
+# API para crear direcciones de correo {#create-new-email-address-api}
 
 ::: warning Nota: Comparación entre JWT y JWT de usuario
 Esta página describe **Address JWT**, que es diferente de **User JWT**:
