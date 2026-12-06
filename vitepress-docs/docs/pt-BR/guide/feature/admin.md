@@ -55,6 +55,16 @@ Use o seletor de data para visualizar tendências de e-mails recebidos e enviado
 
 Ao buscar endereços de e-mail, a paginação é automaticamente restaurada à página 1.
 
+## Lista de bloqueio de remetentes {#received-email-sender-blocklist}
+
+Abra **Gerenciamento de caixas de correio → Configurações globais de caixas de correio** e encontre **Palavras bloqueadas para receber e-mail**.
+
+O Worker verifica se cada palavra-chave aparece como trecho no remetente do envelope SMTP ou em algum endereço extraído do cabeçalho `From`, com distinção entre maiúsculas e minúsculas. Nomes de exibição ficam fora da verificação. Uma correspondência rejeita o e-mail antes de analisar o corpo, armazenar ou encaminhar a mensagem. A mensagem não vai para a lixeira nem para quarentena.
+
+As palavras bloqueadas para nomes de caixa postal são verificadas separadamente na criação de endereços.
+
+Para salvar uma lista de remetentes com pelo menos uma entrada pelo painel administrativo, é necessário um binding `KV`. Sem ele, a API retorna HTTP 400. Em uma implantação sem KV, configure a variável de ambiente [`BLACK_LIST`](../worker-vars#email-reception-related-variables) do Worker com palavras-chave separadas por vírgulas. As regras de correspondência são as mesmas.
+
 ## Se o seu site é apenas para acesso privado, você pode desativar esta verificação {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`

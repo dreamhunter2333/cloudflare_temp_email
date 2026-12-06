@@ -20,7 +20,7 @@ Utilice los ajustes **OAuth2** en **Usuario** para registrar un proveedor y conf
 
 ## Controles de abuso y IA {#abuse-controls-and-ai}
 
-La administración del buzón incluye restricciones de IP y ASN, bloqueo de huellas dactilares, límites de solicitudes y acceso para los remitentes. Los operadores también pueden configurar contraseñas del sitio, Turnstile, reglas de spam y reenvío. [Controles de acceso administrativo](./admin) · [Configuración de los Workers](../worker-vars)
+La administración del buzón incluye restricciones de IP y ASN, bloqueo de huellas dactilares, límites de solicitudes y acceso para los remitentes. Los operadores también pueden configurar contraseñas del sitio, Turnstile, reglas de spam y reenvío. [Controles de acceso administrativo](./admin) · [Configuración de los Workers](../worker-vars) · [Bloqueo de remitentes entrantes](./admin#received-email-sender-blocklist)
 
 [![Configuración de IP y límite de solicitudes](/screenshots/access-es.webp)](/screenshots/access-es.webp)
 

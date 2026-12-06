@@ -37,6 +37,8 @@
 - feat: |Buzón| Mostrar una etiqueta de estado `Expired (Pending Deletion)` en Admin `Mailbox Management -> Mailboxes` y listas de buzón de usuario para buzones caducados esperando la limpieza programada o manual
 - refactor: |Análisis de correo| Extraer el análisis de correos de backend en un módulo compartido sin cambiar el comportamiento de análisis ni la selección de WASM
 - refactor: |Vencimiento de dirección| Extraer los controles de vencimiento compartidos, eliminar las consultas duplicadas y los envoltorios de fallback, validar el formato y la zona horaria de `expiresAt` (una fecha futura válida antes del 2100 UTC), omitir `expires_at` de las respuestas de creación y añadir la columna de vencimiento únicamente durante la migración de versión.
+- docs: |Configuración de la cuenta| Distinguir el bloqueo de nombres al crear buzones del bloqueo de remitentes entrantes y explicar que los mensajes coincidentes se rechazan y no llegan a la papelera (#983)
+- docs: |Configuración de la cuenta| Corregir la ruta del menú para bloquear remitentes y documentar el requisito de KV al guardar y la alternativa `BLACK_LIST`.
 
 ## v1.14.0
 

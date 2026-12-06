@@ -55,6 +55,16 @@ Use the date picker to view trends for received and sent mail, mailbox creation,
 
 When searching for email addresses, pagination automatically resets to page 1.
 
+## Received-email sender blocklist {#received-email-sender-blocklist}
+
+Open **Mailbox Management → Global Mailbox Settings** and find **Block Keywords for receive email**.
+
+The Worker checks each keyword as a case-sensitive substring of the SMTP envelope sender and every email address parsed from the `From` header. Display names are ignored. A match rejects the message before body parsing, storage or forwarding, so it never enters a trash or quarantine folder.
+
+**Address Block Keywords for Users (Admin can skip)** applies separately to address names when creating mailboxes.
+
+Saving a non-empty sender blocklist in the Admin Console requires a `KV` binding. Without it, the API returns HTTP 400. For a deployment without KV, set the Worker environment variable [`BLACK_LIST`](../worker-vars#email-reception-related-variables) to a comma-separated list of keywords. It uses the same matching rules.
+
 ## If your website is for private access only, you can disable this check
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`

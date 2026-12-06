@@ -37,6 +37,8 @@
 - feat: |Postfach| Zeigt einen `Expired (Pending Deletion)`-Statusetikett in der Admin-Oberfläche `Mailbox Management -> Mailboxes` sowie in den Benutzer-Mailboxlisten für abgelaufene Postfächer an, die auf eine geplante oder manuelle Reinigung warten.
 - refactor: |E-Mail-Analyse| Aufgreifen der Backend-Mail-Parsing in ein gemeinsames Modul, ohne das Parsingverhalten oder die WASM-Wahl zu ändern
 - refactor: |Adresserfüllungszeitraum| Extrahieren gemeinsame Ablaufprüfungen, entfernen duplizierte Anfragen und Fallback-Wrapper, validieren die Formatierung und Zeitzone von `expiresAt` (eine gültige Zukunftsdatum vor 2100 UTC), entfernen `expires_at` aus Erstellungsantworten und fügen die Ablaufkolonne nur während der Versionumwandlung hinzu.
+- docs: |Kontoeinstellungen| Die Sperre von Namen bei der Postfacherstellung von der Absendersperre für eingehende E-Mails unterscheiden und erklären, dass passende Nachrichten abgewiesen werden und nicht im Papierkorb landen (#983)
+- docs: |Kontoeinstellungen| Den Menüpfad zur Absendersperrliste korrigieren und die KV-Voraussetzung beim Speichern sowie die Alternative `BLACK_LIST` dokumentieren.
 
 ## v1.14.0
 

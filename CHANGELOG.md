@@ -41,6 +41,7 @@
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection
 - refactor: |Address Expiry| Extract shared expiry checks, remove duplicate queries and fallback wrappers, validate the format and time zone of `expiresAt` (a valid future date before 2100 UTC), omit `expires_at` from creation responses, and add the expiry column only during version migration
 - docs: |Account Settings| Distinguish mailbox-creation address blocking from received-sender blocking and document that matching messages are rejected rather than moved to trash (#983)
+- docs: |Account Settings| Document the sender blocklist menu path, the KV requirement for saving, and the `BLACK_LIST` alternative.
 
 ## v1.14.0
 

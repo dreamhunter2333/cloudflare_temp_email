@@ -20,7 +20,7 @@ Use as configurações **OAuth2** em **User** para registrar um provedor e confi
 
 ## Controles de abuso e IA {#abuse-controls-and-ai}
 
-A administração do Mailbox inclui restrições de IP e ASN, bloqueio de impressões digitais, limites de solicitações e acesso do remetente. Os operadores também podem configurar senhas do site, regras de spam e encaminhamento. [Controles de acesso de administrador](./admin) · [Configuração do Worker](../worker-vars)
+A administração do Mailbox inclui restrições de IP e ASN, bloqueio de impressões digitais, limites de solicitações e acesso do remetente. Os operadores também podem configurar senhas do site, regras de spam e encaminhamento. [Controles de acesso de administrador](./admin) · [Configuração do Worker](../worker-vars) · [Lista de bloqueio de remetentes](./admin#received-email-sender-blocklist)
 
 [![Configurações de IP e limite de solicitações](/screenshots/access-pt-BR.webp)](/screenshots/access-pt-BR.webp)
 

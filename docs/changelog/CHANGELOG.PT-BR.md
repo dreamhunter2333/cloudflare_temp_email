@@ -37,6 +37,8 @@
 - feat: |Caixa postal| Mostre uma etiqueta de status `Expired (Pending Deletion)` no Admin. `Mailbox Management -> Mailboxes` e listas de caixa postal do usuário para caixas postais expiradas aguardando limpeza manual ou programada.
 - refactor: |Análise de e-mails| Extraia a análise de e-mails do backend para um módulo compartilhado, sem alterar o comportamento de análise ou a seleção de WASM
 - refactor: |Expiração do endereço| Extraia os verificadores de expiração compartilhados, remova consultas duplicadas e as embalagens de fallback, valide o formato e o fuso horário de `expiresAt` (uma data futura válida antes de 2100 UTC), exclua `expires_at` das respostas de criação e adicione a coluna de expiração apenas durante a migração de versão.
+- docs: |Configurações da conta| Distinguir o bloqueio de nomes na criação de caixas postais do bloqueio de remetentes e explicar que as mensagens correspondentes são rejeitadas e não vão para a lixeira (#983)
+- docs: |Configurações da conta| Corrigir o caminho do menu para bloqueio de remetentes e documentar o requisito de KV ao salvar e a alternativa `BLACK_LIST`.
 
 ## v1.14.0
 

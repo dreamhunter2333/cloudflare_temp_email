@@ -55,6 +55,16 @@ Verwenden Sie den Datumsempfänger, um Trends bei erhaltenen und gesendeten E-Ma
 
 Bei der Suche nach E-Mail-Adressen wird die Seitenanzeige automatisch auf Seite 1 zurückgesetzt.
 
+## Sperrliste für Absender eingehender E-Mails {#received-email-sender-blocklist}
+
+Öffnen Sie **Postfachverwaltung → Globale Postfacheinstellungen** und wählen Sie **Blockierbegriffe für eingehende E-Mails**.
+
+Der Worker sucht die Begriffe als Teilstrings im SMTP-Umschlagabsender und in allen aus dem `From`-Header extrahierten E-Mail-Adressen. Dabei beachtet er die Groß- und Kleinschreibung. Anzeigenamen werden ignoriert. Bei einem Treffer weist der Worker die E-Mail vor der Analyse des Nachrichtentexts, dem Speichern und der Weiterleitung ab. Die Nachricht landet weder im Papierkorb noch in Quarantäne.
+
+Die Sperrbegriffe für Postfachnamen werden separat beim Anlegen von Adressen geprüft.
+
+Zum Speichern einer nicht leeren Absendersperrliste in der Admin-Konsole braucht der Worker eine `KV`-Bindung. Ohne diese Bindung liefert die API HTTP 400. Bei einer Bereitstellung ohne KV können die Begriffe als kommagetrennte Liste in der Worker-Umgebungsvariable [`BLACK_LIST`](../worker-vars#email-reception-related-variables) hinterlegt werden. Dabei gelten dieselben Abgleichsregeln.
+
 ## Wenn Ihre Website ausschließlich für private Nutzung bestimmt ist, können Sie diese Überprüfung deaktivieren. {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`

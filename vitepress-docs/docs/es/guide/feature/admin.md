@@ -55,6 +55,16 @@ Utilice el selector de fechas para ver tendencias relacionadas con los correos r
 
 Al buscar direcciones de correo electrónico, la paginación se reinicia automáticamente en la página 1.
 
+## Bloqueo de remitentes entrantes {#received-email-sender-blocklist}
+
+Abre **Gestión de buzones → Configuración global de buzones** y busca **Palabras bloqueadas para recibir correo**.
+
+El Worker busca cada palabra clave como una subcadena que distingue mayúsculas de minúsculas en el remitente del sobre SMTP y en todas las direcciones extraídas de la cabecera `From`. Los nombres visibles quedan fuera de la comprobación. Si hay una coincidencia, el Worker rechaza el mensaje antes de analizar el cuerpo, guardarlo o reenviarlo. El mensaje no llega a la papelera ni a cuarentena.
+
+Las palabras bloqueadas para los nombres de buzón se aplican por separado al crear direcciones.
+
+Para guardar una lista de remitentes con al menos una entrada en la consola de administración, hace falta un binding `KV`. Sin él, la API devuelve HTTP 400. Si el despliegue no usa KV, configura la variable de entorno [`BLACK_LIST`](../worker-vars#email-reception-related-variables) del Worker con palabras separadas por comas. Se aplican las mismas reglas de coincidencia.
+
 ## Si su sitio web es para acceso privado únicamente, puede desactivar esta verificación {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 
 `DISABLE_ADMIN_PASSWORD_CHECK = true`

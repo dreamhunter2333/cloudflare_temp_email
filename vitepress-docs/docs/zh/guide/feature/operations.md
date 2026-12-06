@@ -20,7 +20,7 @@
 
 ## 防滥用与 AI 配置
 
-邮箱管理提供 IP 和 ASN 限制、浏览器指纹屏蔽、请求限流和发信权限控制。站点还可以配置访问密码、Turnstile、反垃圾规则和转发条件。[后台访问控制](./admin) · [Worker 配置](../worker-vars)
+邮箱管理提供 IP 和 ASN 限制、浏览器指纹屏蔽、请求限流和发信权限控制。站点还可以配置访问密码、Turnstile、反垃圾规则和转发条件。[后台访问控制](./admin) · [Worker 配置](../worker-vars) · [接收邮件发件人屏蔽](./admin#received-email-sender-blocklist)
 
 [![IP 访问控制与请求限制设置](/screenshots/access-zh.webp)](/screenshots/access-zh.webp)
 

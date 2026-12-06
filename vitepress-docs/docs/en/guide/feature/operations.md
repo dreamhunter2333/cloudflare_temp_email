@@ -20,7 +20,7 @@ Use the **OAuth2** settings under **User** to register a provider and configure 
 
 ## Abuse controls and AI
 
-Mailbox administration includes IP and ASN restrictions, fingerprint blocking, request limits and sender access. Operators can also configure site passwords, Turnstile, spam rules and forwarding. [Admin access controls](./admin) · [Worker configuration](../worker-vars)
+Mailbox administration includes IP and ASN restrictions, fingerprint blocking, request limits and sender access. Operators can also configure site passwords, Turnstile, spam rules and forwarding. [Admin access controls](./admin) · [Worker configuration](../worker-vars) · [Received-email sender blocklist](./admin#received-email-sender-blocklist)
 
 [![IP and request-limit settings](/screenshots/access-en.webp)](/screenshots/access-en.webp)
 

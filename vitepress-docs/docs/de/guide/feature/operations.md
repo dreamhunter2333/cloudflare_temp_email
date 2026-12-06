@@ -20,7 +20,7 @@ Verwenden Sie die **OAuth2**-Einstellungen unter **User**, um einen Anbieter zu 
 
 ## Abusekontrollen und KI {#abuse-controls-and-ai}
 
-Die Verwaltung des Postfachs umfasst IP- und ASN-Einschränkungen, Fingerabdruckblockierung, Anfragen limits und Zugriff für Absender. Operatoren können auch Site-Passwörter, Turnstile, Spam-Regeln und Rücksendungen konfigurieren. [Admin-Zugriffskontrollen](./admin) · [Arbeiterkonfiguration](../worker-vars)
+Die Verwaltung des Postfachs umfasst IP- und ASN-Einschränkungen, Fingerabdruckblockierung, Anfragen limits und Zugriff für Absender. Operatoren können auch Site-Passwörter, Turnstile, Spam-Regeln und Rücksendungen konfigurieren. [Admin-Zugriffskontrollen](./admin) · [Arbeiterkonfiguration](../worker-vars) · [Sperrliste für Absender](./admin#received-email-sender-blocklist)
 
 [![IP- und Anfragebegrenzungs Einstellungen](/screenshots/access-de.webp)](/screenshots/access-de.webp)
 

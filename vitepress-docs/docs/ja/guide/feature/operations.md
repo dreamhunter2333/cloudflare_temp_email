@@ -20,7 +20,7 @@
 
 ## 悪用対策とAI {#abuse-controls-and-ai}
 
-メールボックス管理には、IPとASNの制限、指紋ブロック、リクエスト制限、送信者アクセス機能が含まれます。 オペレーターは、サイトパスワード、Turnstile、スパム規則、転送設定も行うことができます。[管理者アクセス制御](./admin) · [ワーカー設定](../worker-vars)
+メールボックス管理には、IPとASNの制限、指紋ブロック、リクエスト制限、送信者アクセス機能が含まれます。 オペレーターは、サイトパスワード、Turnstile、スパム規則、転送設定も行うことができます。[管理者アクセス制御](./admin) · [ワーカー設定](../worker-vars) · [受信メールの送信者ブロックリスト](./admin#received-email-sender-blocklist)
 
 [![IPとリクエスト制限設定](/screenshots/access-ja.webp)](/screenshots/access-ja.webp)
 
