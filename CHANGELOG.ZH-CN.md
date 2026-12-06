@@ -3,7 +3,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md">English</a> |
-  <a href="CHANGELOG.zh-CN.md">简体中文</a>
+  <a href="CHANGELOG.ZH-CN.md">简体中文</a>
 </p>
 
 ## v1.15.0(main)
@@ -30,7 +30,7 @@
 
 ### Improvements
 
-- docs: |文档| README 和更新日志默认显示英文，简体中文版使用 `.zh-CN.md` 后缀，中英文 README 分别链接到对应语言的文档站。
+- docs: |文档| README 和更新日志默认显示英文，简体中文版使用 `.ZH-CN.md` 后缀，日文 README 移至 `docs/README.JA.md`，中英文 README 分别链接到对应语言的文档站。
 - feat: |邮件解析| WASM 解析结果新增 `bodyFormat`，标明邮件自带的正文格式（不含附件），不改变原有正文输出
 - feat: |邮箱| 在管理后台 `Mailbox Management -> Mailboxes` 和用户邮箱列表中为已过期但尚未被定时任务删除的邮箱显示 `已过期（待删除）` 状态标签
 - refactor: |邮件解析| 将后端邮件解析提取为独立公共模块，保持解析行为和 WASM 切换方式不变

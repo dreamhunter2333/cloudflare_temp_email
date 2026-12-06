@@ -78,7 +78,7 @@ function nav(): DefaultTheme.NavItem[] {
             items: [
                 {
                     text: '更新日志',
-                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.zh-CN.md'
+                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.ZH-CN.md'
                 },
                 {
                     text: '参与贡献',

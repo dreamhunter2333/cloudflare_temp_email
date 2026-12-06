@@ -3,7 +3,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md">English</a> |
-  <a href="CHANGELOG.zh-CN.md">简体中文</a>
+  <a href="CHANGELOG.ZH-CN.md">简体中文</a>
 </p>
 
 ## v1.15.0(main)
@@ -30,7 +30,7 @@
 
 ### Improvements
 
-- docs: |Docs| Make English the default for the README and changelog and use the `.zh-CN.md` suffix for the Simplified Chinese editions. The English and Simplified Chinese READMEs link to their respective documentation sites.
+- docs: |Docs| Make English the default for the README and changelog and use the `.ZH-CN.md` suffix for the Simplified Chinese editions. Move the Japanese README to `docs/README.JA.md`. The English and Simplified Chinese READMEs link to their respective documentation sites.
 - feat: |Mail Parsing| Expose the original body format as `bodyFormat` in both WASM packages, excluding attachments and preserving existing body output
 - feat: |Mailbox| Display an `Expired (Pending Deletion)` status tag in Admin `Mailbox Management -> Mailboxes` and user mailbox lists for expired mailboxes awaiting scheduled or manual cleanup
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection

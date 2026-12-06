@@ -17,7 +17,7 @@ This file provides shared guidance to coding agents working in this repository.
 - **DB schema/migrations**: `db/` — SQLite via Cloudflare D1, dated migration patches.
 - **Docs**: `vitepress-docs/` — VitePress documentation site (zh + en).
 - **E2E tests**: `e2e/` — Playwright tests in Docker Compose (API, browser, SMTP proxy).
-- **Changelogs**: `CHANGELOG.md` (English) + `CHANGELOG.zh-CN.md` (简体中文).
+- **Changelogs**: `CHANGELOG.md` (English) + `CHANGELOG.ZH-CN.md` (简体中文).
 
 ## Build & Dev Commands
 
@@ -96,7 +96,7 @@ Global state via VueUse `useStorage` for persistence. The `api` module wraps axi
 
 After completing any feature, bug fix, or improvement, **always check**:
 
-1. **CHANGELOG.md** (English) and **CHANGELOG.zh-CN.md** (简体中文) — both must be updated under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`.
+1. **CHANGELOG.md** (English) and **CHANGELOG.ZH-CN.md** (简体中文) — both must be updated under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`.
 2. **Documentation** — if the change involves new environment variables, new API endpoints, or configuration changes, update the corresponding docs in `vitepress-docs/docs/zh/` and `vitepress-docs/docs/en/`. Key files:
    - `guide/worker-vars.md` — Worker environment variables
    - `guide/ui/` — Frontend deployment docs
