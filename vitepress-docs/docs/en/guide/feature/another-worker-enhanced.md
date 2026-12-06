@@ -55,7 +55,7 @@ export default class extends WorkerEntrypoint<Env> {
         //     from: string | undefined | null,
         //     to: string | undefined | null,
         //     rawEmail: string | undefined | null,
-        //     headers: Map<string, string>,
+        //     headers: Record<string, string>,
         // }
         // ... todo ...
     }
@@ -93,6 +93,8 @@ Select the service created in the previous step for service binding, for example
 ## Environment Variable Configuration
 
 ### Configure via wrangler.toml
+
+Add these variables to the existing `[vars]` table in `wrangler.toml`.
 
 ```toml
 ENABLE_ANOTHER_WORKER = true

@@ -21,7 +21,7 @@
 | User Email Key | `$[?(@.primary==true)].email` |
 | Scope | `user:email` |
 
-GitHub 个人资料中选择了 `Public email` 时，可以继续使用默认的 `https://api.github.com/user` + `email` 配置；只把邮箱从 private 改成可见但没有选择公开邮箱时，`/user` 接口仍可能返回 `email: null`。
+若使用 `https://api.github.com/user` 和 `User Email Key = email`，请在 GitHub 个人资料中选择公开邮箱。如果接口返回 `email: null`，请改用上面的 `/user/emails` 配置。
 
 参考 [Creating an OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
 

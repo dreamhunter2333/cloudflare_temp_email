@@ -38,6 +38,8 @@ Then go to the repository page `Settings` -> `Secrets and variables` -> `Actions
    | `BACKEND_USE_MAIL_WASM_PARSER` | (Optional) Whether to use WASM to parse emails, set to `true` to enable. For features, refer to [Configure Worker to use WASM Email Parser](/en/guide/feature/mail_parser_wasm_worker) |
    | `USE_WORKER_ASSETS`            | (Optional) Deploy Worker with frontend assets, set to `true` to enable                                                                         |
 
+The backend workflow enables `BACKEND_USE_MAIL_WASM_PARSER` and `USE_WORKER_ASSETS` whenever the corresponding secret is non-empty. To disable either option, remove its secret or leave it empty.
+
 - Pages frontend `secrets`
 
    > [!warning] Notice
@@ -51,12 +53,16 @@ Then go to the repository page `Settings` -> `Secrets and variables` -> `Actions
    | `PAGE_TOML`        | (Optional) Used only by the `Deploy Frontend with page function` workflow. Required when using page functions to forward backend requests. Please copy the content from `pages/wrangler.toml` and modify the `service` field to your worker backend name according to actual situation. This workflow builds the frontend in Pages mode and uses same-origin requests, so it does not read `FRONTEND_ENV` |
    | `TG_FRONTEND_NAME` | (Optional) The project name you created in Cloudflare Pages, same as `FRONTEND_NAME`. Fill this in if you need Telegram Mini App functionality                                  |
 
+For `PAGE_TOML`, set the top-level `name` to your Cloudflare Pages project name and `service` to your Worker name.
+
 ### Deploy
 
 - Open the `Actions` page of the repository
 - Find `Deploy Backend` and click `Run workflow` to select a branch and deploy manually
 - If you need separate frontend and backend deployment that talks to Worker directly, find `Deploy Frontend` and click `Run workflow` to select a branch and deploy manually
 - If you need Pages deployment with Page Functions forwarding backend requests, find `Deploy Frontend with page function` and click `Run workflow` to deploy manually
+
+Before testing incoming mail, set up Email Routing and direct the catch-all rule to the deployed Worker. [Email Routing](../email-routing)
 
 ### Auto-Update with Page Functions Forwarding
 

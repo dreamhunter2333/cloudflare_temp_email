@@ -8,7 +8,7 @@
 ```bash
 cd worker
 pnpm install
-cp wrangler.toml.template wrangler.toml
+test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 ```
 
 ## 创建 KV 缓存
@@ -27,6 +27,8 @@ wrangler kv:namespace create DEV
 
 > [!NOTE] 注意
 > 更多变量的配置请查看 [worker变量说明](/zh/guide/worker-vars)
+
+部署前编辑 `wrangler.toml`。在 `[[d1_databases]]` 中保留 `binding = "DB"`，填入新建 D1 的名称和 ID。设置 `DOMAINS`，并用随机值替换示例 `JWT_SECRET`，可用 `openssl rand -hex 32` 生成。如果启用 `ADMIN_PASSWORDS` 或 `PASSWORDS`，请设置自己的密码。 把 `DEFAULT_DOMAINS` 改成 `DOMAINS` 中的实际默认域名，或设为 `[]` 以使用 `DOMAINS` 全部域名。
 
 ```toml
 name = "cloudflare_temp_email"
@@ -116,9 +118,10 @@ database_id = "xxx" # D1 数据库 ID
 确认已构建前端资源到 `frontend/dist` 目录
 
 ```bash
-cd frontend
+cd ../frontend
 pnpm install --no-frozen-lockfile
 pnpm build:pages
+cd ../worker
 ```
 
 `worker` 目录下的 `wrangler.toml` 文件中添加下面的配置
@@ -147,6 +150,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 ```bash
 pnpm run deploy
+cd ..
 ```
 
 部署成功之后再路由中可以看到 `worker` 的 `url`，控制台也会输出 `worker` 的 `url`

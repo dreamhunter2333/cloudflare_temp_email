@@ -4,6 +4,14 @@ Set `ENABLE_REDEEM_CODE = true` to enable the standalone `/redeem` page for code
 
 Optionally set `REDEEM_CODE_URL` to the external page where users obtain codes. The redemption page hides this link when the variable is unset.
 
+## Redeem a code {#redeem-a-code}
+
+- Open the site's redemption page, enter the code and look it up.
+- Review the benefit and destination before confirming.
+- A code can grant a role, mailbox sending credits or a custom mailbox.
+
+[![Redemption form showing the three available benefit types](/screenshots/redeem-user-en.webp)](/screenshots/redeem-user-en.webp)
+
 ## Database
 
 Run the database migration from the Admin database page after upgrading. The migration files and `db/schema.sql` are the source of truth for the table structure.
@@ -49,6 +57,8 @@ The Admin redemption-code page filters by one type at a time and shows type-spec
 
 CSV export is also limited to one type per operation and contains usable plaintext codes. The export dialog requires a row limit, capped at 10,000.
 
+The ordinary CSV export can include a redeemed mailbox’s JWT or password. Share only the CSV downloaded when generating a fresh batch.
+
 ## API
 
 | Endpoint | Purpose |
@@ -58,6 +68,16 @@ CSV export is also limited to one type per operation and contains usable plainte
 | `POST /redeem_api/redeem` | Create an address, update a role, or add sending credits |
 
 User-facing redemption endpoints bypass address, user, and Admin authentication; the code itself is the business credential. A configured site-access password still takes priority. The endpoints also use IP rate limiting and access controls. Role and credit business writes are atomically consumed once. The first successful special-address request fixes its complete result, which remains retrievable until expiry.
+
+IP rate limiting applies when the `RATE_LIMITER` binding is configured and Cloudflare supplies the client IP.
+
+Query results with `POST /redeem_api/result` while the code is enabled and unexpired. Each response contains `type` and the fields below.
+
+- `role`: `user_email`, `role`.
+- `send_balance`: `address`, `amount`.
+- `address_prefix_once`: `address`, `jwt`, `password` (optional). The mailbox must still exist. If it was removed, the result endpoint returns HTTP 400.
+
+A repeat `POST /redeem_api/redeem` returns the saved full response only for a custom mailbox that still exists. Used role and sending-credit codes return HTTP 400 on repeat redemption.
 
 ## Adding benefit types
 

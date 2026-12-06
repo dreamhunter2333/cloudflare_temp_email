@@ -15,7 +15,8 @@ Upgrade the version number of the cloudflare_temp_email project.
 4. `pages/package.json` — `version` field
 5. `vitepress-docs/package.json` — `version` field
 6. `CHANGELOG.md` — add new version placeholder
-7. `CHANGELOG_EN.md` — add new version placeholder (English)
+7. `CHANGELOG.ZH-CN.md` — add new version placeholder (Simplified Chinese)
+8. `docs/changelog/CHANGELOG.*.md` — add the placeholder in Japanese, Spanish, Brazilian Portuguese and German
 
 ## Upgrade workflow
 
@@ -27,8 +28,8 @@ Upgrade the version number of the cloudflare_temp_email project.
 3. Update the `version` field in every `package.json` listed above.
 4. Update the `VERSION` constant in `worker/src/constants.ts`.
 5. Insert a new version placeholder at the top of `CHANGELOG.md`.
-6. Insert a new version placeholder at the top of `CHANGELOG_EN.md`.
-7. Rename the previous version heading in both changelogs from `## v{OLD_VERSION}(main)` to `## v{OLD_VERSION}` so only the new active development version keeps `(main)`.
+6. Insert a new version placeholder in each of the five translated changelogs.
+7. Rename the previous version heading in all six changelogs from `## v{OLD_VERSION}(main)` to `## v{OLD_VERSION}` so only the new active development version keeps `(main)`.
 
 ## CHANGELOG format
 
@@ -52,7 +53,7 @@ After inserting the new placeholder, update the old heading:
 +## v{OLD_VERSION}
 ```
 
-`CHANGELOG_EN.md` uses the same format and must receive the same old-heading update.
+Apply the same heading update to every translation and use its localized section titles.
 
 ## Commit message format
 

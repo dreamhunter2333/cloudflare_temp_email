@@ -12,9 +12,10 @@
 
 2. Before binding an email address to your Worker, you need to enable email routing and have at least one verified email address (destination address).
 
-3. Configure the `Catch-all address` in the routing rules of each domain's `Email Routing` to send to `worker`.
+3. For an apex domain, direct its Catch-all address to the deployed Worker.
 
 ![email](/readme_assets/email.png)
 
-> [!WARNING] Subdomains must be configured separately
-> If you want to receive mail on a **subdomain** (e.g. `mail.example.com`), you must enable `Email Routing` on **that subdomain** in the CF dashboard and configure its email DNS records and Catch-all rule separately. Enabling Email Routing only on the apex domain **does not cover subdomains**, and a subdomain **does not inherit** its parent domain's Email Routing configuration — mail to a subdomain that has not been individually enabled will **fail to deliver**.
+For a fixed subdomain, enable Email Routing for that subdomain and set a rule for each exact mailbox address. Cloudflare’s Catch-all is available at the zone apex. For random subdomains, see the project’s [wildcard MX and apex Catch-all setup](./feature/subdomain).
+
+[Cloudflare Email Routing](https://developers.cloudflare.com/email-service/configuration/subdomains/)

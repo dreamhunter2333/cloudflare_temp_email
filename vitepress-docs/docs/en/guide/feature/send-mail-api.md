@@ -137,7 +137,7 @@ res = requests.post(
 
 ## Send Email via SMTP
 
-Please first refer to [Configure SMTP Proxy](/en/guide/feature/config-smtp-proxy.html).
+Please first refer to [Configure SMTP Proxy](./config-smtp-proxy.html).
 
 This is a `python` example using the `smtplib` library to send emails.
 

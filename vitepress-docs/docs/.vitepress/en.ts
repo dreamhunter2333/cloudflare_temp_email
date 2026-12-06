@@ -1,4 +1,5 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import { version } from '../../package.json'
 
 export const en = defineConfig({
     title: "Temp Mail Doc",
@@ -15,6 +16,7 @@ export const en = defineConfig({
 
         sidebar: {
             '/en/guide/': { base: '/en/guide/', items: sidebarGuide() },
+            '/en/guide/features/': sidebarFeatures('/en/guide/features/'),
         },
 
         editLink: {
@@ -63,7 +65,12 @@ function nav(): DefaultTheme.NavItem[] {
         {
             text: 'Guide',
             link: '/en/guide/quick-start',
-            activeMatch: '/en/guide/'
+            activeMatch: '^/en/guide/(?!features/)'
+        },
+        {
+            text: 'Feature guide',
+            link: '/en/guide/features/overview',
+            activeMatch: '^/en/guide/features/'
         },
         {
             text: 'Service Status',
@@ -74,7 +81,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/en/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || `v${version}`,
             items: [
                 {
                     text: 'CHANGELOG',
@@ -126,7 +133,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         },
         {
             text: 'Deploy via Github Actions',
-            collapsed: true,
+            collapsed: false,
             items: [
                 { text: 'Github Actions Prerequisites', link: 'actions/pre-requisite' },
                 { text: 'D1 Database', link: 'actions/d1' },
@@ -152,48 +159,71 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: 'FAQ', link: 'common-issues' },
             ]
         },
+        ...sidebarFeatures('/en/guide/feature/'),
+        { text: 'Reference', base: "/en/", link: 'reference' }
+    ]
+}
+
+function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
+    return [
         {
-            text: 'Notifications & Integrations',
+            text: 'Feature guide',
+            base,
             collapsed: false,
             items: [
-                { text: 'Configure Telegram Bot', link: 'feature/telegram' },
-                { text: 'Configure Webhook', link: 'feature/webhook' },
-                { text: 'Configure SMTP/IMAP Mail Client', link: 'feature/config-smtp-proxy' },
-                { text: 'OAuth2 Third-party Login', link: 'feature/user-oauth2' },
+                { text: 'Feature guide', link: 'overview' },
+                { text: 'Mailbox walkthrough', link: 'mailbox' },
+                { text: "Mailbox addresses", link: 'addresses' },
+                { text: "User accounts", link: 'accounts' },
+                { text: 'Connections and integrations', link: 'connections' },
             ]
         },
         {
             text: 'Advanced Features',
+            base,
             collapsed: false,
             items: [
-                { text: 'AI Email Recognition', link: 'feature/ai-extract' },
-                { text: 'Configure Subdomain Email', link: 'feature/subdomain' },
-                { text: 'Configure S3 Attachments', link: 'feature/s3-attachment' },
-                { text: 'Configure WASM Email Parser', link: 'feature/mail_parser_wasm_worker' },
-                { text: 'Enhance with Other Workers', link: 'feature/another-worker-enhanced' },
-                { text: 'Configure Redemption Codes', link: 'feature/redeem-code' },
-                { text: 'Add Google Ads', link: 'feature/google-ads.md' },
+                { text: 'AI Email Recognition', link: 'ai-extract' },
+                { text: 'Configure Subdomain Email', link: 'subdomain' },
+                { text: 'Configure S3 Attachments', link: 's3-attachment' },
+                { text: 'Configure WASM Email Parser', link: 'mail_parser_wasm_worker' },
+                { text: 'Enhance with Other Workers', link: 'another-worker-enhanced' },
+                { text: 'Configure Redemption Codes', link: 'redeem-code' },
+                { text: 'Add Google Ads', link: 'google-ads.md' },
+            ]
+        },
+        {
+            text: 'Notifications & Integrations',
+            base,
+            collapsed: false,
+            items: [
+                { text: 'Configure Telegram Bot', link: 'telegram' },
+                { text: 'Configure Webhook', link: 'webhook' },
+                { text: 'Configure SMTP/IMAP Mail Client', link: 'config-smtp-proxy' },
+                { text: 'OAuth2 Third-party Login', link: 'user-oauth2' },
             ]
         },
         {
             text: 'API Endpoints',
+            base,
             collapsed: false,
             items: [
-                { text: 'New Address API', link: 'feature/new-address-api' },
-                { text: 'View Email API', link: 'feature/mail-api' },
-                { text: 'AI Agent Mailbox Usage', link: 'feature/agent-email' },
-                { text: 'Send Email API', link: 'feature/send-mail-api' },
-                { text: 'Delete Address API', link: 'feature/delete-address' },
+                { text: 'New Address API', link: 'new-address-api' },
+                { text: 'View Email API', link: 'mail-api' },
+                { text: 'AI Agent Mailbox Usage', link: 'agent-email' },
+                { text: 'Send Email API', link: 'send-mail-api' },
+                { text: 'Delete Address API', link: 'delete-address' },
             ]
         },
         {
             text: 'Admin Console',
+            base,
             collapsed: false,
             items: [
-                { text: 'Admin Console', link: 'feature/admin' },
-                { text: 'Admin User Management', link: 'feature/admin-user-management' },
+                { text: 'Admin walkthrough', link: 'operations' },
+                { text: 'Admin Console', link: 'admin' },
+                { text: 'Admin User Management', link: 'admin-user-management' },
             ]
         },
-        { text: 'Reference', base: "/en/", link: 'reference' }
     ]
 }

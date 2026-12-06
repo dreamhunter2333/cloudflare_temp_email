@@ -3,7 +3,7 @@
 > [!NOTE]
 > If you want to use webhook, please bind `KV` first and configure the `worker` variable `ENABLE_WEBHOOK = true`
 >
-> If you want webhook to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](/en/guide/feature/mail_parser_wasm_worker)
+> If you want webhook to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker)
 
 ## Prerequisites
 
@@ -209,7 +209,7 @@ For example, `{"content":"Attachments:\n${attachmentMarkdownLinks}"}`. Expanded 
 
 Example output: `{"attachments":[{"filename":"a.png","mimeType":"image/png","url":"https://temp-email-api.example.com/open_api/a/123/0/..."}]}`. Emails without attachments produce `[]`. Attachment URLs use BACKEND_URL and can be used directly. Attachment indices are included in the signature, so modifying an index cannot grant access to another attachment. Links are temporary access credentials: use HTTPS and avoid sharing them publicly.
 
-To get the url, you need to configure the worker's `FRONTEND_URL` to your frontend address, or you can construct the url yourself using `id` = `${FRONTEND_URL}?mail_id=${id}`
+To get the url, you need to configure the worker's `FRONTEND_URL` to your frontend address, or you can construct the url yourself using `id` = `FRONTEND_URL + "?mail_id=" + id`
 
 ```json
 {
@@ -224,7 +224,7 @@ To get the url, you need to configure the worker's `FRONTEND_URL` to your fronte
     "attachments": ${attachments},
     "aiExtractType": "${aiExtractType}",
     "aiExtractResult": "${aiExtractResult}",
-    "aiExtractResultText": "${aiExtractResultText}",
+    "aiExtractResultText": "${aiExtractResultText}"
 }
 ```
 
