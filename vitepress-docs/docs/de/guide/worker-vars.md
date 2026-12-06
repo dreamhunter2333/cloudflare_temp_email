@@ -21,6 +21,7 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer E-Mails löschen dürfen                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | Kein       | Ermöglicht den Zustand „gelesen/ungelesen“ der E-Mails. Erweitern Sie das Datenbankschema, bevor Sie das Feature aktivieren. | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | Kein       | Erhöhen Sie auf Anfrage Zusammenfassungen und Übersetzungen über den [Site AI-Dienst](./feature/ai-extract#mail-processing), unabhängig von der automatischen Extraktion | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | Text/JSON | Nein | Erlaubt [Im Browser konfigurierte Modelle](./feature/ai-extract#custom-mail-models) für Postfächer ohne Zugriff auf das Modell der Instanz | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | Kein | Lese und analysiere die gespeicherte E-Mail für Zusammenfassungen und Übersetzungen, anstatt den von dem Browser bereitgestellten Inhalt zu akzeptieren | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Text/JSON | Kein | Eingabengrenze für das Modell in beiden Modi: bis zu 120.000 Zeichen; die eigenen Grenzen des Modells gelten weiterhin. | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Text        | Wenn aktiviert | Anbieter von Site-Modellen für auf Anfrage erstellte Zusammenfassungen und Übersetzungen | Keines | `workers-ai` |

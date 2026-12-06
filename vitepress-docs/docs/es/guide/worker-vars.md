@@ -21,6 +21,7 @@ A menos que una entrada o sus notas describan un fallback diferente, un booleano
 | `ENABLE_USER_DELETE_EMAIL` | Texto/JSON   | No       | ¿Permitir que los usuarios eliminen correos electrónicos?                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texto/JSON   | No       | Habilita el estado de correos leídos/no leídos. Actualice el esquema de la base de datos antes de habilitarlo. | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Texto/JSON   | No       | Activar resúmenes a demanda y traducción a través del [servicio de IA del sitio](./feature/ai-extract#mail-processing), de forma independiente de la extracción automática | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | Texto/JSON | No | Permite usar [Modelos configurados en el navegador](./feature/ai-extract#custom-mail-models) en buzones sin acceso al modelo del sitio | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texto/JSON | No | Lee y analiza el correo guardado para obtener resúmenes y traducciones, en lugar de aceptar el contenido proporcionado por el navegador. | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Texto/JSON | No | Límite de caracteres de entrada del modelo para ambos modos, hasta 120,000; todavía se aplican los límites propios del modelo | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Texto        | Cuando está activado | Proveedor de modelos de sitio para resúmenes y traducciones a demanda | Ninguno | `workers-ai` |
