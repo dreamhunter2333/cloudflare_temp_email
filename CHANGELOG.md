@@ -18,6 +18,7 @@
 
 ### Bug Fixes
 
+- fix: |CI| 将 PR-Agent 工作流的仓库内容权限设为只读。
 - fix: |发送邮件| `/admin/send_mail_by_binding` 支持 `encoding: "base64"` 的附件：先解码为字节再交给 `SEND_MAIL`，避免收件人收到的附件内容是 base64 文本；未标记的附件保持原样
 - fix: |Worker| 创建邮箱地址时若返回通用错误，Worker 日志会记录具体原因。
 - fix: |邮箱| 提高邮件摘要和翻译共用的请求超时和模型输出上限。
