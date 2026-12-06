@@ -35,7 +35,7 @@
 ### Mejoras
 
 - docs: |Documentación| Corregir los comandos de despliegue, los requisitos de credenciales y bindings y los ejemplos de API en los seis idiomas.
-- docs: |Documentación| Resumir la arquitectura en el README, enlazar los detalles en `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma.
+- docs: |Documentación| Resumir la arquitectura en el README, enlazar los detalles en `docs/architecture/` y mostrar la bandeja de entrada en modo claro en cada idioma. Guardar las nuevas capturas de la documentación en WebP sin pérdida.
 - docs: |Documentación| Conservar la introducción y situar las insignias del repositorio y el selector de idioma antes de ella, adelantar el historial de estrellas y poner los accesos al despliegue, la demo y la comunidad bajo el selector de idioma y enlazar directamente los tres métodos de despliegue en la guía de despliegue. Agrupar los botones gris azulado de los seis idiomas en dos SVG, uno para cada tema. Destacar la guía de despliegue con el naranja de Cloudflare. Identificar el idioma activo del README y añadir textos alternativos a los indicadores de estado del servicio. Mover la lista completa a documentos separados y las notas de DNS de Resend a la guía de envío.
 - docs: |Documentación| Dar a la guía de despliegue y a la de funciones barras laterales propias que comparten artículos. Acortar los pasos de las guías ilustradas y separar las direcciones de las cuentas de usuario. Usar el mismo commit al preparar y publicar la versión de GitHub.
 - docs: |Documentación| Mostrar los resúmenes de la versión en chino e inglés agrupados por tema. El agente redacta el aviso de Telegram y el script envía el texto final.

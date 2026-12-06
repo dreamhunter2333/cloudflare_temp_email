@@ -58,220 +58,232 @@
   <view id="de-cloudflare" viewBox="0 1564 285 36"/>
   <view id="de-github-actions" viewBox="0 1610 243 36"/>
 
-  <g transform="translate(0 0)" xml:lang="en">
-    <rect x=".5" y=".5" width="161" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="114" lengthAdjust="spacingAndGlyphs">Deployment guide</text>
+  <g xml:lang="en" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 0)">
+      <rect x=".5" y=".5" width="161" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="114" lengthAdjust="spacingAndGlyphs">Deployment guide</text>
+    </g>
+    <g transform="translate(0 46)">
+      <rect x=".5" y=".5" width="111" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="64" lengthAdjust="spacingAndGlyphs">Live demo</text>
+    </g>
+    <g transform="translate(0 92)">
+      <rect x=".5" y=".5" width="175" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="128" lengthAdjust="spacingAndGlyphs">Telegram community</text>
+    </g>
+    <g transform="translate(0 138)">
+      <rect x=".5" y=".5" width="167" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="120" lengthAdjust="spacingAndGlyphs">Deploy with the CLI</text>
+    </g>
+    <g transform="translate(0 184)">
+      <rect x=".5" y=".5" width="258" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="211" lengthAdjust="spacingAndGlyphs">Deploy with Cloudflare Dashboard</text>
+    </g>
+    <g transform="translate(0 230)">
+      <rect x=".5" y=".5" width="216" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="169" lengthAdjust="spacingAndGlyphs">Deploy with GitHub Actions</text>
+    </g>
   </g>
-  <g transform="translate(0 46)" xml:lang="en">
-    <rect x=".5" y=".5" width="111" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="64" lengthAdjust="spacingAndGlyphs">Live demo</text>
+  <g xml:lang="zh-CN" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 276)">
+      <rect x=".5" y=".5" width="100" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="53" lengthAdjust="spacingAndGlyphs">部署指南</text>
+    </g>
+    <g transform="translate(0 322)">
+      <rect x=".5" y=".5" width="100" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="53" lengthAdjust="spacingAndGlyphs">在线体验</text>
+    </g>
+    <g transform="translate(0 368)">
+      <rect x=".5" y=".5" width="134" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="87" lengthAdjust="spacingAndGlyphs">Telegram 社群</text>
+    </g>
+    <g transform="translate(0 414)">
+      <rect x=".5" y=".5" width="139" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="92" lengthAdjust="spacingAndGlyphs">使用命令行部署</text>
+    </g>
+    <g transform="translate(0 460)">
+      <rect x=".5" y=".5" width="210" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="163" lengthAdjust="spacingAndGlyphs">使用 Cloudflare 控制台部署</text>
+    </g>
+    <g transform="translate(0 506)">
+      <rect x=".5" y=".5" width="198" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="151" lengthAdjust="spacingAndGlyphs">使用 GitHub Actions 部署</text>
+    </g>
   </g>
-  <g transform="translate(0 92)" xml:lang="en">
-    <rect x=".5" y=".5" width="175" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="128" lengthAdjust="spacingAndGlyphs">Telegram community</text>
+  <g xml:lang="ja" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 552)">
+      <rect x=".5" y=".5" width="139" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="92" lengthAdjust="spacingAndGlyphs">デプロイガイド</text>
+    </g>
+    <g transform="translate(0 598)">
+      <rect x=".5" y=".5" width="113" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="66" lengthAdjust="spacingAndGlyphs">ライブデモ</text>
+    </g>
+    <g transform="translate(0 644)">
+      <rect x=".5" y=".5" width="186" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="139" lengthAdjust="spacingAndGlyphs">Telegram コミュニティ</text>
+    </g>
+    <g transform="translate(0 690)">
+      <rect x=".5" y=".5" width="136" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="89" lengthAdjust="spacingAndGlyphs">CLI でデプロイ</text>
+    </g>
+    <g transform="translate(0 736)">
+      <rect x=".5" y=".5" width="272" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="225" lengthAdjust="spacingAndGlyphs">Cloudflare ダッシュボードでデプロイ</text>
+    </g>
+    <g transform="translate(0 782)">
+      <rect x=".5" y=".5" width="208" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="161" lengthAdjust="spacingAndGlyphs">GitHub Actions でデプロイ</text>
+    </g>
   </g>
-  <g transform="translate(0 138)" xml:lang="en">
-    <rect x=".5" y=".5" width="167" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="120" lengthAdjust="spacingAndGlyphs">Deploy with the CLI</text>
+  <g xml:lang="es" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 828)">
+      <rect x=".5" y=".5" width="166" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="119" lengthAdjust="spacingAndGlyphs">Guía de despliegue</text>
+    </g>
+    <g transform="translate(0 874)">
+      <rect x=".5" y=".5" width="149" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="102" lengthAdjust="spacingAndGlyphs">Demo en directo</text>
+    </g>
+    <g transform="translate(0 920)">
+      <rect x=".5" y=".5" width="197" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="150" lengthAdjust="spacingAndGlyphs">Comunidad de Telegram</text>
+    </g>
+    <g transform="translate(0 966)">
+      <rect x=".5" y=".5" width="173" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="126" lengthAdjust="spacingAndGlyphs">Desplegar con la CLI</text>
+    </g>
+    <g transform="translate(0 1012)">
+      <rect x=".5" y=".5" width="289" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="242" lengthAdjust="spacingAndGlyphs">Desplegar desde el panel de Cloudflare</text>
+    </g>
+    <g transform="translate(0 1058)">
+      <rect x=".5" y=".5" width="231" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="184" lengthAdjust="spacingAndGlyphs">Desplegar con GitHub Actions</text>
+    </g>
   </g>
-  <g transform="translate(0 184)" xml:lang="en">
-    <rect x=".5" y=".5" width="258" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="211" lengthAdjust="spacingAndGlyphs">Deploy with Cloudflare Dashboard</text>
+  <g xml:lang="pt-BR" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 1104)">
+      <rect x=".5" y=".5" width="174" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="127" lengthAdjust="spacingAndGlyphs">Guia de implantação</text>
+    </g>
+    <g transform="translate(0 1150)">
+      <rect x=".5" y=".5" width="136" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="89" lengthAdjust="spacingAndGlyphs">Demonstração</text>
+    </g>
+    <g transform="translate(0 1196)">
+      <rect x=".5" y=".5" width="205" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="158" lengthAdjust="spacingAndGlyphs">Comunidade no Telegram</text>
+    </g>
+    <g transform="translate(0 1242)">
+      <rect x=".5" y=".5" width="159" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="112" lengthAdjust="spacingAndGlyphs">Implantar pela CLI</text>
+    </g>
+    <g transform="translate(0 1288)">
+      <rect x=".5" y=".5" width="263" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="216" lengthAdjust="spacingAndGlyphs">Implantar pelo painel da Cloudflare</text>
+    </g>
+    <g transform="translate(0 1334)">
+      <rect x=".5" y=".5" width="231" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="184" lengthAdjust="spacingAndGlyphs">Implantar com GitHub Actions</text>
+    </g>
   </g>
-  <g transform="translate(0 230)" xml:lang="en">
-    <rect x=".5" y=".5" width="216" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="169" lengthAdjust="spacingAndGlyphs">Deploy with GitHub Actions</text>
-  </g>
-  <g transform="translate(0 276)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="100" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="53" lengthAdjust="spacingAndGlyphs">部署指南</text>
-  </g>
-  <g transform="translate(0 322)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="100" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="53" lengthAdjust="spacingAndGlyphs">在线体验</text>
-  </g>
-  <g transform="translate(0 368)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="134" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="87" lengthAdjust="spacingAndGlyphs">Telegram 社群</text>
-  </g>
-  <g transform="translate(0 414)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="139" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="92" lengthAdjust="spacingAndGlyphs">使用命令行部署</text>
-  </g>
-  <g transform="translate(0 460)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="210" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="163" lengthAdjust="spacingAndGlyphs">使用 Cloudflare 控制台部署</text>
-  </g>
-  <g transform="translate(0 506)" xml:lang="zh-CN">
-    <rect x=".5" y=".5" width="198" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="13" textLength="151" lengthAdjust="spacingAndGlyphs">使用 GitHub Actions 部署</text>
-  </g>
-  <g transform="translate(0 552)" xml:lang="ja">
-    <rect x=".5" y=".5" width="139" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="92" lengthAdjust="spacingAndGlyphs">デプロイガイド</text>
-  </g>
-  <g transform="translate(0 598)" xml:lang="ja">
-    <rect x=".5" y=".5" width="113" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="66" lengthAdjust="spacingAndGlyphs">ライブデモ</text>
-  </g>
-  <g transform="translate(0 644)" xml:lang="ja">
-    <rect x=".5" y=".5" width="186" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="139" lengthAdjust="spacingAndGlyphs">Telegram コミュニティ</text>
-  </g>
-  <g transform="translate(0 690)" xml:lang="ja">
-    <rect x=".5" y=".5" width="136" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="89" lengthAdjust="spacingAndGlyphs">CLI でデプロイ</text>
-  </g>
-  <g transform="translate(0 736)" xml:lang="ja">
-    <rect x=".5" y=".5" width="272" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="225" lengthAdjust="spacingAndGlyphs">Cloudflare ダッシュボードでデプロイ</text>
-  </g>
-  <g transform="translate(0 782)" xml:lang="ja">
-    <rect x=".5" y=".5" width="208" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Hiragino Sans, Noto Sans JP, Meiryo, sans-serif" font-weight="600" font-size="13" textLength="161" lengthAdjust="spacingAndGlyphs">GitHub Actions でデプロイ</text>
-  </g>
-  <g transform="translate(0 828)" xml:lang="es">
-    <rect x=".5" y=".5" width="166" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="119" lengthAdjust="spacingAndGlyphs">Guía de despliegue</text>
-  </g>
-  <g transform="translate(0 874)" xml:lang="es">
-    <rect x=".5" y=".5" width="149" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="102" lengthAdjust="spacingAndGlyphs">Demo en directo</text>
-  </g>
-  <g transform="translate(0 920)" xml:lang="es">
-    <rect x=".5" y=".5" width="197" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="150" lengthAdjust="spacingAndGlyphs">Comunidad de Telegram</text>
-  </g>
-  <g transform="translate(0 966)" xml:lang="es">
-    <rect x=".5" y=".5" width="173" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="126" lengthAdjust="spacingAndGlyphs">Desplegar con la CLI</text>
-  </g>
-  <g transform="translate(0 1012)" xml:lang="es">
-    <rect x=".5" y=".5" width="289" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="242" lengthAdjust="spacingAndGlyphs">Desplegar desde el panel de Cloudflare</text>
-  </g>
-  <g transform="translate(0 1058)" xml:lang="es">
-    <rect x=".5" y=".5" width="231" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="184" lengthAdjust="spacingAndGlyphs">Desplegar con GitHub Actions</text>
-  </g>
-  <g transform="translate(0 1104)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="174" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="127" lengthAdjust="spacingAndGlyphs">Guia de implantação</text>
-  </g>
-  <g transform="translate(0 1150)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="136" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="89" lengthAdjust="spacingAndGlyphs">Demonstração</text>
-  </g>
-  <g transform="translate(0 1196)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="205" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="158" lengthAdjust="spacingAndGlyphs">Comunidade no Telegram</text>
-  </g>
-  <g transform="translate(0 1242)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="159" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="112" lengthAdjust="spacingAndGlyphs">Implantar pela CLI</text>
-  </g>
-  <g transform="translate(0 1288)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="263" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="216" lengthAdjust="spacingAndGlyphs">Implantar pelo painel da Cloudflare</text>
-  </g>
-  <g transform="translate(0 1334)" xml:lang="pt-BR">
-    <rect x=".5" y=".5" width="231" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="184" lengthAdjust="spacingAndGlyphs">Implantar com GitHub Actions</text>
-  </g>
-  <g transform="translate(0 1380)" xml:lang="de">
-    <rect x=".5" y=".5" width="195" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
-    <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
-    <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
-    <text x="35" y="22.5" fill="#371d12" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="148" lengthAdjust="spacingAndGlyphs">Bereitstellungsanleitung</text>
-  </g>
-  <g transform="translate(0 1426)" xml:lang="de">
-    <rect x=".5" y=".5" width="113" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-demo" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="66" lengthAdjust="spacingAndGlyphs">Live-Demo</text>
-  </g>
-  <g transform="translate(0 1472)" xml:lang="de">
-    <rect x=".5" y=".5" width="179" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#405775"/>
-    <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="132" lengthAdjust="spacingAndGlyphs">Telegram-Community</text>
-  </g>
-  <g transform="translate(0 1518)" xml:lang="de">
-    <rect x=".5" y=".5" width="169" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-terminal" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="122" lengthAdjust="spacingAndGlyphs">Per CLI bereitstellen</text>
-  </g>
-  <g transform="translate(0 1564)" xml:lang="de">
-    <rect x=".5" y=".5" width="284" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#655443"/>
-    <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="237" lengthAdjust="spacingAndGlyphs">Per Cloudflare-Dashboard bereitstellen</text>
-  </g>
-  <g transform="translate(0 1610)" xml:lang="de">
-    <rect x=".5" y=".5" width="242" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
-    <circle cx="17" cy="18" r="12" fill="#4b5665"/>
-    <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)" fill="#e5e9ef"/>
-    <text x="35" y="22.5" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13" textLength="195" lengthAdjust="spacingAndGlyphs">Mit GitHub Actions bereitstellen</text>
+  <g xml:lang="de" fill="#e5e9ef" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="600" font-size="13">
+    <g transform="translate(0 1380)">
+      <rect x=".5" y=".5" width="195" height="35" rx="17.5" fill="#ffaf78" stroke="#ffaf78"/>
+      <circle cx="17" cy="18" r="12" fill="#ffd4b7"/>
+      <use href="#icon-guide" transform="translate(10 11) scale(0.875)" fill="#13322a"/>
+      <text x="35" y="22.5" fill="#371d12" textLength="148" lengthAdjust="spacingAndGlyphs">Bereitstellungsanleitung</text>
+    </g>
+    <g transform="translate(0 1426)">
+      <rect x=".5" y=".5" width="113" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-demo" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="66" lengthAdjust="spacingAndGlyphs">Live-Demo</text>
+    </g>
+    <g transform="translate(0 1472)">
+      <rect x=".5" y=".5" width="179" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#405775"/>
+      <use href="#icon-telegram" transform="translate(10 11) scale(0.58333333)" fill="#61afef"/>
+      <text x="35" y="22.5" textLength="132" lengthAdjust="spacingAndGlyphs">Telegram-Community</text>
+    </g>
+    <g transform="translate(0 1518)">
+      <rect x=".5" y=".5" width="169" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-terminal" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="122" lengthAdjust="spacingAndGlyphs">Per CLI bereitstellen</text>
+    </g>
+    <g transform="translate(0 1564)">
+      <rect x=".5" y=".5" width="284" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#655443"/>
+      <use href="#icon-cloudflare" transform="translate(10 11) scale(0.58333333)" fill="#ff9d60"/>
+      <text x="35" y="22.5" textLength="237" lengthAdjust="spacingAndGlyphs">Per Cloudflare-Dashboard bereitstellen</text>
+    </g>
+    <g transform="translate(0 1610)">
+      <rect x=".5" y=".5" width="242" height="35" rx="17.5" fill="#39414e" stroke="#8792a4"/>
+      <circle cx="17" cy="18" r="12" fill="#4b5665"/>
+      <use href="#icon-github-actions" transform="translate(10 11) scale(0.875)"/>
+      <text x="35" y="22.5" textLength="195" lengthAdjust="spacingAndGlyphs">Mit GitHub Actions bereitstellen</text>
+    </g>
   </g>
 </svg>

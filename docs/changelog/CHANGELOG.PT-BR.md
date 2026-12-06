@@ -35,7 +35,7 @@
 ### Melhorias
 
 - docs: |Documentação| Corrigir os comandos de implantação, os requisitos de credenciais e bindings e os exemplos de API nos seis idiomas.
-- docs: |Documentação| Resumir a arquitetura no README, incluir um link para os detalhes em `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma.
+- docs: |Documentação| Resumir a arquitetura no README, incluir um link para os detalhes em `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma. Salvar as novas capturas da documentação em WebP sem perdas.
 - docs: |Documentação| Manter a introdução e colocar os emblemas do repositório e o seletor de idioma antes dela, adiantar o histórico de estrelas e colocar os acessos à implantação, à demonstração e à comunidade abaixo do seletor de idioma e incluir links diretos para os três métodos no guia de implantação. Agrupar os botões em cinza azulado dos seis idiomas em dois SVGs, um para cada tema. Destacar o guia de implantação com o laranja da Cloudflare. Identificar o idioma ativo do README e adicionar texto alternativo aos indicadores de status do serviço. Mover a lista completa para documentos separados e as notas de DNS do Resend para o guia de envio.
 - docs: |Documentação| Usar barras laterais próprias nos guias de implantação e de recursos, com os mesmos artigos. Encurtar os passos dos guias ilustrados e separar endereços de contas de usuário. Usar o mesmo commit na preparação e publicação da versão no GitHub.
 - docs: |Documentação| Exibir os resumos da versão em chinês e inglês agrupados por tema. O agente redige o anúncio para o Telegram e o script envia o texto final.
