@@ -68,7 +68,10 @@ To avoid AI model token limits, the maximum email content length for processing 
 
 Configure Workers AI binding in `wrangler.toml`:
 
+Configure `AI_EXTRACT_MODE` in the existing `[vars]` section and put the AI binding in the top-level `[ai]` section.
+
 ```toml
+[vars]
 AI_EXTRACT_MODE = "ai"
 
 [ai]

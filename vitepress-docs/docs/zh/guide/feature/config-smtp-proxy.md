@@ -66,6 +66,8 @@ services:
 | `imap_http_timeout` | `30.0` | 后端 HTTP 请求超时时间（秒） |
 | `imap_flag_db_path` | `data/imap_flags.db` | 存储 IMAP 标志（如 `\Seen`）的 SQLite 文件路径，使 `STORE`（标记已读）在客户端断线重连后依然生效。建议挂载卷到其所在目录以在容器重启后保留 |
 
+私有站点应将代理的 `basic_password` 设为 Worker 的 `PASSWORDS` 中的某个站点密码。IMAP 用邮箱密码登录时，代理需要邮箱密码的 SHA-256 小写十六进制摘要。启用全局 Turnstile 时使用地址 JWT。
+
 ## 启用 STARTTLS
 
 分别配置 SMTP 和 IMAP 的 TLS 证书环境变量后，对应服务会自动支持 STARTTLS。SMTP 和 IMAP 可以使用同一套证书。
@@ -97,7 +99,7 @@ volumes:
 | 方式 | 用户名 | 密码 | 说明 |
 |------|--------|------|------|
 | JWT 凭证 | 邮箱地址 | JWT token | 从前端获取的地址凭证，直接认证 |
-| 地址+密码 | 邮箱地址 | 地址密码 | 通过后端 `/api/address_login` 验证 |
+| 地址和密码 | 邮箱地址 | 邮箱密码的 SHA-256 小写十六进制摘要 | 通过后端 `/api/address_login` 验证 |
 
 系统会自动识别密码格式：以 `eyJ` 开头的三段式字符串视为 JWT，其他视为密码并调用后端验证。
 
@@ -105,6 +107,6 @@ volumes:
 
 下载 [Thunderbird](https://www.thunderbird.net/en-US/)
 
-密码填写 `邮箱地址凭证` 或 `邮箱地址密码`
+填写邮箱地址 JWT 或邮箱密码的 SHA-256 小写十六进制摘要。
 
 ![imap](/feature/imap.png)

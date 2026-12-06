@@ -23,60 +23,24 @@
 
 ### 修改代码
 
+在仓库根目录应用发布工作流使用的同一份解析器补丁。
+
 ```bash
-cd worker
-pnpm add mail-parser-wasm-worker
+git apply .github/config/mail-parser-wasm-worker.patch
 ```
 
-编辑 `worker/src/utils/mail_parser.ts`, 取消注释这段代码，使用 mail-parser-wasm-worker 来解析邮件
+每次检出只需应用一次补丁。请在仓库根目录运行第二段命令安装依赖。若补丁已经应用但安装失败，只需重试第二段。
 
-```ts
-export const commonParseMail = async (raw_mail: string | undefined | null): Promise<{
-    sender: string,
-    subject: string,
-    text: string,
-    html: string
-} | undefined> => {
-    if (!raw_mail) {
-        return undefined;
-    }
-    // 取消注释这段代码，使用 mail-parser-wasm-worker 来解析邮件 start
-    // TODO: WASM parse email
-    try {
-        const { parse_message_wrapper } = await import('mail-parser-wasm-worker');
-
-        const parsedEmail = parse_message_wrapper(raw_mail);
-        return {
-            sender: parsedEmail.sender || "",
-            subject: parsedEmail.subject || "",
-            text: parsedEmail.text || "",
-            headers: parsedEmail.headers || [],
-            html: parsedEmail.body_html || "",
-        };
-    } catch (e) {
-        console.error("Failed use mail-parser-wasm-worker to parse email", e);
-    }
-    // 取消注释这段代码，使用 mail-parser-wasm-worker 来解析邮件 end
-    try {
-        const { default: PostalMime } = await import('postal-mime');
-        const parsedEmail = await PostalMime.parse(raw_mail);
-        return {
-            sender: parsedEmail.from ? `${parsedEmail.from.name} <${parsedEmail.from.address}>` : "",
-            subject: parsedEmail.subject || "",
-            text: parsedEmail.text || "",
-            html: parsedEmail.html || "",
-        };
-    }
-    catch (e) {
-        console.error("Failed use PostalMime to parse email", e);
-    }
-    return undefined;
-}
+```bash
+(
+  cd worker &&
+  pnpm install &&
+  pnpm add mail-parser-wasm-worker@0.2.3
+)
 ```
 
 ### 部署
 
 ```bash
-cd worker
-pnpm run deploy
+cd worker && pnpm run deploy
 ```

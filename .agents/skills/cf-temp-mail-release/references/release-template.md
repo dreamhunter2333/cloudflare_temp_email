@@ -1,61 +1,42 @@
 # Release Notes Template
 
-Release notes body 使用以下格式，内容从 CHANGELOG.md 的对应版本段落提取：
+根据当前版本的中英文更新日志和合并的 PR 提炼发布摘要。同一功能的新增能力、后续修复和体验优化归到一个主题，写清用户能做什么、现有行为如何变化、升级时要做什么。完整变更记录由末尾的对比链接提供。
 
 ```markdown
-## What's Changed
+## 中文
 
-### Features
+### <面向用户的主题>
 
-- feat: |模块| 描述
-  - 设置对应环境变量开启。
-  - 启用前执行对应迁移 SQL，或在已验证的 Admin 数据库页面升级；不使用此可选功能可跳过。
-  - 简述启用后的行为。
+<用一段话概括同一主题的功能、修复和结果。>
 
-### Bug Fixes
+- <需要操作时，说明启用条件、迁移步骤和生效后的行为。>
 
-- fix: |模块| 描述
+### 升级与兼容性
 
-### Testing
+<存在必需的升级步骤或兼容性变化时，说明受影响的部署和要采取的操作。>
 
-- test: |模块| 描述
+## English
 
-### Improvements
+### <Matching user-facing topic>
 
-- style/refactor/perf/docs: |模块| 描述
+<Summarize the related changes and their combined effect in one paragraph.>
 
-<details>
-<summary>English</summary>
+- <Where action is required, explain how to enable the feature, apply a verified migration, and confirm the resulting behavior.>
 
-### Features
+### Upgrade and compatibility
 
-- feat: |Module| Description
-  - Set the corresponding environment variable to enable it.
-  - Before enabling it, apply the migration SQL or use the verified Admin database-upgrade action; skip it if the optional feature is unused.
-  - Briefly describe the enabled behavior.
+<For required upgrades or compatibility changes, identify affected deployments and what users should do.>
 
-<!-- Copy the remaining matching English changelog sections here. -->
+## Contributors and pull requests
 
-</details>
+<Credit contributors and link the related PRs together by topic.>
 
-### [更新或者部署网页不生效请如图勾选清理缓存](https://github.com/dreamhunter2333/cloudflare_temp_email/discussions/487)
-
-<details>
-<summary>PRs</summary>
-
-* PR title by @author in https://github.com/dreamhunter2333/cloudflare_temp_email/pull/NUMBER
-
-</details>
+[更新或部署后刷新缓存 · Clear the frontend cache after updating](https://github.com/dreamhunter2333/cloudflare_temp_email/discussions/487)
 
 **Full Changelog**: https://github.com/dreamhunter2333/cloudflare_temp_email/compare/vOLD...vNEW
 ```
 
-## Notes
-
-- Sections without entries should be omitted
-- For features requiring migrations, use three concise sub-bullets under each feature: switch, database changes, functionality, without heading-like labels on the lines. Replace guidance with verified variables, release-tag-pinned SQL links and supported UI actions. Do not add a shared Database Changes section. Features without migrations do not need this format.
-- Verify whether each migration is optional or mandatory from actual feature dependencies. Preserve any separate Breaking Changes entries and provide matching Chinese and English upgrade notes.
-- PRs section uses `<details>` to collapse by default
-- PRs are sorted by PR number ascending
-- The cache clearing discussion link is always included
-- Release title and tag use format `vX.Y.Z`
+- 中英文均直接展开，主题与升级提示保持对应。省略无内容的标题。
+- 同类变更合写，正文无需逐项复制 CHANGELOG。按用户实际受到的影响排序。
+- 对需要迁移的可选功能，把开关、已验证的迁移操作和使用条件放在对应主题下。使用发布标签固定 SQL 链接。
+- Release 标题与标签使用 `vX.Y.Z`。

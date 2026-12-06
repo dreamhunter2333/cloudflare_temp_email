@@ -62,6 +62,12 @@ Register at `https://resend.com/domains` and add DNS records according to the in
 > completing verification, and a single failed attempt can take several hours before
 > Retry becomes available. See [#515](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515).
 
+If your DNS provider automatically appends the zone to record names, enter the name relative to the zone. For example, use `a` in the `b.example.com` zone for a record named `a.b.example.com`. After adding an MX record, verify the published name:
+
+```bash
+nslookup -qt="mx" a.b.example.com 1.1.1.1
+```
+
 Create an `api key` on the `API KEYS` page.
 
 Then execute the following command to add `RESEND_TOKEN` to secrets:

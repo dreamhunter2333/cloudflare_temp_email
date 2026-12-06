@@ -1,0 +1,23 @@
+import type { DefaultTheme } from 'vitepress'
+
+type SearchLabels = [string, string, string, string, string, string, string, string, string, string]
+function searchLocale([search, details, reset, back, empty, select, navigate, close, up, down]: SearchLabels) {
+  return {
+    translations: {
+      button: { buttonText: search, buttonAriaLabel: search },
+      modal: {
+        displayDetails: details, resetButtonTitle: reset, backButtonTitle: back, noResultsText: empty,
+        footer: { selectText: select, selectKeyAriaLabel: select, navigateText: navigate,
+          navigateUpKeyAriaLabel: up, navigateDownKeyAriaLabel: down, closeText: close, closeKeyAriaLabel: close }
+      }
+    }
+  }
+}
+
+export const searchLocales: NonNullable<DefaultTheme.LocalSearchOptions['locales']> = {
+  'zh': searchLocale(['搜索文档', '显示详细结果', '清空搜索', '返回', '没有找到相关结果', '选择', '切换', '关闭', '向上', '向下']),
+  'ja': searchLocale(['ドキュメントを検索', '詳細を表示', '検索をクリア', '戻る', '検索結果がありません', '選択', '移動', '閉じる', '上へ', '下へ']),
+  'es': searchLocale(['Buscar en la documentación', 'Mostrar detalles', 'Borrar búsqueda', 'Volver', 'Sin resultados', 'Seleccionar', 'Navegar', 'Cerrar', 'Subir', 'Bajar']),
+  'pt-BR': searchLocale(['Pesquisar na documentação', 'Mostrar detalhes', 'Limpar pesquisa', 'Voltar', 'Nenhum resultado', 'Selecionar', 'Navegar', 'Fechar', 'Subir', 'Descer']),
+  'de': searchLocale(['Dokumentation durchsuchen', 'Details anzeigen', 'Suche zurücksetzen', 'Zurück', 'Keine Ergebnisse', 'Auswählen', 'Navigieren', 'Schließen', 'Nach oben', 'Nach unten']),
+}

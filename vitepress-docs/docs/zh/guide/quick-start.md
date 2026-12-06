@@ -4,7 +4,7 @@
 
 > [!IMPORTANT] 必须先准备一个域名
 > 本项目依赖 Cloudflare Email Routing 接收邮件，**域名是部署前提条件**。
-> 你必须先准备一个域名（一级域名或子域名均可），并在 Cloudflare 中托管 DNS、启用 Email Routing、完成对应的电子邮件 DNS 记录下发。Worker 部署完成后，再把 Catch-all 规则绑定到这个 Worker；两步缺一都会导致**无法接收邮件 / 无法完成验证码流程**。
+> 开启 Cloudflare Email Routing，配置所需 DNS 记录。部署 Worker 后，将邮件路由指向它。根域名和子域名的配置方式参见[邮件路由](./email-routing)。
 > 详细配置见 [Cloudflare Email Routing](/zh/guide/email-routing)。
 
 需要 `良好的网络环境` 和 `cloudflare 账号`， 打开 [cloudflare控制台](https://dash.cloudflare.com/)
@@ -21,7 +21,7 @@
 
 ## 升级流程
 
-首先确认当前的版本，然后访问 [Release 页面](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/) 和 [CHANGELOG 页面](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md) 中找到当前的版本
+首先确认当前的版本，然后访问 [Release 页面](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/) 和 [CHANGELOG 页面](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.ZH-CN.md) 中找到当前的版本
 
 > [!WARNING] 注意
 > 需要注意 `Breaking Changes` 是必须进行 `数据库 sql 执行` 或者 `变量配置` 的

@@ -226,7 +226,7 @@ Admin 或 `SUBDOMAIN_FORWARD_ADDRESS_LIST` 规则将转发目标设为 `DOMAINS`
 >
 > 域名、发件人和收件人条件需同时满足，空条件不限制。正则不区分大小写，匹配完整信封地址，而非 MIME 邮件头。例如 `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` 可将收件地址包含 `admin` 的邮件转发至站内管理员邮箱；原收件地址未注册时，需关闭“禁止接收未知地址邮件”。既有拒收、转发和删除行为不变，无需数据库迁移。
 >
-> 正则表达式最大长度 200 字符，防止 ReDoS 攻击
+> 转发正则最长 200 字符。仍应检查正则是否存在高开销回溯，长度限制本身无法防止 ReDoS。
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """

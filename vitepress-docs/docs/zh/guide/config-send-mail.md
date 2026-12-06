@@ -62,6 +62,12 @@ send_email = [
 > 完成验证，且一次失败的尝试可能需要数小时才能重试。
 > 参见 [#515](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515)。
 
+如果 DNS 服务商会自动补上区域名，请填写相对于该区域的记录名称。例如，要在 `b.example.com` 区域添加 `a.b.example.com`，名称填 `a`。添加 MX 记录后可查询实际生效的名称：
+
+```bash
+nslookup -qt="mx" a.b.example.com 1.1.1.1
+```
+
 `API KEYS` 页面创建 `api key`
 
 然后执行下面的命令，将 `RESEND_TOKEN` 添加到 secrets 中

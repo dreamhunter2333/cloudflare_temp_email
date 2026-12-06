@@ -38,6 +38,8 @@
    | `BACKEND_USE_MAIL_WASM_PARSER` | (可选) 是否使用 wasm 解析邮件，配置为 `true` 开启, 功能参考 [配置 worker 使用 wasm 解析邮件](/zh/guide/feature/mail_parser_wasm_worker) |
    | `USE_WORKER_ASSETS`            | (可选) 部署带有前端资源的 Worker, 配置为 `true` 开启                                                                                    |
 
+只要对应的 Secret 非空，后端工作流就会启用 `BACKEND_USE_MAIL_WASM_PARSER` 或 `USE_WORKER_ASSETS`。关闭时请删除或留空对应的 Secret。
+
 - pages 前端 `secrets`
 
    > [!warning] 注意
@@ -51,12 +53,16 @@
    | `PAGE_TOML`        | (可选) 仅供 `Deploy Frontend with page function` workflow 使用。通过 page functions 转发后端请求时需要配置，请复制 `pages/wrangler.toml` 的内容，并根据实际情况修改 `service` 字段为你的 worker 后端名称。这个 workflow 会以 Pages 模式构建前端并走同域请求，因此不会读取 `FRONTEND_ENV` |
    | `TG_FRONTEND_NAME` | (可选) 你在 Cloudflare Pages 创建的项目名称，同 `FRONTEND_NAME`，如果需要 Telegram Mini App 功能，请填写                                                                                  |
 
+请将 `PAGE_TOML` 顶层的 `name` 设置为 Cloudflare Pages 项目名，将 `service` 设置为 Worker 名称。
+
 ### 部署
 
 - 打开仓库的 `Actions` 页面
 - 找到 `Deploy Backend` 点击 `Run workflow` 选择分支手动部署
 - 如果需要前后端分离并直连 Worker, 找到 `Deploy Frontend`，点击 `Run workflow` 选择分支手动部署
 - 如果需要通过 Page Functions 转发后端请求的 Pages 部署, 找到 `Deploy Frontend with page function`，点击 `Run workflow` 手动部署
+
+测试收件前，请开启邮件路由并将 Catch-all 规则指向已部署的 Worker。[配置邮件路由](../email-routing)
 
 ### 自动更新与 Page Functions 转发
 

@@ -231,7 +231,7 @@ Admin or `SUBDOMAIN_FORWARD_ADDRESS_LIST` rules targeting addresses under domain
 >
 > Domain, sender and recipient filters must all match; empty filters are ignored. Regex matching is case-insensitive against the full envelope address, not MIME headers. For example, `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` routes recipients containing `admin` to the internal admin mailbox. Disable “Block receive unknown address email” if the original recipient is not a registered mailbox. Existing rejection, forwarding and deletion behavior is unchanged; no database migration is required.
 >
-> Regex pattern max length is 200 characters to prevent ReDoS attacks
+> The forwarding pattern limit is 200 characters. Review regular expressions for expensive backtracking; the length limit alone does not prevent ReDoS.
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """

@@ -1,0 +1,12 @@
+inheritance: true
+reviews:
+  path_filters:
+    - "!vitepress-docs/docs/public/screenshots/**/*.webp"
+    - "**/*.svg"
+    - "README.md"
+    - "README.ZH-CN.md"
+    - "CHANGELOG.md"
+    - "CHANGELOG.ZH-CN.md"
+    - "docs/readme/*.md"
+    - "docs/changelog/*.md"
+    - "docs/assets/readme/**/*.svg"

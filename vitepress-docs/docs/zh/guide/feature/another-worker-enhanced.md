@@ -55,7 +55,7 @@ export default class extends WorkerEntrypoint<Env> {
         //     from: string | undefined | null,
         //     to: string | undefined | null,
         //     rawEmail: string | undefined | null,
-        //     headers: Map<string, string>,
+        //     headers: Record<string, string>,
         // }
         // ... todo ...
     }
@@ -93,6 +93,8 @@ service = "auth-inbox"
 ## 环境变量配置
 
 ### 通过 wrangler.toml 配置
+
+请将这些变量加入 `wrangler.toml` 已有的 `[vars]` 表。
 
 ```toml
 ENABLE_ANOTHER_WORKER = true
