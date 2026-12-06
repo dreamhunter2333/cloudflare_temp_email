@@ -18,7 +18,7 @@
 
 ### Bug Fixes
 
-- fix: |CI| Limit PR-Agent comment commands to new comments from users with repository write access and grant the workflow read-only access to repository contents.
+- fix: |CI| Limit PR-Agent comment commands to users with repository write access and grant the workflow read-only access to repository contents.
 - fix: |Send Mail| `/admin/send_mail_by_binding` accepts attachments with `encoding: "base64"` and decodes them to bytes before handing them to `SEND_MAIL`, so recipients no longer get the base64 text as the file; unmarked attachments are unchanged
 - fix: |Worker| Log the underlying cause when address creation returns a generic error.
 - fix: |Mailbox| Raise the shared request timeout and model output limit for mail summaries and translations.

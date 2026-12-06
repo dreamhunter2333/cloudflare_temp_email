@@ -4,7 +4,6 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review]
   issue_comment:
-    types: [created]
 jobs:
   pr_agent_job:
     if: >-
