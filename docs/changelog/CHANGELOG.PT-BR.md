@@ -34,7 +34,7 @@
 ### Melhorias
 
 - docs: |Documentação| Colocar os links da comunidade, da documentação e da demonstração no início do README, mover os detalhes de arquitetura para `docs/architecture/` e mostrar a caixa de entrada no modo claro em cada idioma.
-- docs: |Documentação| Exibir os resumos da versão em chinês e inglês agrupados por tema e aceitar os dois formatos na notificação do Telegram.
+- docs: |Documentação| Exibir os resumos da versão em chinês e inglês agrupados por tema. O agente redige o anúncio para o Telegram e o script envia o texto final.
 - docs: |Documentação| Revisar as traduções para japonês, espanhol, português do Brasil e alemão, corrigir os links por idioma e restaurar os exemplos de implantação.
 - docs: |Documentação| Faça do inglês o README e o changelog padrão. Publique READMEs completos, histórias de lançamento e guias de implantação em seis idiomas, com capturas de tela localizadas da caixa postal e explicações ilustradas das funcionalidades.
 - feat: |Análise de e-mails| Exponha o formato de corpo original como `bodyFormat` em ambos os pacotes WASM, excluindo anexos e preservando a saída de corpo existente

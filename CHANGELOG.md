@@ -35,7 +35,7 @@
 ### Improvements
 
 - docs: |Docs| Put community, deployment and demo links at the top of the READMEs, move detailed architecture into `docs/architecture/`, and show localized inbox screenshots in light mode.
-- docs: |Docs| Publish the Chinese and English release summaries as visible sections organized by topic, and update the Telegram importer to support both release formats.
+- docs: |Docs| Publish the Chinese and English release summaries as visible sections organized by topic. Have the release-notify agent write the Telegram announcement and use the script to send the prepared text.
 - docs: |Docs| Proofread the Japanese, Spanish, Brazilian Portuguese and German documentation, correct locale links and restore affected deployment examples.
 - docs: |Docs| Make English the default README and changelog. Publish complete READMEs, release histories and deployment guides in six languages, with localized mailbox screenshots and illustrated feature walkthroughs.
 - feat: |Mail Parsing| Expose the original body format as `bodyFormat` in both WASM packages, excluding attachments and preserving existing body output
