@@ -32,7 +32,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 将独立的 `TELEGRAM_WEBHOOK_SECRET` 保存为 Worker Secret。密钥长度为 1–256 个字符，只允许英文字母、数字、下划线和连字符，可以用 32 字节随机值的十六进制表示。新 Bot 先配置密钥，再点击 **初始化**。
 
-未设置此 Secret 或值为空字符串时，已有 Bot 按原流程运行。要在不中断推送的情况下启用校验，请先通过 Telegram 的 `setWebhook` 用同一个 `secret_token` 重新注册现有 URL，再设置 Worker Secret。不要设置 `drop_pending_updates`，以保留待推送消息。也可以先配置 Worker Secret，再点击 **初始化**，但重新注册成功前，Worker 会拒绝密钥缺失或不匹配的推送。
+未设置此 Secret 或值为空字符串时，已有 Bot 按原流程运行。要启用校验，请设置 Worker Secret，再点击 **初始化**。也可以先通过 Telegram 的 `setWebhook` 用同一个 `secret_token` 重新注册现有 URL，再设置 Worker Secret。请保留待推送消息，不设置 `drop_pending_updates`。切换期间，密钥缺失或不匹配的推送可能收到 HTTP 401。Telegram 会重试失败的推送，未送达的更新最多保留 24 小时。
 
 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
 

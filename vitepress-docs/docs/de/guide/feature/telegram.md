@@ -32,7 +32,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 Speichere ein eigenes `TELEGRAM_WEBHOOK_SECRET` als Worker-Secret. Erlaubt sind 1–256 ASCII-Buchstaben, Ziffern, Unterstriche oder Bindestriche. Ein hexadezimal codierter Zufallswert aus 32 Byte ist geeignet. Lege das Secret für einen neuen Bot vor dem Klick auf **Initialisieren** fest.
 
-Bestehende Bots laufen bei nicht gesetztem oder leerem Secret wie gewohnt weiter. Damit die Zustellung beim Aktivieren weiterläuft, registriere zuerst die bisherige URL über Telegrams `setWebhook` mit demselben `secret_token` und lege anschließend das Worker-Secret fest. Lasse `drop_pending_updates` weg, um ausstehende Updates zu erhalten. Alternativ kannst du das Secret setzen und erneut auf **Initialisieren** klicken. Bis zur erfolgreichen Registrierung lehnt der Worker Zustellungen ohne passendes Secret ab.
+Bestehende Bots laufen bei nicht gesetztem oder leerem Secret wie gewohnt weiter. Um die Prüfung zu aktivieren, setze das Worker-Secret und klicke erneut auf **Initialisieren**. Alternativ kannst du zuerst die bisherige URL über Telegrams `setWebhook` mit demselben `secret_token` registrieren und anschließend das Worker-Secret setzen. Lasse `drop_pending_updates` weg, um ausstehende Updates zu behalten. Bei der Umstellung können Zustellungen ohne passendes Secret HTTP 401 erhalten. Telegram wiederholt fehlgeschlagene Zustellungen und speichert nicht zugestellte Updates bis zu 24 Stunden.
 
 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
 
