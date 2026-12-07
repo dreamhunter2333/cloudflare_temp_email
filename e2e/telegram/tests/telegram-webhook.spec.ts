@@ -65,11 +65,11 @@ test('rejects deliveries with a missing or incorrect secret before calling Teleg
   expect((await bot.state()).calls).toEqual(calls);
 });
 
-test('returns a safe registration error when Telegram rejects the secret', async ({ request }) => {
+test('returns only the Telegram error code when webhook registration is rejected', async ({ request }) => {
   const bot = mockBot(request, 'invalid secret');
   const response = await bot.register();
   expect(response.status()).toBe(500);
-  expect(await response.json()).toMatchObject({ message: 'Error Telegram webhook registration failed' });
+  expect(await response.json()).toMatchObject({ message: 'Error Telegram webhook registration failed (Telegram error 400)' });
   expect((await bot.state()).calls.map(call => call.method)).toEqual(['setWebhook']);
 });
 

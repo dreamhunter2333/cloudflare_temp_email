@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { ServerResponse } from 'node:http'
 import { Writable } from 'node:stream'
+import { TelegramError } from 'telegraf'
 
 import { newTelegramBot, initTelegramBotCommands, sendMailToTelegram } from './telegram'
 import settings from './settings'
@@ -65,8 +66,11 @@ api.post("/admin/telegram/init", async (c) => {
     if (secret) {
         try {
             await bot.telegram.setWebhook(webhookUrl, { secret_token: secret });
-        } catch {
-            throw new Error("Telegram webhook registration failed");
+        } catch (error) {
+            const code = error instanceof TelegramError && Number.isInteger(error.code)
+                ? ` (Telegram error ${error.code})`
+                : "";
+            throw new Error(`Telegram webhook registration failed${code}`);
         }
     } else {
         await bot.telegram.setWebhook(webhookUrl);
