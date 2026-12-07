@@ -5,6 +5,17 @@ import mailApi from './mail-api';
 import { mailProcessingTestEnv } from './mail-processing';
 
 const testApi = new Hono<HonoCustomType>();
+testApi.get('/s3/test-bucket/', c => {
+  const prefix = c.req.query('prefix');
+  if (c.req.query('list-type') !== '2' || !prefix || !/^[a-z0-9@._-]+\/$/.test(prefix)) {
+    return c.text('Expected an S3 list request with a mailbox prefix', 400);
+  }
+  return c.body(
+    `<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Contents><Key>${prefix}attachment.txt</Key></Contents></ListBucketResult>`,
+    200,
+    { 'Content-Type': 'application/xml' },
+  );
+});
 testApi.post('/seed_mail', c => mailApi.seedMail(c.req.raw, c.env));
 testApi.post('/receive_mail', c => mailApi.receiveMail(c.req.raw, c.env, c.executionCtx as ExecutionContext));
 testApi.post('/expire_redeem_code', async c => {
@@ -94,6 +105,12 @@ app.all('*', async c => {
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
+    ...(c.req.header('x-test-s3') === 'true' ? {
+      S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,
+      S3_BUCKET: 'test-bucket',
+      S3_ACCESS_KEY_ID: 'e2e-s3-key',
+      S3_SECRET_ACCESS_KEY: 'e2e-s3-secret',
+    } : {}),
   };
   // Local workerd is HTTP; simulate the HTTPS URL Cloudflare supplies after TLS termination.
   const request = c.req.header('x-test-https') === 'true'
