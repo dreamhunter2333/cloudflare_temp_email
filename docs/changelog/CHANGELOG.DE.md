@@ -22,6 +22,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Verwaltung| Nach dem Neuladen zuerst die Benutzerrolle prüfen, bevor der Dialog für das Admin-Passwort angezeigt wird.
 - fix: |Gesendete E-Mails| Bereinigt HTML vor der Anzeige gesendeter E-Mails in der Desktop- und Mobilvorschau.
 - fix: |Telegram| Unterstützt die optionale Authentifizierung für Telegram-Webhooks unter der bisherigen URL. Bot-API-Antworten in der Webhook-Response bleiben erhalten.
 - fix: |CI| Dem PR-Agent-Workflow nur Lesezugriff auf die Repository-Inhalte gewähren.

@@ -22,6 +22,7 @@
 
 ### Bug Fixes
 
+- fix: |Admin| Wait for the account role before showing the admin password dialog after a refresh.
 - fix: |Sent Mail| Sanitize HTML before rendering sent mail previews on desktop and mobile.
 - fix: |Telegram| Support optional Telegram webhook authentication without changing the existing webhook URL. Preserve Bot API replies returned in the webhook response.
 - fix: |CI| Grant the PR-Agent workflow read-only access to repository contents.
