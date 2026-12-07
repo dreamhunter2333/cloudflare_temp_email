@@ -22,6 +22,7 @@
 
 ### 问题修复
 
+- fix: |管理后台| 刷新时先确认用户角色，避免用户管理员短暂看到管理员密码弹窗。
 - fix: |发件箱| 桌面端和移动端的发件箱预览均先净化 HTML 再显示。
 - fix: |Telegram| 支持可选的 Telegram Webhook 密钥校验，沿用现有 Webhook URL。 同时保留通过 Webhook 响应返回的 Bot API 回复。
 - fix: |CI| 将 PR-Agent 工作流的仓库内容权限设为只读。

@@ -22,6 +22,7 @@
 
 ### Correcciones de errores
 
+- fix: |Administración| Tras recargar, espera a verificar el rol de la cuenta antes de mostrar el diálogo de contraseña de administrador.
 - fix: |Correo enviado| Sanea el HTML antes de mostrar las vistas previas del correo enviado en equipos de escritorio y móviles.
 - fix: |Telegram| Añade autenticación opcional para el webhook de Telegram y conserva su URL actual. Conserva las respuestas a la API del bot incluidas en la respuesta del webhook.
 - fix: |CI| Limitar a solo lectura el acceso del flujo de trabajo de PR-Agent al contenido del repositorio.
