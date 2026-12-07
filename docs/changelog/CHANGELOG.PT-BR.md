@@ -22,6 +22,7 @@
 
 ### Correções de erros
 
+- fix: |E-mails enviados| Sanitiza o HTML antes de exibir prévias de e-mails enviados no desktop e em dispositivos móveis.
 - fix: |Telegram| Adiciona autenticação opcional ao webhook do Telegram e mantém a URL existente. Preserva as respostas à API do bot enviadas na resposta do webhook.
 - fix: |CI| Limitar a leitura o acesso do fluxo de trabalho do PR-Agent ao conteúdo do repositório.
 - fix: |Internacionalização do frontend| Escapar o caractere literal `@` como `{'@'}` nas mensagens de en, zh, de, es, ja e pt-BR, incluindo o texto de exemplo `forward@example.com` e a dica sobre o formato do endereço de e-mail no OAuth2. Isso evita o erro «Invalid linked format» do vue-i18n. O novo teste renderiza todas as mensagens de todos os idiomas.

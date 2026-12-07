@@ -4,6 +4,7 @@ import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
+import { sanitizeHtml } from '../utils/sanitize-html'
 import { utcToLocalDate } from '../utils';
 import { SendRound } from '@vicons/material'
 
@@ -40,6 +41,7 @@ const page = ref(1)
 const pageSize = ref(20)
 
 const curMail = ref(null);
+const sanitizedMailContent = computed(() => sanitizeHtml(curMail.value?.content));
 const showCode = ref(false)
 
 const multiActionMode = ref(false)
@@ -273,7 +275,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
             <n-result status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
@@ -345,7 +347,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
           </n-card>
         </n-drawer-content>
       </n-drawer>
