@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
-import mailApi from './mail-api';
+import mailApi, { telegramRecording } from './mail-api';
 import { mailProcessingTestEnv } from './mail-processing';
 
 const testApi = new Hono<HonoCustomType>();
@@ -102,8 +102,10 @@ app.all('*', async c => {
     },
   }) : c.env.KV;
   const sitePasswords = c.req.header('x-test-site-passwords');
+  const telegramWebhookSecret = c.req.header('x-test-telegram-webhook-secret');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
+    ...(telegramWebhookSecret !== undefined ? { TELEGRAM_WEBHOOK_SECRET: telegramWebhookSecret } : {}),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
     ...(c.req.header('x-test-s3') === 'true' ? {
       S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,
@@ -116,6 +118,13 @@ app.all('*', async c => {
   const request = c.req.header('x-test-https') === 'true'
     ? new Request(c.req.url.replace(/^http:/, 'https:'), c.req.raw)
     : c.req.raw;
+  if (c.req.header('x-test-record-telegram') === 'true') {
+    const calls: { method: string; payload: unknown }[] = [];
+    const result = await telegramRecording.run(calls, () => worker.fetch(request, bindings, c.executionCtx));
+    const response = new Response(result.body, result);
+    response.headers.set('x-test-telegram-calls', encodeURIComponent(JSON.stringify(calls)));
+    return response;
+  }
   if (!c.req.header('x-test-await-background')) return worker.fetch(request, bindings, c.executionCtx);
 
   const tasks: Promise<unknown>[] = [];
