@@ -63,7 +63,11 @@ api.post("/admin/telegram/init", async (c) => {
     const bot = newTelegramBot(c, token);
     const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
     if (secret) {
-        await bot.telegram.setWebhook(webhookUrl, { secret_token: secret });
+        try {
+            await bot.telegram.setWebhook(webhookUrl, { secret_token: secret });
+        } catch {
+            throw new Error("Telegram webhook registration failed");
+        }
     } else {
         await bot.telegram.setWebhook(webhookUrl);
     }
