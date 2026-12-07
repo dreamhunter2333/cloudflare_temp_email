@@ -1,4 +1,6 @@
 import { Hono } from 'hono'
+import { Buffer } from 'node:buffer'
+import { timingSafeEqual } from 'node:crypto'
 import { ServerResponse } from 'node:http'
 import { Writable } from 'node:stream'
 
@@ -9,6 +11,8 @@ import i18n from '../i18n'
 
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
+
+const webhookSecretPattern = /^[A-Za-z0-9_-]{1,256}$/;
 
 api.use("/telegram/*", async (c, next) => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -33,6 +37,15 @@ api.use("/admin/telegram/*", async (c, next) => {
 });
 
 api.post("/telegram/webhook", async (c) => {
+    const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
+    if (secret !== undefined) {
+        const header = c.req.header("X-Telegram-Bot-Api-Secret-Token");
+        if (!header || typeof secret !== "string" || header.length !== secret.length ||
+            !webhookSecretPattern.test(secret) || !webhookSecretPattern.test(header) ||
+            !timingSafeEqual(Buffer.from(header), Buffer.from(secret))) {
+            return c.text("Unauthorized", 401);
+        }
+    }
     const token = c.env.TELEGRAM_BOT_TOKEN;
     const bot = newTelegramBot(c, token);
     let body = null;
@@ -48,12 +61,16 @@ api.post("/telegram/webhook", async (c) => {
 });
 
 api.post("/admin/telegram/init", async (c) => {
+    const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
+    if (secret !== undefined && (typeof secret !== "string" || !webhookSecretPattern.test(secret))) {
+        return c.text("Invalid TELEGRAM_WEBHOOK_SECRET", 500);
+    }
     const domain = new URL(c.req.url).host;
     const token = c.env.TELEGRAM_BOT_TOKEN;
     const webhookUrl = `https://${domain}/telegram/webhook`;
     console.log(`setting webhook to ${webhookUrl}`);
     const bot = newTelegramBot(c, token);
-    await bot.telegram.setWebhook(webhookUrl)
+    await bot.telegram.setWebhook(webhookUrl, secret === undefined ? undefined : { secret_token: secret });
     await initTelegramBotCommands(c, bot);
     return c.json({
         message: "webhook set successfully",

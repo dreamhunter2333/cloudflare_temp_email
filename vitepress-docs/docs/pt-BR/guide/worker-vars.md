@@ -198,6 +198,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 
 | Nome da Variável        | Tipo      | Obrigatório | Descrição                                                                 | Padrão / Quando não definido | Exemplo |
 | -------------------- | --------- | -------- | --------------------------------------------------------------------------- | -------------------- | ------- |
+| `TELEGRAM_WEBHOOK_SECRET` | Segredo | Não | Autentica as entregas do webhook do Telegram. Pode ficar sem configuração em instalações antigas. [Telegram](./feature/telegram.md#webhook-authentication) | — | — |
 | `TG_MAX_ADDRESS`     | Número    | Não       | Número máximo de caixas postais que podem ser vinculadas ao Bot do Telegram           | `5`                  | `5`     |
 | `TG_BOT_INFO`        | Texto      | Não       | As informações predefinidas do bot podem reduzir a latência do webhook                              | Vazio; consultado durante o tempo de execução | `{}` |
 | `TG_ALLOW_USER_LANG` | Texto/JSON | Não       | Permitir que os usuários mudem de idioma por meio do comando `/lang`                          | `false`              | `true`  |

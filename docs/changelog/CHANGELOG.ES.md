@@ -22,6 +22,7 @@
 
 ### Correcciones de errores
 
+- fix: |Telegram| Añade autenticación opcional para el webhook de Telegram y conserva su URL actual.
 - fix: |CI| Limitar a solo lectura el acceso del flujo de trabajo de PR-Agent al contenido del repositorio.
 - fix: |Internacionalización del frontend| Escapar la arroba literal `@` como `{'@'}` en los mensajes de en, zh, de, es, ja y pt-BR, incluidos el marcador de posición `forward@example.com` y la ayuda sobre el formato del correo de OAuth2. Con ello se evita el error «Invalid linked format» de vue-i18n. La nueva prueba renderiza todos los mensajes de todos los idiomas.
 - fix: |Envío de correo| `/admin/send_mail_by_binding` acepta archivos adjuntos con `encoding: "base64"` y los decodifica en bytes antes de pasarlos a `SEND_MAIL`, de modo que los destinatarios ya no reciben el texto en base64 como archivo; los archivos adjuntos sin marcar quedan sin cambios.

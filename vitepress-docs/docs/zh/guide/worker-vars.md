@@ -193,6 +193,7 @@
 
 | 变量名              | 类型      | 是否必填 | 说明                                                                   | 默认值/未配置时 | 示例  |
 | ------------------- | --------- | -------- | ---------------------------------------------------------------------- | --------------- | ----- |
+| `TELEGRAM_WEBHOOK_SECRET` | 密钥 | 否 | 校验 Telegram Webhook 推送。旧部署可暂不配置。 [Telegram](./feature/telegram.md#webhook-authentication) | — | — |
 | `TG_MAX_ADDRESS`    | 数字      | 否       | Telegram Bot 最多绑定邮箱数量                                          | `5`             | `5`   |
 | `TG_BOT_INFO`       | 文本      | 否       | 预定义的 Bot 信息可以降低 webhook 延迟                                 | 空，运行时查询  | `{}`  |
 | `TG_ALLOW_USER_LANG`| 文本/JSON | 否       | 是否允许用户通过 `/lang` 命令切换语言                                 | `false`         | `true`|
