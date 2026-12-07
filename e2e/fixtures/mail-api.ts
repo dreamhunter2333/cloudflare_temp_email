@@ -1,19 +1,4 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
-import { Telegram } from 'telegraf';
-
-export const telegramRecording = new AsyncLocalStorage<{ method: string; payload: unknown }[] | undefined>();
-const callApi = Telegram.prototype.callApi;
-// Keep the shared transport stable and record only the current request.
-Telegram.prototype.callApi = function (this: Telegram, ...args: Parameters<typeof callApi>) {
-    const calls = telegramRecording.getStore();
-    if (!calls) return callApi.apply(this, args);
-    calls.push({ method: args[0], payload: args[1] });
-    if (args[0] === 'getMe') {
-        return Promise.resolve({ id: 1, is_bot: true, first_name: 'Test', username: 'e2e_test_bot' });
-    }
-    if (args[0] === 'setWebhook' || args[0] === 'setMyCommands') return Promise.resolve(true);
-    return Promise.resolve({ message_id: calls.length });
-} as typeof callApi;
+import { telegramRecording } from '../telegram/fixtures/transport';
 
 // Direct DB insert — bypasses the email() handler.
 const seedMail = async (request: Request, env: Bindings) => {

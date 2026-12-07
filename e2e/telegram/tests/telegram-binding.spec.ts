@@ -1,20 +1,8 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { createHmac } from 'node:crypto';
 import { sign, verify } from 'hono/jwt';
 
 import { WORKER_URL, TEST_DOMAIN, createTestAddress, seedTestMail, deleteAddress } from '../../fixtures/test-helpers';
-
-function initData(userId: number) {
-  const fields = {
-    auth_date: String(Math.floor(Date.now() / 1000)),
-    user: JSON.stringify({ id: userId }),
-  };
-  const key = createHmac('sha256', 'WebAppData').update('e2e-telegram-test-token').digest();
-  const hash = createHmac('sha256', key)
-    .update(Object.entries(fields).map(([name, value]) => `${name}=${value}`).join('\n'))
-    .digest('hex');
-  return new URLSearchParams({ ...fields, hash }).toString();
-}
+import { telegramInitData as initData } from '../fixtures/init-data';
 
 async function bind(request: APIRequestContext, userId: number, jwt: string) {
   const response = await request.post(`${WORKER_URL}/telegram/bind_address`, {

@@ -11,6 +11,7 @@ RUN pnpm install --frozen-lockfile || (echo "WARN: frozen-lockfile failed, falli
 
 COPY worker/src/ src/
 COPY e2e/fixtures/*.ts /app/e2e/fixtures/
+COPY e2e/telegram/fixtures/transport.ts /app/e2e/telegram/fixtures/transport.ts
 RUN ln -s /app/worker/node_modules /app/e2e/node_modules
 COPY worker/tsconfig.json ./
 COPY e2e/fixtures/wrangler.toml.e2e wrangler.toml

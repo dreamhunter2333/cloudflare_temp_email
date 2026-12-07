@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
-import mailApi, { telegramRecording } from './mail-api';
+import mailApi from './mail-api';
 import { mailProcessingTestEnv } from './mail-processing';
+import { telegramMock } from '../telegram/fixtures/transport';
 
 const testApi = new Hono<HonoCustomType>();
 testApi.get('/s3/test-bucket/', c => {
@@ -49,6 +50,19 @@ testApi.post('/telegram_binding', async c => {
 });
 
 const app = new Hono<HonoCustomType>();
+app.use('*', async (c, next) => {
+  const token = c.req.header('x-test-telegram-session');
+  const apiRoot = (c.env as Bindings & { TEST_TELEGRAM_API_URL?: string }).TEST_TELEGRAM_API_URL;
+  if (!token || !apiRoot) return next();
+  c.env = {
+    ...c.env,
+    TELEGRAM_BOT_TOKEN: token,
+    TELEGRAM_WEBHOOK_SECRET: c.req.header('x-test-telegram-webhook-secret'),
+    TG_ALLOW_USER_LANG: true,
+    ENABLE_TG_PUSH_ATTACHMENT: true,
+  };
+  return telegramMock.run({ apiRoot, token }, next);
+});
 app.route('/__test', testApi);
 app.all('*', async c => {
   const passwordMode = c.req.header('x-test-address-password-mode');
@@ -102,10 +116,8 @@ app.all('*', async c => {
     },
   }) : c.env.KV;
   const sitePasswords = c.req.header('x-test-site-passwords');
-  const telegramWebhookSecret = c.req.header('x-test-telegram-webhook-secret');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
-    ...(telegramWebhookSecret !== undefined ? { TELEGRAM_WEBHOOK_SECRET: telegramWebhookSecret } : {}),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
     ...(c.req.header('x-test-s3') === 'true' ? {
       S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,
@@ -118,13 +130,6 @@ app.all('*', async c => {
   const request = c.req.header('x-test-https') === 'true'
     ? new Request(c.req.url.replace(/^http:/, 'https:'), c.req.raw)
     : c.req.raw;
-  if (c.req.header('x-test-record-telegram') === 'true') {
-    const calls: { method: string; payload: unknown }[] = [];
-    const result = await telegramRecording.run(calls, () => worker.fetch(request, bindings, c.executionCtx));
-    const response = new Response(result.body, result);
-    response.headers.set('x-test-telegram-calls', encodeURIComponent(JSON.stringify(calls)));
-    return response;
-  }
   if (!c.req.header('x-test-await-background')) return worker.fetch(request, bindings, c.executionCtx);
 
   const tasks: Promise<unknown>[] = [];
