@@ -22,7 +22,7 @@
 
 ### Fehlerbehebungen
 
-- fix: |Telegram| Unterstützt die optionale Authentifizierung für Telegram-Webhooks unter der bisherigen URL.
+- fix: |Telegram| Unterstützt die optionale Authentifizierung für Telegram-Webhooks unter der bisherigen URL. Bot-API-Antworten in der Webhook-Response bleiben erhalten.
 - fix: |CI| Dem PR-Agent-Workflow nur Lesezugriff auf die Repository-Inhalte gewähren.
 - fix: |Frontend-i18n| Literale `@` in den Meldungen für en, zh, de, es, ja und pt-BR als `{'@'}` maskieren. Das betrifft den Platzhalter `forward@example.com` und den Hinweis zum E-Mail-Format bei OAuth2. Damit tritt der vue-i18n-Fehler „Invalid linked format“ nicht mehr auf. Ein neuer Test rendert alle Meldungen aller Sprachen.
 - fix: |E-Mail-Versand| `/admin/send_mail_by_binding` akzeptiert Anhänge mit `encoding: "base64"` und decodiert sie vor dem Übergeben an `SEND_MAIL` in Bytes, sodass die Empfänger nicht mehr den Base64-Text als Datei erhalten. Unmarkierte Anhänge bleiben unverändert.

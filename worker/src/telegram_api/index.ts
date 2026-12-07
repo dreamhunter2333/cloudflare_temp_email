@@ -48,7 +48,7 @@ api.post("/telegram/webhook", async (c) => {
     Object.assign(res, {
         headersSent: false,
         setHeader: (name: string, value: string) => c.header(name, value),
-        end: (data: any) => body = data,
+        end: (data: any) => body = data ?? body,
     });
     const reqJson = await c.req.json();
     await bot.handleUpdate(reqJson, res as ServerResponse);
