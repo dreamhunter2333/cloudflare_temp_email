@@ -2,3 +2,4 @@
 /docs/
 /vitepress-docs/docs/
 /*.md
+/e2e/
