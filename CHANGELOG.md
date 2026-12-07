@@ -22,6 +22,7 @@
 
 ### Bug Fixes
 
+- fix: |Sent Mail| Sanitize HTML before rendering sent mail previews on desktop and mobile.
 - fix: |Telegram| Support optional Telegram webhook authentication without changing the existing webhook URL. Preserve Bot API replies returned in the webhook response.
 - fix: |CI| Grant the PR-Agent workflow read-only access to repository contents.
 - fix: |Frontend i18n| Escape literal `@` in the en, zh, de, es, ja and pt-BR messages (`forward@example.com` placeholder and the OAuth2 email-format tip) as `{'@'}`, so vue-i18n no longer fails with "Invalid linked format" when those strings render; a test now renders every message of every locale
