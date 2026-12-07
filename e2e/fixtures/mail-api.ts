@@ -1,4 +1,4 @@
-import { telegramRecording } from '../telegram/fixtures/transport';
+import { telegramRecording } from './telegram-transport';
 
 // Direct DB insert — bypasses the email() handler.
 const seedMail = async (request: Request, env: Bindings) => {

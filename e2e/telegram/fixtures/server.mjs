@@ -76,7 +76,7 @@ createServer(async (incoming, response) => {
   };
   try {
     if (path === '/health') return send(200, { ok: true });
-    const inspection = /^\/__test\/(e2e-tg-[\w-]+)(\/update)?$/.exec(path);
+    const inspection = /^\/__test\/(e2e-tg-[\w-]+)(?:\/(update|disconnect))?$/.exec(path);
     if (inspection && incoming.method === 'GET' && !inspection[2]) {
       return send(200, session(inspection[1]));
     }
@@ -84,11 +84,16 @@ createServer(async (incoming, response) => {
     if (incoming.method !== 'POST' || (!match && !inspection?.[2])) {
       return send(404, { ok: false, description: 'Not found' });
     }
+    if (inspection?.[2] === 'disconnect') {
+      session(inspection[1]).disconnect = true;
+      return send(200, { ok: true });
+    }
+    if (match?.[2] === 'setWebhook' && session(match[1]).disconnect) return incoming.socket.destroy();
     const request = new Request('http://localhost' + path, {
       method: 'POST', headers: incoming.headers, body: Readable.toWeb(incoming), duplex: 'half',
     });
     const payload = await readPayload(request);
-    if (inspection?.[2]) return send(200, await deliver(inspection[1], session(inspection[1]), payload));
+    if (inspection?.[2] === 'update') return send(200, await deliver(inspection[1], session(inspection[1]), payload));
     return send(200, { ok: true, result: botApi(session(match[1]), match[2], payload) });
   } catch (error) {
     return send(400, { ok: false, error_code: 400, description: error.message });

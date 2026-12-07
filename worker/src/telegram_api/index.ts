@@ -12,6 +12,17 @@ import { timingSafeEqualStrings } from '../utils/crypto'
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
 
+function webhookRegistrationErrorDetail(error: unknown): string {
+    if (error instanceof TelegramError && Number.isInteger(error.code)) return ` (Telegram error ${error.code})`;
+    if (!(error instanceof Error)) return "";
+    if (error.name === "AbortError") return " (network request aborted)";
+    if (error.name === "TimeoutError") return " (network timeout)";
+    if ("type" in error && (error.type === "request-timeout" || error.type === "body-timeout")) return " (network timeout)";
+    return error.name === "FetchError" || error.message.startsWith("Network connection lost")
+        ? " (network request failed)"
+        : "";
+}
+
 api.use("/telegram/*", async (c, next) => {
     const msgs = i18n.getMessagesbyContext(c);
     if (!c.env.TELEGRAM_BOT_TOKEN) {
@@ -67,10 +78,7 @@ api.post("/admin/telegram/init", async (c) => {
         try {
             await bot.telegram.setWebhook(webhookUrl, { secret_token: secret });
         } catch (error) {
-            const code = error instanceof TelegramError && Number.isInteger(error.code)
-                ? ` (Telegram error ${error.code})`
-                : "";
-            throw new Error(`Telegram webhook registration failed${code}`);
+            throw new Error(`Telegram webhook registration failed${webhookRegistrationErrorDetail(error)}`);
         }
     } else {
         await bot.telegram.setWebhook(webhookUrl);

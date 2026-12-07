@@ -44,6 +44,10 @@ SMTP_CONFIG = """
 binding = "KV"
 id = "e2e-test-kv-00000000-0000-0000-0000-000000000000"
 
+[[kv_namespaces]]
+binding = "TEST_TELEGRAM_KV"
+id = "e2e-test-kv-telegram-0000-0000-0000-000000000000"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "e2e-temp-email"

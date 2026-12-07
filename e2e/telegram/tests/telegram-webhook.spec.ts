@@ -20,6 +20,7 @@ function mockBot(request: APIRequestContext, secret?: string) {
   return {
     headers,
     register: () => request.post(`${WORKER_URL}/admin/telegram/init`, { headers: { ...headers, ...ADMIN_HEADERS } }),
+    failRegistrationTransport: () => request.post(`${mockUrl}/disconnect`),
     async state(): Promise<BotState> {
       const response = await request.get(mockUrl);
       expect(response.ok()).toBe(true);
@@ -63,6 +64,14 @@ test('rejects deliveries with a missing or incorrect secret before calling Teleg
   expect((await bot.deliver({ update_id: 1 }, null)).status).toBe(401);
   expect((await bot.deliver({ update_id: 2 }, 'e2e-webhook-wrong_')).status).toBe(401);
   expect((await bot.state()).calls).toEqual(calls);
+});
+
+test('reports a network failure when the mock Telegram connection drops', async ({ request }) => {
+  const bot = mockBot(request, WEBHOOK_SECRET);
+  expect((await bot.failRegistrationTransport()).ok()).toBe(true);
+  const response = await bot.register();
+  expect(response.status()).toBe(500);
+  expect(await response.json()).toMatchObject({ message: 'Error Telegram webhook registration failed (network request failed)' });
 });
 
 test('returns only the Telegram error code when webhook registration is rejected', async ({ request }) => {
@@ -169,6 +178,7 @@ test('runs Bot commands and opens the same mail in the Mini App API', async ({ r
     expect(created).toBeDefined();
     createdJwt = created.jwt;
     const details = await request.get(`${WORKER_URL}/__test/telegram_binding`, {
+      headers: bot.headers,
       params: { address: created.address },
     });
     expect(await details.json()).toBe(String(userId));
@@ -199,6 +209,9 @@ test('pushes mail and its attachments to the bound user and global chat', async 
     expect((await request.post(settingsUrl, { headers, data: {
       ...originalSettings, enableGlobalMailPush: true, globalMailPushList: [String(globalChat)],
     } })).ok()).toBe(true);
+    const sharedSettings = await request.get(settingsUrl, { headers: ADMIN_HEADERS });
+    expect(sharedSettings.ok()).toBe(true);
+    expect((await sharedSettings.json()).globalMailPushList).not.toContain(String(globalChat));
     const raw = [
       'From: sender@outside.example', `To: ${mailbox.address}`, 'Subject: Telegram attachment',
       'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="telegram-tests"', '',
