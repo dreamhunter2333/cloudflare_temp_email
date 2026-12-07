@@ -32,7 +32,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 専用の `TELEGRAM_WEBHOOK_SECRET` を Worker Secret として保存します。英数字、アンダースコア、ハイフンのみを使い、1～256 文字にしてください。32 バイトの乱数を 16 進数にした値が適しています。新しいボットでは、シークレットを設定してから **初期化** をクリックします。
 
-シークレットを未設定のままにすると、既存のボットは従来どおり動作します。配信を中断せず認証を有効にするには、先に Telegram の `setWebhook` で現在の URL を同じ `secret_token` とともに再登録してから、Worker Secret を設定します。保留中の更新を残すため、`drop_pending_updates` は指定しません。Worker Secret の設定後に **初期化** をやり直すこともできますが、再登録が完了するまではシークレットが一致しない配信が拒否されます。
+シークレットが未設定または空の場合、既存のボットは従来どおり動作します。配信を中断せず認証を有効にするには、先に Telegram の `setWebhook` で現在の URL を同じ `secret_token` とともに再登録してから、Worker Secret を設定します。保留中の更新を残すため、`drop_pending_updates` は指定しません。Worker Secret の設定後に **初期化** をやり直すこともできますが、再登録が完了するまではシークレットが一致しない配信が拒否されます。
 
 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
 
