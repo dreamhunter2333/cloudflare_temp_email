@@ -3,6 +3,7 @@ import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
 import mailApi from './mail-api';
 import { mailProcessingTestEnv } from './mail-processing';
+import { telegramMock } from './telegram-transport';
 
 const testApi = new Hono<HonoCustomType>();
 testApi.get('/s3/test-bucket/', c => {
@@ -49,6 +50,23 @@ testApi.post('/telegram_binding', async c => {
 });
 
 const app = new Hono<HonoCustomType>();
+app.use('*', async (c, next) => {
+  const token = c.req.header('x-test-telegram-session');
+  const { TEST_TELEGRAM_API_URL: apiRoot, TEST_TELEGRAM_KV: telegramKV } = c.env as Bindings & {
+    TEST_TELEGRAM_API_URL?: string;
+    TEST_TELEGRAM_KV?: KVNamespace;
+  };
+  if (!token || !apiRoot || !telegramKV) return next();
+  c.env = {
+    ...c.env,
+    KV: telegramKV,
+    TELEGRAM_BOT_TOKEN: token,
+    TELEGRAM_WEBHOOK_SECRET: c.req.header('x-test-telegram-webhook-secret'),
+    TG_ALLOW_USER_LANG: true,
+    ENABLE_TG_PUSH_ATTACHMENT: true,
+  };
+  return telegramMock.run({ apiRoot, token }, next);
+});
 app.route('/__test', testApi);
 app.all('*', async c => {
   const passwordMode = c.req.header('x-test-address-password-mode');

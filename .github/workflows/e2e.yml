@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, browser, webhook, smtp-proxy]
+        project: [api, browser, telegram, webhook, smtp-proxy]
     env:
       COMPOSE_PROFILES: ${{ matrix.project }}
       PLAYWRIGHT_PROJECT: ${{ matrix.project }}

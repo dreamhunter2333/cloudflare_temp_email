@@ -198,6 +198,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 
 | Variable Name        | Type      | Required | Description                                                                 | Default / When unset | Example |
 | -------------------- | --------- | -------- | --------------------------------------------------------------------------- | -------------------- | ------- |
+| `TELEGRAM_WEBHOOK_SECRET` | Secret | No | Authenticates Telegram webhook deliveries. Leave unset for legacy setups. [Telegram](./feature/telegram.md#webhook-authentication) | — | — |
 | `TG_MAX_ADDRESS`     | Number    | No       | Maximum number of mailboxes that can be bound to the Telegram Bot           | `5`                  | `5`     |
 | `TG_BOT_INFO`        | Text      | No       | Predefined Bot info can reduce webhook latency                              | Empty; queried at runtime | `{}` |
 | `TG_ALLOW_USER_LANG` | Text/JSON | No       | Allow users to switch language via `/lang` command                          | `false`              | `true`  |

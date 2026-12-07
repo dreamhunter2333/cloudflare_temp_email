@@ -38,6 +38,16 @@ export default defineConfig({
       },
     },
     {
+      name: 'telegram',
+      workers: 1,
+      testDir: './telegram/tests',
+      use: {
+        baseURL: FRONTEND_BASE,
+        ...devices['Desktop Chrome'],
+        ignoreHTTPSErrors: true,
+      },
+    },
+    {
       name: 'webhook',
       fullyParallel: true,
       testDir: './webhook/tests',

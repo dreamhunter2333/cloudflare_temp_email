@@ -22,6 +22,7 @@
 
 ### バグ修正
 
+- fix: |Telegram| 既存の Webhook URL を維持したまま、Telegram Webhook の認証を任意で有効化できるようにしました。 Webhook レスポンスで返す Bot API の応答も保持します。
 - fix: |CI| PR-Agent ワークフローのリポジトリコンテンツへのアクセス権限を読み取り専用に設定する。
 - fix: |フロントエンドの国際化| en、zh、de、es、ja、pt-BR のメッセージ（`forward@example.com` のプレースホルダーと OAuth2 のメールアドレス形式のヒント）に含まれる文字 `@` を `{'@'}` にエスケープし、vue-i18n の「Invalid linked format」エラーを防ぐ。全言語のすべてのメッセージをレンダリングするテストも追加する。
 - fix: |メール送信| `/admin/send_mail_by_binding`は`encoding: "base64"`で添付ファイルを受け付け、それをバイト数にデコードした後、`SEND_MAIL`に渡すため、受信者がファイルとしてbase64テキストを取得することはなくなります。マークされていない添付ファイルは変更されません。

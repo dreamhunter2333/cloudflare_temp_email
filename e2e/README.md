@@ -26,14 +26,17 @@ npm run test:down
 
 The exit code reflects the test result.
 
-GitHub Actions runs API, Browser, Webhook UI and SMTP/IMAP groups on separate runners, each with its own Compose stack and report. CI runs Browser and Webhook UI tests in parallel within their respective stacks. Browser specs are grouped under `admin/`, `account/`, `mailbox/` and `mail/`. Use Playwright locks for tests that write shared settings. API and SMTP/IMAP run serially. Local runs default to one Playwright worker and accept `PLAYWRIGHT_WORKERS` as a count or percentage to adjust browser concurrency. Compose profiles start only the services needed by each group:
+GitHub Actions runs API, Browser, Telegram, Webhook UI and SMTP/IMAP groups on separate runners, each with its own Compose stack and report. CI runs Browser and Webhook UI tests in parallel within their respective stacks. Browser specs are grouped under `admin/`, `account/`, `mailbox/` and `mail/`. Use Playwright locks for tests that write shared settings. API and SMTP/IMAP run serially. Local runs default to one Playwright worker and accept `PLAYWRIGHT_WORKERS` as a count or percentage to adjust browser concurrency. Compose profiles start only the services needed by each group:
 
 | Profile | Services, excluding the test runner |
 | --- | --- |
-| `api` | Mailpit and all six Worker variants; no frontend or SMTP/IMAP proxies |
+| `api` | Mailpit and all six Worker variants |
 | `browser` | Mailpit, default/env-off Workers and their two frontends |
+| `telegram` | Mailpit, default/env-off Workers, default frontend and the Telegram Bot API mock |
 | `webhook` | Mailpit, default Worker and its frontend |
 | `smtp-proxy` | Mailpit, default Worker and plain/TLS SMTP/IMAP proxies |
+
+Tests in `telegram/tests/` run together in the Telegram project. The local Bot API mock records registration, command replies, mail pushes and attachment uploads. It delivers updates through the registered webhook. The same project opens a mailbox message in the browser using test Telegram WebApp credentials.
 
 Node.js and frontend unit tests run once in a separate job. The `e2e` check requires every group and unit test job to succeed.
 
@@ -44,6 +47,13 @@ docker compose --profile api build
 COMPOSE_PROFILES=api PLAYWRIGHT_PROJECT=api docker compose up --no-build --abort-on-container-exit --exit-code-from e2e-runner
 ```
 
+To run just the Telegram project:
+
+```bash
+docker compose --profile telegram build
+COMPOSE_PROFILES=telegram PLAYWRIGHT_PROJECT=telegram docker compose up --no-build --abort-on-container-exit --exit-code-from e2e-runner
+```
+
 CI uses `RUN_UNIT_TESTS=false` in Compose because its separate unit job already runs those tests. `npm run test:down` cleans up services from all profiles.
 
 ## Test Structure
@@ -52,6 +62,7 @@ CI uses `RUN_UNIT_TESTS=false` in Compose because its separate unit job already 
 |---------|-----------|---------------|
 | `api` | `api/tests/` | Worker APIs, including gzip storage, authentication, mail, Webhook and cleanup |
 | `browser` | `browser/tests/` | Frontend UI in Chromium |
+| `telegram` | `telegram/tests/` | Bot API integration, mailbox binding, notifications and Mini App mail in Chromium |
 | `webhook` | `webhook/tests/` | Webhook UI: filter editor, presets and test dialogs in Chromium |
 | `smtp-proxy` | `smtp-proxy/tests/` | SMTP/IMAP proxy, including TLS |
 | WASM | `wasm/tests/` | Both packaged parsers in Node.js and Workers, run by the separate WASM CI workflow |
@@ -79,6 +90,7 @@ WASM CI builds and tests packages without Docker or Chromium. Publishing remains
 | Mailpit HTTP | `mailpit` | 8025 | API to verify captured emails |
 | Worker | `worker` | 8787 | Backend API with E2E config |
 | Frontend | `frontend` | 5173 | Vue frontend dev server |
+| Telegram Bot API | `telegram-mock` | 8793 (internal) | Records bot calls and delivers webhook test updates |
 
 ## Test Results
 

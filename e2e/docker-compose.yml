@@ -1,4 +1,18 @@
 services:
+  telegram-mock:
+    profiles: [telegram]
+    image: node:24-slim
+    command: ["node", "/fixtures/telegram-server.mjs"]
+    environment:
+      WORKER_URL: http://worker:8787
+    volumes:
+      - ./telegram/fixtures/server.mjs:/fixtures/telegram-server.mjs:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8793/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
   mailpit:
     image: axllent/mailpit:v1.29
     ports:
@@ -38,7 +52,7 @@ services:
       retries: 20
 
   worker-env-off:
-    profiles: [api, browser]
+    profiles: [api, browser, telegram]
     image: ${COMPOSE_PROJECT_NAME:-e2e}-worker
     pull_policy: never
     ports:
@@ -111,7 +125,7 @@ services:
 
   frontend:
     image: ${COMPOSE_PROJECT_NAME:-e2e}-frontend
-    profiles: [browser, webhook]
+    profiles: [browser, webhook, telegram]
     build:
       context: ..
       dockerfile: e2e/Dockerfile.frontend
@@ -183,6 +197,7 @@ services:
       PLAYWRIGHT_PROJECT: ${PLAYWRIGHT_PROJECT:-*}
       PLAYWRIGHT_WORKERS: ${PLAYWRIGHT_WORKERS:-}
       WORKER_URL: http://worker:8787
+      TELEGRAM_MOCK_URL: http://telegram-mock:8793
       WORKER_URL_SUBDOMAIN: http://worker-subdomain:8789
       WORKER_URL_ENV_OFF: http://worker-env-off:8790
       WORKER_GZIP_URL: http://worker-gzip:8788
@@ -199,6 +214,9 @@ services:
       SMTP_PROXY_TLS_IMAP_PORT: "11144"
       CI: "true"
     depends_on:
+      telegram-mock:
+        condition: service_healthy
+        required: false
       worker:
         condition: service_healthy
       worker-subdomain:
