@@ -10,7 +10,15 @@
   <a href="CHANGELOG.DE.md">Deutsch</a>
 </p>
 
-## v1.15.0(main)
+## v1.16.0(main)
+
+### Neue Funktionen
+
+### Fehlerbehebungen
+
+### Verbesserungen
+
+## v1.15.0
 
 ### Neue Funktionen
 
