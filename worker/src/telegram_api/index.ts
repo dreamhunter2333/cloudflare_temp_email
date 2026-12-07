@@ -1,6 +1,4 @@
 import { Hono } from 'hono'
-import { Buffer } from 'node:buffer'
-import { timingSafeEqual } from 'node:crypto'
 import { ServerResponse } from 'node:http'
 import { Writable } from 'node:stream'
 
@@ -8,6 +6,7 @@ import { newTelegramBot, initTelegramBotCommands, sendMailToTelegram } from './t
 import settings from './settings'
 import miniapp from './miniapp'
 import i18n from '../i18n'
+import { timingSafeEqualStrings } from '../utils/crypto'
 
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
@@ -37,9 +36,8 @@ api.use("/admin/telegram/*", async (c, next) => {
 api.post("/telegram/webhook", async (c) => {
     const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
     if (secret !== undefined) {
-        const expected = Buffer.from(secret);
-        const received = Buffer.from(c.req.header("X-Telegram-Bot-Api-Secret-Token") ?? "");
-        if (!received.length || received.length !== expected.length || !timingSafeEqual(received, expected)) {
+        const header = c.req.header("X-Telegram-Bot-Api-Secret-Token");
+        if (!header || !timingSafeEqualStrings(header, secret)) {
             return c.text("Unauthorized", 401);
         }
     }
