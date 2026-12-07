@@ -10,7 +10,15 @@
   <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a>
 </p>
 
-## v1.15.0(main)
+## v1.16.0(main)
+
+### Features
+
+### Bug Fixes
+
+### Improvements
+
+## v1.15.0
 
 ### Features
 
