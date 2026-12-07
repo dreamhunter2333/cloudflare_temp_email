@@ -37,7 +37,7 @@ VITE_DEFAULT_LANG=en
 | ENV変数 | `app-config` フィールド | 必要です | タイプ | デフォルト | 説明 |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | デプロイに依存する | テキスト | 空 | `https://`で始まり、末尾に`/`がないバックエンドAPIのルートURL；空値の場合は同じオリジンAPIを使用する |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | いいえ | テキスト | `zh` | デフォルト言語： `zh`、`en`、`es`、`pt-BR`、`ja`、または `de` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | いいえ | テキスト | `zh` | デフォルト言語： `zh`、`en`、`es`、`pt-BR`、`ja`、`de`、または `ar` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | いいえ | テキスト | 空 | Cloudflare Web Analyticsトークン |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | いいえ | ブール値 | `false` | Telegram Mini Appを有効にするかどうか；[Telegramの設定](/ja/guide/feature/telegram)を参照 |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | いいえ | テキスト | 空 | Google AdSenseクライアントID；[Google Ads設定](/ja/guide/feature/google-ads)を参照 |

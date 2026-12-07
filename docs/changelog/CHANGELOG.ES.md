@@ -14,6 +14,7 @@
 
 ### Novedades
 
+- feat: |Frontend| Añadir un idioma de interfaz en árabe (`ar`) con diseño de derecha a izquierda, fuentes compatibles con el árabe y una traducción completa; el árabe también está disponible como idioma de destino para la traducción de correos.
 - feat: |Buzón| Activa los resúmenes y las traducciones con modelos personalizados mediante `ENABLE_CUSTOM_MAIL_PROCESSING` (desactivado por defecto). La conexión es directa desde el navegador por defecto y puede pasar por un proxy del servidor para modelos con un endpoint HTTPS público.
 - feat: |Buzón| Se puede leer opcionalmente los correos almacenados para resúmenes y traducciones (desactivado por defecto); ambos modos comparten un límite de entrada de modelo configurable que se establece en 24,000 caracteres.
 - feat: |Buzón| Añadir resúmenes a petición y traducción in situ, incluyendo correos electrónicos en HTML. Los lectores pueden volver al formato original mientras se carga el resumen, y cambiar entre lectores de escritorio y móviles restaura el formato original. Activar el servicio de IA del sitio con `ENABLE_MAIL_PROCESSING` (desactivado por defecto). Soporta Workers AI, OpenAI Chat Completions, OpenAI Responses y Claude Messages, y utiliza la lista de permisos de direcciones de IA existente. El idioma de traducción puede seleccionarse en Configuración de Mailbox (#1243, #1244).

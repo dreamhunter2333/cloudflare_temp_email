@@ -14,6 +14,7 @@
 
 ### Neue Funktionen
 
+- feat: |Frontend| Fügen Sie eine arabische (`ar`) Oberflächensprache mit einem Layout von rechts nach links, arabisch-tauglichen Schriftarten und einer vollständigen Übersetzung hinzu; Arabisch steht auch als Zielsprache für die Mailübersetzung zur Verfügung.
 - feat: |Postfach| Zusammenfassungen und Übersetzungen mit eigenen Modellen über `ENABLE_CUSTOM_MAIL_PROCESSING` aktivieren (standardmäßig aus). Der Browser verbindet sich standardmäßig direkt. Öffentliche HTTPS-Modellendpunkte lassen sich optional über den Serverproxy erreichen.
 - feat: |Postfach| Optional: Lesen der gespeicherten E-Mails für Zusammenfassungen und Übersetzungen (standardmäßig deaktiviert); beide Modi verwenden einen konfigurierbaren Eingabemaximalwert für das Modell, der standardmäßig 24.000 Zeichen beträgt.
 - feat: |Postfach| Hinzufügen von auf Anfrage erstellten Zusammenfassungen und direkter Übersetzungen, einschließlich HTML-E-Mails. Leser können während des Ladevorgangs einer Zusammenfassung zurück zur ursprünglichen Version wechseln, und der Wechsel zwischen Desktop- und Mobillesern erstellt die ursprüngliche Version wieder. Erhöhen Sie den AI-Dienst des Sites mit `ENABLE_MAIL_PROCESSING` (standardmäßig deaktiviert). Es unterstützt Workers AI, OpenAI Chat Completions, OpenAI Responses und Claude Messages und nutzt die bestehende Liste der erlaubten AI-Adressen. Die Übersetzungssprache kann in den Postfach-Einstellungen ausgewählt werden (#1243, #1244).

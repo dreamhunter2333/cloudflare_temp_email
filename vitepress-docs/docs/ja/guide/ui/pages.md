@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE`は末尾に`/`が付かないバックエンドAPIのルートURLです。`DEFAULT_LANG`は`zh`、`en`、`es`、`pt-BR`、`ja`、`de`をサポートします。 `CF_WEB_ANALY_TOKEN`、`IS_TELEGRAM`、`GOOGLE_AD_CLIENT`、`GOOGLE_AD_SLOT`も設定できます。その目的と値については[Frontend Variables](/ja/guide/frontend-vars)を参照してください。 `app-config`に存在するフィールドは、JavaScriptに組み込まれている対応する設定を上書きします。一方、省略されたフィールドは既存の設定を維持します。
+    `API_BASE`は末尾に`/`が付かないバックエンドAPIのルートURLです。`DEFAULT_LANG`は`zh`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`をサポートします。 `CF_WEB_ANALY_TOKEN`、`IS_TELEGRAM`、`GOOGLE_AD_CLIENT`、`GOOGLE_AD_SLOT`も設定できます。その目的と値については[Frontend Variables](/ja/guide/frontend-vars)を参照してください。 `app-config`に存在するフィールドは、JavaScriptに組み込まれている対応する設定を上書きします。一方、省略されたフィールドは既存の設定を維持します。
 
 4. `Pages`を選択し、`Create Pages`をクリックして名前を変更し、ダウンロードしたzipパッケージをアップロードする
 

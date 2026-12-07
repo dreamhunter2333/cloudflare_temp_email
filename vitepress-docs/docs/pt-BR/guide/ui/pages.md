@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` é a URL raiz da API de back-end sem o `/` no final; `DEFAULT_LANG` suporta `zh`, `en`, `es`, `pt-BR`, `ja` e `de`. Você também pode definir `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT` e `GOOGLE_AD_SLOT`; consulte [Variáveis Frontend](/pt-BR/guide/frontend-vars) para seu propósito e valores. Os campos presentes em `app-config` substituem as configurações correspondentes incorporadas no JavaScript, enquanto os campos omitidos mantêm suas configurações existentes.
+    `API_BASE` é a URL raiz da API de back-end sem o `/` no final; `DEFAULT_LANG` suporta `zh`, `en`, `es`, `pt-BR`, `ja`, `de` e `ar`. Você também pode definir `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT` e `GOOGLE_AD_SLOT`; consulte [Variáveis Frontend](/pt-BR/guide/frontend-vars) para seu propósito e valores. Os campos presentes em `app-config` substituem as configurações correspondentes incorporadas no JavaScript, enquanto os campos omitidos mantêm suas configurações existentes.
 
 4. Selecione `Pages`, clique em `Create Pages`, altere o nome e faça o upload do pacote zip baixado
 
