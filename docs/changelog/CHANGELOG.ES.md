@@ -16,6 +16,8 @@
 
 ### Correcciones de errores
 
+- fix: |Configuración| `getIntValue` ahora recurre al valor predeterminado configurado cuando un ajuste numérico tiene un formato incorrecto (`NaN`, `Infinity`, cadena vacía o texto parcialmente numérico como `12abc`), en lugar de devolver `NaN`, lo que desactivaba silenciosamente los límites de longitud y tamaño.
+
 ### Mejoras
 
 ## v1.15.0

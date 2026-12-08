@@ -16,6 +16,8 @@
 
 ### Fehlerbehebungen
 
+- fix: |Konfiguration| `getIntValue` greift jetzt auf den konfigurierten Standardwert zurück, wenn eine numerische Einstellung fehlerhaft ist (`NaN`, `Infinity`, leere Zeichenfolge oder teilweise numerischer Text wie `12abc`), anstatt `NaN` zurückzugeben, wodurch Längen-/Größenbeschränkungen stillschweigend deaktiviert wurden.
+
 ### Verbesserungen
 
 ## v1.15.0

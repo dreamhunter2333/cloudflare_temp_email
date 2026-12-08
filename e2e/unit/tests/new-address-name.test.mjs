@@ -173,3 +173,15 @@ test('newAddress keeps mapping duplicate names to AddressAlreadyExistsMsg withou
   );
   assert.equal(errorMock.mock.callCount(), 0);
 });
+
+
+test('getIntValue falls back to the default when config is not a finite integer', () => {
+    assert.equal(utils.getIntValue('abc', 30), 30);
+    assert.equal(utils.getIntValue('', 30), 30);
+    assert.equal(utils.getIntValue('12abc', 30), 30);
+    assert.equal(utils.getIntValue(NaN, 30), 30);
+    assert.equal(utils.getIntValue(Infinity, 30), 30);
+    assert.equal(utils.getIntValue(null, 30), 30);
+    assert.equal(utils.getIntValue('42', 30), 42);
+    assert.equal(utils.getIntValue(7, 30), 7);
+});

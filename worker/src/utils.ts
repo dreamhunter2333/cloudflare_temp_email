@@ -105,18 +105,14 @@ export const getIntValue = (
     defaultValue: number = 0
 ): number => {
     if (typeof value === "number") {
-        return value;
+        return Number.isFinite(value) ? Math.trunc(value) : defaultValue;
     }
-    if (typeof value === "string") {
-        try {
-            return parseInt(value);
-        } catch (e) {
-            console.error(`Failed to parse int value: ${value}`);
-        }
+    if (typeof value === "string" && value.trim() !== "") {
+        const parsed = Number(value.trim());
+        return Number.isFinite(parsed) ? Math.trunc(parsed) : defaultValue;
     }
     return defaultValue;
-}
-
+};
 export const getStringArray = (
     value: string | string[] | undefined | null
 ): string[] => {
