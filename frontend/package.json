@@ -44,7 +44,7 @@
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
-    "@intlify/message-compiler": "11.4.21",
+    "@intlify/message-compiler": "11.4.26",
     "@vicons/fa": "^0.13.0",
     "@vicons/material": "^0.13.0",
     "@vitejs/plugin-vue": "^6.0.11",

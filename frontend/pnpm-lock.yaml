@@ -70,8 +70,8 @@ importers:
         version: 4.6.5(vue@3.5.45(typescript@5.4.5))
     devDependencies:
       '@intlify/message-compiler':
-        specifier: 11.4.21
-        version: 11.4.21
+        specifier: 11.4.26
+        version: 11.4.26
       '@vicons/fa':
         specifier: ^0.13.0
         version: 0.13.0
@@ -1070,8 +1070,16 @@ packages:
     resolution: {integrity: sha512-DxRdBr8PX5ndQ2yNLGahpwTKw5nFf4XLMVV73iBZwjfHrSLg2tfKFzEiNGEm+HP+3XPh93z0LQPaByr2SNDGWA==}
     engines: {node: '>= 22'}
 
+  '@intlify/message-compiler@11.4.26':
+    resolution: {integrity: sha512-w8owc1F08cUN8+FhUSHhDo8kHD5kAv/LzJovF+7L6MgRWQdE5xY1PEVGpn5eDAEn0QNRYMblADuemcRR7HMs8g==}
+    engines: {node: '>= 22'}
+
   '@intlify/shared@11.4.21':
     resolution: {integrity: sha512-hf9Ul11sO5oB74kN6fPeZZlH0oNUaTCX8qR8GRu322IXQyxNS3S4t7PHiiX1WUS6C1JbTZflN4EWMbuEqfFuTg==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.4.26':
+    resolution: {integrity: sha512-+b/UdBLxrV/vsOJhs42egloedqh5gmxlQ7HAB9+PRG1XHHq78vK7Fb/Yn0zccLnUAWbKlncXyHWPx1HoIxJoiQ==}
     engines: {node: '>= 22'}
 
   '@isaacs/cliui@9.0.0':
@@ -4146,7 +4154,14 @@ snapshots:
       '@intlify/shared': 11.4.21
       source-map-js: 1.2.2
 
+  '@intlify/message-compiler@11.4.26':
+    dependencies:
+      '@intlify/shared': 11.4.26
+      source-map-js: 1.2.2
+
   '@intlify/shared@11.4.21': {}
+
+  '@intlify/shared@11.4.26': {}
 
   '@isaacs/cliui@9.0.0': {}
 
