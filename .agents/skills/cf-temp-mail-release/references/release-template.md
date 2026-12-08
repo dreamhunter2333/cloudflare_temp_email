@@ -1,31 +1,47 @@
 # Release Notes Template
 
-根据当前版本的中英文更新日志和合并的 PR 提炼发布摘要。同一功能的新增能力、后续修复和体验优化归到一个主题，写清用户能做什么、现有行为如何变化、升级时要做什么。完整变更记录由末尾的对比链接提供。
+根据中英文更新日志和已合并 PR 提炼发布摘要。保留现有分类和 `- 类型: |模块| 描述` 格式，只合并同类内容、缩短条目，不改写成分主题的长段落。
 
 ```markdown
 ## 中文
 
-### <面向用户的主题>
+### Features
 
-<用一段话概括同一主题的功能、修复和结果。>
+- feat: |模块| 一条概括同类功能及其效果。
+- feat: |模块| 可选功能及其默认状态，见[配置文档](发布文档链接)。
 
-- <需要操作时，说明启用条件、迁移步骤和生效后的行为。>
+### Bug Fixes
 
-### 升级与兼容性
+- fix: |模块| 一条说明合并后的修复。
 
-<存在必需的升级步骤或兼容性变化时，说明受影响的部署和要采取的操作。>
+### Improvements
+
+- docs: |模块| 一条说明合并后的改进。
+
+### Breaking Changes
+
+- fix: |模块| 必须采取操作的变更及受影响范围。
+  - 升级操作：写明适用条件和必需步骤。
 
 ## English
 
-### <Matching user-facing topic>
+### Features
 
-<Summarize the related changes and their combined effect in one paragraph.>
+- feat: |Module| Summarize the related changes in one bullet.
+- feat: |Module| Optional feature and its default state; see the [configuration guide](release-documentation-link).
 
-- <Where action is required, explain how to enable the feature, apply a verified migration, and confirm the resulting behavior.>
+### Bug Fixes
 
-### Upgrade and compatibility
+- fix: |Module| Summarize the combined fix in one bullet.
 
-<For required upgrades or compatibility changes, identify affected deployments and what users should do.>
+### Improvements
+
+- docs: |Module| Summarize the combined improvement in one bullet.
+
+### Breaking Changes
+
+- fix: |Module| Breaking change and affected deployments.
+  - Required action: state who must act and what they must do.
 
 ## Contributors and pull requests
 
@@ -36,7 +52,7 @@
 **Full Changelog**: https://github.com/dreamhunter2333/cloudflare_temp_email/compare/vOLD...vNEW
 ```
 
-- 中英文均直接展开，主题与升级提示保持对应。省略无内容的标题。
-- 同类变更合写，正文无需逐项复制 CHANGELOG。按用户实际受到的影响排序。
-- 对需要迁移的可选功能，把开关、已验证的迁移操作和使用条件放在对应主题下。使用发布标签固定 SQL 链接。
+- 中英文均直接展开，分类、条目与升级提示保持对应。省略无内容的标题。
+- 每条尽量一句；不能合并的改动分开写。不要逐项复制 CHANGELOG，也不要按 PR 编号逐个解释。
+- 可选功能只保留单条和文档链接，不展开配置或迁移。仅 Breaking Changes 单独分类，并用子条目写必需操作；没有就省略该分类。
 - Release 标题与标签使用 `vX.Y.Z`。

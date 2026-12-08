@@ -1,14 +1,27 @@
 import { Hono } from 'hono'
 import { ServerResponse } from 'node:http'
 import { Writable } from 'node:stream'
+import { TelegramError } from 'telegraf'
 
 import { newTelegramBot, initTelegramBotCommands, sendMailToTelegram } from './telegram'
 import settings from './settings'
 import miniapp from './miniapp'
 import i18n from '../i18n'
+import { timingSafeEqualStrings } from '../utils/crypto'
 
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
+
+function webhookRegistrationErrorDetail(error: unknown): string {
+    if (error instanceof TelegramError && Number.isInteger(error.code)) return ` (Telegram error ${error.code})`;
+    if (!(error instanceof Error)) return "";
+    if (error.name === "AbortError") return " (network request aborted)";
+    if (error.name === "TimeoutError") return " (network timeout)";
+    if ("type" in error && (error.type === "request-timeout" || error.type === "body-timeout")) return " (network timeout)";
+    return error.name === "FetchError" || error.message.startsWith("Network connection lost")
+        ? " (network request failed)"
+        : "";
+}
 
 api.use("/telegram/*", async (c, next) => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -33,6 +46,13 @@ api.use("/admin/telegram/*", async (c, next) => {
 });
 
 api.post("/telegram/webhook", async (c) => {
+    const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
+    if (secret) {
+        const header = c.req.header("X-Telegram-Bot-Api-Secret-Token");
+        if (!header || !timingSafeEqualStrings(header, secret)) {
+            return c.text("Unauthorized", 401);
+        }
+    }
     const token = c.env.TELEGRAM_BOT_TOKEN;
     const bot = newTelegramBot(c, token);
     let body = null;
@@ -40,7 +60,7 @@ api.post("/telegram/webhook", async (c) => {
     Object.assign(res, {
         headersSent: false,
         setHeader: (name: string, value: string) => c.header(name, value),
-        end: (data: any) => body = data,
+        end: (data: any) => body = data ?? body,
     });
     const reqJson = await c.req.json();
     await bot.handleUpdate(reqJson, res as ServerResponse);
@@ -53,7 +73,16 @@ api.post("/admin/telegram/init", async (c) => {
     const webhookUrl = `https://${domain}/telegram/webhook`;
     console.log(`setting webhook to ${webhookUrl}`);
     const bot = newTelegramBot(c, token);
-    await bot.telegram.setWebhook(webhookUrl)
+    const secret = c.env.TELEGRAM_WEBHOOK_SECRET;
+    if (secret) {
+        try {
+            await bot.telegram.setWebhook(webhookUrl, { secret_token: secret });
+        } catch (error) {
+            throw new Error(`Telegram webhook registration failed${webhookRegistrationErrorDetail(error)}`);
+        }
+    } else {
+        await bot.telegram.setWebhook(webhookUrl);
+    }
     await initTelegramBotCommands(c, bot);
     return c.json({
         message: "webhook set successfully",

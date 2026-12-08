@@ -10,7 +10,15 @@
   <a href="CHANGELOG.DE.md">Deutsch</a>
 </p>
 
-## v1.15.0(main)
+## v1.16.0(main)
+
+### Novedades
+
+### Correcciones de errores
+
+### Mejoras
+
+## v1.15.0
 
 ### Novedades
 
@@ -23,6 +31,9 @@
 
 ### Correcciones de errores
 
+- fix: |Administración| Tras recargar, espera a verificar el rol de la cuenta antes de mostrar el diálogo de contraseña de administrador.
+- fix: |Correo enviado| Sanea el HTML antes de mostrar las vistas previas del correo enviado en equipos de escritorio y móviles.
+- fix: |Telegram| Añade autenticación opcional para el webhook de Telegram y conserva su URL actual. Conserva las respuestas a la API del bot incluidas en la respuesta del webhook.
 - fix: |CI| Limitar a solo lectura el acceso del flujo de trabajo de PR-Agent al contenido del repositorio.
 - fix: |Internacionalización del frontend| Escapar la arroba literal `@` como `{'@'}` en los mensajes de en, zh, de, es, ja y pt-BR, incluidos el marcador de posición `forward@example.com` y la ayuda sobre el formato del correo de OAuth2. Con ello se evita el error «Invalid linked format» de vue-i18n. La nueva prueba renderiza todos los mensajes de todos los idiomas.
 - fix: |Envío de correo| `/admin/send_mail_by_binding` acepta archivos adjuntos con `encoding: "base64"` y los decodifica en bytes antes de pasarlos a `SEND_MAIL`, de modo que los destinatarios ya no reciben el texto en base64 como archivo; los archivos adjuntos sin marcar quedan sin cambios.

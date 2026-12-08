@@ -217,6 +217,8 @@ const getUserOpenSettings = async (message) => {
 }
 
 const getUserSettings = async (message) => {
+    if (!openSettings.value.fetched) return;
+
     try {
         if (!showUserSystem.value || !userJwt.value) return;
         const res = await api.fetch("/user_api/settings")

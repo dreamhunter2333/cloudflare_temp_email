@@ -10,7 +10,15 @@
   <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a>
 </p>
 
-## v1.15.0(main)
+## v1.16.0(main)
+
+### 新功能
+
+### 问题修复
+
+### 改进
+
+## v1.15.0
 
 ### 新功能
 
@@ -23,6 +31,9 @@
 
 ### 问题修复
 
+- fix: |管理后台| 刷新时先确认用户角色，避免用户管理员短暂看到管理员密码弹窗。
+- fix: |发件箱| 桌面端和移动端的发件箱预览均先净化 HTML 再显示。
+- fix: |Telegram| 支持可选的 Telegram Webhook 密钥校验，沿用现有 Webhook URL。 同时保留通过 Webhook 响应返回的 Bot API 回复。
 - fix: |CI| 将 PR-Agent 工作流的仓库内容权限设为只读。
 - fix: |前端 i18n| 转义 en、zh、de、es、ja、pt-BR 消息中的字面量 `@`（`forward@example.com` 占位符和 OAuth2 邮箱格式提示）为 `{'@'}`，避免 vue-i18n 渲染这些文案时报 "Invalid linked format"；新增测试会渲染所有语言的全部消息
 - fix: |发送邮件| `/admin/send_mail_by_binding` 支持 `encoding: "base64"` 的附件：先解码为字节再交给 `SEND_MAIL`，避免收件人收到的附件内容是 base64 文本；未标记的附件保持原样

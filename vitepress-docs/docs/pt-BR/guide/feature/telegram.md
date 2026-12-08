@@ -28,6 +28,14 @@ cd worker
 pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 ```
 
+### Autenticação do webhook {#webhook-authentication}
+
+Salve um `TELEGRAM_WEBHOOK_SECRET` exclusivo como segredo do Worker. Use de 1 a 256 letras ASCII, dígitos, sublinhados ou hífens. Um valor aleatório de 32 bytes em hexadecimal é adequado. Para um novo bot, configure o segredo antes de clicar em **Inicializar**.
+
+Os bots existentes continuam funcionando se o segredo não for configurado ou estiver vazio. Para ativar a verificação, configure o segredo do Worker e clique novamente em **Inicializar**. Você também pode registrar a URL atual com o mesmo `secret_token` por meio de `setWebhook` do Telegram antes de configurar o segredo. Omita `drop_pending_updates` para manter as atualizações pendentes. Durante a mudança, as entregas sem o segredo correto podem receber HTTP 401. O Telegram tenta novamente as entregas que falharam e mantém as atualizações não entregues por até 24 horas.
+
+[Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
+
 ## Bot {#bot}
 
 - Pode definir usuários na lista branca

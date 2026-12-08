@@ -1,6 +1,6 @@
 {
   "name": "cloudflare_temp_email",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,28 +11,29 @@
     "build": "wrangler deploy --dry-run --outdir dist --minify"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261117.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
     "@eslint/js": "9.39.1",
-    "@types/node": "^25.9.9",
+    "@types/node": "^25.9.12",
     "eslint": "9.39.1",
     "globals": "^16.5.0",
-    "typescript-eslint": "^8.73.0",
-    "wrangler": "^4.163.0"
+    "typescript-eslint": "^8.74.0",
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.888.0",
-    "@aws-sdk/s3-request-presigner": "3.888.0",
+    "@aws-sdk/client-s3": "3.1185.0",
+    "@aws-sdk/s3-request-presigner": "3.1185.0",
     "@simplewebauthn/server": "^13.3.3",
-    "hono": "^4.13.19",
+    "hono": "^4.13.23",
     "jsonpath-plus": "^10.4.0",
     "mimetext": "^3.0.28",
     "postal-mime": "^4.2.1",
-    "resend": "^6.38.1",
+    "resend": "^6.42.0",
     "telegraf": "4.16.3",
     "worker-mailer": "^1.3.1"
   },
   "pnpm": {
     "patchedDependencies": {
+      "@aws-sdk/xml-builder@3.972.44": "patches/@aws-sdk__xml-builder@3.972.44.patch",
       "telegraf@4.16.3": "patches/telegraf@4.16.3.patch"
     }
   },

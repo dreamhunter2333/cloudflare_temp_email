@@ -8,16 +8,16 @@
     "test:down": "docker compose --profile \"*\" down -v"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/ws": "^8.18.2",
     "csv-parse": "^7.0.3",
-    "hono": "^4.13.19",
+    "hono": "^4.13.23",
     "mimetext": "^3.0.28",
     "postal-mime": "^4.2.1",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "dependencies": {
-    "imapflow": "^2.12.1",
-    "nodemailer": "^10.6.0"
+    "imapflow": "^2.12.2",
+    "nodemailer": "^10.6.4"
   }
 }

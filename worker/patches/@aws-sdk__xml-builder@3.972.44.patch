@@ -1,0 +1,14 @@
+diff --git a/package.json b/package.json
+index 520f616851ef781f431f64f36b6a3f6ab5a8bf00..48810561a0039934ac9a7676385bc0b2e886b2cb 100644
+--- a/package.json
++++ b/package.json
+@@ -19,9 +19,6 @@
+   "sideEffects": false,
+   "main": "./dist-cjs/index.js",
+   "module": "./dist-es/index.js",
+-  "browser": {
+-    "./dist-es/xml-parser": "./dist-es/xml-parser.browser"
+-  },
+   "types": "./dist-types/index.d.ts",
+   "typesVersions": {
+     "<4.5": {
