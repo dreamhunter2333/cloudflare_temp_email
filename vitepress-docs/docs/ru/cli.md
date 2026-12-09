@@ -47,6 +47,8 @@ wrangler kv namespace create DEV --binding KV
 
 Используйте имя базы данных D1, такое как `temp-email-db` или `cloudflare-temp-email-prod`.
 
+Для существующей базы проверьте её версию и примените только недостающие [миграции D1](./guide/cli/d1). Например, для поддержки хранения писем частями в схеме без `raw_chunk_key` нужна миграция v0.0.12 через **Admin → Quick Setup → Database → Migrate Database**. Не запускайте SQL с `ADD COLUMN` повторно, если столбец уже существует.
+
 ![d1](/readme_assets/d1.png)
 
 ### Бэкэнд - работники Cloudflare {#backend-cloudflare-workers}

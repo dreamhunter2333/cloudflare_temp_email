@@ -30,7 +30,7 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `MAIL_PROCESSING_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Testo | No. | Istruzioni personalizzate per i riassunti | Istruzioni integrate | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Testo | No. | Istruzioni personalizzate per le traduzioni | Istruzioni integrate | `Preserve paragraph breaks.` |
-| `ENABLE_ADDRESS_EXPIRY`    | Testo/JSON   | No.       | Consente la scadenza facoltativa per indirizzo (`expiresAt`), l'applicazione della scadenza e la pulizia del cron. `v0.0.11` prima di abilitare; disabilitare le pause di esecuzione e pulizia senza cancellare le scadenze salvate | `false` | `true` |
+| `ENABLE_ADDRESS_EXPIRY` | Testo/JSON | No. | Abilita la scadenza per indirizzo (`expiresAt`) e la relativa pulizia. Per database esistenti, [migra prima lo schema a v0.0.11](./feature/new-address-api#optional-expiration-time-expiresat). Disattivare la funzione sospende i controlli e la pulizia senza cancellare le scadenze salvate. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Testo/JSON   | No.       | Abilita la pagina di redenzione, le API di redenzione pubblica e la gestione della redenzione di Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Testo        | No.       | URL esterno per ottenere i codici di riscatto                           | Vuoto; link nascosto   | `https://example.com/redeem-codes` |
 

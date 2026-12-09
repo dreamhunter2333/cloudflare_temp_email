@@ -171,12 +171,23 @@ async function parseRaw(raw) {
     };
 }
 
-const row = await (await fetch(`${BASE}/api/mail/${id}`, {
+// Set MAIL_API_BASE, ADDRESS_JWT and MAIL_ID in the Node.js process environment.
+// Set SITE_PASSWORD only if the site requires a password.
+const { MAIL_API_BASE, ADDRESS_JWT, MAIL_ID, SITE_PASSWORD } = process.env;
+if (!MAIL_API_BASE || !ADDRESS_JWT || !MAIL_ID || !/^[1-9]\d*$/.test(MAIL_ID)) {
+    throw new Error("Set MAIL_API_BASE, ADDRESS_JWT and a positive MAIL_ID");
+}
+
+const base = MAIL_API_BASE.replace(/\/+$/, "");
+const response = await fetch(`${base}/api/mail/${MAIL_ID}`, {
     headers: {
-        Authorization: `Bearer ${JWT}`,
-        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+        Authorization: `Bearer ${ADDRESS_JWT}`,
+        ...(SITE_PASSWORD ? { "x-custom-auth": SITE_PASSWORD } : {}),
     },
-})).json();
+});
+if (!response.ok) throw new Error(`Mail request failed: ${response.status}`);
+const row = await response.json();
+if (!row) throw new Error(`Mail ${MAIL_ID} not found`);
 const parsed = await parseRaw(row.raw);
 ```
 
@@ -191,7 +202,7 @@ const parsed = await parseRaw(row.raw);
 
 ## `cf-temp-mail-agent-mail` Skill
 
-仓库内置了 Agent 技能：`skills/cf-temp-mail-agent-mail/`，把上述流程封装成 AI Agent 可直接调用的形式，支持 Claude Code / Cursor / Codex / OpenClaw 等。
+仓库内置了 Agent 技能：`.agents/skills/cf-temp-mail-agent-mail/`，把上述流程封装成 AI Agent 可直接调用的形式，支持 Claude Code / Cursor / Codex / OpenClaw 等。
 
 安装方式任选其一：
 
@@ -202,14 +213,14 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # 方式 2：npx degit 拷贝到你的 agent skills 目录
-npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+npx degit dreamhunter2333/cloudflare_temp_email/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
 
 # 方式 3：克隆后复制
 git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+cp -r /tmp/cf-temp-mail/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
 ```
 
-详情见 [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md)。
+详情见 [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/.agents/skills/cf-temp-mail-agent-mail/SKILL.md)。
 
 ## 常见错误
 

@@ -171,12 +171,23 @@ async function parseRaw(raw) {
     };
 }
 
-const row = await (await fetch(`${BASE}/api/mail/${id}`, {
+// Set MAIL_API_BASE, ADDRESS_JWT and MAIL_ID in the Node.js process environment.
+// Set SITE_PASSWORD only if the site requires a password.
+const { MAIL_API_BASE, ADDRESS_JWT, MAIL_ID, SITE_PASSWORD } = process.env;
+if (!MAIL_API_BASE || !ADDRESS_JWT || !MAIL_ID || !/^[1-9]\d*$/.test(MAIL_ID)) {
+    throw new Error("Set MAIL_API_BASE, ADDRESS_JWT and a positive MAIL_ID");
+}
+
+const base = MAIL_API_BASE.replace(/\/+$/, "");
+const response = await fetch(`${base}/api/mail/${MAIL_ID}`, {
     headers: {
-        Authorization: `Bearer ${JWT}`,
-        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+        Authorization: `Bearer ${ADDRESS_JWT}`,
+        ...(SITE_PASSWORD ? { "x-custom-auth": SITE_PASSWORD } : {}),
     },
-})).json();
+});
+if (!response.ok) throw new Error(`Mail request failed: ${response.status}`);
+const row = await response.json();
+if (!row) throw new Error(`Mail ${MAIL_ID} not found`);
 const parsed = await parseRaw(row.raw);
 ```
 
@@ -191,7 +202,7 @@ For attachment bytes, read the original `PostalMime.parse(raw)` result. The `par
 
 ## `cf-temp-mail-agent-mail` Skill
 
-The repo ships an agent skill at `skills/cf-temp-mail-agent-mail/` that wraps the flow above. Works with Claude Code / Cursor / Codex / OpenClaw and other agents.
+The repo ships an agent skill at `.agents/skills/cf-temp-mail-agent-mail/` that wraps the flow above. Works with Claude Code / Cursor / Codex / OpenClaw and other agents.
 
 Pick any install method:
 
@@ -202,14 +213,14 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # Option 2: npx degit to copy into your agent's skills folder
-npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+npx degit dreamhunter2333/cloudflare_temp_email/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
 
 # Option 3: clone and copy
 git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+cp -r /tmp/cf-temp-mail/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
 ```
 
-See [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md) for details.
+See [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/.agents/skills/cf-temp-mail-agent-mail/SKILL.md) for details.
 
 ## Common errors
 
