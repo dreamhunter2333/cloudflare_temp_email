@@ -18,7 +18,7 @@
 
 ### Correções de erros
 
-- fix: |Configuração| `getIntValue` agora usa como fallback o valor padrão configurado quando uma configuração numérica está malformada (`NaN`, `Infinity`, string vazia ou texto parcialmente numérico como `12abc`), em vez de retornar `NaN`, que desativava silenciosamente os limites de comprimento e tamanho.
+- fix: |Configuração| Usa o valor padrão para configurações numéricas inválidas ou não finitas (como uma string vazia, `12abc` ou `Infinity`), mantendo o valor inteiro anterior de strings numéricas como `1e3`.
 
 ### Melhorias
 

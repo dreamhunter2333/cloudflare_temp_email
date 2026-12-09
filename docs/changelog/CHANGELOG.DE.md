@@ -18,7 +18,7 @@
 
 ### Fehlerbehebungen
 
-- fix: |Konfiguration| `getIntValue` greift jetzt auf den konfigurierten Standardwert zurück, wenn eine numerische Einstellung fehlerhaft ist (`NaN`, `Infinity`, leere Zeichenfolge oder teilweise numerischer Text wie `12abc`), anstatt `NaN` zurückzugeben, wodurch Längen-/Größenbeschränkungen stillschweigend deaktiviert wurden.
+- fix: |Konfiguration| Bei ungültigen oder nicht endlichen Zahlenwerten (etwa einer leeren Zeichenfolge, `12abc` oder `Infinity`) wird der Standardwert verwendet. Numerische Zeichenfolgen wie `1e3` behalten ihren bisherigen Ganzzahlwert.
 
 ### Verbesserungen
 

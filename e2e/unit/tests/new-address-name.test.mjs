@@ -174,14 +174,22 @@ test('newAddress keeps mapping duplicate names to AddressAlreadyExistsMsg withou
   assert.equal(errorMock.mock.callCount(), 0);
 });
 
+test('getIntValue falls back to the default for malformed or non-finite config', () => {
+  assert.equal(utils.getIntValue('abc', 30), 30);
+  assert.equal(utils.getIntValue('', 30), 30);
+  assert.equal(utils.getIntValue('12abc', 30), 30);
+  assert.equal(utils.getIntValue(NaN, 30), 30);
+  assert.equal(utils.getIntValue(Infinity, 30), 30);
+  assert.equal(utils.getIntValue(null, 30), 30);
+});
 
-test('getIntValue falls back to the default when config is not a finite integer', () => {
-    assert.equal(utils.getIntValue('abc', 30), 30);
-    assert.equal(utils.getIntValue('', 30), 30);
-    assert.equal(utils.getIntValue('12abc', 30), 30);
-    assert.equal(utils.getIntValue(NaN, 30), 30);
-    assert.equal(utils.getIntValue(Infinity, 30), 30);
-    assert.equal(utils.getIntValue(null, 30), 30);
-    assert.equal(utils.getIntValue('42', 30), 42);
-    assert.equal(utils.getIntValue(7, 30), 7);
+test('getIntValue truncates decimals and retains the legacy interpretation of numeric strings', () => {
+  assert.equal(utils.getIntValue('42', 3000), 42);
+  assert.equal(utils.getIntValue(7, 3000), 7);
+  assert.equal(utils.getIntValue(1.5, 3000), 1);
+  assert.equal(utils.getIntValue('1.5', 3000), 1);
+  assert.equal(utils.getIntValue('.5', 3000), 0);
+  assert.equal(utils.getIntValue('1e3', 3000), 1);
+  assert.equal(utils.getIntValue('0b10', 3000), 0);
+  assert.equal(utils.getIntValue('1' + '0'.repeat(309) + 'e-309', 3000), 1);
 });

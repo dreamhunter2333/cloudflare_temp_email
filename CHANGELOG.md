@@ -18,7 +18,7 @@
 
 ### Bug Fixes
 
-- fix: |Config| `getIntValue` now falls back to the configured default when a numeric setting is malformed (`NaN`, `Infinity`, empty string, or partially-numeric text such as `12abc`) instead of returning `NaN`, which silently disabled length/size limits.
+- fix: |Config| Use the default for malformed or non-finite numeric settings (such as an empty string, `12abc`, or `Infinity`) while preserving the integer value of existing numeric strings such as `1e3`.
 
 ### Improvements
 
