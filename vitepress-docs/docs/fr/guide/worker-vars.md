@@ -181,7 +181,7 @@ Lorsque `ADMIN_API_IP_WHITELIST` est déconnecté ou vide, les IP source ne sont
 
 | Nom de la variable              | Type        | Requis | Désignation des marchandises                                                              | Défaut / Quand vous désactivez | Exemple               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Texte        | Non       | Non | Langue par défaut des messages d’erreur de Worker : `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` | `zh` |
+| `DEFAULT_LANG` | Texte | Non | Langue par défaut des messages d’erreur du Worker : `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` | Les API générales utilisent `en` par défaut ; Telegram utilise `zh`. | `zh` |
 | `TITLE`                    | Texte        | Non       | Page de frontend personnalisée titre du site Web, prend en charge HTML                        | Titre local intégré | `Custom Title`    |
 | `ANNOUNCEMENT`             | Texte        | Non       | Annonce de page frontale personnalisée, supporte HTML                         | Vide; caché        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Texte/ JSON   | Non       | Indique s'il faut toujours afficher une annonce même si elle est inchangée               | `false`              | `true`                |

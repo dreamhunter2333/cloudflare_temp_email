@@ -28,7 +28,7 @@ wrangler kv:namespace create DEV
 > [!NOTE] ملاحظة
 > لمزيد من التكوينات المتغيرة، يرجى التحقق [Worker الوثائق المتغيرة](/ar/guide/worker-vars)
 
-قبل النشر، تحرير `wrangler.toml`تحت `[[d1_databases]]`استمر `binding = "DB"` ويدخل الاسم والهوية D1 قاعدة البيانات التي صنعتها `DOMAINS` والاستعاضة عن المثال `JWT_SECRET` ذات قيمة عشوائية، مثلاً من `openssl rand -hex 32`إذا تمكنت من `ADMIN_PASSWORDS` أو `PASSWORDS`اختر كلمات المرور الخاصة بك `DEFAULT_DOMAINS` إلى الفشل الحقيقي من `DOMAINS`أو استخدام `[]` استخدام جميع المجالات في `DOMAINS`.
+قبل النشر، عدّل `wrangler.toml`. في القسم `[[d1_databases]]`، أبقِ `binding = "DB"` وأدخل اسم ومعرّف قاعدة D1 التي أنشأتها. اضبط `DOMAINS` واستبدل قيمة `JWT_SECRET` النموذجية بقيمة عشوائية، مثل الناتج من `openssl rand -hex 32`. إذا فعّلت `ADMIN_PASSWORDS` أو `PASSWORDS`، فاختر كلمات مرور خاصة بك. اضبط `DEFAULT_DOMAINS` على النطاقات الافتراضية من `DOMAINS`، أو استخدم `[]` لإتاحة جميع النطاقات في `DOMAINS`.
 
 ```toml
 name = "cloudflare_temp_email"

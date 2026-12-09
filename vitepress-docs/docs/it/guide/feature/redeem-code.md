@@ -77,7 +77,7 @@ I risultati di query con `POST /redeem_api/result` mentre il codice è abilitato
 - `send_balance`: `address`, `amount`.
 - `address_prefix_once`: `address` , `jwt` , `password` (opzionale). La casella di posta deve ancora esistere. Se è stata rimossa, il punto finale del risultato restituisce HTTP 400.
 
-Una ripetizione `POST /redeem_api/redeem` restituisce la risposta completa salvata solo per una casella di posta personalizzata che esiste ancora.
+Una nuova richiesta `POST /redeem_api/redeem` restituisce la risposta completa salvata solo per una casella di posta personalizzata che esiste ancora. Il tentativo di riutilizzare un codice già riscattato per un ruolo o per crediti di invio restituisce HTTP 400.
 
 ## Aggiunta di tipi di beneficio {#adding-benefit-types}
 

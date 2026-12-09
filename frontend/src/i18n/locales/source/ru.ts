@@ -437,7 +437,7 @@ export const ruMessages = {
   "views.admin.SendBox.query": "Запрос",
   "views.admin.SendBox.queryTip": "Пожалуйста, введите адрес для запроса, оставьте пустой для запроса все",
   "views.admin.AiExtractSettings.allowList": "Address Allowlist (Введите адрес и нажмите Enter, поддерживается wildcards)",
-  "views.admin.AiExtractSettings.allowListTip": "Дикий Картер * Сопоставляется с любыми персонажами, например. *{'@'}example.com соответствует всем адресам в домене example.com",
+  "views.admin.AiExtractSettings.allowListTip": "Символ * заменяет произвольную последовательность символов. Например, *{'@'}example.com соответствует всем адресам в домене example.com.",
   "views.admin.AiExtractSettings.disabledTip": "При отключении, извлечение ИИ обработает все адреса электронной почты",
   "views.admin.AiExtractSettings.enableAllowList": "Включить Address Allowlist",
   "views.admin.AiExtractSettings.enableAllowListTip": "При включении извлечение ИИ будет обрабатывать только электронные письма, отправленные на адреса в списке разрешений.",

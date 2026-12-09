@@ -20,9 +20,7 @@
 ### Novedades
 
 - feat: |i18n| Añadir chino tradicional, francés, ruso e italiano a la interfaz, Worker, Telegram y la documentación.
-
 - feat: |i18n| Localizar los errores de Worker y la selección de idioma de Telegram, y añadir la documentación en árabe
-
 - feat: |Frontend| Añadir un idioma de interfaz en árabe (`ar`) con diseño de derecha a izquierda, fuentes compatibles con el árabe y una traducción completa; el árabe también está disponible como idioma de destino para la traducción de correos.
 
 ### Correcciones de errores

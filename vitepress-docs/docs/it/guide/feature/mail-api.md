@@ -46,7 +46,7 @@ Per HTML traduzione in modalità client, inviare `html` invece di `text`. Quando
 
 I risultati non sono memorizzati in cache o perseverati. [installazione del servizio AI](./ai-extract#mail-processing).
 
-Le richieste del browser e le richieste di Worker ai modelli esterni hanno un timeout di 120 secondi. Il limite di ingresso è invariato.
+Riepiloghi e traduzioni condividono un limite di 8192 token in uscita. Sia le richieste del browser sia quelle del Worker ai modelli esterni hanno un timeout di 120 secondi. Il limite di input rimane invariato.
 
 ## Admin Mail API {#admin-mail-api}
 

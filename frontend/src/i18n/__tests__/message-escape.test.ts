@@ -17,6 +17,10 @@ const flatten = (tree: Record<string, unknown>, prefix = ''): string[] => {
 }
 
 describe.each(Object.keys(I18N_MESSAGES))('message escaping (%s)', locale => {
+  it('contains the same message keys as English', () => {
+    expect(flatten(I18N_MESSAGES[locale]).sort()).toEqual(flatten(I18N_MESSAGES.en).sort())
+  })
+
   it('renders every message without a compilation error', () => {
     const i18n = createI18n({ legacy: false, locale, fallbackLocale: false, messages: I18N_MESSAGES, missingWarn: false, fallbackWarn: false })
     const failures: string[] = []
@@ -35,5 +39,6 @@ describe.each(Object.keys(I18N_MESSAGES))('message escaping (%s)', locale => {
     expect(i18n.global.t('views.admin.AccountSettings.forward_placeholder')).toBe('forward@example.com')
     expect(i18n.global.t('views.admin.UserOauth2Settings.userEmailFormatTip')).toContain('@old')
     expect(i18n.global.t('views.admin.UserOauth2Settings.userEmailFormatTip')).toContain('$1@new.com')
+    expect(i18n.global.t('views.admin.AiExtractSettings.allowListTip')).toContain('*@example.com')
   })
 })

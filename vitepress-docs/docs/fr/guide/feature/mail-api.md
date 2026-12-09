@@ -46,7 +46,7 @@ Pour HTML traduction en mode client, envoyer `html` au lieu de `text`. Lorsque l
 
 Les résultats ne sont ni mis en cache ni maintenus. [configuration du service AI du site](./ai-extract#mail-processing).
 
-Les requêtes du navigateur et les requêtes de Worker aux modèles externes ont chacun une durée de 120 secondes. La limite d'entrée est inchangée.
+Les résumés et les traductions partagent une limite de sortie de 8 192 jetons. Les requêtes du navigateur et celles du Worker vers les modèles externes ont chacune un délai maximal de 120 secondes. La limite d’entrée reste inchangée.
 
 ## Adresse de courrier d'administration API {#admin-mail-api}
 

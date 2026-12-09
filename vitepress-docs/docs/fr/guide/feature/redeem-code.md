@@ -77,7 +77,7 @@ Les résultats de requêtes avec `POST /redeem_api/result` sont activés et inex
 - `send_balance`: `address`, `amount`.
 - `address_prefix_once` : `address` , `jwt` , `password` (facultatif). La boîte aux lettres doit toujours exister. Si elle a été supprimée, le paramètre résultat retourne HTTP 400.
 
-Un redoublement de `POST /redeem_api/redeem` retourne la réponse complète sauvegardée uniquement pour une boîte aux lettres personnalisée qui existe encore.
+Une nouvelle requête `POST /redeem_api/redeem` ne renvoie la réponse complète enregistrée que pour une boîte mail personnalisée qui existe toujours. Si un code de rôle ou de crédits d’envoi a déjà été utilisé, une nouvelle tentative renvoie HTTP 400.
 
 ## Ajout de types de prestations {#adding-benefit-types}
 

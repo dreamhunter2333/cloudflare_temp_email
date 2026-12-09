@@ -40,7 +40,7 @@ stesso ruolo a quell'utente nella gestione degli utenti.
 
 La pagina Statistica mostra i totali di tutto il sito per la posta ricevuta, le caselle di posta, gli utenti, e la posta inviata, più caselle di posta attive e gli utenti negli ultimi 7 e 30 giorni. L'attività si basa sull'ultima volta di aggiornamento di ogni record.
 
-Utilizzare il raccoglitore di data per visualizzare le tendenze per ricevuto e inviato, la creazione di casella di posta e le registrazioni degli utenti.
+Usa il selettore delle date per vedere l’andamento della posta ricevuta e inviata, delle caselle create e delle registrazioni. I grafici contano solo i record conservati, raggruppati per data UTC. Puoi scegliere un intervallo di massimo 30 giorni.
 
 ## Lista Mailbox Sorting {#mailbox-list-sorting}
 
