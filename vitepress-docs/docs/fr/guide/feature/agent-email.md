@@ -202,7 +202,7 @@ Pour les octets de pièce jointe, lisez le résultat `PostalMime.parse(raw)` ori
 
 ## Compétence `cf-temp-mail-agent-mail` {#cf-temp-mail-agent-mail-skill}
 
-La repo envoie une compétence d'agent à `.agents/skills/cf-temp-mail-agent-mail/` qui enveloppe le flux ci-dessus. Fonctionne avec Claude Code / Curseur / Codex / OpenClaw et d'autres agents.
+La repo envoie une compétence d'agent à `skills/cf-temp-mail-agent-mail/` qui enveloppe le flux ci-dessus. Fonctionne avec Claude Code / Curseur / Codex / OpenClaw et d'autres agents.
 
 Choisissez n'importe quelle méthode d'installation:
 
@@ -213,14 +213,14 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # Option 2: npx degit to copy into your agent's skills folder
-npx degit dreamhunter2333/cloudflare_temp_email/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
 
 # Option 3: clone and copy
 git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
 ```
 
-Voir [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/.agents/skills/cf-temp-mail-agent-mail/SKILL.md) pour plus de détails.
+Voir [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md) pour plus de détails.
 
 ## Erreurs courantes {#common-errors}
 

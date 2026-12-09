@@ -202,7 +202,7 @@ Obtén los bytes de los adjuntos directamente del resultado de `PostalMime.parse
 
 ## `cf-temp-mail-agent-mail` Habilidad {#cf-temp-mail-agent-mail-skill}
 
-El repositorio incluye una habilidad de agente en `.agents/skills/cf-temp-mail-agent-mail/` que envolve el flujo anterior. Funciona con Claude Code / Cursor / Codex / OpenClaw y otros agentes.
+El repositorio incluye una habilidad de agente en `skills/cf-temp-mail-agent-mail/` que envolve el flujo anterior. Funciona con Claude Code / Cursor / Codex / OpenClaw y otros agentes.
 
 Elige cualquier método de instalación:
 
@@ -213,14 +213,14 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # Option 2: npx degit to copy into your agent's skills folder
-npx degit dreamhunter2333/cloudflare_temp_email/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
 
 # Option 3: clone and copy
 git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
 ```
 
-Véase [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/.agents/skills/cf-temp-mail-agent-mail/SKILL.md) para más detalles.
+Véase [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md) para más detalles.
 
 ## Errores comunes {#common-errors}
 

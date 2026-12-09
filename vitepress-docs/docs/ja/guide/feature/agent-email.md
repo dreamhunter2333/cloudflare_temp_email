@@ -202,7 +202,7 @@ const parsed = await parseRaw(row.raw);
 
 ## `cf-temp-mail-agent-mail` スキル {#cf-temp-mail-agent-mail-skill}
 
-リポジトリには、`.agents/skills/cf-temp-mail-agent-mail/`にあるエージェントスキルが含まれており、上記のフローを包み込んでいます。Claude Code / Cursor / Codex / OpenClawなどのエージェントと動作します。
+リポジトリには、`skills/cf-temp-mail-agent-mail/`にあるエージェントスキルが含まれており、上記のフローを包み込んでいます。Claude Code / Cursor / Codex / OpenClawなどのエージェントと動作します。
 
 任意のインストール方法を選択する：
 
@@ -213,14 +213,14 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # Option 2: npx degit to copy into your agent's skills folder
-npx degit dreamhunter2333/cloudflare_temp_email/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
 
 # Option 3: clone and copy
 git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/.agents/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
 ```
 
-詳細は[SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/.agents/skills/cf-temp-mail-agent-mail/SKILL.md)をご覧ください。
+詳細は[SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md)をご覧ください。
 
 ## よくあるエラー {#common-errors}
 
