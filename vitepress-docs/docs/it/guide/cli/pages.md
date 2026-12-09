@@ -19,7 +19,7 @@ Per il ramo `production`, immettere `production` .
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Modificare il file `.env.prod`.

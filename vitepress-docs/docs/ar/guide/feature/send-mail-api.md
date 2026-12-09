@@ -19,6 +19,8 @@ The Address JWT is the `jwt` field returned when creating an email address via `
 ### المنهجية 1: التوثيق الرأسي (`/api/send_mail`) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 مناسبة لمكالمات النظام الخارجي، وضع العنوان JWT في ميدان `token` لهيئة الطلب:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Obtain `address_id` from the paginated `GET /user_api/bind_address` response. Th
 إذا منح الموقع إرسال غير محدود لدور المستخدم الحالي خلال `NO_LIMIT_SEND_ROLE`وأرسل أيضاً `access_token` أعيدت `GET /user_api/settings`المُقدمة تتعامل مع هذا الأمر تلقائياً.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },
@@ -141,7 +148,7 @@ res = requests.post(
 
 هذا هو مثال `python` باستخدام مكتبة `smtplib` لإرسال البريد الإلكتروني.
 
-`JWT Token Password`: هذه هي كلمة المرور بالبريد الإلكتروني، التي يمكن النظر إليها في قائمة كلمات السر في واجهة UI.
+`JWT Token Password`: استخدم JWT الخاص بعنوان صندوق البريد، والذي يمكنك نسخه من بيانات اعتماد العنوان في الواجهة. لا تستخدم كلمة مرور تسجيل الدخول إلى الصندوق بدلًا منه.
 
 ```python
 import smtplib

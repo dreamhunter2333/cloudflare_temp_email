@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 
 const domain = ref("")
 const downloadUrl = ref("")
-const tip = ref("下载")
+const tip = ref("下載")
 const errorMessage = ref("")
 const generating = ref(false)
 
@@ -21,27 +21,27 @@ const resetDownloadUrl = () => {
 const validateDomain = (value) => {
     const normalizedValue = value.trim()
     if (!normalizedValue) {
-        return "请输入以 https:// 开头的后端 API 地址"
+        return "請輸入以 https:// 開頭的後端 API 網址"
     }
     if (/\s/.test(normalizedValue)) {
-        return "后端 API 地址不能包含空白字符"
+        return "後端 API 網址不可包含空白字元"
     }
     if (!normalizedValue.startsWith("https://")) {
-        return "后端 API 地址必须以 https:// 开头"
+        return "後端 API 網址必須以 https:// 開頭"
     }
     if (normalizedValue.endsWith("/")) {
-        return "后端 API 地址末尾不要带 /"
+        return "後端 API 網址結尾不可加上 /"
     }
     try {
         const url = new URL(normalizedValue)
         if (url.protocol !== "https:") {
-            return "后端 API 地址必须以 https:// 开头"
+            return "後端 API 網址必須以 https:// 開頭"
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "请输入不含用户名、密码、路径、查询参数或片段的 HTTPS API 地址。"
+            return "請輸入不含使用者名稱、密碼、路徑、查詢參數或片段的 HTTPS API 網址。"
         }
     } catch {
-        return "后端 API 地址格式不正确"
+        return "後端 API 網址格式不正確"
     }
     return ""
 }
@@ -66,7 +66,7 @@ const generate = async () => {
             signal: controller.signal
         });
         if (!response.ok) {
-            errorMessage.value = "下载前端压缩包失败，请稍后重试"
+            errorMessage.value = "無法下載前端壓縮檔，請稍後再試。"
             return
         }
         const arrayBuffer = await response.arrayBuffer();
@@ -74,25 +74,25 @@ const generate = async () => {
         await zip.loadAsync(arrayBuffer);
         const indexEntry = zip.file("index.html");
         if (!indexEntry) {
-            errorMessage.value = "没有找到 index.html，生成失败"
+            errorMessage.value = "找不到 index.html，無法產生壓縮檔。"
             return
         }
         const content = await indexEntry.async("string");
         const configPattern = /(<script id="app-config" type="application\/json">)([\s\S]*?)(<\/script>)/;
         const configMatch = content.match(configPattern);
         if (!configMatch) {
-            errorMessage.value = "没有找到 app-config，生成失败"
+            errorMessage.value = "找不到 app-config，無法產生壓縮檔。"
             return
         }
         let appConfig = {};
         try {
             appConfig = JSON.parse(configMatch[2]);
         } catch {
-            errorMessage.value = "app-config 格式错误，生成失败"
+            errorMessage.value = "app-config 格式錯誤，無法產生壓縮檔。"
             return
         }
         if (!appConfig || typeof appConfig !== "object" || Array.isArray(appConfig)) {
-            errorMessage.value = "app-config 格式错误，生成失败"
+            errorMessage.value = "app-config 格式錯誤，無法產生壓縮檔。"
             return
         }
         appConfig.API_BASE = apiBase;
@@ -107,10 +107,10 @@ const generate = async () => {
     } catch (error) {
         console.error("Error: ", error);
         if (error instanceof DOMException && error.name === "AbortError") {
-            errorMessage.value = "下载超时，请刷新页面后重试"
+            errorMessage.value = "下載逾時，請重新整理頁面後再試。"
             return
         }
-        errorMessage.value = "生成失败，请刷新页面后重试"
+        errorMessage.value = "無法產生壓縮檔，請重新整理頁面後再試。"
     } finally {
         window.clearTimeout(timeoutId)
         generating.value = false
@@ -138,8 +138,8 @@ const generate = async () => {
     > 不要給後端 API 域名開啟 Under Attack、Bot Fight、Managed Challenge 等會返回瀏覽器挑戰頁的安全策略。前端 XHR 請求無法完成這些挑戰，常見表現是 `Network Error`。
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="请输入以 https:// 开头的后端 API 地址"></input>
-        <button :class="$style.button" :disabled="generating" @click="generate">生成</button>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="請輸入以 https:// 開頭的後端 API 網址"></input>
+        <button :class="$style.button" :disabled="generating" @click="generate">產生</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
     <p :class="$style.hint">示例：`https://temp-email-api.example.com`，不要填寫前端 Pages 域名，也不要帶結尾 `/`。</p>
@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` 是後端 API 根地址，不要帶結尾 `/`；`DEFAULT_LANG` 支援 `zh`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`。還可以設定 `CF_WEB_ANALY_TOKEN`、`IS_TELEGRAM`、`GOOGLE_AD_CLIENT`、`GOOGLE_AD_SLOT`，用途和取值請檢視 [前端變數說明](/zh-Hant/guide/frontend-vars)。`app-config` 中存在的欄位會覆蓋構建進 JS 的對應配置，未填寫的欄位繼續使用原配置。
+    `API_BASE` 是後端 API 根地址，不要帶結尾 `/`；`DEFAULT_LANG` 支援 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`。還可以設定 `CF_WEB_ANALY_TOKEN`、`IS_TELEGRAM`、`GOOGLE_AD_CLIENT`、`GOOGLE_AD_SLOT`，用途和取值請檢視 [前端變數說明](/zh-Hant/guide/frontend-vars)。`app-config` 中存在的欄位會覆蓋構建進 JS 的對應配置，未填寫的欄位繼續使用原配置。
 
 4. 選擇 `Pages`，點選 `Create Pages`, 修改名稱，上傳下載的 zip 包
 

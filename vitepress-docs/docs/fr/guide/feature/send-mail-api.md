@@ -19,6 +19,8 @@ Vous pouvez le voir dans le menu "Mot de passe" dans l'interface utilisateur fro
 ### Méthode 1: Authentification de l'en-tête ( `/api/send_mail` ) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 Adapté aux appels externes du système, placez l'adresse JWT dans le champ `token` de l'organisme de demande:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Obtenez `address_id` à partir de la réponse paginée `GET /user_api/bind_addre
 Si le site accorde l'envoi illimité au rôle de l'utilisateur actuel par l'intermédiaire de `NO_LIMIT_SEND_ROLE` , envoyez également le `access_token` retourné par `GET /user_api/settings` . La façade gère ce jeton automatiquement.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

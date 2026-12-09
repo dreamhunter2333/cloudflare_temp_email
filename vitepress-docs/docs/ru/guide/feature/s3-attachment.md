@@ -31,4 +31,4 @@ pnpm wrangler secret put S3_BUCKET
 
 Скачать приложение
 
-![S3 скачать](/public/feature/s3-download.png)
+![S3 скачать](/feature/s3-download.png)

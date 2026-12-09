@@ -21,6 +21,8 @@ O Telegram mantém seus tokens internos permanentes separados. A expiração é 
 Este é um exemplo em `python` usando a biblioteca `requests` para visualizar e-mails.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

@@ -49,7 +49,7 @@ Forme `parsedMail`:
   "id": 42,
   "message_id": "<...>",
   "source": "noreply@foo.com",
-  "to": "abc@yourdomain.com",
+  "address": "abc@yourdomain.com",
   "created_at": "2026-04-21 10:00:00",
   "sender":  "Foo <noreply@foo.com>",
   "subject": "Your code is 123456",

@@ -99,7 +99,7 @@ volumes:
 | المنهجية | المستعمل | كلمة السر | الوصف |
 |--------|----------|----------|-------------|
 | JWT Credential | عنوان البريد الإلكتروني | JWT token | العنوان: الإبداع من الجبهة، التوثيق المباشر |
-| العنوان + كلمة بابا | عنوان البريد الإلكتروني | "أحوال نصفيّة من "سي إيه -256 | تم التصديق عليها عن طريق المساندة `/api/address_login` |
+| عنوان + كلمة مرور | عنوان البريد الإلكتروني | تجزئة SHA-256 لكلمة مرور صندوق البريد بالصيغة الست عشرية وبحروف صغيرة | يتحقق الخادم عبر `/api/address_login` |
 
 The system automatically detects the password format: a three-segment string starting with `eyJ` is treated as a JWT ; otherwise it is treated as a password and verified via the backend.
 

@@ -19,6 +19,8 @@ Sie können es im „Passwort“-Menü der Frontend-UI ansehen. Es ist **NIEMALS
 ### Methode 1: Header-Authentifizierung (`/api/send_mail`) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 Geeignet für externe Systemanrufe – legen Sie den Address JWT in das `token`- Feld des Anfragen-Bodys ein:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Erhalten Sie `address_id` aus der pagierten Antwort von `GET /user_api/bind_addr
 Wenn die Website eine unbegrenzte Sendung für die Rolle des aktuellen Benutzers über `NO_LIMIT_SEND_ROLE` ermöglicht, senden Sie auch den `access_token`, der durch `GET /user_api/settings` zurückgegeben wird. Das Frontend handhabt diesen Token automatisch.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

@@ -104,7 +104,7 @@ ANOTHER_WORKER_LIST ="""
         "binding":"AUTH_INBOX",
         "method":"rpcEmail",
         "keywords":[
-            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
+            "验证码","驗證碼","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
             "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
         ]
     }
@@ -115,8 +115,8 @@ ANOTHER_WORKER_LIST ="""
 تفسير متغير للبيئة:
 - ENABLE_ANOTHER_WORKER = حقيقي: Default is false, set to true to enable other workers to process emails
 - ANOTHER_WORKER_LIST هو صفيفة JSON، يحتوي كل جسم على 3 حقول
-    - الملزم: *مطلوب، يجب أن يطابق الملزمة = "30" المحددة في قسم الخدمات*على سبيل المثال AUTH_INBOX
-    - الطريقة: الافتراض الاختياري هو الإيميل، الذي يشير إليه الأسلوب الذي يتبعه هذا العامل في نظام حماية الملكية الفكرية في طلب التجهيز
+    - binding: مطلوب، ويجب أن يطابق `binding = "XXX"` في قسم الخدمات. اسم الربط في المثال هو `AUTH_INBOX`.
+    - method: اختياري، وقيمته الافتراضية `rpcEmail`. يحدد اسم طريقة RPC التي يستدعيها Worker لمعالجة الرسالة.
     - كلمات رئيسية: صفيفة كلمات رئيسية، غير حساسة، تستخدم للتصفير، إذا كان *نص بريد إلكتروني مستنسخ* تطابق هذه الكلمات الرئيسية، هذا العامل مُطلَق، والعامل `method` الطريقة التي تسمى
 
 ### المستخدِم المُنظمة المشتركة بين الوجوه {#user-interface-configuration-1}
@@ -130,7 +130,7 @@ In Settings - Environment Variables, add environment variables
         "binding":"AUTH_INBOX",
         "method":"rpcEmail",
         "keywords":[
-            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
+            "验证码","驗證碼","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
             "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
         ]
     }

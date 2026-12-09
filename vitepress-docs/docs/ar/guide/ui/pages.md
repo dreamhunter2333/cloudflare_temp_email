@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 
 const domain = ref("")
 const downloadUrl = ref("")
-const tip = ref("Download")
+const tip = ref("تنزيل")
 const errorMessage = ref("")
 const generating = ref(false)
 
@@ -21,27 +21,27 @@ const resetDownloadUrl = () => {
 const validateDomain = (value) => {
     const normalizedValue = value.trim()
     if (!normalizedValue) {
-        return "Please enter a backend API URL starting with https://"
+        return "أدخل عنوان API للخادم الخلفي يبدأ بـ https://"
     }
     if (/\s/.test(normalizedValue)) {
-        return "The backend API URL must not contain whitespace characters"
+        return "يجب ألا يحتوي عنوان API على مسافات"
     }
     if (!normalizedValue.startsWith("https://")) {
-        return "The backend API URL must start with https://"
+        return "يجب أن يبدأ عنوان API بـ https://"
     }
     if (normalizedValue.endsWith("/")) {
-        return "Do not add a trailing / to the backend API URL"
+        return "لا تضف الشرطة المائلة / في نهاية عنوان API"
     }
     try {
         const url = new URL(normalizedValue)
         if (url.protocol !== "https:") {
-            return "The backend API URL must start with https://"
+            return "يجب أن يبدأ عنوان API بـ https://"
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "Enter the HTTPS API origin without a username, password, path, query or fragment."
+            return "أدخل عنوان HTTPS الأساسي دون اسم مستخدم أو كلمة مرور أو مسار أو استعلام أو جزء رابط."
         }
     } catch {
-        return "The backend API URL format is invalid"
+        return "صيغة عنوان API غير صالحة"
     }
     return ""
 }
@@ -66,7 +66,7 @@ const generate = async () => {
             signal: controller.signal
         });
         if (!response.ok) {
-            errorMessage.value = "Failed to download the frontend zip file. Please try again later"
+            errorMessage.value = "تعذر تنزيل حزمة الواجهة الأمامية. حاول مرة أخرى لاحقًا."
             return
         }
         const arrayBuffer = await response.arrayBuffer();
@@ -74,25 +74,25 @@ const generate = async () => {
         await zip.loadAsync(arrayBuffer);
         const indexEntry = zip.file("index.html");
         if (!indexEntry) {
-            errorMessage.value = "Could not find index.html. Generation failed"
+            errorMessage.value = "تعذر العثور على index.html. لم تُنشأ الحزمة."
             return
         }
         const content = await indexEntry.async("string");
         const configPattern = /(<script id="app-config" type="application\/json">)([\s\S]*?)(<\/script>)/;
         const configMatch = content.match(configPattern);
         if (!configMatch) {
-            errorMessage.value = "Could not find app-config. Generation failed"
+            errorMessage.value = "تعذر العثور على app-config. لم تُنشأ الحزمة."
             return
         }
         let appConfig = {};
         try {
             appConfig = JSON.parse(configMatch[2]);
         } catch {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "إعداد app-config غير صالح. لم تُنشأ الحزمة."
             return
         }
         if (!appConfig || typeof appConfig !== "object" || Array.isArray(appConfig)) {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "إعداد app-config غير صالح. لم تُنشأ الحزمة."
             return
         }
         appConfig.API_BASE = apiBase;
@@ -107,10 +107,10 @@ const generate = async () => {
     } catch (error) {
         console.error("Error: ", error);
         if (error instanceof DOMException && error.name === "AbortError") {
-            errorMessage.value = "Download timed out. Please refresh the page and try again"
+            errorMessage.value = "انتهت مهلة التنزيل. حدّث الصفحة وأعد المحاولة."
             return
         }
-        errorMessage.value = "Generation failed. Please refresh the page and try again"
+        errorMessage.value = "تعذر إنشاء الحزمة. حدّث الصفحة وأعد المحاولة."
     } finally {
         window.clearTimeout(timeoutId)
         generating.value = false
@@ -138,8 +138,8 @@ const generate = async () => {
     > ولا يمكن للسياسات الأمنية مثل &quot; تحت الهجوم &quot; أو &quot; قتال &quot; أو &quot; تحدي مادي &quot; على خلفية &quot; API &quot; ، ولا يمكن للطلبات المقدمة من مكتب الممثل السامي لحقوق الإنسان أن تكمل تلك التحديات، والأعراض المشتركة هي `Network Error`.
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Enter a backend API URL starting with https://"></input>
-        <button :class="$style.button" :disabled="generating" @click="generate"> Generate </button>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="أدخل عنوان API يبدأ بـ https://"></input>
+        <button :class="$style.button" :disabled="generating" @click="generate">إنشاء</button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>
     <p :class="$style.hint">مثال: `https://temp-email-api.example.com`لا تدخلي نطاق الصفحات الأمامية ولا تضيفي أثراً `/`.</p>
@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` هو الخلفية API الجذر الثورى بدون أثر `/`; `DEFAULT_LANG` الدعم `zh`, `en`, `es`, `pt-BR`, `ja`, `de`و `ar`يمكنك أيضاً أن تجهز `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`و `GOOGLE_AD_SLOT`انظر [الخصومات](/ar/guide/frontend-vars) لأغراضها وقيمها. `app-config` تخطي البيئات المقابلة التي بنيت في جافاسكريبت، في حين أن الحقول المنبعثة تحتفظ بأماكنها الحالية.
+    `API_BASE` هو عنوان API الجذري للخادم الخلفي دون `/` في النهاية. يدعم `DEFAULT_LANG`: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. يمكنك أيضًا ضبط `CF_WEB_ANALY_TOKEN` و`IS_TELEGRAM` و`GOOGLE_AD_CLIENT` و`GOOGLE_AD_SLOT`. انظر [متغيرات الواجهة الأمامية](/ar/guide/frontend-vars). تتقدم الحقول الموجودة في `app-config` على القيم المدمجة في JavaScript، وتبقى القيم الأصلية للحقول الغائبة.
 
 4. Select `Pages`, read `Create Pages`, modify the name, upload the downloaded zip package
 

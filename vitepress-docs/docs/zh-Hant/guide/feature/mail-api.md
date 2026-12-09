@@ -21,6 +21,8 @@ Telegram 繼續使用獨立的永久內部繫結 token。僅對驗證 Telegram �
 這是一個 `python` 的例子，使用 `requests` 庫檢視郵件。
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

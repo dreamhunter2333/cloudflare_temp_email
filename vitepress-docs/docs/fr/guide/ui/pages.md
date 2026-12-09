@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` est le moteur API URL racine sans traînage `/`; `DEFAULT_LANG` soutiens `zh`, `en`, `es`, `pt-BR`, `ja`, `de`et `ar`. Vous pouvez également définir `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`et `GOOGLE_AD_SLOT`; voir [Variables frontales](/fr/guide/frontend-vars) pour leur but et leurs valeurs. `app-config` remplacer les paramètres correspondants intégrés dans JavaScript, tandis que les champs omis conservent leurs paramètres existants.
+    `API_BASE` est le moteur API URL racine sans traînage `/`; `DEFAULT_LANG` soutiens `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. Vous pouvez également définir `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`et `GOOGLE_AD_SLOT`; voir [Variables frontales](/fr/guide/frontend-vars) pour leur but et leurs valeurs. `app-config` remplacer les paramètres correspondants intégrés dans JavaScript, tandis que les champs omis conservent leurs paramètres existants.
 
 4. Sélectionnez `Pages` , cliquez sur `Create Pages` , modifiez le nom, téléchargez le paquet zip téléchargé
 

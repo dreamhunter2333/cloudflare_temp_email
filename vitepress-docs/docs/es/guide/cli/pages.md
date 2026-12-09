@@ -19,7 +19,7 @@ La primera implementación te pedirá que cree un proyecto. Para la rama `produc
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Modifique el archivo `.env.prod`.

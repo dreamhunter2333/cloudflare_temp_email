@@ -31,4 +31,4 @@ Enregistrer la pièce jointe
 
 Télécharger la pièce jointe
 
-![S3 télécharger](/public/feature/s3-download.png)
+![S3 télécharger](/feature/s3-download.png)

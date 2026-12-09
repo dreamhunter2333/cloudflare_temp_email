@@ -21,6 +21,8 @@ Telegram conserve ses jetons de liaison internes permanents séparés. L'expirat
 Il s'agit d'un exemple `python` utilisant la bibliothèque `requests` pour afficher les courriels.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

@@ -32,7 +32,7 @@
 
 升級不是修改 Cloudflare 控制檯裡已經執行的舊程式碼，而是用新版本產物重新覆蓋部署：
 
-- 如果使用 UI 部署，請重新下載最新 release 的 `worker.js` 和 `frontend.zip`，按原部署方式覆蓋上傳。
+- 若使用網頁介面部署，從最新版本下載與現有部署相同的發佈產物：標準版使用 `worker.js` 和 `frontend.zip`；WASM 解析版使用 `worker-with-wasm-mail-parser.zip`，Telegram Mini App 使用 `telegram-frontend.zip`。按原部署方式更新。
 - 如果使用 GitHub Actions 部署，請先同步 fork 倉庫，再重新執行對應 workflow。
 - 如果 changelog 標註了資料庫變更，請在 admin 後臺的 `快速设置 -> 数据库` 執行升級，或按 D1 文件執行對應 SQL。
 - 升級後如果前端仍顯示舊錯誤，請用無痕視窗測試或清理瀏覽器快取，避免繼續載入舊前端資源。

@@ -40,7 +40,7 @@ wrangler d1 execute temp-email-db --file=db/schema.sql --remote
 # wrangler d1 execute temp-email-db --file=db/2024-01-13-patch.sql --remote
 # wrangler d1 execute temp-email-db --file=db/2024-04-03-patch.sql --remote
 # create a namespace, and copy the output to wrangler.toml in the next step
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 Use a D1 database name such as `temp-email-db` or `cloudflare-temp-email-prod`.
@@ -172,7 +172,7 @@ database_id = "xxx" # D1 database ID
 
 ![عامل عامل](/readme_assets/worker.png)
 
-قبل النشر، تحرير `wrangler.toml`تحت `[[d1_databases]]`استمر `binding = "DB"` ويدخل الاسم والهوية D1 قاعدة البيانات التي صنعتها `DOMAINS` والاستعاضة عن المثال `JWT_SECRET` ذات قيمة عشوائية، مثلاً من `openssl rand -hex 32`إذا تمكنت من `ADMIN_PASSWORDS` أو `PASSWORDS`اختر كلمات المرور الخاصة بك `DEFAULT_DOMAINS` إلى الفشل الحقيقي من `DOMAINS`أو استخدام `[]` استخدام جميع المجالات في `DOMAINS`.
+قبل النشر، عدّل `wrangler.toml`. تحت `[[d1_databases]]`، أبقِ `binding = "DB"` وأدخل اسم ومعرّف قاعدة D1 التي أنشأتها. اضبط `DOMAINS` واستبدل قيمة `JWT_SECRET` المثال بقيمة عشوائية مثل ناتج `openssl rand -hex 32`. اختر كلمات مرور خاصة بك عند تفعيل `ADMIN_PASSWORDS` أو `PASSWORDS`. اختر `DEFAULT_DOMAINS` من `DOMAINS` أو اضبطه على `[]` لإتاحة جميع النطاقات.
 
 ```bash
 pnpm run deploy
@@ -196,7 +196,7 @@ pnpm install
 test -e .env.prod || cp .env.example .env.prod
 ```
 
-نسخ `.env.example` إلى `.env.prod` فقط إن لم يكن موجوداً `.env.prod` and set `VITE_API_BASE` to the HTTPS Worker "أور إل" بدون مُسدّس مُتطوّر، إنّ بناء الإنتاج يعطيه. `.env.prod` الأولوية `.env.local`.
+انسخ `.env.example` إلى `.env.prod` فقط إذا كان الملف غير موجود. حرّر `.env.prod` واضبط `VITE_API_BASE` على عنوان HTTPS الخاص بـ Worker دون شرطة مائلة `/` في النهاية. في بناء الإنتاج تكون الأولوية لـ `.env.prod` على `.env.local`.
 
 ```bash
 pnpm build --emptyOutDir

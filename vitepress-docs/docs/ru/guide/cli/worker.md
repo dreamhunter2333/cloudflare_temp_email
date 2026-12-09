@@ -20,7 +20,7 @@ test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 Создайте кэш KV через командную строку или создайте его в консоли Cloudflare, а затем скопируйте соответствующую конфигурацию в файл `wrangler.toml`.
 
 ```bash
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 ## Модифицировать файл конфигурации `wrangler.toml` {#modify-wrangler-toml-configuration-file}

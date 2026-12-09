@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` è il backend API URL root senza un trailing `/`; `DEFAULT_LANG` Supporti `zh`, `en`, `es`, `pt-BR`, `ja`, `de`e `ar`. È anche possibile impostare `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`e `GOOGLE_AD_SLOT`) visto il regolamento (CEE) n. [Variabili frontali](/it/guide/frontend-vars) per il loro scopo e valori. Campi presenti in `app-config` sovrascrivere le impostazioni corrispondenti integrate in JavaScript, mentre i campi omessi mantengono le impostazioni esistenti.
+    `API_BASE` è il backend API URL root senza un trailing `/`; `DEFAULT_LANG` Supporti `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. È anche possibile impostare `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`e `GOOGLE_AD_SLOT`) visto il regolamento (CEE) n. [Variabili frontali](/it/guide/frontend-vars) per il loro scopo e valori. Campi presenti in `app-config` sovrascrivere le impostazioni corrispondenti integrate in JavaScript, mentre i campi omessi mantengono le impostazioni esistenti.
 
 4. Selezionare `Pages` , fare clic su `Create Pages` , modificare il nome, caricare il pacchetto zip scaricato
 

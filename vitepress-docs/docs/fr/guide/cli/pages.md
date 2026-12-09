@@ -19,7 +19,7 @@ Le premier déploiement vous invite à créer un projet. Pour la branche `produc
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Modifier le fichier `.env.prod`.

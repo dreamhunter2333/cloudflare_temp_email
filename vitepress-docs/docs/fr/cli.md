@@ -40,7 +40,7 @@ wrangler d1 execute temp-email-db --file=db/schema.sql --remote
 # wrangler d1 execute temp-email-db --file=db/2024-01-13-patch.sql --remote
 # wrangler d1 execute temp-email-db --file=db/2024-04-03-patch.sql --remote
 # create a namespace, and copy the output to wrangler.toml in the next step
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 Utilisez un nom de base de données D1 tel que `temp-email-db` ou `cloudflare-temp-email-prod` .

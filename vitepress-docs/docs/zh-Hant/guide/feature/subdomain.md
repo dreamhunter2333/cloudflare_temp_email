@@ -54,8 +54,8 @@ RANDOM_SUBDOMAIN_LENGTH = 8
 >
 > 讓 `*.abc.com` 可投遞有兩種做法：
 >
-> 1. **DNS 通配 MX 記錄（最簡方案）** — 在 `abc.com` 的 DNS 中，把基礎域名上**現有的每一條 MX 記錄**都複製一份到 `*` 主機名上，**保留每條記錄的 priority 與 target**。這樣 `*.abc.com` 會解析到與 apex 相同的 MX 目標，郵件流向同一個 Cloudflare Email Routing zone，並由 apex 的 Catch-all 規則交給 Worker，**Cloudflare 側不需要額外配置**。
-> 2. **Cloudflare 控制檯 “Add subdomain”** — 在 Email Routing 後臺顯式新增該子域名，並單獨配置其 DNS 與 Catch-all 路由規則。這隻覆蓋你新增的那個具體子域名，不適合隨機生成的任意子域名。
+> 1. **DNS 萬用字元 MX 記錄** — 在 `abc.com` 的 DNS 中，將基本網域的每一筆 MX 記錄複製到 `*` 主機名稱，保留優先順序和目標。郵件仍由基本網域的 Catch-all 規則交給 Worker。若某個名稱已有明確的 DNS 記錄，萬用字元 MX 不會套用；請為該名稱設定 MX，或挑選沒有衝突的子網域範圍。
+> 2. **Cloudflare 控制台的 Add subdomain** — 在 Email Routing 中新增指定子網域，完成 Cloudflare 顯示的 DNS 設定，再為該子網域的地址建立精確比對規則。Cloudflare 只允許在基本網域建立 Catch-all，不能為新增的子網域另外建立 Catch-all。此方法適用於已知地址，不適用於任意隨機子網域。
 >
 > 隨機子域名場景下推薦使用 **方案 (1)**。如果不做這一步，隨機子域名功能在前端看起來正常，但實際郵件不會進入 Worker。
 >

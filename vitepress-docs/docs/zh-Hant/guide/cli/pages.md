@@ -19,7 +19,7 @@
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 修改 `.env.prod` 檔案
@@ -50,7 +50,7 @@ pnpm run deploy
 
 第一次部署會提示建立專案, `production` 分支請填寫 `production`
 
-如果你的 worker 後端 名稱不為 `cloudflare_temp_email` 請修改 `pages/wrangler.toml`
+如果後端 Worker 不叫 `cloudflare_temp_email`，請將 `pages/wrangler.toml` 的 `service` 設為實際的名稱。若要部署至現有 Pages 專案，也請將 `name` 設為該專案名稱，或在部署命令中傳入 `--project-name <專案名稱>`。
 
 如需設定預設語言，在 `frontend/.env.pages.local` 中新增 `VITE_DEFAULT_LANG=en`。同域請求不需要設定 `VITE_API_BASE`，其他配置項請檢視 [前端變數說明](/zh-Hant/guide/frontend-vars)。
 

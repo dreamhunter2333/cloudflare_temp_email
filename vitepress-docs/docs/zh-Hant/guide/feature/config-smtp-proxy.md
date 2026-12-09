@@ -23,16 +23,16 @@ python3 -m venv venv
 ./venv/bin/python3 main.py
 ```
 
-### Docker Run
+### 透過 Docker 執行
 
 ```bash
 cd smtp_proxy_server/
-docker-compose up -d
+# 先修改 docker-compose.yaml 的環境變數，再啟動容器
 ```
 
-修改 docker-compose.yaml 中的環境變數, 注意選擇合適的 `tag`
+請在啟動前設定 `docker-compose.yaml` 中的環境變數，並選擇合適的映像 `tag`。
 
-`proxy_url` 為 `worker` 的 URL 地址
+`proxy_url` 為 Worker 的 URL。完成設定後，在 `smtp_proxy_server/` 執行 `docker-compose up -d`；若已啟動過，也需重新執行此命令套用設定。
 
 ```yaml
 services:

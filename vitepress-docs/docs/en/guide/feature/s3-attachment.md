@@ -31,4 +31,4 @@ Save attachment
 
 Download attachment
 
-![S3 download](/public/feature/s3-download.png)
+![S3 download](/feature/s3-download.png)

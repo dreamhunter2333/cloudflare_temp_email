@@ -19,7 +19,7 @@ The first deployment will prompt you to create a project. For the `production` b
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Modify the `.env.prod` file.

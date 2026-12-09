@@ -21,6 +21,8 @@ Telegram 继续使用独立的永久内部绑定 token。仅对验证 Telegram �
 这是一个 `python` 的例子，使用 `requests` 库查看邮件。
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

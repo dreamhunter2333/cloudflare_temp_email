@@ -19,6 +19,8 @@ L'indirizzo JWT è il campo `jwt` restituito quando si crea un indirizzo e-mail 
 ### Metodo 1: Autenticazione dell'intestazione ( `/api/send_mail`) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 Adatto per chiamate di sistema esterne, posizionare l'indirizzo JWT nel campo `token` del corpo di richiesta:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Ottenere `address_id` dalla risposta paginata `GET /user_api/bind_address`. Il b
 Se il sito concede l'invio illimitato al ruolo dell'utente corrente tramite `NO_LIMIT_SEND_ROLE`, invia anche la `access_token` restituita da `GET /user_api/settings` . Il frontend gestisce automaticamente questo token.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

@@ -28,7 +28,7 @@ VITE_DEFAULT_LANG=en
 </script>
 ```
 
-`app-config` 中填寫的欄位會覆蓋 ENV 構建值；未填寫欄位或不存在 `app-config` 標籤時繼續使用 ENV 構建值。完整步驟請檢視 [手動 ZIP 部署](/zh-Hant/guide/ui/pages)。
+`app-config` 中存在的欄位會覆蓋建置時的環境變數。例如設定 `"API_BASE": ""` 會使請求採用同源地址，不會回退到 `VITE_API_BASE`。若要使用建置值，請移除 `API_BASE` 欄位或整個 `app-config`。完整流程請參考[手動部署 ZIP](/zh-Hant/guide/ui/pages)。
 
 ## 變數列表
 

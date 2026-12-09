@@ -9,7 +9,7 @@
 
 المرجع: [الثقة Cloudflare R2 القضبان](https://developers.cloudflare.com/r2/buckets/cors/#add-cors-policies-from-the-dashboard)
 
-المرجع: [Cloudflare R2 S3 token](https://developers.cloudflare.com/r2/api/s3/tokens/) لخلق a تمثال، يَحْصلُ على `ENDPOINT`, `Access Key ID` و `Secret Access Key`ثم تنفيذ الأوامر التالية لإضافتها إلى الأسرار
+أنشئ [رمز S3 لخدمة Cloudflare R2](https://developers.cloudflare.com/r2/api/s3/tokens/) للحصول على `ENDPOINT` و`Access Key ID` و`Secret Access Key`، ثم أضفها إلى الأسرار باستخدام الأوامر الآتية.
 
 > [!NOTE]
 > يمكنك أن تضيف `secrets` في Cloudflare وصلة بينية للعاملين
@@ -31,4 +31,4 @@ pnpm wrangler secret put S3_BUCKET
 
 الشحنة
 
-![S3 التحميل](/public/feature/s3-download.png)
+![S3 التحميل](/feature/s3-download.png)

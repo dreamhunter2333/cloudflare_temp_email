@@ -19,7 +19,7 @@ Pages の手順は、どちらもリポジトリのルートで始めます。
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 `.env.prod`ファイルを修正してください。

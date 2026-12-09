@@ -6,8 +6,8 @@
 :::
 
 1. فتح صفحة `Actions` للمستودع، وعثر على `Upstream Sync`، ونقر `enable workflow` لتمكين `workflow`
-2. (اختياري) أن يتزامن تلقائياً مع هذا التغيير `.github/workflows/*`وخلق وصول شخصي متقن إلى "كين" ممتد فقط إلى شوكة الخاص بك مع `Contents: Read and write` و `Workflows: Read and write`أضفها كسر مستودع اسمه `UPSTREAM_SYNC_TOKEN` تحت شوكة الخاص بك `Settings → Secrets and variables → Actions`- لا تضعي المزمار في ملفات التشكيلات أو تلزميه بالمستودع.
-3. عندما لا يستقر تدفق العمل يستخدم التخلف `GITHUB_TOKEN` والطلبات الصريحة `contents: write` أن تتزامن مع الإرتباطات العادية، إذا كانت التقارير تفيد `workflow scope or permission to merge`لا يمكن للتذكار أن يتزامن مع تغيرات سير العمل `UPSTREAM_SYNC_TOKEN` أو الاستخدام على النحو المبين أعلاه `Sync fork` على صفحة المستودعات للمزامنة يدوياً
+2. (اختياري) لمزامنة التغييرات على `.github/workflows/*` تلقائيًا، أنشئ رمز وصول شخصيًا دقيق الصلاحيات يقتصر على نسختك المتفرعة ويمنح `Contents: Read and write` و`Workflows: Read and write`. أضفه كسرّ للمستودع باسم `UPSTREAM_SYNC_TOKEN` من `Settings → Secrets and variables → Actions`. لا تضع الرمز في ملفات الإعداد أو ضمن أي التزام Git.
+3. إن لم تضبطه، يستخدم سير العمل `GITHUB_TOKEN` الافتراضي بصلاحية `contents: write` لمزامنة الالتزامات العادية. إذا ظهر خطأ `workflow scope or permission to merge`، فالرمز لا يستطيع مزامنة تعديلات سير العمل. اضبط `UPSTREAM_SYNC_TOKEN` كما سبق أو استخدم `Sync fork` للمزامنة اليدوية ثم شغّل مهام النشر.
 4. يمكنك تعديل التحديث على فترات من خلال تعديل `schedule` التشكيلة `Upstream Sync`ارجعي [التعبيرات الإلكترونية](https://crontab.guru/)
 
 إذا كنت تستخدم `Sync fork` على GitHub، يدير يدوياً الواجهة الخلفية وسير العمل الأمامية الواجبة التطبيق بعد ذلك.

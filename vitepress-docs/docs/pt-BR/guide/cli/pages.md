@@ -19,7 +19,7 @@ A primeira implantação solicitará que você crie um projeto. Para a ramifica�
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Modifique o arquivo `.env.prod`.

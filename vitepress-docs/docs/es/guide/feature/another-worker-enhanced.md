@@ -104,7 +104,7 @@ ANOTHER_WORKER_LIST ="""
         "binding":"AUTH_INBOX",
         "method":"rpcEmail",
         "keywords":[
-            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
+            "验证码","驗證碼","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
             "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
         ]
     }
@@ -130,7 +130,7 @@ En Configuración - Variables de entorno, agrega variables de entorno.
         "binding":"AUTH_INBOX",
         "method":"rpcEmail",
         "keywords":[
-            "验证码","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
+            "验证码","驗證碼","激活码","激活链接","确认链接","验证邮箱","确认邮件","账号激活","邮件验证","账户确认","安全码","认证码","安全验证","登陆码","确认码","启用账户","激活账户","账号验证","注册确认",
             "account","activation","verify","verification","activate","confirmation","email","code","validate","registration","login","code","expire","confirm"
         ]
     }

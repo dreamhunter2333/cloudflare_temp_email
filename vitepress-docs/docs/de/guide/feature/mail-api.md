@@ -21,6 +21,8 @@ Telegram behält seine eigenen, separaten dauerhaften internen Bindungstoken bei
 Dies ist ein `python`-Beispiel, das die `requests`-Bibliothek verwendet, um E-Mails anzusehen.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

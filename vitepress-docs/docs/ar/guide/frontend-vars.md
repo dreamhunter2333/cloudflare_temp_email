@@ -28,7 +28,7 @@ VITE_DEFAULT_LANG=en
 </script>
 ```
 
-المجالات المحددة في `app-config` تخطي شبكة الإنترنت لبناء القيم، أو الحقول المأهولة، أو المفقودين `app-config` tag, continue to use ENV build values. See [كتيب نشر القوات المسلحة الليبرية](/ar/guide/ui/pages) لخطوات كاملة.
+تتقدم الحقول الموجودة في `app-config` على إعدادات البيئة المدمجة وقت البناء. فمثلًا، `"API_BASE": ""` يعني استخدام المصدر نفسه بدل الرجوع إلى `VITE_API_BASE`. لاستخدام قيمة البناء، احذف حقل `API_BASE` أو وسم `app-config`. راجع [النشر اليدوي بملف ZIP](/ar/guide/ui/pages).
 
 ## المراجع المتغيرة {#variable-reference}
 

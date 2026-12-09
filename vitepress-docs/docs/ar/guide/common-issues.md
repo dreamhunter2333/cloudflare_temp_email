@@ -23,7 +23,7 @@
 | `GitHub OAuth unable to get email` / `[400]: Failed to get user email from OAuth2 provider` | The GitHub يقرأ النموذج `email` الميدان من `https://api.github.com/user`إذا كان GitHub الحساب يخفي بريده الإلكتروني العام هذا الحقل `null`اختيار `Public email` في GitHub لمحة عامة أو تغيير `User Info URL` إلى `https://api.github.com/user/emails`, `User Email Key` إلى `$[?(@.primary==true)].email`و `Scope` إلى `user:email` |
 | `Cannot read properties of undefined (reading 'map')` أثناء عملية الاستهلال | تحقق أولاً ما إذا كان `/open_api/settings` يعيد البيانات الصحيحة. Worker النشر، وهذا يعني عادة Worker المتغيرات لم تكن مصممة بشكل صحيح لذا تحقق JSON- متغيرات سابقة مثل `DOMAINS` و `ADMIN_PASSWORDS`- إذا حدث ذلك في نشر الصفحات لأن الطلبات تذهب إلى العنوان الداعم الخاطئ، تواصل مع القسم المعنون &quot; الصفحة &quot; أدناه: |
 | Worker backend opens as `OK`, but every frontend request shows `Network Error` | أولاً افتحوا الجبهة في نافذة إنكونيتو لاستبعاد مجموعة من الجبهات القديمة Cloudflare لا تطبق على وسائل الأمن مثل الهجوم أو قتال العظام أو تحدي المناوشات API المجال؛ وتلك التحديات التي تواجه المصفوفينAPI الطلبات والسطحية `Network Error` |
-| توقف البريد فجأة عن الوصول، وحذف بعض الرسائل يجعلها تعمل مرة أخرى، وتظهر سجلات Worker `D1_ERROR: Exceeded maximum DB size` | The D1 قاعدة البيانات وصلت إلى الحد الأقصى لحجم قاعدة البيانات الواحدة ولم يعد بإمكانها الكتابة `raw_mails`- تحذف الرسائل القديمة، وتسمح بالتنظيف الآلي في نقابة الزملاء، والتأكد من أن Worker لديه `Settings -> Trigger Events -> Cron Triggers` الجدول الزمني؛ وإلا فإن عمليات التنظيف المضغوطة لن تجري تلقائياً |
+| يتوقف استلام البريد ويعود عند حذف بعض الرسائل، وتظهر رسالة `D1_ERROR: Exceeded maximum DB size` في سجلات Worker | بلغت قاعدة D1 حدّ الحجم ولا تستطيع الكتابة إلى `raw_mails`. احذف الرسائل القديمة وفعّل التنظيف التلقائي من لوحة الإدارة. تأكد كذلك من وجود جدول `Settings -> Trigger Events -> Cron Triggers` في Worker، وإلا فلن تعمل إعدادات التنظيف تلقائيًا. |
 
 ## الصفحات ذات الصلة {#pages-related}
 
@@ -38,7 +38,7 @@
 
 | المسألة           | الحلول                                                  |
 | --------------- | --------------------------------------------------------- |
-| تم تحديد `DEFAULT_SEND_BALANCE` ولكن لا يزال الحصول على `No balance` | اعيدي الصفحة أو حاولي إرسالها أولاً `DEFAULT_SEND_BALANCE > 0`النظام لا يشرع إلا في تحديد الحصة الافتراضية للعناوين التي لديها **لا `address_sender` الصف الثاني**الصفوف القائمة - بما في ذلك الإرث `balance = 0 && enabled = 0` ولا تعدل الصفوف، والأجسام المشوهة، والأصفاد المخصصة - بأي شكل من الأشكال، ويجب أن يعادها يدوياً شخص مسمّى (المعيار + التوازن المحدد)، وبدلاً من ذلك، تضاف العنوان إلى &quot; لا حدود للنشر &quot; في مجموعة المواد المخصصة، أو أن تكون مهيأة. `NO_LIMIT_SEND_ROLE` |
+| يظهر `No balance` رغم ضبط `DEFAULT_SEND_BALANCE` | حدّث صفحة الإعدادات أو أعد محاولة الإرسال أولًا. عندما يكون `DEFAULT_SEND_BALANCE > 0`، تُنشأ الحصة الافتراضية فقط للعناوين التي لا تملك سجلًا في `address_sender`. لا تُعدّل السجلات القائمة تلقائيًا، ومنها السجلات القديمة برصيد صفري أو المعطّلة أو المعدّلة يدويًا. لاستعادة الرصيد، فعّل الإرسال واضبط الرصيد يدويًا من لوحة الإدارة، أو استخدم قائمة عناوين الإرسال غير المحدود أو `NO_LIMIT_SEND_ROLE`. |
 | Error: `Please enable resend or smtp for this domain` | يجب أن تخدع نفسك `RESEND_TOKEN` أو `SMTP_CONFIG` أولاً، انظر [Conigure Email Sending](/ar/guide/config-send-mail) |
 | `SMTP_CONFIG` configured but sending fails | تأكد من JSON المفتاح **مجال إرسالك الخاص** (e.g. `your-domain.com`ليس المثال `awsl.uk`انظر [Conigure Email Sending](/ar/guide/config-send-mail#send-emails-using-smtp) |
 

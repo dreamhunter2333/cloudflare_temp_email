@@ -49,7 +49,7 @@
 | الاسم | OAuth2 provider name, displayed on the login page |
 | هوية العميل | OAuth2 |
 | سر العميل | OAuth2 |
-| الإذن الممنوح | OAuth2 |
+| Authorization URL | عنوان نقطة التفويض في OAuth2 (مطلوب) |
 | Access Token URL | نقطة النهاية للحصول على الوصول |
 | Access Token Params Format | استمارة طلب رمزية: `json` أو `urlencoded` |
 | مستعمل المعلومات | نقطة النهاية للحصول على معلومات المستخدمين |

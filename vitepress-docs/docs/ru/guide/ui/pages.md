@@ -161,7 +161,7 @@ const generate = async () => {
     </script>
     ```
 
-    `API_BASE` является бэкэндом API Корневой URL без слежки `/`; `DEFAULT_LANG` поддержка `zh`, `en`, `es`, `pt-BR`, `ja`, `de`и `ar`Вы также можете установить `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`и `GOOGLE_AD_SLOT`; см. [Переменные Frontend](/ru/guide/frontend-vars) Для их целей и ценностей. `app-config` Переопределите соответствующие настройки, встроенные в JavaScript, в то время как опущенные поля сохраняют свои существующие настройки.
+    `API_BASE` является бэкэндом API Корневой URL без слежки `/`; `DEFAULT_LANG` поддержка `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`Вы также можете установить `CF_WEB_ANALY_TOKEN`, `IS_TELEGRAM`, `GOOGLE_AD_CLIENT`и `GOOGLE_AD_SLOT`; см. [Переменные Frontend](/ru/guide/frontend-vars) Для их целей и ценностей. `app-config` Переопределите соответствующие настройки, встроенные в JavaScript, в то время как опущенные поля сохраняют свои существующие настройки.
 
 4. Выберите `Pages`, нажмите `Create Pages`, измените имя, загрузите загруженный пакет zip
 

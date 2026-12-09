@@ -77,6 +77,6 @@
 ## 如何配置自動更新
 
 1. 開啟倉庫的 `Actions` 頁面，找到 `Upstream Sync`，點選 `enable workflow` 啟用 `workflow`
-2. 如果 `Upstream Sync` 執行失敗，到倉庫主頁點選 `Sync` 手動同步即可
+2. 如果 `Upstream Sync` 失敗，在倉庫主頁用 `Sync fork` 手動同步，然後從 `Actions` 手動執行後端和你正在使用的前端部署工作流程。手動同步本身不會觸發依賴 `Upstream Sync` 成功的部署。
 
 （可選）配置 `UPSTREAM_SYNC_TOKEN` 可自動同步包含 workflow 變更的提交；未配置時仍使用預設 Token。所需許可權和配置步驟見[自動更新配置](./auto-update.md)。

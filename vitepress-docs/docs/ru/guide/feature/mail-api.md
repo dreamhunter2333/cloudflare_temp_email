@@ -21,6 +21,8 @@ Telegram сохраняет свои отдельные постоянные в�
 Это пример `python`, использующий библиотеку `requests` для просмотра электронных писем.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

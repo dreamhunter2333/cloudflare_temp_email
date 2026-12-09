@@ -20,7 +20,7 @@ test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 透過命令列建立 KV 快取，或者在 Cloudflare 控制檯建立，然後複製對應配置到 `wrangler.toml` 檔案中
 
 ```bash
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 ## 修改 `wrangler.toml` 配置檔案

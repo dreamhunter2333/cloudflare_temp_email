@@ -19,7 +19,7 @@
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 修改 `.env.prod` 文件

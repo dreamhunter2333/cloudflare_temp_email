@@ -19,6 +19,8 @@ Você pode visualizá-lo no menu "Senha" na interface de usuário. **NÃO** é a
 ### Método 1: Autenticação de Cabeçalho (`/api/send_mail`) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 Adequado para chamadas de sistema externas, coloque o Address JWT no campo `token` do corpo da solicitação:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Obtenha `address_id` a partir da resposta paginada `GET /user_api/bind_address`.
 Se o site permite envio ilimitado para o papel do usuário atual por meio de `NO_LIMIT_SEND_ROLE`, envie também o `access_token` retornado por `GET /user_api/settings`. A interface frontend lida com esse token automaticamente.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

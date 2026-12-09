@@ -19,7 +19,7 @@ Die erste Ausführung wird Sie bitten, ein Projekt zu erstellen. Für die `produ
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Ändern Sie die `.env.prod`-Datei.

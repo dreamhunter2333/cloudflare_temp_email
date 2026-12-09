@@ -21,6 +21,8 @@ Telegram mantiene i suoi token di legame interno permanenti separati. L'espiry v
 Questo è un esempio `python` che utilizza la libreria `requests` per visualizzare le e-mail.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

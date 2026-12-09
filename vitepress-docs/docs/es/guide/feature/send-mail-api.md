@@ -19,6 +19,8 @@ Puede verlo en el menú “Contraseña” de la interfaz de usuario frontend. **
 ### Método 1: Autenticación de encabezado (`/api/send_mail`) {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -43,6 +45,8 @@ res = requests.post(
 Adecuado para llamadas de sistema externas, coloque la dirección JWT en el campo `token` del cuerpo de la solicitud:
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ Obtenga `address_id` de la respuesta paginada `GET /user_api/bind_address`. El b
 Si el sitio permite el envío ilimitado para el rol del usuario actual a través de `NO_LIMIT_SEND_ROLE`, también envíe el `access_token` devuelto por `GET /user_api/settings`. La interfaz frontend gestiona este token automáticamente.
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

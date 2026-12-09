@@ -21,6 +21,8 @@ Telegramは、独立した永続的な内部バインドトークンを保持し
 これは、`requests`ライブラリを使用してメールを閲覧する`python`の例です。
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

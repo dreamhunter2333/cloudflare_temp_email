@@ -31,4 +31,4 @@ pnpm wrangler secret put S3_BUCKET
 
 下载附件
 
-![S3 download](/public/feature/s3-download.png)
+![S3 download](/feature/s3-download.png)

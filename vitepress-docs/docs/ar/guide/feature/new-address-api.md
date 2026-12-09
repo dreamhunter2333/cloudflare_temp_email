@@ -53,7 +53,7 @@ print(res.json())
 - Omit or pass `null` (default) so the address never expires.
 - `expiresAt`: Pass future Unix epoch milliseconds or an ISO 8601 timestamp with a time zone (e.g. `"2026-12-31T23:59:59Z"`) and the database format `YYYY-MM-DD HH:mm:ss` is also accepted as UTC. The deadline must be before `2100-01-01T00:00:00Z`. The web UI converts duration presets to this field at submission.
 - وبعد انتهاء مدة صلاحية الصندوق المشترك للتوثيق/اللوائح وإجراءات مستخدمي الملابس الواحدة يرفضون الدخول فورا. `blockReceiveUnknowAddressEmail` حتى يزيل التنظيف العنوان
-- الحذف الفعلي للعناوين التي انتهت صلاحيتها و البريد الذي يرسلونها يحدث في الخفافيش المحصورة خلال فترة القرون المقررة (الخط الزمني المقرر)`expiredAddress`عندما `[triggers]` `crons` مُمكّن من ذلك `wrangler.toml` (يتبعه التخلف عن الدفع) `wrangler.toml.template`توقيت الإزاله الدقيق يعتمد على جدول مواعيدك و التقدم المتأخر
+- يُحذف فعليًا كل عنوان منتهي الصلاحية وبريده بدُفعات محدودة ضمن مهمة Cron المجدولة (`expiredAddress`). يجب تفعيل `[triggers]` و`crons` في `wrangler.toml`؛ الجدولة معطّلة افتراضيًا بالتعليق في `wrangler.toml.template`. يعتمد وقت الحذف الفعلي على موعد Cron وكمية الرسائل المتبقية.
 
 ### إنشاء عنوان بريد فرعي {#create-a-subdomain-mailbox-address}
 

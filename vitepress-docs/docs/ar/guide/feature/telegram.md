@@ -108,11 +108,11 @@ Set `ENABLE_TG_PUSH_ATTACHMENT = true` to enable sending email attachments via T
 [EN: Cloudflare Pages](/ar/guide/ui/pages)
 
 > [!NOTE]
-> احمّل الزبدة من هنا [Telgram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
+> نزّل حزمة [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip).
 >
-> تعديل ملف index-xxx.js في الزب، حيث XX هو سلسلة عشوائية
+> عدّل ملف `index-xxx.js` داخل الحزمة، حيث يشير `xxx` إلى الجزء المتغيّر من اسم الملف.
 >
-> البحث عن `https://temp-email-api.xxx.xxx`ابدله بمجال عملك ثم نشر ملف الزبدة الجديد
+> ابحث عن `https://temp-email-api.xxx.xxx` واستبدله بعنوان Worker، ثم أعد ضغط الملفات وانشر الحزمة المعدلة.
 
 ### خط القيادة {#command-line-deployment}
 

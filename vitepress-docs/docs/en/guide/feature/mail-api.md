@@ -21,6 +21,8 @@ Telegram retains its separate permanent internal binding tokens. Expiry is ignor
 This is a `python` example using the `requests` library to view emails.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(

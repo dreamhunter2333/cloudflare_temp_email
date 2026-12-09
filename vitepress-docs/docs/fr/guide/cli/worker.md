@@ -20,7 +20,7 @@ test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 Créez le cache KV via la ligne de commande, ou créez-le dans la console Cloudflare, puis copiez la configuration correspondante dans le fichier `wrangler.toml`.
 
 ```bash
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 ## Modifier le fichier de configuration `wrangler.toml` {#modify-wrangler-toml-configuration-file}

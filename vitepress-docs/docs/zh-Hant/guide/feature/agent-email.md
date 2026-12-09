@@ -24,7 +24,7 @@
 }
 ```
 
-首次使用時如果檔案存在則直接讀取，不存在則向使用者索要後儲存。每次請求前透過 `GET /api/settings` 校驗 JWT，若返回 `401` 則提示使用者 JWT 已過期並更新檔案。
+首次使用時先讀取已儲存的設定，若沒有，再向使用者索取。用 `GET /api/settings` 驗證能否存取信箱。若收到 `401`，先根據錯誤回應檢查私有站點的 `x-custom-auth` 是否缺失或錯誤；若是信箱 JWT 無效或已過期，再更新 JWT。
 
 `GET /api/settings` 返回非空 `new_address_token` 時，請更新儲存的郵箱 JWT。
 
@@ -49,7 +49,7 @@
   "id": 42,
   "message_id": "<...>",
   "source": "noreply@foo.com",
-  "to": "abc@yourdomain.com",
+  "address": "abc@yourdomain.com",
   "created_at": "2026-04-21 10:00:00",
   "sender":  "Foo <noreply@foo.com>",
   "subject": "Your code is 123456",

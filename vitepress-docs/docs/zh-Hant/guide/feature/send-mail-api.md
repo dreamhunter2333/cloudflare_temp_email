@@ -19,6 +19,8 @@
 ### 方式一：透過 Header 認證（`/api/send_mail`）
 
 ```python
+import requests
+
 send_body = {
     "from_name": "发件人名字",
     "to_name": "收件人名字",
@@ -43,6 +45,8 @@ res = requests.post(
 適合外部系統呼叫，將地址 JWT 放在請求體的 `token` 欄位中：
 
 ```python
+import requests
+
 send_body = {
     "token": "<地址JWT>",
     "from_name": "发件人名字",
@@ -68,6 +72,8 @@ res = requests.post(
 如果站點透過 `NO_LIMIT_SEND_ROLE` 為當前使用者角色配置了無限發信額度，還需要傳入 `GET /user_api/settings` 返回的 `access_token`。前端會自動處理該令牌。
 
 ```python
+import requests
+
 send_body = {
     "from_name": "发件人名字",
     "to_name": "收件人名字",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<用户JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<用户访问令牌>",  # 使用角色权限时需要
         "Content-Type": "application/json",
     },

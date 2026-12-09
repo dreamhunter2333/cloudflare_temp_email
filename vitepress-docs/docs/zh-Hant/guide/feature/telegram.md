@@ -93,7 +93,7 @@ Telegram Bot 支援 **每使用者獨立推送**，使用者繫結地址後，�
 > [!NOTE]
 > 此功能從 v1.5.0 版本開始支援
 
-配置 `ENABLE_TG_PUSH_ATTACHMENT = true` 後，郵件附件會隨推送一起傳送到 Telegram。
+設定 `ENABLE_TG_PUSH_ATTACHMENT = true` 後，符合大小限制的附件會以群組傳送到 Telegram。使用中的群組傳送介面需要至少兩個附件，只有一個附件的信件或最後一批僅剩一個的附件目前不會送出。
 
 - 單個附件大小限制 50MB（Telegram Bot API 限制），超過的附件會被跳過
 - 多附件透過 `sendMediaGroup` 批次傳送，每批最多 6 個
