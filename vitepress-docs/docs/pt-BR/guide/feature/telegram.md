@@ -49,7 +49,7 @@ Os bots existentes continuam funcionando se o segredo não for configurado ou es
 > [!NOTE]
 > Esta funcionalidade está disponível desde a versão 1.2.0
 
-O Bot do Telegram suporta alternância entre chinês e inglês. Os usuários podem definir sua preferência de idioma por meio do comando `/lang`.
+Use `/lang <código>` para definir o idioma. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
 
 ### Ativar Comutação de Idioma {#enable-language-switching}
 

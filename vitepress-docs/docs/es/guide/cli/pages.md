@@ -28,7 +28,7 @@ Cambie `VITE_API_BASE` por la `url` `worker` creada en el paso anterior. No agre
 
 Por ejemplo: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-Establece el idioma predeterminado del frontend con `VITE_DEFAULT_LANG`. Los valores soportados son `zh`, `en`, `es`, `pt-BR`, `ja` y `de`; si el valor no se establece o es inválido, se utilizará `zh` como fallback.
+Establece el idioma predeterminado del frontend con `VITE_DEFAULT_LANG`. Los valores soportados son `zh`, `en`, `es`, `pt-BR`, `ja` y `de`, `ar`; si el valor no se establece o es inválido, se utilizará `zh` como fallback.
 
 Por ejemplo: `VITE_DEFAULT_LANG=en`
 

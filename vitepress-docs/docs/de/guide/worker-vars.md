@@ -181,7 +181,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 
 | Variablenname              | Typ        | Erforderlich | Beschreibung                                                              | Standardwert / Wenn nicht gesetzt | Beispiel               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Worker-Fehlermeldungen, unterstützt `zh`/`en`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
+| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Worker-Fehlermeldungen, unterstützt `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
 | `TITLE`                    | Text        | Kein       | Benutzerdefinierte Frontend-Seiten-Titel für Webseiten, unterstützt HTML                        | In内置e Lokalisierte Titel | `Custom Title`    |
 | `ANNOUNCEMENT`             | Text        | Kein       | Anzeige für eine benutzerdefinierte Frontend-Seite, unterstützt HTML                         | Leer; versteckt        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Text/JSON   | Kein       | Sollten immer eine Ankündigung angezeigt werden, auch wenn sie unverändert bleibt?               | `false`              | `true`                |

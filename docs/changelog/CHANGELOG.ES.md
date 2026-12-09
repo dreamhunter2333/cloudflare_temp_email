@@ -7,12 +7,15 @@
   <a href="CHANGELOG.JA.md">日本語</a> |
   <a href="CHANGELOG.ES.md">Español</a> |
   <a href="CHANGELOG.PT-BR.md">Português (Brasil)</a> |
-  <a href="CHANGELOG.DE.md">Deutsch</a>
+  <a href="CHANGELOG.DE.md">Deutsch</a> |
+  <a href="CHANGELOG.AR.md">العربية</a>
 </p>
 
 ## v1.16.0(main)
 
 ### Novedades
+
+- feat: |i18n| Localizar los errores de Worker y la selección de idioma de Telegram, y añadir la documentación en árabe
 
 - feat: |Frontend| Añadir un idioma de interfaz en árabe (`ar`) con diseño de derecha a izquierda, fuentes compatibles con el árabe y una traducción completa; el árabe también está disponible como idioma de destino para la traducción de correos.
 

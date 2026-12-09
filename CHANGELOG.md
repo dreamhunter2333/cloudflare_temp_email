@@ -7,12 +7,15 @@
   <a href="docs/changelog/CHANGELOG.JA.md">日本語</a> |
   <a href="docs/changelog/CHANGELOG.ES.md">Español</a> |
   <a href="docs/changelog/CHANGELOG.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a>
+  <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a> |
+  <a href="docs/changelog/CHANGELOG.AR.md">العربية</a>
 </p>
 
 ## v1.16.0(main)
 
 ### Features
+
+- feat: |i18n| Add localized Worker errors, Telegram language selection, and Arabic documentation
 
 - feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target
 

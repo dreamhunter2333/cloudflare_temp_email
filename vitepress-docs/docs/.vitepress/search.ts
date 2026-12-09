@@ -20,4 +20,5 @@ export const searchLocales: NonNullable<DefaultTheme.LocalSearchOptions['locales
   'es': searchLocale(['Buscar en la documentación', 'Mostrar detalles', 'Borrar búsqueda', 'Volver', 'Sin resultados', 'Seleccionar', 'Navegar', 'Cerrar', 'Subir', 'Bajar']),
   'pt-BR': searchLocale(['Pesquisar na documentação', 'Mostrar detalhes', 'Limpar pesquisa', 'Voltar', 'Nenhum resultado', 'Selecionar', 'Navegar', 'Fechar', 'Subir', 'Descer']),
   'de': searchLocale(['Dokumentation durchsuchen', 'Details anzeigen', 'Suche zurücksetzen', 'Zurück', 'Keine Ergebnisse', 'Auswählen', 'Navigieren', 'Schließen', 'Nach oben', 'Nach unten']),
+  ar: searchLocale(['البحث في الوثائق', 'إظهار التفاصيل', 'مسح البحث', 'رجوع', 'لا توجد نتائج', 'اختيار', 'تنقّل', 'إغلاق', 'أعلى', 'أسفل']),
 }

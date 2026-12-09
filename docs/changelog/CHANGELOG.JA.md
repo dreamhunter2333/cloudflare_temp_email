@@ -7,12 +7,15 @@
   <a href="CHANGELOG.JA.md">日本語</a> |
   <a href="CHANGELOG.ES.md">Español</a> |
   <a href="CHANGELOG.PT-BR.md">Português (Brasil)</a> |
-  <a href="CHANGELOG.DE.md">Deutsch</a>
+  <a href="CHANGELOG.DE.md">Deutsch</a> |
+  <a href="CHANGELOG.AR.md">العربية</a>
 </p>
 
 ## v1.16.0(main)
 
 ### 新機能
+
+- feat: |i18n| Worker のエラーと Telegram の言語選択を多言語化し、アラビア語のドキュメントを追加
 
 - feat: |フロントエンド| アラビア語（`ar`）のインターフェース言語を追加する。右から左へのレイアウト、アラビア文字に対応したフォント、完全な翻訳を含み、アラビア語はメール翻訳の対象言語としても利用できる。
 

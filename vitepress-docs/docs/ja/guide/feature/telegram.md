@@ -49,7 +49,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 > [!NOTE]
 > この機能はv1.2.0以降で利用可能です。
 
-Telegram Botは中国語と英語の切り替えをサポートしています。ユーザーは`/lang`コマンドを使って言語設定を変更できます。
+`/lang <言語コード>` で表示言語を設定できます。 `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
 
 ### 言語切替を有効にする {#enable-language-switching}
 

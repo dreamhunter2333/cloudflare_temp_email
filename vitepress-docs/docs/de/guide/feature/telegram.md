@@ -49,7 +49,7 @@ Bestehende Bots laufen bei nicht gesetztem oder leerem Secret wie gewohnt weiter
 > [!NOTE]
 > Diese Funktion ist seit v1.2.0 verfügbar.
 
-Das Telegram-Bot unterstützt die Wechselung zwischen Chinesisch und Englisch. Benutzer können ihre Sprachvorlieben über den `/lang`-Befehl einstellen.
+Mit `/lang <Sprachcode>` lässt sich die Sprache einstellen. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
 
 ### Sprachwechsel aktivieren {#enable-language-switching}
 

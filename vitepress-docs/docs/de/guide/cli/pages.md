@@ -28,7 +28,7 @@ cp .env.example .env.prod
 
 Zum Beispiel: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-Setzen Sie die Standardsprache des Frontends mit `VITE_DEFAULT_LANG`. Unterstützte Werte sind `zh`, `en`, `es`, `pt-BR`, `ja` und `de`; ein nicht gesetzter oder ungültiger Wert weicht auf `zh` um.
+Setzen Sie die Standardsprache des Frontends mit `VITE_DEFAULT_LANG`. Unterstützte Werte sind `zh`, `en`, `es`, `pt-BR`, `ja` und `de`, `ar`; ein nicht gesetzter oder ungültiger Wert weicht auf `zh` um.
 
 Zum Beispiel: `VITE_DEFAULT_LANG=en`
 

@@ -7,12 +7,15 @@
   <a href="docs/changelog/CHANGELOG.JA.md">日本語</a> |
   <a href="docs/changelog/CHANGELOG.ES.md">Español</a> |
   <a href="docs/changelog/CHANGELOG.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a>
+  <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a> |
+  <a href="docs/changelog/CHANGELOG.AR.md">العربية</a>
 </p>
 
 ## v1.16.0(main)
 
 ### 新功能
+
+- feat: |i18n| 补齐 Worker 错误提示、Telegram 语言选择和阿拉伯语文档
 
 - feat: |前端| 新增阿拉伯语（`ar`）界面语言，支持从右到左的布局、阿拉伯文字体和完整翻译；阿拉伯语也可作为邮件翻译的目标语言
 

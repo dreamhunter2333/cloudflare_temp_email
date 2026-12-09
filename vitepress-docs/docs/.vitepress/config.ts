@@ -6,6 +6,7 @@ import { ja } from './ja'
 import { es } from './es'
 import { ptBR } from './pt-BR'
 import { de } from './de'
+import { ar } from './ar'
 
 const siteUrl = 'https://temp-mail-docs.awsl.uk'
 const locales = {
@@ -15,6 +16,7 @@ const locales = {
   es: { label: 'Español', ...es },
   'pt-BR': { label: 'Português (Brasil)', ...ptBR },
   de: { label: 'Deutsch', ...de },
+  ar: { label: 'العربية', ...ar },
 }
 
 export default defineConfig({

@@ -49,7 +49,7 @@ Existing bots continue working when the secret is unset or empty. To enable veri
 > [!NOTE]
 > This feature is available since v1.2.0
 
-Telegram Bot supports Chinese and English switching. Users can set their language preference via the `/lang` command.
+Users can set their preferred language with `/lang <code>`. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
 
 ### Enable Language Switching
 

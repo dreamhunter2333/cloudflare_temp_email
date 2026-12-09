@@ -30,7 +30,8 @@
   <a href="docs/readme/README.JA.md">日本語</a> |
   <a href="docs/readme/README.ES.md">Español</a> |
   <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/readme/README.DE.md">Deutsch</a>
+  <a href="docs/readme/README.DE.md">Deutsch</a> |
+  <a href="docs/readme/README.AR.md">العربية</a>
 </p>
 
 <p align="center">
