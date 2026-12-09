@@ -6,6 +6,7 @@ import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import { utcToLocalDate } from '../utils';
+import { useMailboxSplit } from '../utils/mailbox-split'
 import { SendRound } from '@vicons/material'
 
 const message = useMessage()
@@ -104,9 +105,7 @@ const mailItemClass = (row) => {
   return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
 };
 
-const onSpiltSizeChange = (size) => {
-  mailboxSplitSize.value = size;
-}
+const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 
 const deleteMail = async () => {
   try {
@@ -203,7 +202,7 @@ onMounted(async () => {
           <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <div style="display: inline-block; margin-right: 10px;">
+          <div style="display: inline-block; margin-inline-end: 10px;">
             <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
               :page-sizes="[20, 50, 100]" show-size-picker />
           </div>
@@ -212,8 +211,8 @@ onMounted(async () => {
           </n-button>
         </n-space>
       </div>
-      <n-split direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
-        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange">
+      <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
+        :size="splitSize" :on-update:size="onSplitUpdate">
         <template #resize-trigger>
           <div class="split-handle">
             <div class="split-handle__grip" />
@@ -289,7 +288,7 @@ onMounted(async () => {
     </div>
     <div class="left" v-else>
       <div class="center">
-        <div style="display: inline-block; margin-right: 10px;">
+        <div style="display: inline-block; margin-inline-end: 10px;">
           <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         </div>
         <n-button @click="refresh" size="small" type="primary">
@@ -357,7 +356,7 @@ onMounted(async () => {
 
 <style scoped>
 .left {
-  text-align: left;
+  text-align: start;
 }
 
 .center {

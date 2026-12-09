@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^5.3.0",
+    "@fontsource/noto-sans-arabic": "5.3.0",
     "@simplewebauthn/browser": "^13.3.0",
     "@unhead/vue": "^2.1.19",
     "@vueuse/core": "^14.4.0",
@@ -43,6 +44,7 @@
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
+    "@intlify/message-compiler": "11.4.26",
     "@vicons/fa": "^0.13.0",
     "@vicons/material": "^0.13.0",
     "@vitejs/plugin-vue": "^6.1.1",

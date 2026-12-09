@@ -37,7 +37,7 @@ Für jede Deployment-Methode ist keine Frontend-Variable erforderlich. `VITE_API
 | ENV-Variable | `app-config` Feld | Erforderlich | Typ | Standardeinstellungen | Beschreibung |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | Abhängig von der Implementierung | Text | Leer | Backend-API-Root-URL, die mit `https://` beginnt und kein `/` am Ende hat; eine leere Werte verwendet die API mit gleicher Origin |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | Kein | Text | `zh` | Standardsprache: `zh`, `en`, `es`, `pt-BR`, `ja` oder `de` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | Kein | Text | `zh` | Standardsprache: `zh`, `en`, `es`, `pt-BR`, `ja`, `de` oder `ar` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | Kein | Text | Leer | Cloudflare Web Analytics-Token |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | Kein | Boolean | `false` | Ob die Telegram Mini App aktiviert werden soll; siehe [Telegram-Konfiguration](/de/guide/feature/telegram) |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | Kein | Text | Leer | Google AdSense-Klient-ID; siehe [Google Ads-Konfiguration](/de/guide/feature/google-ads) |

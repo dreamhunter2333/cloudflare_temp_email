@@ -99,7 +99,7 @@ onMounted(async () => {
 
 .center {
     display: flex;
-    text-align: left;
+    text-align: start;
     place-items: center;
     justify-content: center;
     margin: 20px;

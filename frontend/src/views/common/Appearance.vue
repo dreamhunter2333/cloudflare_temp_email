@@ -87,6 +87,6 @@ const { t } = useScopedI18n('views.common.Appearance')
 
 .n-card {
     max-width: 800px;
-    text-align: left;
+    text-align: start;
 }
 </style>

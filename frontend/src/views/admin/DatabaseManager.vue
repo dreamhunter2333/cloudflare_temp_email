@@ -228,7 +228,7 @@ onMounted(async () => {
     margin-top: 18px;
     padding-top: 18px;
     border-top: 1px solid var(--n-border-color);
-    text-align: left;
+    text-align: start;
 }
 
 .storage-heading {

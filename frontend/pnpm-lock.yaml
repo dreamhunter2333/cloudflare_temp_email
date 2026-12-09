@@ -11,6 +11,9 @@ importers:
       '@fingerprintjs/fingerprintjs':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/noto-sans-arabic':
+        specifier: 5.3.0
+        version: 5.3.0
       '@simplewebauthn/browser':
         specifier: ^13.3.0
         version: 13.3.0
@@ -66,6 +69,9 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5(vue@3.5.47(typescript@5.4.5))
     devDependencies:
+      '@intlify/message-compiler':
+        specifier: 11.4.26
+        version: 11.4.26
       '@vicons/fa':
         specifier: ^0.13.0
         version: 0.13.0
@@ -910,6 +916,9 @@ packages:
 
   '@fingerprintjs/fingerprintjs@5.3.0':
     resolution: {integrity: sha512-goxeuSCF/LR8E/lcsCh/YTjhlFW7AOhj4A9RQ5GHpBOKwkX/OG3z8mY5ADR1xGVRB5bSEJB66WNh5eBwehx2nQ==}
+
+  '@fontsource/noto-sans-arabic@5.3.0':
+    resolution: {integrity: sha512-i3t6GR0LOReyJVEk+YfYCnxv53wuIelg7Y9NGNvOq4Diq/EP0YszaGXkQwfQNigLjfO4POrLaPGM0sNliGYk7A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4110,6 +4119,8 @@ snapshots:
   '@exodus/bytes@1.16.0': {}
 
   '@fingerprintjs/fingerprintjs@5.3.0': {}
+
+  '@fontsource/noto-sans-arabic@5.3.0': {}
 
   '@img/colour@1.1.0': {}
 

@@ -368,7 +368,7 @@ onMounted(async () => {
                     </template>
                     <template #suffix>
                         <n-button @click="showCreateUser = true" size="small" tertiary type="primary"
-                            style="margin-left: 10px">
+                            style="margin-inline-start: 10px">
                             {{ t('createUser') }}
                         </n-button>
                     </template>

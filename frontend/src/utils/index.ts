@@ -13,6 +13,7 @@ export const getRouterPathWithLang = (path: string, lang: string) => {
         || lang === 'pt-BR'
         || lang === 'ja'
         || lang === 'de'
+        || lang === 'ar'
         ? lang
         : 'zh';
 

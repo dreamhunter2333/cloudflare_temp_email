@@ -135,7 +135,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
 </template>
 
 <style scoped>
-.dashboard { color: var(--text); font-variant-numeric: tabular-nums; text-align: left; }
+.dashboard { color: var(--text); font-variant-numeric: tabular-nums; text-align: start; }
 .filters { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
 .toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .time-panel { max-width: calc(100vw - 24px); }

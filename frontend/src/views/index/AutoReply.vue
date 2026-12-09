@@ -89,7 +89,7 @@ onMounted(async () => {
 }
 
 .n-button {
-    text-align: left;
+    text-align: start;
 }
 
 .center {
@@ -100,13 +100,13 @@ onMounted(async () => {
 }
 
 .left {
-    text-align: left;
+    text-align: start;
     place-items: left;
     justify-content: left;
 }
 
 .right {
-    text-align: right;
+    text-align: end;
     place-items: right;
     justify-content: right;
 }

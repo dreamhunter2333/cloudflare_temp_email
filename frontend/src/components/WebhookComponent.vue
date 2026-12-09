@@ -371,7 +371,7 @@ onMounted(async () => {
 <style scoped>
 .center {
     display: flex;
-    text-align: left;
+    text-align: start;
     place-items: center;
     justify-content: center;
 }
