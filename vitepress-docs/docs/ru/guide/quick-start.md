@@ -2,18 +2,18 @@
 
 ## Прежде чем вы начнете {#before-you-begin}
 
-> [!IMPORTANT] Доменное имя требуется в первую очередь
-> Этот проект опирается на Cloudflare Email Routing получать электронные письма, так что **домен является сложной предпосылкой для развертывания**.
-> Включать Cloudflare Email Routing и вносить в него DNS После развертывания системы Worker- Маршрутная почта. [Маршрутизация электронной почты](./email-routing) для магистральных и поддоменных маршрутов.
-> Видишь? [Cloudflare Email Routing](/ru/guide/email-routing) для полной установки.
+> [!IMPORTANT] Перед развёртыванием понадобится домен
+> Для приёма писем проект использует Cloudflare Email Routing. **Без домена развернуть сервис нельзя.**
+> Включите Cloudflare Email Routing и добавьте нужные записи DNS. После развёртывания Worker настройте доставку почты в него. См. раздел [Маршрутизация почты](./email-routing) для основного домена и поддоменов.
+> Полная настройка описана в разделе [Cloudflare Email Routing](/ru/guide/email-routing).
 
-Тебе нужен `good network environment` и а `Cloudflare account`Открой [Cloudflare приборная панель](https://dash.cloudflare.com/)
+Понадобятся подключение к интернету и учётная запись Cloudflare. Откройте [панель управления Cloudflare](https://dash.cloudflare.com/).
 
 Пожалуйста, выберите один из трех методов развертывания ниже:
 
 - [Развертывание через командную строку](/ru/guide/cli/pre-requisite)
 - [Развертывание через пользовательский интерфейс](/ru/guide/ui/d1)
-- [Развертывание через Github Actions](/ru/guide/actions/pre-requisite)
+- [Развернуть через GitHub Actions](/ru/guide/actions/pre-requisite)
 
 ### Вы также можете обратиться к подробным учебникам, предоставленным сообществом. {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 

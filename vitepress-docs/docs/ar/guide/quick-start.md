@@ -2,53 +2,53 @@
 
 ## قبل أن تبدأ {#before-you-begin}
 
-> [!IMPORTANT] يجب أن يكون المجال أولاً
-> يعتمد هذا المشروع على Cloudflare Email Routing لإستقبال البريد الإلكتروني، لذا **أي مجال شرط مسبق صعب للانتشار**.
-> التمكين Cloudflare Email Routing وتوفيرها DNS بعد نشر السجلات Workerأرسل رسالة إلى هنا [Email Routing](./email-routing) للطرق الفرعية و البنفسجية
-> انظر [Cloudflare Email Routing](/ar/guide/email-routing) للتجهيز الكامل.
+> [!IMPORTANT] يجب أن يكون لديك نطاق
+> يعتمد المشروع على Cloudflare Email Routing لاستلام البريد، لذلك **يلزم نطاق خاص قبل النشر**.
+> فعّل Cloudflare Email Routing وأضف سجلات DNS المطلوبة. بعد نشر Worker، اضبط توجيه البريد إليه. راجع [توجيه البريد](./email-routing) لإعداد النطاق الأساسي والنطاقات الفرعية.
+> راجع [دليل Cloudflare Email Routing](/ar/guide/email-routing) لمعرفة خطوات الإعداد كاملة.
 
-تحتاج إلى `good network environment` و(أ) `Cloudflare account`افتح الباب [Cloudflare لوحة كاميرا](https://dash.cloudflare.com/)
+ستحتاج إلى اتصال بالإنترنت وحساب Cloudflare. افتح [لوحة تحكم Cloudflare](https://dash.cloudflare.com/).
 
 يرجى اختيار إحدى طرق النشر الثلاث التالية:
 
-- [النشر عن طريق خط القيادة](/ar/guide/cli/pre-requisite)
-- [النشر عن طريق المستعمل](/ar/guide/ui/d1)
-- [Deploy via Github Actions](/ar/guide/actions/pre-requisite)
+- [النشر عبر سطر الأوامر](/ar/guide/cli/pre-requisite)
+- [النشر عبر لوحة التحكم](/ar/guide/ui/d1)
+- [النشر عبر GitHub Actions](/ar/guide/actions/pre-requisite)
 
-### ويمكنكم أيضاً أن تشيروا إلى الدروس المفصلة التي يقدمها المجتمع المحلي {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
+### أدلة من المجتمع {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 
-- ["الدليل النهائي لـ "الأصدقاء لبناء مالك Cloudflare Email (Domain Email)](https://linux.do/t/topic/316819/1)
+- [دليل المبتدئين لإنشاء خدمة بريد مؤقت بنطاق خاص على Cloudflare](https://linux.do/t/topic/316819/1)
 
-## عملية الارتقاء {#upgrade-process}
+## خطوات الترقية {#upgrade-process}
 
-أولاً، تأكد من نسختك الحالية، ثمّ زيارة [صفحة الإصدار](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/) و [CHANGELOG page](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md) لأجد نسختك الحالية
+تحقق من نسختك الحالية ثم راجع [صفحة الإصدارات](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/) و[سجل التغييرات](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md) للعثور عليها.
 
 > [!WARNING] تحذير
-> توجيه الانتباه إلى `Breaking Changes` التي تتطلب `database SQL execution` أو `configuration changes`.
+> انتبه إلى التغييرات غير المتوافقة التي تستلزم تنفيذ أوامر SQL أو تعديل الإعدادات.
 
-ثم استعراض جميع التغييرات من نسختك الحالية إلى الأمام، ملاحظة أن `Breaking Changes` تحتاج إلى `database SQL execution` أو `configuration changes`، في حين أن تحديثات السمات الأخرى يمكن تشكيلها حسب الحاجة.
+راجع جميع التغييرات التي تلت نسختك الحالية. نفّذ ما تتطلبه التغييرات غير المتوافقة من أوامر SQL أو تعديلات في الإعدادات، وفعّل الميزات الأخرى فقط إذا احتجت إليها.
 
-ثم يرجى الرجوع إلى الوثائق الواردة أدناه لاستخدام `CLI` أو `UI` لإعادة نشر `worker` و `pages` على النشر السابق.
+استخدم دليل سطر الأوامر أو لوحة التحكم أدناه لإعادة نشر Worker وPages على المشروعين الحاليين.
 
-التحديث لا يعني تحرير القانون القديم الذي يجري بالفعل في Cloudflare هذا يعني إعادة نشر النسخة الجديدة من القطع الأثرية على القائمة Worker ونشر الصفحات:
+الترقية تعني نشر ملفات الإصدار الجديد على مشروعَي Worker وPages الحاليين، ولا تتطلب تحرير الشفرة القديمة في لوحة تحكم Cloudflare.
 
-- إذا كنت تستخدم النشر UI، تحميل آخر الإفراج `worker.js` و `frontend.zip`، ثم تحميلها مرة أخرى باستخدام نفس طريقة النشر.
-- إذا كنت تستخدم GitHub Actions، تزامن شوكة الخاص بك أولا وإعادة تشغيل ما يقابلها من تدفق العمل.
-- إذا تغيرت قاعدة بيانات قوائم التغيير، تشغيل التحديث في `Admin -> Quick Setup -> Database`أو تنفيذ المقابل SQL وفقاً D1 دليل.
-- إذا كان الواجهة لا تزال تظهر خطأ قديم بعد التحديث، اختبار في نافذة غير مثبتة أو مخبأ واضح حتى يتوقف تحميل الأصول الأمامية القديمة.
+- إذا كنت تنشر عبر لوحة التحكم، فنزّل `worker.js` و`frontend.zip` من أحدث إصدار وأعد رفعهما بالطريقة نفسها.
+- إذا كنت تستخدم GitHub Actions، فزامن نسختك المتفرعة أولًا ثم أعد تشغيل سير العمل المطلوب.
+- إذا شمل سجل التغييرات تعديلات على قاعدة البيانات، فنفّذ الترقية من `Admin -> Quick Setup -> Database` أو نفّذ أوامر SQL وفقًا لدليل D1.
+- إذا استمر ظهور خطأ قديم في الواجهة بعد الترقية، فجرّب نافذة خاصة أو امسح ذاكرة التخزين المؤقت حتى لا يستمر المتصفح في تحميل الملفات القديمة.
 
 ### النشر عبر سطر الأوامر {#cli-deployment}
 
-- [آخر D1 عبر خط القيادة](/ar/guide/cli/d1)
-- [النشر Worker عبر خط القيادة](/ar/guide/cli/worker)
-- [نشر الصفحات عن طريق خط القيادة](/ar/guide/cli/pages)
+- [تحديث D1 عبر سطر الأوامر](/ar/guide/cli/d1)
+- [نشر Worker عبر سطر الأوامر](/ar/guide/cli/worker)
+- [نشر Pages عبر سطر الأوامر](/ar/guide/cli/pages)
 
 ### النشر عبر لوحة التحكم {#ui-deployment}
 
-- [آخر D1 عن طريق المستعمل](/ar/guide/ui/d1)
-- [النشر Worker عن طريق المستعمل](/ar/guide/ui/worker)
-- [نشر الصفحات عن طريق المستعمل](/ar/guide/ui/pages)
+- [تحديث D1 عبر لوحة التحكم](/ar/guide/ui/d1)
+- [نشر Worker عبر لوحة التحكم](/ar/guide/ui/worker)
+- [نشر Pages عبر لوحة التحكم](/ar/guide/ui/pages)
 
 ### النشر عبر GitHub Actions {#github-actions-deployment}
 
-- [How to Configure Auto-Update with Github Actions](/ar/guide/actions/auto-update)
+- [إعداد التحديث التلقائي عبر GitHub Actions](/ar/guide/actions/auto-update)

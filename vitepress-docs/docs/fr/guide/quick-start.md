@@ -2,18 +2,18 @@
 
 ## Avant de commencer {#before-you-begin}
 
-> [!IMPORTANT] Un domaine est requis d'abord
-> Ce projet repose sur Cloudflare Email Routing pour recevoir des courriels, donc **un domaine est une condition préalable au déploiement**.
-> Activer Cloudflare Email Routing et la fourniture de ses DNS Après le déploiement de la Worker, route le courrier à elle. Voir [Routage du courrier électronique](./email-routing) pour les voies d'apex et de sous-domaine.
+> [!IMPORTANT] Un nom de domaine est nécessaire
+> Le projet utilise Cloudflare Email Routing pour recevoir des e-mails. **Un domaine est donc nécessaire avant le déploiement.**
+> Activez Cloudflare Email Routing et ajoutez les enregistrements DNS requis. Une fois le Worker déployé, envoyez-lui le courrier en configurant le [routage](./email-routing) pour votre domaine racine ou vos sous-domaines.
 > Voir [Cloudflare Email Routing](/fr/guide/email-routing) pour la configuration complète.
 
-Vous avez besoin d'un `good network environment` et a `Cloudflare account`. Ouvrez la [Cloudflare Tableau de bord](https://dash.cloudflare.com/)
+Prévoyez une connexion Internet et un compte Cloudflare. Ouvrez le [tableau de bord Cloudflare](https://dash.cloudflare.com/).
 
 Veuillez choisir l'une des trois méthodes de déploiement ci-dessous :
 
-- [Déploiement via la ligne de commandement](/fr/guide/cli/pre-requisite)
+- [Déployer en ligne de commande](/fr/guide/cli/pre-requisite)
 - [Déployer via l'interface utilisateur](/fr/guide/ui/d1)
-- [Déploiement via les actions Github](/fr/guide/actions/pre-requisite)
+- [Déployer avec GitHub Actions](/fr/guide/actions/pre-requisite)
 
 ### Vous pouvez également consulter les tutoriels détaillés fournis par la communauté {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 

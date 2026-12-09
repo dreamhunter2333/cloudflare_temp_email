@@ -2,18 +2,18 @@
 
 ## Prima di iniziare {#before-you-begin}
 
-> [!IMPORTANT] Un dominio è richiesto prima
-> Questo progetto si basa su Cloudflare Email Routing ricevere e-mail, quindi **un dominio è un prerequisito difficile per la distribuzione**.
-> Abilita' Cloudflare Email Routing e provvedere alla sua DNS record. Dopo aver implementato Worker, via mail ad esso. [Email Routing](./email-routing) per percorsi apex e subdomini.
+> [!IMPORTANT] È necessario un dominio
+> Il progetto usa Cloudflare Email Routing per ricevere email. **Prima di distribuire il servizio serve un dominio.**
+> Attiva Cloudflare Email Routing e aggiungi i record DNS richiesti. Dopo aver distribuito il Worker, inoltra la posta al Worker. Vedi [Routing delle email](./email-routing) per configurare il dominio principale o i sottodomini.
 > Vedi [Cloudflare Email Routing](/it/guide/email-routing) per la configurazione completa.
 
-Hai bisogno di un `good network environment` e una `Cloudflare account`. Aprire il [Cloudflare Dashboard](https://dash.cloudflare.com/)
+Ti servono una connessione a Internet e un account Cloudflare. Apri la [dashboard di Cloudflare](https://dash.cloudflare.com/).
 
 Si prega di scegliere uno dei tre metodi di distribuzione qui sotto:
 
 - [Distribuzione tramite riga di comando](/it/guide/cli/pre-requisite)
 - [Distribuisci tramite interfaccia utente](/it/guide/ui/d1)
-- [Distribuisci via Github Azioni](/it/guide/actions/pre-requisite)
+- [Distribuisci con GitHub Actions](/it/guide/actions/pre-requisite)
 
 ### È inoltre possibile fare riferimento a tutorial dettagliati forniti dalla comunità {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
 

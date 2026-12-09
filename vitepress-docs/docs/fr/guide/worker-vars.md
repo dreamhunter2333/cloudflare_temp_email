@@ -198,7 +198,7 @@ Lorsque `ADMIN_API_IP_WHITELIST` est déconnecté ou vide, les IP source ne sont
 
 | Nom de la variable        | Type      | Requis | Désignation des marchandises                                                                 | Défaut / Quand vous désactivez | Exemple |
 | -------------------- | --------- | -------- | --------------------------------------------------------------------------- | -------------------- | ------- |
-| `TELEGRAM_WEBHOOK_SECRET` | Secret | Non | Authentifiés Telegram les livraisons webhook. Laissez déconnecter pour les configurations de l'héritage. [Telegram](./feature/telegram.md#webhook-authentication) | — | — |
+| `TELEGRAM_WEBHOOK_SECRET` | Secret | Non | Vérifie l’origine des requêtes webhook de Telegram. Laissez cette option non définie pour conserver le comportement des configurations existantes. Voir [Telegram](./feature/telegram.md#webhook-authentication). | — | — |
 | `TG_MAX_ADDRESS`     | Numéro    | Non       | Nombre maximal de boîtes aux lettres qui peuvent être liées au Telegram Bot           | `5`                  | `5`     |
 | `TG_BOT_INFO`        | Texte      | Non       | Info Bot prédéfinie peut réduire la latence webhook                              | Vide; demandé à l'exécution | `{}` |
 | `TG_ALLOW_USER_LANG` | Texte/ JSON | Non       | Permettre aux utilisateurs de changer de langue via la commande `/lang`                          | `false`              | `true`  |
