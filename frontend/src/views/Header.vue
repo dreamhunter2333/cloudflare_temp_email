@@ -382,6 +382,11 @@ onMounted(async () => {
     align-items: center;
 }
 
+/* The dropdown's positioning engine measures from the physical left edge. */
+:global(html[dir="rtl"] .v-binder-follower-content:has(> .header-locale-dropdown)) {
+    left: 0;
+}
+
 .header-locale-button :deep(.n-button__content) {
     display: inline-flex;
     align-items: center;

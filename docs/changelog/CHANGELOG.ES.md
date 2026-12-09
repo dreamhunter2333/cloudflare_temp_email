@@ -18,6 +18,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Mantener visible el menú de idioma de la interfaz en árabe tanto en ordenadores como en móviles.
 - fix: |Configuración| Se usa el valor predeterminado para ajustes numéricos no válidos o no finitos (como una cadena vacía, `12abc` o `Infinity`), y se conserva el valor entero anterior de cadenas numéricas como `1e3`.
 
 ### Mejoras

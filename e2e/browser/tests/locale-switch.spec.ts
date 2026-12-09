@@ -30,8 +30,8 @@ const installLocaleInitScript = async (page: Page, locales: string[], preferredL
 
 const selectLanguage = async (page: Page, selectTrigger: Locator, optionLabel: string) => {
   await selectTrigger.click();
-  const option = page.locator('.n-dropdown-option, .n-dropdown-option-body').filter({ hasText: optionLabel }).first();
-  await expect(option).toBeVisible();
+  const option = page.locator('.header-locale-dropdown').getByText(optionLabel, { exact: true });
+  await expect(option).toBeInViewport({ ratio: 1 });
   await option.click();
 };
 
@@ -61,4 +61,24 @@ test.describe('Locale switching', () => {
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('de');
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de');
   });
+
+  for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'mobile', width: 390 }]) {
+    test(`switches between English and Arabic using the visible ${name} language menu`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`${FRONTEND_URL}/en/`);
+      const html = page.locator('html');
+      await expect(html).toHaveAttribute('dir', 'ltr');
+
+      if (name === 'mobile') await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await selectLanguage(page, page.getByRole('button', { name: 'English', exact: true }), 'العربية');
+      await expect(page).toHaveURL(`${FRONTEND_URL}/ar/`);
+      await expect(html).toHaveAttribute('dir', 'rtl');
+
+      if (name === 'mobile') await page.getByRole('button', { name: 'القائمة', exact: true }).click();
+      await selectLanguage(page, page.getByRole('button', { name: 'العربية', exact: true }), 'English');
+      await expect(page).toHaveURL(`${FRONTEND_URL}/en/`);
+      await expect(html).toHaveAttribute('dir', 'ltr');
+      await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('en');
+    });
+  }
 });
