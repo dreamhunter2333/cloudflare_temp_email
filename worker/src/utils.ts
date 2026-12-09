@@ -114,7 +114,7 @@ export const getIntValue = (
 
     // Validate the whole string, then keep the legacy integer interpretation.
     const integer = parseInt(value);
-    return Number.isNaN(integer) ? Math.trunc(parsed) : integer;
+    return Number.isFinite(integer) ? integer : Math.trunc(parsed);
 };
 export const getStringArray = (
     value: string | string[] | undefined | null

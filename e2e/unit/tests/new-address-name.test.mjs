@@ -191,4 +191,5 @@ test('getIntValue truncates decimals and retains the legacy interpretation of nu
   assert.equal(utils.getIntValue('.5', 3000), 0);
   assert.equal(utils.getIntValue('1e3', 3000), 1);
   assert.equal(utils.getIntValue('0b10', 3000), 0);
+  assert.equal(utils.getIntValue('1' + '0'.repeat(309) + 'e-309', 3000), 1);
 });
