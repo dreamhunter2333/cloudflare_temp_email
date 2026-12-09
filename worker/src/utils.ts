@@ -107,11 +107,14 @@ export const getIntValue = (
     if (typeof value === "number") {
         return Number.isFinite(value) ? Math.trunc(value) : defaultValue;
     }
-    if (typeof value === "string" && value.trim() !== "") {
-        const parsed = Number(value.trim());
-        return Number.isFinite(parsed) ? Math.trunc(parsed) : defaultValue;
-    }
-    return defaultValue;
+    if (typeof value !== "string" || value.trim() === "") return defaultValue;
+
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return defaultValue;
+
+    // Validate the whole string, then keep the legacy integer interpretation.
+    const integer = parseInt(value);
+    return Number.isNaN(integer) ? Math.trunc(parsed) : integer;
 };
 export const getStringArray = (
     value: string | string[] | undefined | null
