@@ -176,7 +176,7 @@
 
 | 变量名                     | 类型        | 是否必填 | 说明                                             | 默认值/未配置时 | 示例                  |
 | -------------------------- | ----------- | -------- | ------------------------------------------------ | --------------- | --------------------- |
-| `DEFAULT_LANG`             | 文本        | 否       | Worker 错误信息默认语言，支持 `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`          | 通用接口回退 `en`；Telegram 回退 `zh` | `zh` |
+| `DEFAULT_LANG`             | 文本        | 否       | Worker 错误信息默认语言，支持 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`          | 通用接口回退 `en`；Telegram 回退 `zh` | `zh` |
 | `TITLE`                    | 文本        | 否       | 自定义前端页面网站标题，支持 HTML                | 使用内置多语言标题 | `Custom Title`      |
 | `ANNOUNCEMENT`             | 文本        | 否       | 自定义前端页面公告，支持 HTML                    | 空，不显示      | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | 文本/JSON   | 否       | 是否总是显示公告（即使无更改）                   | `false`         | `true`                |

@@ -8,12 +8,18 @@
   <a href="CHANGELOG.ES.md">Español</a> |
   <a href="CHANGELOG.PT-BR.md">Português (Brasil)</a> |
   <a href="CHANGELOG.DE.md">Deutsch</a> |
-  <a href="CHANGELOG.AR.md">العربية</a>
+  <a href="CHANGELOG.AR.md">العربية</a> |
+  <a href="CHANGELOG.ZH-HANT.md">繁體中文</a> |
+  <a href="CHANGELOG.FR.md">Français</a> |
+  <a href="CHANGELOG.RU.md">Русский</a> |
+  <a href="CHANGELOG.IT.md">Italiano</a>
 </p>
 
 ## v1.16.0(main)
 
 ### Novos recursos
+
+- feat: |i18n| Adicionar chinês tradicional, francês, russo e italiano à interface, ao Worker, ao Telegram e à documentação.
 
 - feat: |i18n| Traduzir erros do Worker e a seleção de idioma do Telegram e adicionar a documentação em árabe
 

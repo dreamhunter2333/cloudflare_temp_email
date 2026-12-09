@@ -11,6 +11,7 @@ const MAX_OUTPUT_TOKENS = 8192;
 const languages = {
   zh: 'Simplified Chinese', en: 'English', ja: 'Japanese',
   de: 'German', es: 'Spanish', 'pt-br': 'Brazilian Portuguese', ar: 'Arabic',
+  'zh-hant': 'Traditional Chinese', fr: 'French', ru: 'Russian', it: 'Italian',
 };
 
 export function normalizeModelBaseUrl(value) {

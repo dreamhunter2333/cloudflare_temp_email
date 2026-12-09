@@ -181,7 +181,7 @@
 
 | الاسم المتغير              | النوع        | المطلوب | الوصف                                                              | التقصير/عندما يكون غير محدد | مثال               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | النص        | لا       | Worker error message default language, supports `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`                | General APIs fall back to `en` ; Telegram falls back to `zh` | `zh` |
+| `DEFAULT_LANG`             | النص        | لا       | Worker error message default language, supports `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`                | لغة رسائل أخطاء Worker الافتراضية: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` | الواجهات العامة ترجع إلى `en` وTelegram إلى `zh` |
 | `TITLE`                    | النص        | لا       | موقع صفحة الاستقبال العرفي على الإنترنت، يدعم HTML                        | سند ملكية محلية | `Custom Title`    |
 | `ANNOUNCEMENT`             | النص        | لا       | الإعلان عن الصفحة الأولى من صفحة الجمارك، دعم HTML                         | فارغة؛ مخفية        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | النص/الرمز JSON   | لا       | سواء أُظهرت دائماً إعلاناً حتى عندما لم يتغيّر               | `false`              | `true`                |

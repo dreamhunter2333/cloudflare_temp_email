@@ -8,12 +8,18 @@
   <a href="CHANGELOG.ES.md">Español</a> |
   <a href="CHANGELOG.PT-BR.md">Português (Brasil)</a> |
   <a href="CHANGELOG.DE.md">Deutsch</a> |
-  <a href="CHANGELOG.AR.md">العربية</a>
+  <a href="CHANGELOG.AR.md">العربية</a> |
+  <a href="CHANGELOG.ZH-HANT.md">繁體中文</a> |
+  <a href="CHANGELOG.FR.md">Français</a> |
+  <a href="CHANGELOG.RU.md">Русский</a> |
+  <a href="CHANGELOG.IT.md">Italiano</a>
 </p>
 
 ## v1.16.0(main)
 
 ### 新機能
+
+- feat: |i18n| フロントエンド、Worker、Telegram、ドキュメントに繁体字中国語、フランス語、ロシア語、イタリア語を追加。
 
 - feat: |i18n| Worker のエラーと Telegram の言語選択を多言語化し、アラビア語のドキュメントを追加
 

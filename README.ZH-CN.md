@@ -31,7 +31,11 @@
   <a href="docs/readme/README.ES.md">Español</a> |
   <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
   <a href="docs/readme/README.DE.md">Deutsch</a> |
-  <a href="docs/readme/README.AR.md">العربية</a>
+  <a href="docs/readme/README.AR.md">العربية</a> |
+  <a href="docs/readme/README.ZH-HANT.md">繁體中文</a> |
+  <a href="docs/readme/README.FR.md">Français</a> |
+  <a href="docs/readme/README.RU.md">Русский</a> |
+  <a href="docs/readme/README.IT.md">Italiano</a>
 </p>
 
 <p align="center">

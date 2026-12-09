@@ -37,7 +37,7 @@ VITE_DEFAULT_LANG=en
 | ENV Variable | `app-config` | المطلوب | النوع | التقصير | الوصف |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | يعتمد على النشر | النص | فارغة | الخلفية API الجذر العادم يبدأ `https://` و بدون أثر `/`القيمة الفارغة تستخدم نفس الأصل API |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | لا | النص | `zh` | اللغة الافتراضية: `zh`, `en`, `es`, `pt-BR`, `ja`, `de`أو `ar` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | لا | النص | `zh` | اللغة الافتراضية: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | لا | النص | فارغة | Cloudflare Web Analytics Token |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | لا | Polean | `false` | ما إذا كان يمكن Telegram Mini Appانظر [Telegram الاتحاد](/ar/guide/feature/telegram) |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | لا | النص | فارغة | هوية العميل (غوغل) [Google Ads Configuration](/ar/guide/feature/google-ads) |

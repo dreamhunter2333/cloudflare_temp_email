@@ -37,7 +37,7 @@ Nenhum variável frontend é necessário para todos os métodos de implantação
 | Variável ENV | Campo `app-config` | Obrigatório | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | Depende da implantação | Texto | Vazio | URL raiz da API de backend começando com `https://` e sem um `/` no final; um valor vazio usa a API de mesma origem |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | Não | Texto | `zh` | Língua padrão: `zh`, `en`, `es`, `pt-BR`, `ja`, `de` ou `ar` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | Não | Texto | `zh` | Língua padrão: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | Não | Texto | Vazio | Token de Análise de Web da Cloudflare |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | Não | Booleano | `false` | Ativar a Minha App do Telegram? Veja [Configuração do Telegram](/pt-BR/guide/feature/telegram) |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | Não | Texto | Vazio | ID de cliente do Google AdSense; veja [Configuração do Google Ads](/pt-BR/guide/feature/google-ads) |

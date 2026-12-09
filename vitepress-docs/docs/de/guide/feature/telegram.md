@@ -49,7 +49,7 @@ Bestehende Bots laufen bei nicht gesetztem oder leerem Secret wie gewohnt weiter
 > [!NOTE]
 > Diese Funktion ist seit v1.2.0 verfügbar.
 
-Mit `/lang <Sprachcode>` lässt sich die Sprache einstellen. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+Mit `/lang <Sprachcode>` lässt sich die Sprache einstellen. `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### Sprachwechsel aktivieren {#enable-language-switching}
 

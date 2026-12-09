@@ -4,15 +4,23 @@ import {
   dateDeDE,
   dateEnUS,
   dateEsAR,
+  dateFrFR,
+  dateItIT,
   dateJaJP,
   datePtBR,
+  dateRuRU,
   dateZhCN,
+  dateZhTW,
   deDE,
   enUS,
   esAR,
+  frFR,
+  itIT,
   jaJP,
   ptBR,
+  ruRU,
   zhCN,
+  zhTW,
 } from 'naive-ui'
 
 import type { NDateLocale, NLocale } from 'naive-ui'
@@ -33,8 +41,15 @@ type LocaleRegistryEntry = {
 
 export const LOCALE_REGISTRY = [
   {
+    locale: 'zh-Hant',
+    label: '繁體中文',
+    browserMatches: ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'],
+    naive: { locale: zhTW, dateLocale: dateZhTW },
+    turnstileLocale: 'zh-tw',
+  },
+  {
     locale: 'zh',
-    label: '中文',
+    label: '简体中文',
     browserMatches: ['zh'],
     naive: { locale: zhCN, dateLocale: dateZhCN },
     turnstileLocale: 'zh-CN',
@@ -81,6 +96,27 @@ export const LOCALE_REGISTRY = [
     naive: { locale: arDZ, dateLocale: dateArDZ },
     turnstileLocale: 'ar',
     dir: 'rtl',
+  },
+  {
+    locale: 'fr',
+    label: 'Français',
+    browserMatches: ['fr'],
+    naive: { locale: frFR, dateLocale: dateFrFR },
+    turnstileLocale: 'fr',
+  },
+  {
+    locale: 'ru',
+    label: 'Русский',
+    browserMatches: ['ru'],
+    naive: { locale: ruRU, dateLocale: dateRuRU },
+    turnstileLocale: 'ru',
+  },
+  {
+    locale: 'it',
+    label: 'Italiano',
+    browserMatches: ['it'],
+    naive: { locale: itIT, dateLocale: dateItIT },
+    turnstileLocale: 'it',
   },
 ] as const satisfies readonly LocaleRegistryEntry[]
 

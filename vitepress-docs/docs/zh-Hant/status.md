@@ -1,0 +1,8 @@
+# Status Page
+
+[Status Link](https://uptime.aks.awsl.icu/status/temp-email)
+
+| Service                                    | Status                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Backend](https://temp-email-api.awsl.uk/) | ![服務狀態](https://uptime.aks.awsl.icu/api/badge/10/status) ![可用率](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![延遲](https://uptime.aks.awsl.icu/api/badge/10/ping) ![平均響應時間](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![TLS 證書到期時間](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![響應時間](https://uptime.aks.awsl.icu/api/badge/10/response) |
+| [Frontend](https://mail.awsl.uk/)          | ![服務狀態](https://uptime.aks.awsl.icu/api/badge/12/status) ![可用率](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![延遲](https://uptime.aks.awsl.icu/api/badge/12/ping) ![平均響應時間](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![TLS 證書到期時間](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![響應時間](https://uptime.aks.awsl.icu/api/badge/12/response) |

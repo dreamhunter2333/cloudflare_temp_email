@@ -181,7 +181,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 
 | Nombre de la variable              | Tipo        | Requerido | Descripción                                                              | Predeterminado / Cuando no establecido | Ejemplo               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error API del Worker, soporta `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
+| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error API del Worker, soporta `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
 | `TITLE`                    | Texto        | No       | Título de la página frontend personalizada del sitio web, soporta HTML                        | Título localizado integrado | `Custom Title`    |
 | `ANNOUNCEMENT`             | Texto        | No       | Anuncio de página frontend personalizada, soporta HTML                         | Vacio; oculto        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Texto/JSON   | No       | ¿Mostrar siempre un anuncio incluso cuando no haya cambios?               | `false`              | `true`                |

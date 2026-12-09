@@ -1,0 +1,54 @@
+# Guida rapida {#quick-start}
+
+## Prima di iniziare {#before-you-begin}
+
+> [!IMPORTANT] Un dominio è richiesto prima
+> Questo progetto si basa su Cloudflare Email Routing ricevere e-mail, quindi **un dominio è un prerequisito difficile per la distribuzione**.
+> Abilita' Cloudflare Email Routing e provvedere alla sua DNS record. Dopo aver implementato Worker, via mail ad esso. [Email Routing](./email-routing) per percorsi apex e subdomini.
+> Vedi [Cloudflare Email Routing](/it/guide/email-routing) per la configurazione completa.
+
+Hai bisogno di un `good network environment` e una `Cloudflare account`. Aprire il [Cloudflare Dashboard](https://dash.cloudflare.com/)
+
+Si prega di scegliere uno dei tre metodi di distribuzione qui sotto:
+
+- [Distribuzione tramite riga di comando](/it/guide/cli/pre-requisite)
+- [Distribuisci tramite interfaccia utente](/it/guide/ui/d1)
+- [Distribuisci via Github Azioni](/it/guide/actions/pre-requisite)
+
+### È inoltre possibile fare riferimento a tutorial dettagliati forniti dalla comunità {#you-can-also-refer-to-detailed-tutorials-provided-by-the-community}
+
+- [⁇ Tutorial ⁇ Beginner-Friendly Guida alla costruzione del proprio Cloudflare Temporary Email (Email principale)](https://linux.do/t/topic/316819/1)
+
+## Processo di aggiornamento {#upgrade-process}
+
+In primo luogo, confermare la versione corrente, quindi visitare il [Pagina di rilascio](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/) e [Pagina di CHANGELOG](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md) per trovare la tua versione attuale.
+
+> [!WARNING] Avvertenza
+> Prestare attenzione a `Breaking Changes` che richiedono `database SQL execution` o `configuration changes` .
+
+Si noti che `Breaking Changes` richiede `database SQL execution` o `configuration changes` , mentre altri aggiornamenti di funzionalità possono essere configurati come necessario.
+
+Quindi fare riferimento alla documentazione qui sotto per utilizzare `CLI` o `UI` per ridefinire `worker` e `pages` rispetto alla distribuzione precedente.
+
+L'aggiornamento non significa modificare il vecchio codice già in esecuzione nella console Cloudflare. Significa ridipingere i nuovi artefatti della versione sull'implementazione Worker e Pages:
+
+- Se si utilizza l'implementazione UI, scaricare l'ultima versione `worker.js` e `frontend.zip` , quindi caricarli nuovamente utilizzando lo stesso metodo di distribuzione.
+- Se si utilizza GitHub Actions , sincronizzare la forcella prima e eseguire il flusso di lavoro corrispondente.
+- Se il changelog elenca le modifiche del database, eseguire l'aggiornamento in `Admin -> Quick Setup -> Database` , o eseguire il corrispondente SQL secondo la guida D1.
+- Se il frontend mostra ancora un vecchio errore dopo l'aggiornamento, prova in una finestra incognito o una cache chiara del browser in modo da smettere di caricare i vecchi asset frontend.
+
+### Distribuzione da riga di comando {#cli-deployment}
+
+- [Aggiornamento D1 via Linea di Comando](/it/guide/cli/d1)
+- [Distribuzione Worker via Linea di Comando](/it/guide/cli/worker)
+- [Pagine di distribuzione tramite riga di comando](/it/guide/cli/pages)
+
+### Distribuzione dalla dashboard {#ui-deployment}
+
+- [Aggiornamento D1 tramite Interfaccia utente](/it/guide/ui/d1)
+- [Distribuzione Worker tramite Interfaccia utente](/it/guide/ui/worker)
+- [Disattivare le pagine tramite interfaccia utente](/it/guide/ui/pages)
+
+### Distribuzione con GitHub Actions {#github-actions-deployment}
+
+- [Come configurare l'aggiornamento automatico con Github Actions](/it/guide/actions/auto-update)

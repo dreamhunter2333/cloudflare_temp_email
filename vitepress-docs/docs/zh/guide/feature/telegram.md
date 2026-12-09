@@ -49,7 +49,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 > [!NOTE]
 > 此功能从 v1.2.0 版本开始支持
 
-用户可通过 `/lang <语言代码>` 设置语言偏好。 `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+用户可通过 `/lang <语言代码>` 设置语言偏好。 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`.
 
 ### 启用语言切换
 

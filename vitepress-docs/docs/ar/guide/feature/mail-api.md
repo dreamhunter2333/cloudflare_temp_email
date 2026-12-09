@@ -40,7 +40,7 @@ res = requests.get(
 أرسل صندوق البريد JWT مع أي من الطلبين أدناه `enableMailProcessing` في `GET /api/settings` للتوافر والتوافر `enableMailProcessingReadFromServer` من أجل طريقة المصدر، من خلال إرسال الفشل JSON `{ "subject": "...", "text": "..." }`; Worker يفحص ملكية البريد دون قراءة أو تطابق الأصل.
 
 - `POST /api/mails/:mail_id/summarize` Returns `{ "text": "..." }`.
-- `POST /api/mails/:mail_id/translate` العائدات `{ "subject": "...", "text": "..." }`- مرور اختياري `targetLanguage` (`zh`, `en`, `es`, `pt-BR`, `ja`, `de`أو `ar`)د( خلاف ذلك: `x-lang`.
+- يعيد `POST /api/mails/:mail_id/translate` القيمة `{ "subject": "...", "text": "..." }`. يقبل `targetLanguage` الاختياري الرموز `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. إذا لم تحدده، تُستخدم اللغة في `x-lang`.
 
 For HTML الترجمة التحريرية في طريقة عمل العملاء، إرسال `html` بدلاً من `text`عندما يُمكن قراءة الخادم، أرسل `{}` للملخصات أو `{ "format": "html" }` الترجمة التحريرية )الاستعمال( `"text"` لترجمة الجزء الخاص بالمصدر العادي فقط Worker يقرأ البريد الإلكتروني المخزن ويتجاهل موضوع العميل وجسده `html` أو `text` الميدان: HTML الطلب يعود `text` إذا كان البريد الإلكتروني المخزن لا يوجد HTML جزء من ذلك، يقوم المصفوف بتطبيق مرشحات الأمان البريدية المعتادة دون مقارنة التصميم أو الروابط مع الأصلي. **العرض الأصلي** للتراجع.
 

@@ -49,7 +49,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 > [!NOTE]
 > この機能はv1.2.0以降で利用可能です。
 
-`/lang <言語コード>` で表示言語を設定できます。 `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+`/lang <言語コード>` で表示言語を設定できます。 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`.
 
 ### 言語切替を有効にする {#enable-language-switching}
 

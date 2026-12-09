@@ -28,7 +28,7 @@ cp .env.example .env.prod
 
 على سبيل المثال: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-وضع لغة التخلف الأمامي مع `VITE_DEFAULT_LANG`القيم الداعمة هي `zh`, `en`, `es`, `pt-BR`, `ja`و `de`, `ar`; قيمة غير ثابتة أو باطلة تعود إلى `zh`.
+اضبط لغة الواجهة الافتراضية باستخدام `VITE_DEFAULT_LANG`. رموز اللغات المدعومة: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. عند ترك القيمة فارغة أو إدخال رمز غير معروف، تُستخدم `zh`.
 
 على سبيل المثال: `VITE_DEFAULT_LANG=en`
 

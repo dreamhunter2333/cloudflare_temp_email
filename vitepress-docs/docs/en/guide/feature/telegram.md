@@ -49,7 +49,7 @@ Existing bots continue working when the secret is unset or empty. To enable veri
 > [!NOTE]
 > This feature is available since v1.2.0
 
-Users can set their preferred language with `/lang <code>`. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+Use `/lang <code>` to choose a language. Supported codes: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### Enable Language Switching
 

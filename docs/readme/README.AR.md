@@ -31,7 +31,11 @@
   <a href="README.ES.md">Español</a> |
   <a href="README.PT-BR.md">Português (Brasil)</a> |
   <a href="README.DE.md">Deutsch</a> |
-  <strong>العربية</strong>
+  <strong>العربية</strong> |
+  <a href="README.ZH-HANT.md">繁體中文</a> |
+  <a href="README.FR.md">Français</a> |
+  <a href="README.RU.md">Русский</a> |
+  <a href="README.IT.md">Italiano</a>
 </p>
 
 <p align="center">

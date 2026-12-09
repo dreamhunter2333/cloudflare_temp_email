@@ -1,4 +1,4 @@
-# البداية السريعة {#quick-start}
+# البدء السريع {#quick-start}
 
 ## قبل أن تبدأ {#before-you-begin}
 
@@ -37,18 +37,18 @@
 - إذا تغيرت قاعدة بيانات قوائم التغيير، تشغيل التحديث في `Admin -> Quick Setup -> Database`أو تنفيذ المقابل SQL وفقاً D1 دليل.
 - إذا كان الواجهة لا تزال تظهر خطأ قديم بعد التحديث، اختبار في نافذة غير مثبتة أو مخبأ واضح حتى يتوقف تحميل الأصول الأمامية القديمة.
 
-### CLI Deployment {#cli-deployment}
+### النشر عبر سطر الأوامر {#cli-deployment}
 
 - [آخر D1 عبر خط القيادة](/ar/guide/cli/d1)
 - [النشر Worker عبر خط القيادة](/ar/guide/cli/worker)
 - [نشر الصفحات عن طريق خط القيادة](/ar/guide/cli/pages)
 
-### النشر UI {#ui-deployment}
+### النشر عبر لوحة التحكم {#ui-deployment}
 
 - [آخر D1 عن طريق المستعمل](/ar/guide/ui/d1)
 - [النشر Worker عن طريق المستعمل](/ar/guide/ui/worker)
 - [نشر الصفحات عن طريق المستعمل](/ar/guide/ui/pages)
 
-### وزع الأعمال المتعلقة بالأخشاب {#github-actions-deployment}
+### النشر عبر GitHub Actions {#github-actions-deployment}
 
 - [How to Configure Auto-Update with Github Actions](/ar/guide/actions/auto-update)

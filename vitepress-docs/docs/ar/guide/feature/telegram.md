@@ -49,7 +49,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 > [!NOTE]
 > تتوفر ميزة اختيار اللغة منذ الإصدار 1.2.0.
 
-لتغيير اللغة، استخدم `/lang <رمز اللغة>`. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+لتغيير اللغة، استخدم `/lang <رمز اللغة>`. الرموز المتاحة: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### تفعيل اختيار اللغة {#enable-language-switching}
 

@@ -7,15 +7,23 @@ import ptBR from "./pt-BR";
 import ja from "./ja";
 import de from "./de";
 import ar from "./ar";
+import fr from "./fr";
+import ru from "./ru";
+import it from "./it";
+import zhHant from "./zh-Hant";
 
 export const locales = {
-    zh: { label: "中文", messages: zh },
+    zh: { label: "简体中文", messages: zh },
+    "zh-Hant": { label: "繁體中文", messages: zhHant },
     en: { label: "English", messages: en },
     es: { label: "Español", messages: es },
     "pt-BR": { label: "Português (Brasil)", messages: ptBR },
     ja: { label: "日本語", messages: ja },
     de: { label: "Deutsch", messages: de },
     ar: { label: "العربية", messages: ar },
+    fr: { label: "Français", messages: fr },
+    ru: { label: "Русский", messages: ru },
+    it: { label: "Italiano", messages: it },
 };
 
 const codes = Object.keys(locales) as (keyof typeof locales)[];

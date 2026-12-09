@@ -49,7 +49,7 @@ Os bots existentes continuam funcionando se o segredo não for configurado ou es
 > [!NOTE]
 > Esta funcionalidade está disponível desde a versão 1.2.0
 
-Use `/lang <código>` para definir o idioma. `zh`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`.
+Use `/lang <código>` para definir o idioma. `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### Ativar Comutação de Idioma {#enable-language-switching}
 

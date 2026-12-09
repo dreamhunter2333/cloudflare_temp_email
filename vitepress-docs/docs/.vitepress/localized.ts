@@ -5,32 +5,44 @@ type LocalizedTheme = Pick<DefaultTheme.Config, 'langMenuLabel' | 'returnToTopLa
 
 export function localizedDocs(locale: string, config: LocaleSpecificConfig, theme: LocalizedTheme, labels: Record<string, string>) {
     const localLink = (link?: string) => link?.replace(/^\/en\//, `/${locale}/`)
-    const { nav = [], sidebar } = en.themeConfig || {}
-    const localNav = (entry: DefaultTheme.NavItem): DefaultTheme.NavItem => {
-        const text = labels[entry.text] || entry.text
-        const activeMatch = entry.activeMatch?.replace('/en/', `/${locale}/`)
-        if ('items' in entry) return { ...entry, text, activeMatch, items: entry.items.map(localNav) as typeof entry.items }
+    const localText = (text: string) => labels[text] || text
+    const localActiveMatch = (match?: string) => match?.replace('/en/', `/${locale}/`)
+    const localNavLink = (entry: DefaultTheme.NavItemWithLink): DefaultTheme.NavItemWithLink => {
         const link = entry.text === 'CHANGELOG'
             ? entry.link.replace('CHANGELOG.md', `docs/changelog/CHANGELOG.${locale.toUpperCase()}.md`)
             : localLink(entry.link)!
-        return { ...entry, text, link, activeMatch }
+        return { ...entry, text: localText(entry.text), link, activeMatch: localActiveMatch(entry.activeMatch) }
+    }
+    const localNav = (entry: DefaultTheme.NavItem): DefaultTheme.NavItem => {
+        if ('component' in entry) return entry
+        if ('link' in entry) return localNavLink(entry)
+        return {
+            ...entry,
+            text: entry.text && localText(entry.text),
+            activeMatch: localActiveMatch(entry.activeMatch),
+            items: entry.items.map(item => {
+                if ('component' in item) return item
+                if ('link' in item) return localNavLink(item)
+                return { ...item, text: item.text && localText(item.text), items: item.items.map(localNavLink) }
+            }),
+        }
     }
     const localSidebar = (item: DefaultTheme.SidebarItem): DefaultTheme.SidebarItem => ({
         ...item,
-        text: item.text && (labels[item.text] || item.text),
+        text: item.text && localText(item.text),
         base: localLink(item.base),
         link: localLink(item.link),
         items: item.items?.map(localSidebar),
     })
     const guide = `/${locale}/guide/`
-    const enSidebar = sidebar as DefaultTheme.SidebarMulti
+    const enSidebar = en.themeConfig!.sidebar as DefaultTheme.SidebarMulti
     const guides = enSidebar['/en/guide/'] as { items: DefaultTheme.SidebarItem[] }
     const features = enSidebar['/en/guide/features/'] as DefaultTheme.SidebarItem[]
     return {
         ...config,
         themeConfig: {
             ...theme,
-            nav: nav.map(localNav),
+            nav: en.themeConfig!.nav!.map(localNav),
             sidebar: {
                 [guide]: { base: guide, items: guides.items.map(localSidebar) },
                 [`${guide}features/`]: features.map(localSidebar),

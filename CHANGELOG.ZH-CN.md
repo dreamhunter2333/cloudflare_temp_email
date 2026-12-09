@@ -8,12 +8,18 @@
   <a href="docs/changelog/CHANGELOG.ES.md">Español</a> |
   <a href="docs/changelog/CHANGELOG.PT-BR.md">Português (Brasil)</a> |
   <a href="docs/changelog/CHANGELOG.DE.md">Deutsch</a> |
-  <a href="docs/changelog/CHANGELOG.AR.md">العربية</a>
+  <a href="docs/changelog/CHANGELOG.AR.md">العربية</a> |
+  <a href="docs/changelog/CHANGELOG.ZH-HANT.md">繁體中文</a> |
+  <a href="docs/changelog/CHANGELOG.FR.md">Français</a> |
+  <a href="docs/changelog/CHANGELOG.RU.md">Русский</a> |
+  <a href="docs/changelog/CHANGELOG.IT.md">Italiano</a>
 </p>
 
 ## v1.16.0(main)
 
 ### 新功能
+
+- feat: |i18n| 为前端、Worker、Telegram 和文档加入繁体中文、法语、俄语和意大利语。
 
 - feat: |i18n| 补齐 Worker 错误提示、Telegram 语言选择和阿拉伯语文档
 

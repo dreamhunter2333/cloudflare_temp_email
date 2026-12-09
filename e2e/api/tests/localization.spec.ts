@@ -9,9 +9,13 @@ const invalidAddressMessages = {
   ja: 'ドメインが無効です',
   de: 'Ungültige Domain',
   ar: 'النطاق غير صالح',
+  'zh-Hant': '無效的網域',
+  fr: 'Domaine non valide',
+  ru: 'Недопустимый домен',
+  it: 'Dominio non valido',
 };
 
-test('localizes Worker errors in all seven interface languages', async ({ request }) => {
+test('localizes Worker errors in all interface languages', async ({ request }) => {
   for (const [locale, message] of Object.entries(invalidAddressMessages)) {
     const response = await request.post(`${WORKER_URL}/api/new_address`, {
       headers: { 'x-lang': locale },
