@@ -223,7 +223,7 @@ function getPurifier() {
  *
  * @param {string} html
  * @param {{ allowRemoteImages?: boolean, preserveDirection?: boolean }} [options]
- * @returns {{ html: string, blocked: number }} blocked counts the references removed
+ * @returns {{ html: string, blocked: number, direction?: string }} blocked counts the references removed
  */
 export function blockRemoteContent(html, { allowRemoteImages = false, preserveDirection = false } = {}) {
     if (!html || typeof html !== 'string') {
@@ -255,6 +255,14 @@ export function blockRemoteContent(html, { allowRemoteImages = false, preserveDi
     const direction = [sanitised.dir, sanitised.ownerDocument.documentElement.dir]
         .map(value => value.toLowerCase())
         .find(value => ['ltr', 'rtl', 'auto'].includes(value));
-    const content = direction ? `<div dir="${direction}">${sanitised.innerHTML}</div>` : sanitised.innerHTML;
-    return { html: content, blocked: blockedCount };
+    if (direction === 'auto' && window.CSS?.supports('selector(:dir(rtl))')) {
+        // An auto-direction shadow host cannot see the text inside its shadow tree.
+        sanitised.dir = 'auto';
+        return {
+            html: sanitised.innerHTML,
+            blocked: blockedCount,
+            direction: sanitised.matches(':dir(rtl)') ? 'rtl' : 'ltr',
+        };
+    }
+    return { html: sanitised.innerHTML, blocked: blockedCount, direction };
 }

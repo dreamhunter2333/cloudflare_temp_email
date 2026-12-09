@@ -1,7 +1,7 @@
 <template>
     <div class="mail-boundary">
-        <div v-if="useFallback" class="mail-document" dir="ltr" v-html="htmlContent"></div>
-        <div v-else ref="shadowHost" class="mail-document" dir="ltr"></div>
+        <div v-if="useFallback" class="mail-document" :dir="direction" v-html="htmlContent"></div>
+        <div v-else ref="shadowHost" class="mail-document" :dir="direction"></div>
     </div>
 </template>
 
@@ -12,6 +12,10 @@ const props = defineProps({
     htmlContent: {
         type: String,
         required: true,
+    },
+    direction: {
+        type: String,
+        default: 'ltr',
     },
     isDark: {
         type: Boolean,

@@ -11,10 +11,10 @@ describe('ShadowHtmlComponent mail direction', () => {
   let app: ReturnType<typeof createApp> | null = null
 
   const mountMail = (html: string, allowRemoteImages = false) => {
-    const { html: htmlContent } = blockRemoteContent(html, { allowRemoteImages, preserveDirection: true })
+    const { html: htmlContent, direction } = blockRemoteContent(html, { allowRemoteImages, preserveDirection: true })
     container = document.createElement('div')
     document.body.appendChild(container)
-    app = createApp({ render: () => h(ShadowHtmlComponent, { htmlContent }) })
+    app = createApp({ render: () => h(ShadowHtmlComponent, { htmlContent, direction }) })
     app.mount(container)
     return container.querySelector<HTMLElement>('.mail-document')!
   }
@@ -40,17 +40,16 @@ describe('ShadowHtmlComponent mail direction', () => {
 
   it.each([false, true])('keeps the declared body direction (allow remote images: %s)', allowRemoteImages => {
     const wrapper = mountMail('<html dir="ltr"><body dir="rtl"><p>مرحبا</p></body></html>', allowRemoteImages)
-    expect(wrapper.shadowRoot?.querySelector('[dir]')?.getAttribute('dir')).toBe('rtl')
+    expect(wrapper.getAttribute('dir')).toBe('rtl')
   })
 
   it('keeps the direction an email declares on its html element', () => {
     const wrapper = mountMail('<html dir="rtl"><body><p>مرحبا</p></body></html>')
-    expect(wrapper.shadowRoot?.querySelector('[dir]')?.getAttribute('dir')).toBe('rtl')
+    expect(wrapper.getAttribute('dir')).toBe('rtl')
   })
 
   it('falls back to LTR for an unknown direction value', () => {
     const wrapper = mountMail('<body dir="sideways"><p>text</p></body>')
     expect(wrapper.getAttribute('dir')).toBe('ltr')
-    expect(wrapper.shadowRoot?.querySelector('[dir]')).toBeNull()
   })
 })
