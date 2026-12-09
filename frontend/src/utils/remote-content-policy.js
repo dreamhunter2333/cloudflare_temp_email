@@ -222,10 +222,10 @@ function getPurifier() {
  * cleaner never saw.
  *
  * @param {string} html
- * @param {{ allowRemoteImages?: boolean }} [options]
- * @returns {{ html: string, blocked: number }} blocked counts the references removed
+ * @param {{ allowRemoteImages?: boolean, preserveDirection?: boolean }} [options]
+ * @returns {{ html: string, blocked: number, direction?: string }} blocked counts the references removed
  */
-export function blockRemoteContent(html, { allowRemoteImages = false } = {}) {
+export function blockRemoteContent(html, { allowRemoteImages = false, preserveDirection = false } = {}) {
     if (!html || typeof html !== 'string') {
         return { html: html || '', blocked: 0 };
     }
@@ -241,9 +241,28 @@ export function blockRemoteContent(html, { allowRemoteImages = false } = {}) {
         ADD_TAGS: ['style'],
         ...(allowRemoteImages ? { ADD_ATTR: ['target'] } : {}),
         FORCE_BODY: true,
+        RETURN_DOM: preserveDirection,
         ALLOWED_URI_REGEXP,
         ALLOW_DATA_ATTR: true,
     });
 
-    return { html: sanitised, blocked: blockedCount };
+    if (typeof sanitised === 'string') {
+        return { html: sanitised, blocked: blockedCount };
+    }
+    if (!sanitised) return { html: '', blocked: blockedCount };
+
+    // The serialized body fragment would otherwise lose the document's direction.
+    const direction = [sanitised.dir, sanitised.ownerDocument.documentElement.dir]
+        .map(value => value.toLowerCase())
+        .find(value => ['ltr', 'rtl', 'auto'].includes(value));
+    if (direction === 'auto' && window.CSS?.supports('selector(:dir(rtl))')) {
+        // An auto-direction shadow host cannot see the text inside its shadow tree.
+        sanitised.dir = 'auto';
+        return {
+            html: sanitised.innerHTML,
+            blocked: blockedCount,
+            direction: sanitised.matches(':dir(rtl)') ? 'rtl' : 'ltr',
+        };
+    }
+    return { html: sanitised.innerHTML, blocked: blockedCount, direction };
 }

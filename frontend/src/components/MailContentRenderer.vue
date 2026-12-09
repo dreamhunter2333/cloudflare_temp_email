@@ -120,19 +120,16 @@ watch(() => props.mail.id, () => {
 
 const allowRemoteImages = computed(() => autoLoadRemoteImages.value || showRemoteImages.value);
 
-const processedMail = computed(() => {
-  const message = translated.value?.html ?? props.mail.message;
-  if (allowRemoteImages.value) {
-    return { message, blocked: 0 };
-  }
-  const { html, blocked } = blockRemoteContent(message);
-  return { message: html, blocked };
+const mailHtml = computed(() => translated.value?.html ?? props.mail.message);
+const sanitizedMail = computed(() => blockRemoteContent(mailHtml.value, {
+  allowRemoteImages: allowRemoteImages.value,
+  preserveDirection: true,
+}));
+const iframeMailHtml = computed(() => {
+  if (allowRemoteImages.value && translated.value?.html === undefined) return mailHtml.value;
+  const { html, direction } = sanitizedMail.value;
+  return direction ? `<body dir="${direction}">${html}</body>` : html;
 });
-
-const shadowMailHtml = computed(() => allowRemoteImages.value
-  ? blockRemoteContent(processedMail.value.message, { allowRemoteImages: true }).html
-  : processedMail.value.message);
-const iframeMailHtml = computed(() => translated.value?.html !== undefined ? shadowMailHtml.value : processedMail.value.message);
 const showTranslatedText = computed(() => translated.value?.text !== undefined);
 
 const handleLoadRemoteImages = () => {
@@ -299,10 +296,10 @@ const handleSaveToS3 = async (filename, blob) => {
     </n-flex>
 
     <!-- 外部资源阻断提示 -->
-    <n-alert v-if="processedMail.blocked" type="warning" :show-icon="false" :bordered="false"
+    <n-alert v-if="!allowRemoteImages && sanitizedMail.blocked" type="warning" :show-icon="false" :bordered="false"
       class="remote-images-banner">
       <n-space align="center" justify="space-between">
-        <span>{{ t('remoteImagesBlocked', { count: processedMail.blocked }) }}</span>
+        <span>{{ t('remoteImagesBlocked', { count: sanitizedMail.blocked }) }}</span>
         <n-button size="tiny" tertiary type="warning" @click="handleLoadRemoteImages">
           <template #icon>
             <n-icon :component="ImageRound" />
@@ -328,7 +325,8 @@ const handleSaveToS3 = async (filename, blob) => {
       <pre v-else-if="showTextMail" class="mail-text">{{ mail.text }}</pre>
       <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMailHtml" class="mail-iframe" sandbox="allow-same-origin allow-popups">
       </iframe>
-      <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
+      <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="sanitizedMail.html" :direction="sanitizedMail.direction"
+        :isDark="isDark" class="mail-html" />
     </div>
   </div>
 
@@ -363,7 +361,8 @@ const handleSaveToS3 = async (filename, blob) => {
         <pre v-else-if="showTextMail" class="mail-text">{{ mail.text }}</pre>
         <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMailHtml" class="mail-iframe" sandbox="allow-same-origin allow-popups">
         </iframe>
-        <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
+        <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="sanitizedMail.html" :direction="sanitizedMail.direction"
+          :isDark="isDark" class="mail-html" />
       </div>
     </n-drawer-content>
   </n-drawer>
