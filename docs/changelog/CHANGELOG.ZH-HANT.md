@@ -585,7 +585,7 @@
 
 UI 部署 worker 需要點選 Settings -> Runtime, 修改 Compatibility flags, 增加 `nodejs_compat`
 
-![worker-runtime](vitepress-docs/docs/public/ui_install/worker-runtime.png)
+![worker-runtime](../../vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
 ### 變更
 

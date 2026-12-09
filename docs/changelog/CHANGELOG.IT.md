@@ -208,8 +208,8 @@
 ### Caratteristiche
 
 - feat: |Amministrazioni| Aggiungi `GET /admin/mails/:id` per gli amministratori per recuperare una singola mail tramite ID attraverso le caselle di posta, incluso il supporto di archiviazione gzip-compressed (problema #1096 )
-- feat: |Fronte| Quando abilitato, la casella di posta mostra una lista di larghezza piena di soggetti e anteprime del corpo per impostazione predefinita; fare clic su una mail lo espande nella vista divisa a due zampe, facendo clic sulla stessa mail ritorna nuovamente alla visualizzazione della lista; in modalità multi-seletto, facendo clic su una mail aggiorna sia il suo stato controllato che l'anteprima di destra, mantenendo la stessa casella di posta in modo diverso.
-- feat: |Fronte| Aggiungi "Body Preview Lines" in Impostazioni di aspetto per la visualizzazione della casella di posta a tutta larghezza, consentendo il controllo runtime sul morsetto di anteprima del corpo.
+- feat: |Frontend| Aggiunge l’opzione «Vista elenco a larghezza intera» nelle impostazioni di aspetto, disattivata per impostazione predefinita. Se attiva, mostra oggetto e anteprima del testo in un elenco a larghezza intera. Selezionando un messaggio si apre la vista a due colonne; selezionandolo di nuovo si torna all’elenco. Nella selezione multipla, il clic aggiorna lo stato di selezione e l’anteprima senza richiuderla. La larghezza del pannello sinistro segue l’impostazione della vista a due colonne.
+- feat: |Frontend| Nelle impostazioni di aspetto puoi scegliere quante righe del corpo mostrare nell’anteprima dell’elenco a larghezza intera. Il valore predefinito è 2; imposta 0 per disattivarla.
 - feat: |Fronte| Aggiungi una "Carica automaticamente immagini esterne nel corpo della posta" per attivare le impostazioni dell'apparizione. Quando disabilitato, il corpo della posta (inclusa la visualizzazione a schermo intero) viene eseguito attraverso DOMPurify e una politica di lista di autorizzazione: solo riferimenti che possono essere *comprovata* locale sono tenuti (`cid:`, `data:image/`, `blob:` e percorsi relativi allo stesso indirizzo), tutto il resto è bloccato. Elementi che si agganciano da soli o cambiano come gli URL relativi si risolvono — `base`, `meta`, `script`, `link`, `iframe`, `object`, `embed`, `noscript` — vengono rimossi in questa modalità, mentre `<style>` è tenuto con telecomando `url()`, `image-set()` e `@import` un banner sopra il corpo riporta quante risorse sono state bloccate e le carica per quella posta su richiesta; i default a su, preservando il comportamento precedente (problema #1073)
 
 ### Correzioni di bug
@@ -585,7 +585,7 @@
 
 Il lavoratore di distribuzione UI deve fare clic su Impostazioni -> Runtime, modificare Bandiere di compatibilità, aggiungere `nodejs_compat`
 
-![tempo di lavoro](vitepress-docs/docs/public/ui_install/worker-runtime.png)
+![tempo di lavoro](../../vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
 ### Cambiamenti
 

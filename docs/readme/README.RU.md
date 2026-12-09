@@ -39,9 +39,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/ru/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-guide"><img src="../assets/readme/buttons.svg#en-guide" width="162" height="36" alt="Deployment guide"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-demo"><img src="../assets/readme/buttons.svg#en-demo" width="112" height="36" alt="Live demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-telegram"><img src="../assets/readme/buttons.svg#en-telegram" width="176" height="36" alt="Telegram community"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ru/guide/quick-start">Руководство по развёртыванию</a> ·
+  <a href="https://mail.awsl.uk/">Попробовать демо</a> ·
+  <a href="https://t.me/cloudflare_temp_email">Сообщество Telegram</a>
 </p>
 
 > Этот проект предназначен только для обучения и личного использования. Пожалуйста, не используйте его для какой-либо незаконной деятельности, иначе вы будете нести ответственность за последствия.
@@ -49,7 +49,7 @@
 **Полнофункциональный временный почтовый сервис!**
 
 - **Полностью бесплатно** - Построенный на CloudflareБесплатные услуги с нулевой стоимостью
-- **Высокая производительность** - Ржавый WASM Электронная почта для очень быстрого ответа
+- **Высокая производительность** — модуль WASM на Rust быстро разбирает электронные письма.
 - **Современный UI** Адаптивный дизайн с поддержкой нескольких языков и простой работой
 - **Адрес пароля** Поддержка установки индивидуальных паролей для адресов электронной почты для повышения безопасности
 - **Агент-дружеский** - Встроенный почтовый ящик [`skill`](../../skills/cf-temp-mail-agent-mail/SKILL.md) для агентов AI
@@ -69,21 +69,21 @@
 <details>
 <summary> Таблица содержимого </summary>
 
-- [Cloudflare Temp Email Бесплатная временная почтовая служба](#cloudflare-temp-email---free-temporary-email-service)
-  - [Документация по развертыванию - Быстрый старт](#deployment-documentation---quick-start)
+- [Cloudflare Temp Email - Бесплатный сервис временной электронной почты](#cloudflare-temp-email---бесплатный-сервис-временной-электронной-почты)
+  - [Документация по развертыванию - Быстрый старт](#документация-по-развертыванию---быстрый-старт)
   - [Live Demo](#live-demo)
-  - [Основные характеристики](#core-features)
-  - [Техническая архитектура](#technical-architecture)
-  - [Изменить](#changelog)
+  - [Основные характеристики](#основные-характеристики)
+  - [Техническая архитектура](#техническая-архитектура)
+  - [Изменить](#изменить)
 
 </details>
 
 ## Документация по развертыванию - Быстрый старт
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/ru/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-terminal"><img src="../assets/readme/buttons.svg#en-terminal" width="168" height="36" alt="Deploy with the CLI"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ru/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-cloudflare"><img src="../assets/readme/buttons.svg#en-cloudflare" width="259" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ru/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-github-actions"><img src="../assets/readme/buttons.svg#en-github-actions" width="217" height="36" alt="Deploy with GitHub Actions"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ru/guide/cli/pre-requisite">Развернуть из командной строки</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/ru/guide/ui/d1">Развернуть через панель Cloudflare</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/ru/guide/actions/github-action">Развернуть через GitHub Actions</a>
 </p>
 
 [Документация](https://temp-mail-docs.awsl.uk/ru/) | [Особенности путеводителя](https://temp-mail-docs.awsl.uk/ru/guide/features/overview)
@@ -112,8 +112,8 @@
 - **Адреса и счета** Создавайте почтовые ящики на ваших доменах, защищайте их паролями и связывайте их с учетными записями. OAuth2 или вход в систему Passkey.
 - **Администрирование** - Управление ролями, отправка разрешений, контроль спама и плановая уборка.
 - **Интеграция** - Использование SMTP и IMAP, TelegramВеб-хуки, S3Совместимое хранилище или агент ИИ.
-- Веб-интерфейс (6): английский, упрощенный китайский, японский, испанский, бразильский португальский и немецкий.
-- Сообщения Worker API (2): английский и упрощенный китайский. Другие запрашиваемые языки возвращаются к английскому.
+- Веб-интерфейс и сообщения API Worker поддерживают 11 языков: английский, упрощённый китайский, традиционный китайский, японский, испанский, бразильский португальский, немецкий, арабский, французский, русский и итальянский.
+- Если указан неподдерживаемый код языка, API Worker возвращает сообщения на английском.
 
 [Полный список функций](../features/FEATURES.md) · [Иллюстрированный путеводитель по особенностям](https://temp-mail-docs.awsl.uk/ru/guide/features/overview)
 

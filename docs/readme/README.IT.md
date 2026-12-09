@@ -39,9 +39,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/it/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-guide"><img src="../assets/readme/buttons.svg#en-guide" width="162" height="36" alt="Deployment guide"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-demo"><img src="../assets/readme/buttons.svg#en-demo" width="112" height="36" alt="Live demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-telegram"><img src="../assets/readme/buttons.svg#en-telegram" width="176" height="36" alt="Telegram community"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/it/guide/quick-start">Guida al deploy</a> ·
+  <a href="https://mail.awsl.uk/">Prova la demo</a> ·
+  <a href="https://t.me/cloudflare_temp_email">Comunità Telegram</a>
 </p>
 
 > Questo progetto è solo per l'apprendimento e l'uso personale. Si prega di non usarlo per qualsiasi attività illegale, o sarete responsabili delle conseguenze.
@@ -69,11 +69,11 @@
 <details>
 <summary> Tabella dei contenuti </summary>
 
-- [Cloudflare Temp Email - Servizio e-mail temporaneo gratuito](#cloudflare-temp-email---free-temporary-email-service)
-  - [Documentazione di distribuzione - avvio rapido](#deployment-documentation---quick-start)
-  - [Demo live](#live-demo)
-  - [Caratteristiche del core](#core-features)
-  - [Architettura tecnica](#technical-architecture)
+- [Cloudflare Temp Email - Servizio di posta elettronica temporaneo gratuito](#cloudflare-temp-email---servizio-di-posta-elettronica-temporaneo-gratuito)
+  - [Documentazione di distribuzione - avvio rapido](#documentazione-di-distribuzione---avvio-rapido)
+  - [Demo live](#demo-live)
+  - [Caratteristiche del core](#caratteristiche-del-core)
+  - [Architettura tecnica](#architettura-tecnica)
   - [Changelog](#changelog)
 
 </details>
@@ -81,9 +81,9 @@
 ## Documentazione di distribuzione - avvio rapido
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/it/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-terminal"><img src="../assets/readme/buttons.svg#en-terminal" width="168" height="36" alt="Deploy with the CLI"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/it/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-cloudflare"><img src="../assets/readme/buttons.svg#en-cloudflare" width="259" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/it/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-github-actions"><img src="../assets/readme/buttons.svg#en-github-actions" width="217" height="36" alt="Deploy with GitHub Actions"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/it/guide/cli/pre-requisite">Distribuisci da riga di comando</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/it/guide/ui/d1">Distribuisci dalla dashboard Cloudflare</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/it/guide/actions/github-action">Distribuisci con GitHub Actions</a>
 </p>
 
 [Documentazione](https://temp-mail-docs.awsl.uk/it/) | [Guida alla funzionalità](https://temp-mail-docs.awsl.uk/it/guide/features/overview)
@@ -112,8 +112,8 @@ Prova ora → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 - **Indirizzi e conti** — Creare caselle di posta sui tuoi domini, proteggerli con password, e collegarli a account con OAuth2 o il segnale passachiave.
 - **Amministrazione** — Gestire ruoli, inviare autorizzazioni, controlli spam e pulizia programmata.
 - **Integrazioni** — Utilizzazione SMTP e IMAP, Telegram, webhooks, S3- un deposito compatibile o un agente dell'AI.
-- Interfaccia web (6): Inglese, Cinese semplificato, Giapponese, Spagnolo, Portoghese brasiliano e Tedesco.
-- Messaggi Worker API (2): Inglese e Cinese semplificato. Altre lingue richieste rientrano in inglese.
+- L’interfaccia web e i messaggi dell’API del Worker supportano undici lingue: inglese, cinese semplificato, cinese tradizionale, giapponese, spagnolo, portoghese brasiliano, tedesco, arabo, francese, russo e italiano.
+- Per un codice lingua non supportato, l’API del Worker restituisce i messaggi in inglese.
 
 [Elenco completo delle funzioni](../features/FEATURES.md) · [Guida alle caratteristiche illustrate](https://temp-mail-docs.awsl.uk/it/guide/features/overview)
 

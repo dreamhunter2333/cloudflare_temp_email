@@ -112,8 +112,8 @@ Postfach ausprobieren → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 - **Adressen und Benutzerkonten** — Postfächer auf eigenen Domains erstellen, mit Passwörtern schützen und mit Konten verknüpfen, die OAuth2 oder Passkeys unterstützen.
 - **Verwaltung** — Rollen, Versandberechtigungen, Spamschutz und geplante Bereinigung konfigurieren.
 - **Integrationen** — Anbindung per SMTP, IMAP, Telegram, Webhooks, S3-kompatiblem Speicher oder KI-Agenten.
-- Die Oberfläche unterstützt sechs Sprachen: Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch und Deutsch.
-- Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Für andere Sprachen verwendet sie Englisch.
+- Die Weboberfläche und die Meldungen der Worker-API unterstützen elf Sprachen: Englisch, vereinfachtes Chinesisch, traditionelles Chinesisch, Japanisch, Spanisch, brasilianisches Portugiesisch, Deutsch, Arabisch, Französisch, Russisch und Italienisch.
+- Bei einem nicht unterstützten Sprachcode verwendet die Worker-API Englisch.
 
 [Alle Funktionen](../features/FEATURES.DE.md) · [Bebilderte Funktionsübersicht](https://temp-mail-docs.awsl.uk/de/guide/features/overview)
 

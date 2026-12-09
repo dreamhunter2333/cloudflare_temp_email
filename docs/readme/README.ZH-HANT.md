@@ -39,9 +39,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-guide"><img src="../assets/readme/buttons.svg#zh-guide" width="101" height="36" alt="部署指南"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-demo"><img src="../assets/readme/buttons.svg#zh-demo" width="101" height="36" alt="在线体验"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-telegram"><img src="../assets/readme/buttons.svg#zh-telegram" width="135" height="36" alt="Telegram 社群"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/quick-start">部署指南</a> ·
+  <a href="https://mail.awsl.uk/">線上體驗</a> ·
+  <a href="https://t.me/cloudflare_temp_email">Telegram 社群</a>
 </p>
 
 > 本專案僅供學習和個人用途，請勿將其用於任何違法行為，否則後果自負。
@@ -69,21 +69,21 @@
 <details>
 <summary>目錄</summary>
 
-- [Cloudflare 臨時郵箱 - 免費搭建臨時郵件服務](#cloudflare-临时邮箱---免费搭建临时邮件服务)
-  - [部署文件 - 快速開始](#部署文档---快速开始)
-  - [線上體驗](#在线体验)
+- [Cloudflare 臨時郵箱 - 免費搭建臨時郵件服務](#cloudflare-臨時郵箱---免費搭建臨時郵件服務)
+  - [部署文件 - 快速開始](#部署文件---快速開始)
+  - [線上體驗](#線上體驗)
   - [核心功能](#核心功能)
-  - [技術架構](#技术架构)
-  - [更新日誌](#更新日志)
+  - [技術架構](#技術架構)
+  - [更新日誌](#更新日誌)
 
 </details>
 
 ## 部署文件 - 快速開始
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-terminal"><img src="../assets/readme/buttons.svg#zh-terminal" width="140" height="36" alt="使用命令行部署"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-cloudflare"><img src="../assets/readme/buttons.svg#zh-cloudflare" width="211" height="36" alt="使用 Cloudflare 控制台部署"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#zh-github-actions"><img src="../assets/readme/buttons.svg#zh-github-actions" width="199" height="36" alt="使用 GitHub Actions 部署"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/cli/pre-requisite">使用指令列部署</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/ui/d1">使用 Cloudflare 控制台部署</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/actions/github-action">使用 GitHub Actions 部署</a>
 </p>
 
 [部署文件](https://temp-mail-docs.awsl.uk/zh-Hant/) | [功能介紹](https://temp-mail-docs.awsl.uk/zh-Hant/guide/features/overview)
@@ -112,8 +112,8 @@
 - **郵箱與賬號** · 用自己的域名建立郵箱，設定郵箱密碼，並透過 OAuth2 或通行金鑰登入賬號、繫結郵箱。
 - **管理後臺** · 配置角色、發信許可權、反垃圾規則和定時清理。
 - **整合** · 支援 SMTP、IMAP、Telegram、Webhook、S3 相容儲存和 AI Agent。
-- 前端介面支援 6 種語言：英語、簡體中文、日語、西班牙語、巴西葡萄牙語和德語。
-- 後端 API 訊息支援 2 種語言：英語和簡體中文。請求其他語言時返回英語。
+- 網頁介面和 Worker API 訊息均支援 11 種語言：英語、簡體中文、繁體中文、日語、西班牙語、巴西葡萄牙語、德語、阿拉伯語、法語、俄語和義大利語。
+- 指定不支援的語言代碼時，Worker API 會傳回英文訊息。
 
 [完整功能清單](../features/FEATURES.ZH-CN.md) · [功能圖解](https://temp-mail-docs.awsl.uk/zh-Hant/guide/features/overview)
 

@@ -154,7 +154,7 @@
 - feat: |Codes de révocation| Ajouter le rôle, le crédit d'envoi et le rachat de boîte de messagerie personnalisée avec la gestion Admin, la protection de la concurrence et la validation de formulaire
 - feat: |Courriel| Ajouter l'état optionnel de lecture/non lu avec clic-à-lu et changement manuel d'état
 - feat: |Administrateur| Ajouter les détails de la capacité de stockage D1 à la page de la base de données, avec la sélection persistante de plan gratuit et payé des travailleurs et une comparaison entre la taille actuelle de la base de données et la limite de capacité
-- feat: |Administrateur| Ajouter un clic sur la page de création d'adresses (issue #1126 )
+- feat: |Administration| Générer en un clic un nom d’adresse e-mail aléatoire depuis la page de création d’adresses (issue #1126).
 - feat: |Admin API| Ajouter `ADMIN_API_IP_WHITELIST` pour limiter tous les paramètres admin par IP source
 - feat: |Utilisateur| Ajouter la composition du courriel, le filtrage d'item envoyé par adresse liée, et la boîte de dialogue des lettres d'adresses partagées au centre utilisateur, soutenue par les API de l'utilisateur JWT pour les paramètres d'adresse, les demandes d'accès à l'envoi, l'envoi et la gestion des éléments envoyés
 
@@ -585,7 +585,7 @@
 
 Le travailleur de déploiement de l'interface utilisateur doit cliquer sur Paramètres -> Durée, modifier les drapeaux de compatibilité, ajouter `nodejs_compat`
 
-![temps de travail](vitepress-docs/docs/public/ui_install/worker-runtime.png)
+![temps de travail](../../vitepress-docs/docs/public/ui_install/worker-runtime.png)
 
 ### Changements
 

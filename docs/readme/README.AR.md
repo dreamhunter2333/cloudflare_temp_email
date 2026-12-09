@@ -39,9 +39,9 @@
 </p>
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk/ar/guide/quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-guide"><img src="../assets/readme/buttons.svg#en-guide" width="162" height="36" alt="Deployment guide"></picture></a>
-  <a href="https://mail.awsl.uk/"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-demo"><img src="../assets/readme/buttons.svg#en-demo" width="112" height="36" alt="Live demo"></picture></a>
-  <a href="https://t.me/cloudflare_temp_email"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-telegram"><img src="../assets/readme/buttons.svg#en-telegram" width="176" height="36" alt="Telegram community"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ar/guide/quick-start">دليل النشر</a> ·
+  <a href="https://mail.awsl.uk/">جرّب الخدمة</a> ·
+  <a href="https://t.me/cloudflare_temp_email">مجتمع Telegram</a>
 </p>
 
 > هذا المشروع للتعلم والاستخدام الشخصي فقط، يرجى عدم استخدامه لأي أنشطة غير قانونية، أو ستكون مسؤولاً عن العواقب.
@@ -52,7 +52,7 @@
 - **الأداء العالي** -روست WASM البريد الإلكتروني: parsing for extremely fast response
 - **Modern UI** - التصميم المستجيب بدعم متعدد اللغات والتشغيل السهل
 - **كلمة السر** - دعم وضع كلمات مرور فردية للعناوين البريدية لتعزيز الأمن
-- **وكيل ودية** -بناء صندوق بريد [`skill`](../../skills/cf-temp-mail-agent-mail/SKILL.md) من أجل عملاء منظمة العفو الدولية
+- **يدعم وكلاء الذكاء الاصطناعي** — تتوفر [مهارة جاهزة لاستخدام صندوق البريد](../../skills/cf-temp-mail-agent-mail/SKILL.md) بواسطة وكلاء الذكاء الاصطناعي.
 - **إعلان متنقل** - زبون مجتمعي [CloudMail](https://github.com/Lur1N77777/CloudMail) إدارة إدمان وصناديق البريد في أندرويد
 
 <details>
@@ -69,21 +69,21 @@
 <details>
 <summary> Table of Contents </summary>
 
-- [Cloudflare Temp Email - خدمات البريد الإلكتروني المؤقت المجاني](#cloudflare-temp-email---free-temporary-email-service)
-  - [وثائق النشر - البداية السريعة](#deployment-documentation---quick-start)
+- [Cloudflare Temp Email — خدمة بريد مؤقت مجانية](#cloudflare-temp-email--خدمة-بريد-مؤقت-مجانية)
+  - [وثائق النشر - البداية السريعة](#وثائق-النشر---البداية-السريعة)
   - [Live Demo](#live-demo)
-  - [المعالم الأساسية](#core-features)
-  - [الهيكل التقني](#technical-architecture)
-  - [التغيير](#changelog)
+  - [المعالم الأساسية](#المعالم-الأساسية)
+  - [الهيكل التقني](#الهيكل-التقني)
+  - [التغيير](#التغيير)
 
 </details>
 
 ## وثائق النشر - البداية السريعة
 
 <p>
-  <a href="https://temp-mail-docs.awsl.uk/ar/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-terminal"><img src="../assets/readme/buttons.svg#en-terminal" width="168" height="36" alt="Deploy with the CLI"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ar/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-cloudflare"><img src="../assets/readme/buttons.svg#en-cloudflare" width="259" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>
-  <a href="https://temp-mail-docs.awsl.uk/ar/guide/actions/github-action"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#en-github-actions"><img src="../assets/readme/buttons.svg#en-github-actions" width="217" height="36" alt="Deploy with GitHub Actions"></picture></a>
+  <a href="https://temp-mail-docs.awsl.uk/ar/guide/cli/pre-requisite">النشر عبر سطر الأوامر</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/ar/guide/ui/d1">النشر عبر لوحة Cloudflare</a> ·
+  <a href="https://temp-mail-docs.awsl.uk/ar/guide/actions/github-action">النشر عبر GitHub Actions</a>
 </p>
 
 [الوثائق](https://temp-mail-docs.awsl.uk/ar/) | [دليل الرسوم](https://temp-mail-docs.awsl.uk/ar/guide/features/overview)
@@ -108,12 +108,12 @@
 
 ## المعالم الأساسية
 
-- **البريد** - القراءة والبحث والإرسال بالبريد مع الملحقات، استخدام أجهزة الاستخبارات المالية لاستخراج الرموز أو تلخيص الرسائل أو ترجمتها.
+- **البريد** — اقرأ البريد وابحث فيه وأعد توجيهه وأرسله مع مرفقات. استخدم الذكاء الاصطناعي لاستخراج الرموز أو تلخيص الرسائل أو ترجمتها.
 - **العناوين والحسابات** - إنشاء صناديق بريدية على نطاقاتكم، حمايتهم بكلمات السر، وربطهم بالحسابات OAuth2 أو علامة المرور.
 - **الإدارة** - أدوار الإدارة، وإرسال التصاريح، ومراقبة الحزم، والتنظيف المقرر.
-- **التكامل** - الاستخدام SMTP و IMAP, Telegramعلى شبكة الإنترنت S3-مخزن متوافق أو عميل في شركة "آي آي"
-- الوصلة البينية (6): الإنكليزية، الصينية المبسطة، اليابانية، الإسبانية، البرازيلية، البرتغالية والألمانية.
-- رسائل Worker API (2): الإنكليزية والصينية المبسطة، وترجع لغات أخرى مطلوبة إلى الإنكليزية.
+- **التكاملات** — استخدم SMTP وIMAP وTelegram وWebhooks وخدمات تخزين متوافقة مع S3 أو وكلاء الذكاء الاصطناعي.
+- تدعم واجهة الويب ورسائل Worker API إحدى عشرة لغة: الإنجليزية والصينية المبسطة والصينية التقليدية واليابانية والإسبانية والبرتغالية البرازيلية والألمانية والعربية والفرنسية والروسية والإيطالية.
+- تعرض Worker API الرسائل باللغة الإنجليزية عند طلب رمز لغة غير مدعوم.
 
 [قائمة الملامح الكاملة](../features/FEATURES.md) · [دليل الملامح المحسّنة](https://temp-mail-docs.awsl.uk/ar/guide/features/overview)
 
