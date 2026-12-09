@@ -24,7 +24,7 @@ Per evitare di inserire le credenziali ogni volta, l'agente li salva a `~/.cf-te
 }
 ```
 
-Prima di ogni richiesta viene validato il file JWT tramite `GET /api/settings` — se restituisce `401` , l'agente informa l'utente che JWT è scaduto, chiede uno fresco e aggiorna il file.
+Al primo utilizzo l’agente legge le credenziali salvate o le chiede all’utente. Usa `GET /api/settings` per verificare il JWT dell’indirizzo prima di inviare altre richieste.
 
 Quando `GET /api/settings` restituisce un non-null `new_address_token` , sostituire l'indirizzo salvato JWT .
 
@@ -36,11 +36,11 @@ Per permettere agli agenti di consumare direttamente la casella di posta, il pro
 
 | Compiti                    | Metodo | Sentiero                                 | Resi                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Indirizzo info            | GIOCO    | `/api/settings`                      | `{ address, send_balance }`               |
-| Elenco delle mail parsed       | GIOCO    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
-| Ottenere una posta parsed     | GIOCO    | `/api/parsed_mail/:id`               | `parsedMail`                              |
+| Indirizzo info            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Elenco delle mail parsed       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
+| Ottenere una posta parsed     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
-`limit` è fissato a `1..100` , `offset` è basato su 0.
+`limit` deve essere compreso tra 1 e 100; altrimenti l’API restituisce `400`. `offset` parte da zero. `count` indica il totale solo quando `offset=0` e vale `0` nelle pagine successive.
 
 `parsedMail` forma:
 
@@ -84,7 +84,7 @@ curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: 
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
-Se questo restituisce `401` , lo JWT è sbagliato / scaduto / erroneo con `BASE` — chiedere all'utente per uno fresco.
+Se il `401` contiene un errore JSON relativo alla password del sito, controlla `x-custom-auth`. Altrimenti controlla il JWT dell’indirizzo e `BASE`, e chiedi un nuovo JWT se è scaduto.
 
 ### 2. Elenca la casella di posta (parlato) {#_2-list-the-inbox-parsed}
 
@@ -101,7 +101,7 @@ Richiede `send_balance > 0` (controllare via `/api/settings`). L'implementazione
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |
 | Richiedi l'accesso     | POST   | `/api/request_send_mail_access` | `{}` → `{ status: "ok" }`                  |
 | Invia mail               | POST   | `/api/send_mail`                | `sendMailBody` → `{ status: "ok" }`        |
-| Lista inviata (sendbox)     | GIOCO    | `/api/sendbox?limit=&offset=`   | `{ results: [...], count }`                |
+| Lista inviata (sendbox)     | GET    | `/api/sendbox?limit=&offset=`   | `{ results: [...], count }`                |
 | Eliminare l'oggetto inviato        | DELETE | `/api/sendbox/:id`              | `{ success: true }`                        |
 
 `sendMailBody`:

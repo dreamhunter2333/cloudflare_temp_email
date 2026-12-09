@@ -50,7 +50,7 @@ pnpm run deploy
 
 Первое развертывание подскажет вам создать проект. Для филиала `production` введите `production`.
 
-Если ваше рабочее имя не `cloudflare_temp_email`, пожалуйста, измените `pages/wrangler.toml`.
+В `pages/wrangler.toml` укажите имя целевого проекта Pages в `name` и имя развёрнутого Worker в `service` в секции `[[services]]`.
 
 Чтобы установить язык по умолчанию, добавьте `VITE_DEFAULT_LANG=en` то `frontend/.env.pages.local`Запросы одного и того же происхождения не требуют `VITE_API_BASE`; см. [Переменные Frontend](/ru/guide/frontend-vars) для других настроек.
 

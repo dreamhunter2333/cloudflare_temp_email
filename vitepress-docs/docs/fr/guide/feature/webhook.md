@@ -105,7 +105,7 @@ JSON et le sélecteur utilisent les mêmes opérateurs, sans option de sensibili
 { "field": "subject", "operator": "containsCaseSensitive", "value": "DOWN" }
 ```
 
-Les opérateurs de texte n'acceptent pas `options`. Les valeurs vides sont autorisées; par exemple, **Égal** avec une chaîne vide correspond à un corps vide. `options.flags`; entrer `i` pour ignorer l'affaire.
+Les opérateurs de texte n’acceptent pas `options`. Une valeur vide est autorisée : **Égale** avec une chaîne vide correspond à un corps vide. Seul l’opérateur `regex` accepte `options.flags` ; `i` ignore la casse.
 
 ### Essais et réutilisation {#testing-and-reuse}
 
@@ -113,11 +113,11 @@ Les opérateurs de texte n'acceptent pas `options`. Les valeurs vides sont autor
 
 L'original **Essai** bouton et boîte de dialogue conservent leur comportement : sélectionnez indépendamment le courriel et envoyez le webhook configuré **sans appliquer de filtres**, même lorsque le filtre est mal adapté ou son brouillon est invalide. Utilisez-le pour tester la connectivité et le rendu du corps. Les deux actions ont la sélection indépendante du courrier et l'état de chargement.
 
-POST dédié `/api/webhook/check_filter` et `/admin/mail_webhook/check_filter` accepter seulement `{ "filter": expression, "mail_id": optionalMailId }` et retour `{ "success": true, "matched": true/false }`. Aucune URL, En-têtes ou Corps n'est requis ; aucune requête n'est envoyée et aucun lien de pièce jointe n'est généré. `filter` Un vrai e-mail est requis, et les vérifications de boîte aux lettres ne peuvent que lire les e-mails de cette boîte aux lettres.
+Les requêtes POST `/api/webhook/check_filter` et `/admin/mail_webhook/check_filter` acceptent `{ "filter": expression, "mail_id": optionalMailId }` et renvoient `{ "success": true, "matched": true/false }`. Aucun URL, en-tête ni corps de Webhook n’est nécessaire ; aucune requête n’est envoyée et aucun lien de téléchargement n’est généré. La vérification renvoie `matched: true` pour tous les e-mails si `filter` est omis ou vaut `null`. Elle exige un e-mail réel et un utilisateur ne peut vérifier que les e-mails de sa propre boîte.
 
 Les erreurs d'analyse JSON dans les paramètres sauvent, les contrôles de règles et les tests de livraison utilisent le gestionnaire d'erreur global existant et retournent 500. Valide JSON avec une structure de requête invalide renvoie 400. Sauvegarde et vérifie également rejeter les filtres invalides sans remplacer les paramètres sauvegardés.
 
-Existence `/api/webhook/test` et `/admin/mail_webhook/test` accepter les paramètres plus optionnels `mail_id` et de garder leurs requêtes originales et le flux de livraison, sans lire ou valider `filter`. Retours de réussite `{ "success": true }`; les réponses en cas d'échec de la livraison sont inchangées. `check_only` paramètres. Les tests aléatoires sans courrier conservent le contenu original de l'échantillon; `${to}` dans les tests administratifs reste `admin@test.com`.
+Existence `/api/webhook/test` et `/admin/mail_webhook/test` accepter les paramètres plus optionnels `mail_id` et de garder leurs requêtes originales et le flux de livraison, sans lire ou valider `filter`. Retours de réussite `{ "success": true }`; les réponses en cas d'échec de la livraison sont inchangées. Le test de livraison n’accepte pas de paramètre `check_only`. Les tests aléatoires sans courrier conservent le contenu original de l'échantillon; `${to}` dans les tests administratifs reste `admin@test.com`.
 
 Le module de moteur générique `worker/src/utils/filter.ts` expose `compileFilter(expression, isFieldAllowed, operators)`, valider/compiler une expression dans une fonction acceptant les champs string/string-array. Enregistrer un compilateur de paramètres pour étendre les opérateurs. `common.ts`; vérifiez que les gestionnaires vivent dans leurs paramètres de webhook existants API fichiers et sont référencés directement par des itinéraires. `FilterEditor.vue` accepte `v-model`, `fields` et `operators` (y compris les définitions de l'éditeur d'options), sans dépendre des API webhook. `WebhookComponent.vue` configure directement les champs, les opérateurs et leur boîte de dialogue de vérification indépendante, sans enveloppeur de filtre spécifique au webhook. La fonction de test de livraison et la boîte de dialogue existantes restent inchangées. D'autres fonctionnalités peuvent fournir leur propre configuration pour réutiliser l'éditeur.
 

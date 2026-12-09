@@ -32,7 +32,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 Enregistrez une valeur dédiée sous le nom `TELEGRAM_WEBHOOK_SECRET` dans les secrets du Worker. Elle doit contenir de 1 à 256 caractères parmi les lettres ASCII (`A–Z`, `a–z`), les chiffres, le tiret bas (`_`) et le trait d’union (`-`). Une valeur aléatoire de 32 octets encodée en hexadécimal convient. Pour un nouveau bot, définissez le secret avant de cliquer sur **Initialiser**.
 
-Les robots existants continuent de fonctionner lorsque le secret est déconnecté ou vide. Worker Secret et cliquez **Initialiser** encore une fois. Vous pouvez également enregistrer l'URL existante avec la même `secret_token` utilisant Telegram’s `setWebhook` avant de définir le Worker C'est secret. `drop_pending_updates` non défini pour conserver les mises à jour en attente. Pendant le commutateur, les livraisons sans secret correspondant peuvent recevoir HTTP 401. Telegram les livraisons infructueuses et les mises à jour non livrées pendant 24 heures au maximum.
+Les bots existants continuent de fonctionner sans secret. Pour activer la vérification, définissez le secret dans le Worker, puis cliquez de nouveau sur **Initialiser**. Vous pouvez aussi enregistrer la même URL avec `setWebhook` et le même `secret_token` avant de définir le secret dans le Worker. Ne définissez pas `drop_pending_updates` pour conserver les mises à jour en attente. Pendant le changement, une livraison sans secret correspondant peut renvoyer `401`. Telegram réessaie et conserve les mises à jour non livrées pendant 24 heures au maximum.
 
 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
 
@@ -93,7 +93,7 @@ Les administrateurs peuvent activer **Pousse globale du courrier** dans le panne
 > [!NOTE]
 > Cette fonctionnalité est disponible depuis v1.5.0
 
-Définissez `ENABLE_TG_PUSH_ATTACHMENT = true` pour activer l'envoi de pièces jointes via Telegram.
+Définissez `ENABLE_TG_PUSH_ATTACHMENT = true` pour envoyer les pièces jointes sous forme de groupes de médias Telegram. Chaque groupe doit contenir au moins deux fichiers : une pièce jointe seule ou un dernier lot d’un seul fichier n’est pas envoyé.
 
 - La limite de taille du fichier unique est de 50 Mo (limite Telegram Bot API), les pièces jointes surdimensionnées sont ignorées
 - Plusieurs pièces jointes sont envoyées en lots via `sendMediaGroup` , jusqu'à 6 par lot

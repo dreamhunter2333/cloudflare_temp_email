@@ -11,6 +11,6 @@ Commencez par la tâche que vous voulez exécuter. Les captures d'écran montren
 | Connecter un client de messagerie ou un agent d'IA, faire suivre le courrier, transmettre des notifications, filtrer des webhooks ou étendre l'analyseur | [Connexions et intégrations](./connections) |
 | Gérer les domaines, les utilisateurs, les rôles, les limites d'envoi, les règles de spam, l'IA, le stockage, les statistiques ou le nettoyage programmé | [Admin à travers](./operations) |
 
-L'interface web prend en charge l'anglais, le chinois simplifié, l'espagnol, le portugais brésilien, le japonais et l'allemand. Les messages Worker API sont disponibles en anglais et en chinois simplifié.
+L’interface web et l’API du Worker prennent en charge ces onze codes : `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. Pour un code inconnu, l’API du Worker répond en anglais.
 
 [![Un exemple de message sélectionné dans la boîte de réception](/screenshots/inbox-en.webp)](/screenshots/inbox-en.webp)

@@ -89,7 +89,7 @@ print(response.json())
 ## Административный администратор Get Mail API {#admin-get-mail-api}
 
 Принесите одну почту по почтовому идентификатору без почтового ящика JWT. Аутентифицируйте с `x-admin-auth`.
-Ответ соответствует одной записи, возвращенной `/admin/mails`: сырой контент сжатый на gzip-сжатом сжимается в `raw`, а `raw_blob` исключается.
+Ответ соответствует одной записи из `/admin/mails`. Если письмо было сжато gzip, Worker распаковывает его в текстовое поле `raw`; поле `raw_blob` не возвращается.
 
 ```python
 import requests
@@ -246,6 +246,7 @@ import requests
 url = "https://<your-worker-address>/user_api/bind_address"
 headers = {
     "x-user-token": "<your-user-JWT-token>",
+    # "x-custom-auth": "<your-site-password>",  # Only for password-protected sites.
 }
 querystring = {
     "limit": "20",

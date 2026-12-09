@@ -158,6 +158,6 @@ Après un déploiement réussi, vous pouvez voir le `worker` `url` dans les itin
 ![travailleur](/readme_assets/worker.png)
 
 > [!NOTE]
-> Ouvrez le `worker` `url` , s'il affiche `OK` , le déploiement est réussi.
+> Pour un Worker déployé sans les fichiers du frontend, l’URL du Worker peut afficher `OK`. Avec le frontend intégré, elle ouvre l’interface.
 >
 > Ouvrez `/health_check` , si elle affiche `OK` , le déploiement est réussi.

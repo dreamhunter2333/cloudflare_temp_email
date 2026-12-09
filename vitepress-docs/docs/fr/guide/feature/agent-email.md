@@ -24,7 +24,7 @@ Pour éviter de saisir des identifiants à chaque fois, l'agent les enregistre d
 }
 ```
 
-Lors de la première utilisation, l'agent lit le fichier s'il existe, autrement demande à l'utilisateur et enregistre pour la prochaine fois. Avant chaque demande il valide le JWT via `GET /api/settings` — si il retourne `401` , l'agent informe l'utilisateur que JWT est expiré, demande un nouveau fichier, et met à jour le fichier.
+Au premier lancement, l’agent lit les identifiants enregistrés ou les demande à l’utilisateur. Appelez `GET /api/settings` pour vérifier le JWT de l’adresse avant les autres requêtes.
 
 Lorsque `GET /api/settings` retourne un `new_address_token` non null , remplacez l'adresse enregistrée JWT .
 
@@ -36,11 +36,11 @@ Pour laisser les agents consommer la boîte aux lettres directement, le projet a
 
 | Tâche                    | Méthode | Voie                                 | Retourne                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Adresse info            | Allez.    | `/api/settings`                      | `{ address, send_balance }`               |
-| Liste des courriels analysés       | Allez.    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
-| Obtenir un courrier analysé     | Allez.    | `/api/parsed_mail/:id`               | `parsedMail`                              |
+| Adresse info            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Liste des courriels analysés       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
+| Obtenir un courrier analysé     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
-`limit` est serré sur `1..100` , `offset` est basé sur 0.
+`limit` doit être compris entre 1 et 100, sinon l’API renvoie `400`. `offset` commence à zéro. `count` donne le total uniquement pour `offset=0` ; il vaut `0` sur les pages suivantes.
 
 Forme `parsedMail`:
 
@@ -84,7 +84,7 @@ curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: 
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
-Si cela renvoie `401` , la JWT est incorrecte / expirée / mal jumelée avec `BASE` — demandez à l'utilisateur une nouvelle version.
+Un `401` avec une erreur JSON de mot de passe du site indique qu’il faut vérifier `x-custom-auth`. Sinon, vérifiez le JWT de l’adresse et `BASE`, puis demandez un nouveau JWT si l’ancien a expiré.
 
 ### 2. Énumérer la boîte de réception (parés) {#_2-list-the-inbox-parsed}
 
@@ -99,10 +99,10 @@ Nécessite `send_balance > 0` (vérifier via `/api/settings`Le déploiement doit
 
 | Tâche                    | Méthode | Voie                            | Corps / Retours                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |
-| Demande d'accès     | POSTE   | `/api/request_send_mail_access` | `{}` → `{ status: "ok" }`                  |
-| Envoi du courrier               | POSTE   | `/api/send_mail`                | `sendMailBody` → `{ status: "ok" }`        |
-| Liste envoyée (boîte d'envoi)     | Allez.    | `/api/sendbox?limit=&offset=`   | `{ results: [...], count }`                |
-| Supprimer l'élément envoyé        | DÉLÈVE | `/api/sendbox/:id`              | `{ success: true }`                        |
+| Demande d'accès     | POST   | `/api/request_send_mail_access` | `{}` → `{ status: "ok" }`                  |
+| Envoi du courrier               | POST   | `/api/send_mail`                | `sendMailBody` → `{ status: "ok" }`        |
+| Liste envoyée (boîte d'envoi)     | GET    | `/api/sendbox?limit=&offset=`   | `{ results: [...], count }`                |
+| Supprimer l'élément envoyé        | DELETE | `/api/sendbox/:id`              | `{ success: true }`                        |
 
 `sendMailBody`:
 

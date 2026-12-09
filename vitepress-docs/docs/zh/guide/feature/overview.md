@@ -11,6 +11,6 @@
 | 连接邮件客户端或 AI Agent、转发邮件、配置通知、筛选 Webhook 或扩展解析流程 | [连接与集成](./connections) |
 | 管理域名、用户、角色、发信权限、反垃圾规则、AI、存储、统计或定时清理 | [管理后台指南](./operations) |
 
-网页界面支持英语、简体中文、西班牙语、巴西葡萄牙语、日语和德语。Worker API 消息支持英语和简体中文，请求其他语言时返回英语。
+前端和 Worker API 均支持 11 种语言：`zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`。请求未知语言代码时，Worker API 返回英语。
 
 [![在收件箱中打开示例邮件](/screenshots/inbox-zh.webp)](/screenshots/inbox-zh.webp)

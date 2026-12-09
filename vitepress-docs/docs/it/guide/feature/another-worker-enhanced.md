@@ -122,7 +122,7 @@ Spiegazione variabile ambientale:
 ### Configurazione dell'interfaccia utente {#user-interface-configuration-1}
 
 In Impostazioni - Variabili ambientali, aggiungere variabili di ambiente
-- ENABLE_ANOTHER_WORKER = vero
+- `ENABLE_ANOTHER_WORKER = true`
 - ANOTHER_WORKER_LIST è la stringa di array JSON menzionata sopra, nessuna ulteriore spiegazione necessaria, vedi sopra per la descrizione dettagliata
 ```json
 [

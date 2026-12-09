@@ -32,7 +32,7 @@ Ensuite, reportez-vous à la documentation ci-dessous pour utiliser `CLI` ou `UI
 
 La mise à niveau ne signifie pas l'édition de l'ancien code déjà en cours d'exécution dans la console Cloudflare. Cela signifie le redéploiement des nouveaux artefacts de version sur le déploiement existant de Worker et de Pages :
 
-- Si vous utilisez le déploiement de l'interface utilisateur, téléchargez la dernière version `worker.js` et `frontend.zip` , puis téléchargez-les à nouveau en utilisant la même méthode de déploiement.
+- Pour un déploiement depuis le tableau de bord, récupérez les nouveaux fichiers `worker.js` et `frontend.zip` de la release, puis importez-les dans vos déploiements Worker et Pages existants.
 - Si vous utilisez GitHub Actions , synchronisez votre fourche d'abord et recourez le workflow correspondant.
 - Si la liste des changements change, exécutez la mise à niveau dans `Admin -> Quick Setup -> Database` , ou exécutez la SQL correspondante selon le guide D1.
 - Si le frontend affiche toujours une vieille erreur après mise à niveau, testez dans une fenêtre incognito ou videz le cache du navigateur afin qu'il cesse de charger les anciens actifs frontend.

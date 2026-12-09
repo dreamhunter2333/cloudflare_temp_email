@@ -50,7 +50,7 @@ Dopo i seguenti passaggi, è possibile inviare direttamente a qualsiasi indirizz
 2. Aggiungere il legame `send_email` mostrato sopra a `wrangler.toml`
 3. Distribuire la Worker
 
-Per limitare il canale di fallback, impostare `SEND_MAIL_DOMAINS` a un valido JSON array come `["example.com"]`. Un array non-vuoto consente solo i domini mittenti elencati; lasciandolo unset o vuoto consente tutti i domini. JSON il valore è parsed come un elenco vuoto e quindi consente anche tutti i domini, quindi non utilizzare un valore nudo come `example.com`.
+Imposta `SEND_MAIL_DOMAINS` su un array JSON valido, ad esempio `["example.com"]`, per limitare il canale di riserva ai soli domini elencati. Un valore assente, un array vuoto o un JSON non valido non pongono restrizioni. Non usare un valore non racchiuso in un array come `example.com`.
 
 ## Inviare e-mail utilizzando Resend {#send-emails-using-resend}
 
@@ -194,9 +194,9 @@ Un indirizzo e-mail ha bisogno di un proprio equilibrio di invio per inviare e-m
    - Configurare la variabile di ambiente `NO_LIMIT_SEND_ROLE` per specificare ruoli che possono inviare senza limiti
 
 > [!NOTE]
-> `DEFAULT_SEND_BALANCE` inserisce solo una quota iniziale per gli indirizzi che non hanno ancora una riga `address_sender` (`ON CONFLICT DO NOTHING` ); le righe esistenti, tra cui quelle disabilitate da admin o inviate da admin, non sono mai modificate dal percorso di runtime.
+> L’inizializzazione tramite `DEFAULT_SEND_BALANCE` inserisce la quota solo se non esiste ancora una riga `address_sender` (`ON CONFLICT DO NOTHING`). I codici di riscatto per crediti possono aumentare un saldo esistente. Per riattivare un indirizzo disabilitato serve comunque l’intervento dell’amministratore.
 >
-> Layer 1 (`verifiedAddressList` hit) non deduci l'equilibrio, ma conta ancora verso i limiti di invio; strati 2/3/4 tutto l'equilibrio di deduzione.
+> Gli indirizzi e i ruoli abilitati all’invio illimitato non consumano il saldo. Per gli altri mittenti il canale di livello 1 (`verifiedAddressList`) non scala il saldo, mentre i livelli 2, 3 e 4 lo scalano. I limiti d’invio valgono per tutti.
 >
 > I limiti di invio sono applicabili **Tutto** inviare canali, tra cui admin inviare endpoints.
 >

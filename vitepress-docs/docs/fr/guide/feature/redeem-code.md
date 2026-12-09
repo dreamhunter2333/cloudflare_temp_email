@@ -1,4 +1,4 @@
-# Codes de révocation {#redemption-codes}
+# Codes d’échange {#redemption-codes}
 
 Définissez `ENABLE_REDEEM_CODE = true` pour activer la page autonome `/redeem` pour la validation de code et l'exécution des prestations. Les paiements, les commandes, les stocks et les cartes émettrices restent en dehors de ce projet. Les codes générés dans Admin peuvent être exportés vers une plateforme de vente externe. Lorsque la page est désactivée, l'entrée, le menu Admin et les API connexes ne sont pas disponibles.
 

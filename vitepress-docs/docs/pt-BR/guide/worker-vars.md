@@ -161,7 +161,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 
 | Nome da Variável                         | Tipo      | Obrigatório | Descrição                                                                                          | Padrão / Quando não definido | Exemplo   |
 | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `USER_DEFAULT_ROLE`                   | Texto      | Não       | Papel padrão para novos usuários, válido apenas quando a verificação de e-mail está ativada                        | Vazio; nenhum papel atribuído | `vip`  |
+| `USER_DEFAULT_ROLE` | Texto | Não | Papel padrão no cadastro com verificação por e-mail ou no primeiro login por OAuth2. Não use `ADMIN_USER_ROLE`. | Vazio; nenhum papel atribuído | `vip` |
 | `ADMIN_USER_ROLE`                     | Texto      | Não       | Usuários cujo papel é igual a `ADMIN_USER_ROLE` podem acessar o Console de Administração                               | Vazio; nenhum papel concede acesso de Administrador | `admin` |
 | `USER_ROLES`                          | JSON      | Não       | Lista personalizada de papéis de usuário; `role` é um nome personalizado, enquanto `vip` e `admin` são apenas exemplos.             | `[]`                 | Veja abaixo |
 | `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Texto/JSON | Não       | Desativar a criação de caixas postais de usuários anônimos; quando ativado, os usuários só podem criar endereços após o login   | `false`              | `true`    |

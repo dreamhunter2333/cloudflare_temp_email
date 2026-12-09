@@ -246,6 +246,7 @@ import requests
 url = "https://<your-worker-address>/user_api/bind_address"
 headers = {
     "x-user-token": "<your-user-JWT-token>",
+    # "x-custom-auth": "<your-site-password>",  # Only for password-protected sites.
 }
 querystring = {
     "limit": "20",

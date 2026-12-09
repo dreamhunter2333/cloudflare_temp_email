@@ -93,7 +93,7 @@ Admins can enable **global mail push** in the admin panel under `Settings` -> `T
 > [!NOTE]
 > This feature is available since v1.5.0
 
-Set `ENABLE_TG_PUSH_ATTACHMENT = true` to enable sending email attachments via Telegram push.
+Set `ENABLE_TG_PUSH_ATTACHMENT = true` to send attachments as Telegram media groups. Groups must contain at least two files, so a single attachment or a final batch of one is not delivered.
 
 - Single file size limit is 50MB (Telegram Bot API limit), oversized attachments are skipped
 - Multiple attachments are sent in batches via `sendMediaGroup`, up to 6 per batch

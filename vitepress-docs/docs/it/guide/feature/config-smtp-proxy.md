@@ -66,7 +66,7 @@ services:
 | `imap_http_timeout` | `30.0` | Indietro richiesta HTTP timeout (secondi) |
 | `imap_flag_db_path` | `data/imap_flags.db` | File SQLite che memorizza le bandiere IMAP (ad esempio `\Seen`) così `STORE` (mark as read) sopravvive alle ricollegamenti dei clienti. |
 
-Per un sito privato, set `basic_password` nel proxy a una password del sito configurata nel Worker’s `PASSWORDS`. Per IMAP login indirizzo-password, il proxy si aspetta che il minuscolo esadecimale SHA-256 digest della password della casella di posta. JWT quando il mondo Turnstile è abilitato.
+Per un sito privato, imposta `basic_password` nel proxy su una password configurata in `PASSWORDS` nel Worker. Per l’accesso IMAP con indirizzo e password, usa l’hash SHA-256 in esadecimale minuscolo della password della casella. Se Turnstile è attivo a livello di sito, usa invece il JWT dell’indirizzo.
 
 ## Abilitare le STARTTLS {#enabling-starttls}
 

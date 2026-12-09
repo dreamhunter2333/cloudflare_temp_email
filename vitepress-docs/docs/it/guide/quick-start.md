@@ -28,7 +28,7 @@ In primo luogo, confermare la versione corrente, quindi visitare il [Pagina di r
 
 Si noti che `Breaking Changes` richiede `database SQL execution` o `configuration changes` , mentre altri aggiornamenti di funzionalità possono essere configurati come necessario.
 
-Quindi fare riferimento alla documentazione qui sotto per utilizzare `CLI` o `UI` per ridefinire `worker` e `pages` rispetto alla distribuzione precedente.
+Controlla le modifiche di tutte le release comprese tra la versione installata e quella di destinazione. Poi segui la guida `CLI` o `UI` per ridistribuire `worker` e `pages` sugli stessi progetti.
 
 L'aggiornamento non significa modificare il vecchio codice già in esecuzione nella console Cloudflare. Significa ridipingere i nuovi artefatti della versione sull'implementazione Worker e Pages:
 
@@ -47,7 +47,7 @@ L'aggiornamento non significa modificare il vecchio codice già in esecuzione ne
 
 - [Aggiornamento D1 tramite Interfaccia utente](/it/guide/ui/d1)
 - [Distribuzione Worker tramite Interfaccia utente](/it/guide/ui/worker)
-- [Disattivare le pagine tramite interfaccia utente](/it/guide/ui/pages)
+- [Distribuire Pages tramite il pannello di controllo](/it/guide/ui/pages)
 
 ### Distribuzione con GitHub Actions {#github-actions-deployment}
 

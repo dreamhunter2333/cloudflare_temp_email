@@ -66,7 +66,7 @@ services:
 | `imap_http_timeout` | `30.0` | Délai d'exécution de la requête HTTP (secondes) |
 | `imap_flag_db_path` | `data/imap_flags.db` | Fichier SQLite stockant les drapeaux IMAP (par exemple `\Seen` ) donc `STORE` (marque comme lue) survit à des reconnections client. Monter un volume sur son répertoire parent pour qu'il persiste à travers les redémarrages conteneur |
 
-Pour un site privé, `basic_password` dans le proxy vers un mot de passe du site configuré dans le Worker’s `PASSWORDS`. Pour IMAP identifiant adresse-password, le proxy s'attend à ce que le digest hexadécimal SHA-256 minuscule du mot de passe boîte aux lettres. JWT quand mondial Turnstile est activé.
+Pour un site privé, configurez `basic_password` dans le proxy avec un mot de passe défini dans `PASSWORDS`. Pour se connecter à IMAP avec une adresse et un mot de passe, utilisez le condensat SHA-256 du mot de passe, en hexadécimal minuscule. Si Turnstile est activé au niveau du site, utilisez le JWT de l’adresse à la place de ce mot de passe.
 
 ## Autoriser les STARTTLS {#enabling-starttls}
 

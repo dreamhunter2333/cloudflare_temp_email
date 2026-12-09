@@ -11,6 +11,7 @@ DELETE /admin/delete_address/:id
 Intestazione:
 
 - `x-admin-auth: <admin_password>`
+- `x-custom-auth: <site_password>` — obbligatorio se è configurata una password per il sito
 
 Esempio di risposta
 
@@ -29,6 +30,7 @@ DELETE /api/delete_address
 Intestazioni:
 
 - `Authorization: Bearer <address_jwt>`
+- `x-custom-auth: <site_password>` — obbligatorio se è configurata una password per il sito
 
 Osservazioni:
 

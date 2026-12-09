@@ -158,6 +158,6 @@ Dopo aver implementato con successo, è possibile vedere la `worker` `url` nelle
 ![lavoratore lavoratore dipendente](/readme_assets/worker.png)
 
 > [!NOTE]
-> Aprire il `worker` `url` , se visualizza `OK` , l'implementazione è riuscita.
+> Senza gli asset del frontend, l’URL del Worker può mostrare `OK`; se il frontend è incluso, apre l’interfaccia. Se il sito è protetto da password, invia `x-custom-auth` con il valore configurato per verificare `/health_check`.
 >
 > Aprire `/health_check` , se visualizza `OK` , l'implementazione ha successo.

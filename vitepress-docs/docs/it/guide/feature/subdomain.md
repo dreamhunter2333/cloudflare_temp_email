@@ -66,18 +66,8 @@ entrare solo `team`; il frontend lo combina come `team.abc.com` .
 >
 > Ci sono due modi per rendere disponibile `*.abc.com`:
 >
-> 1. **DNS-solo jolly MX (più semplice intorno al lavoro)** — Nella tua DNScopia **ogni MX esistente
->    record su `abc.com`** per ospitare `*`, preservando ogni record **priorità e valore di destinazione**.
->    Questo rende `*.abc.com` risolutivo agli stessi obiettivi MX dell'apice, quindi la posta scorre nel
->    stesso Cloudflare Email Routing zona ed è raccolto dalla regola Catch-all apex che punti
->    al Worker . Non è necessaria alcuna azione extra Cloudflare -side.
-> 2. **Cloudflare cruscotto "Add subdomain"** — Aggiungere il sottodominio specifico nel Routing Email
->    cruscotto e configurare la sua regola di routing DNS + Catch-all separatamente.
->    sottodominio specifico si aggiunge, quindi non è adatto per i sottodomini casuali arbitrari.
->
-> Per caselle di posta sottodominie casuali, opzione **(1)** è il percorso consigliato. Senza di esso, il
-> funzione subdominio casuale sembrerà lavorare nell'interfaccia utente, ma la posta in entrata non raggiungerà mai la
-> Worker.
+> 1. **Record MX wildcard** — copia ogni record MX del dominio radice `abc.com` per l’host `*`, mantenendo priorità e destinazione. Questo configura la risoluzione MX, non il routing: verifica che i messaggi arrivino.
+> 2. **Sottodominio fisso** — aggiungilo in Cloudflare Email Routing, configura il DNS e crea una regola per l’indirizzo esatto da inoltrare al Worker. La regola Catch-all vale solo per il dominio radice.
 >
 > Numero di riferimento: [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035)
 

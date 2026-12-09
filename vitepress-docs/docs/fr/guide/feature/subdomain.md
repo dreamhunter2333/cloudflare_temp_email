@@ -66,18 +66,8 @@ entrer uniquement `team` ; la façade le combine sous la forme de `team.abc.com`
 >
 > Il y a deux façons de rendre le `*.abc.com` livrable :
 >
-> 1. **DNS-uniquement wildcard MX (un peu plus simple)** — dans votre DNS, copie **chaque MX existant
->    État au 31 décembre 2006 des recettes et des dépenses `abc.com`** pour accueillir `*`, en conservant chaque disque **priorité et valeur cible**.
->    Cela rend la résolution de `*.abc.com` vers les mêmes cibles MX que l'apex, donc le courrier s'écoule dans le
->    la même zone Cloudflare Email Routing et est captée par la règle apex Catch-all qui pointe
->    au Worker . Aucune action supplémentaire du côté Cloudflare n'est nécessaire.
-> 2. **Cloudflare tableau de bord "Ajouter un sous-domaine"** — Ajouter le sous-domaine spécifique dans l'envoi d'email
->    tableau de bord et configurer sa règle de routage DNS + Catch-all séparément.
->    sous-domaine spécifique que vous ajoutez, il n'est donc pas approprié pour les sous-domaines aléatoires arbitraires.
->
-> Pour les boîtes aux lettres aléatoires, option **(1)** est le chemin recommandé. Sans elle, le
-> fonction aléatoire sous-domaine apparaîtra à travailler dans l'interface utilisateur, mais le courrier entrant n'atteindra jamais le
-> Worker.
+> 1. **MX générique** — recopiez chaque enregistrement MX du domaine racine `abc.com` pour l’hôte `*`, en conservant sa priorité et sa cible. Cela configure la résolution MX, pas le routage : vérifiez que les messages arrivent.
+> 2. **Sous-domaine fixe** — ajoutez-le dans Cloudflare Email Routing, configurez son DNS, puis ajoutez une règle pour l’adresse exacte à transmettre au Worker. Le Catch-all ne s’applique qu’au domaine racine.
 >
 > Numéro de référence: [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035)
 

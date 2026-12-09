@@ -2,7 +2,7 @@
 
 ## Lire et trouver le courriel {#read-and-find-mail}
 
-- Ouvrir **Boîte aux lettres → Boîte aux lettres** et sélectionnez un message.
+- Ouvrez **Boîte aux lettres → Boîte de réception** et sélectionnez un message.
 - L'expéditeur, le sujet et l'aperçu aident à distinguer les messages similaires.
 - La boîte de recherche filtre la page actuelle.
 - Utilisez la pagination pour les anciens courriels, activez la réactualisation automatique pour les messages entrants ou sélectionnez plusieurs messages pour les actions par lots.

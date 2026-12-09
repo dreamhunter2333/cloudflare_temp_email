@@ -93,7 +93,7 @@ Los administradores pueden habilitar **Empuje de correo global** en el panel de 
 > [!NOTE]
 > Esta función está disponible desde v1.5.0
 
-Establece `ENABLE_TG_PUSH_ATTACHMENT = true` para habilitar el envío de archivos adjuntos por correo electrónico a través de Telegram push.
+Configura `ENABLE_TG_PUSH_ATTACHMENT = true` para enviar adjuntos en grupos multimedia de Telegram. Cada grupo necesita al menos dos archivos; un adjunto único o un último lote de un solo archivo no se envía.
 
 - El límite de tamaño de archivo único es de 50MB (límite de la API de Bot de Telegram), los archivos adjuntos demasiado grandes se omiten
 - Se envían múltiples archivos adjuntos en grupos a través de `sendMediaGroup`, hasta 6 por grupo.

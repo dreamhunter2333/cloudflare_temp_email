@@ -196,7 +196,7 @@ Une adresse e-mail a besoin de son propre solde d'envoi pour envoyer des emails.
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` insère seulement un quota initial pour les adresses qui n'ont pas encore de ligne `address_sender` ( `ON CONFLICT DO NOTHING` ); les lignes existantes, y compris celles qui sont désactivées ou corrigées par admin, ne sont jamais modifiées par le chemin d'exécution. La restauration d'une adresse précédemment désactivée ou préexistante doit passer par la console d'administration (enable + set balance).
 >
-> La couche 1 ( frappe `verifiedAddressList`) ne déduit pas le solde, mais elle compte toujours pour les limites d'envoi; les couches 2/3/4 tous les soldes de déduction.
+> Les adresses ou rôles autorisés à envoyer sans limite ne consomment pas de solde. Pour les autres expéditeurs, le canal de niveau 1 (`verifiedAddressList`) ne débite pas le solde, contrairement aux niveaux 2, 3 et 4. Les limites d’envoi s’appliquent à tous.
 >
 > Les limites d'envoi s'appliquent à **Tous** envoyer des canaux, y compris admin envoyer des paramètres.
 >

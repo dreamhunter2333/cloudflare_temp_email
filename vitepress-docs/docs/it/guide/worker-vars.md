@@ -42,7 +42,7 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 
 | Nome variabile                  | Tipologia      | Obbligatorio | Designazione                                             | Predefinito / Quando non impostato | Esempio          |
 | ------------------------------ | --------- | -------- | ------------------------------------------------------- | -------------------- | ---------------- |
-| `PASSWORDS`                    | JSON      | No.       | password private del sito web; deve essere un array di stringhe (anche inserire un JSON array for Secrets). Rientra la configurazione non valida `500 / Invalid PASSWORDS configuration` invece di disabilitare la protezione delle password | Disattivare, svuotare la stringa o non svuotare password: accesso pubblico | `["123", "456"]` |
+| `PASSWORDS`                    | JSON      | No.       | password private del sito web; deve essere un array di stringhe (anche inserire un JSON array for Secrets). Rientra la configurazione non valida `500 / Invalid PASSWORDS configuration` invece di disabilitare la protezione delle password | Non impostato, stringa vuota o elenco senza password non vuote: accesso pubblico | `["123", "456"]` |
 | `ADMIN_API_IP_WHITELIST`       | JSON      | No.       | Elenco bianco IP di Admin API; quando configurato, solo gli IP elencati possono accedere a `/admin/*` | `[]`; nessuna restrizione IP | `["203.0.113.10"]` |
 | `DISABLE_ADMIN_PASSWORD_CHECK` | Testo/JSON | No.       | Avvertenza: saltare la password della console Admin o i controlli utente     | `false`              | `true`           |
 
@@ -94,9 +94,9 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 > `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` è indipendente da quelle modalità frontend. Consente API
 > chiamanti **specificare direttamente** sottodomini come `foo.example.com` sotto altri domini base consentiti.
 >
-> `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` precedente: se l'inv è impostato esplicitamente a `false` ,
-> la funzione è globalmente forzata; altrimenti l'impostazione di amministratore persisted ha la precedenza, e l'inv
-> il valore viene utilizzato solo come fallback quando non è stata salvata nessuna impostazione di amministratore.
+> `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` precedente: se la variabile è impostata esplicitamente a `false` ,
+> la funzione è disattivata a livello globale. Altrimenti prevale l’impostazione salvata dall’amministratore; il
+> valore della variabile viene usato solo se l’amministratore non ha salvato alcuna impostazione.
 >
 > Il pannello di amministrazione espone tre stati espliciti: **Seguire l'ambiente Variabile**, **Forza Abilita**,
 > e **Disattivare la forza**. Risparmio **Seguire l'ambiente Variabile** cancella il override dell'amministratore e restituisce
@@ -128,7 +128,7 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 | `REMOVE_EXCEED_SIZE_ATTACHMENT` | Testo/JSON | No.       | Se l'allegato supera 2MB, rimuoverlo; l'email può perdere alcune informazioni a causa della parsing                                   | `false`              | `true`                     |
 | `REMOVE_ALL_ATTACHMENT`         | Testo/JSON | No.       | Rimuovere tutti gli allegati; e-mail può perdere alcune informazioni a causa di parsing                                                 | `false`              | `true`                     |
 | `ENABLE_MAIL_GZIP`              | Testo/JSON | No.       | Quando abilitato, nuove e-mail sono gzip-compresse e memorizzate in `raw_blob` colonna per salvare D1 spazio del database. `raw` i dati sono automaticamente compatibili per la lettura. **Eseguire la migrazione di database prima (`Admin -> Quick Setup -> Database -> Migrate Database` o `POST /admin/db_migration`) garantire la `raw_blob` Questa funzione aggiunge sovraccarico della CPU di compressione/decompressione, consentendola a un sovraccarico pagato Cloudflare Worker il piano è raccomandato.** | `false` | `true` |
-| `ENABLE_RAW_MAIL_CHUNKS`        | Testo/JSON | No.       | Quando abilitata, la nuova posta il cui contenuto grezzo (o i dati gzip) supera 1,000,000 byte viene memorizzato in pezzi nei `raw_mail_chunks` tavolo, quindi non manca più D1Il limite di riga 2MB. **Solo questa funzione ha bisogno della migrazione del database (`Admin -> Quick Setup -> Database -> Migrate Database` o `POST /admin/db_migration`); prima della migrazione, la posta viene memorizzata come prima anche quando abilitata.** Dopo aver spento, la nuova posta viene memorizzata nel vecchio modo e la posta in pezzi rimane leggibile | `false` | `true` |
+| `ENABLE_RAW_MAIL_CHUNKS`        | Testo/JSON | No.       | Quando abilitata, la nuova posta il cui contenuto grezzo (o i dati gzip) supera 1,000,000 byte viene memorizzato in pezzi nei `raw_mail_chunks` tavolo, quindi non manca più D1Il limite di riga 2MB. **Questa modalità di archiviazione richiede la migrazione del database (`Admin -> Quick Setup -> Database -> Migrate Database` o `POST /admin/db_migration`); prima della migrazione, la posta viene memorizzata come prima anche quando abilitata.** Dopo aver spento, la nuova posta viene memorizzata nel vecchio modo e la posta in pezzi rimane leggibile | `false` | `true` |
 | `CLEANUP_BATCH_SIZE`            | Numero    | No.       | Limite per eseguire operazioni di pulizia di indirizzi, posta elettronica integrata e indirizzo, gamma valida `1-5000` . I valori più piccoli riducono la pressione D1 a per-run; valori più grandi schiarino i backlog più velocemente | `3000` | `3000` |
 
 > [!NOTE]
@@ -161,8 +161,8 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 
 | Nome variabile                         | Tipologia      | Obbligatorio | Designazione                                                                                          | Predefinito / Quando non impostato | Esempio   |
 | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `USER_DEFAULT_ROLE`                   | Testo      | No.       | ruolo predefinito per nuovi utenti, solo efficace quando la verifica e-mail è abilitata                        | Vuoto; nessun ruolo assegnato | `vip`  |
-| `ADMIN_USER_ROLE`                     | Testo      | No.       | Gli utenti il cui ruolo è uguale a `ADMIN_USER_ROLE` possono accedere alla console Admin                               | Vuoto; nessun ruolo garantisce l'accesso ad Admin | `admin` |
+| `USER_DEFAULT_ROLE` | Testo | No. | Ruolo predefinito alla registrazione con verifica dell’email o al primo accesso tramite OAuth2. Non impostarlo su `ADMIN_USER_ROLE`. | Vuoto; nessun ruolo assegnato | `vip` |
+| `ADMIN_USER_ROLE`                     | Testo      | No.       | Questo ruolo consente l’accesso alla console di amministrazione se il sistema degli account non è disattivato (`DISABLE_USER_SYSTEM`). | Vuoto; nessun ruolo garantisce l'accesso ad Admin | `admin` |
 | `USER_ROLES`                          | JSON      | No.       | Elenco delle regole utente personalizzate; `role` è un nome personalizzato, mentre `vip` e `admin` sono solo esempi             | `[]`                 | Vedere di seguito |
 | `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Testo/JSON | No.       | Disattivare la creazione di caselle di posta utente anonime; quando abilitato, gli utenti possono creare indirizzi solo dopo il login   | `false`              | `true`    |
 | `NO_LIMIT_SEND_ROLE`                  | Testo      | No.       | Ruoli che possono inviare e-mail illimitate, ruoli multipli separati da virgole                             | Vuoto; tutti i ruoli utilizzano i controlli di bilancio | `vip,admin` |
@@ -232,7 +232,7 @@ Amministrazioni o `SUBDOMAIN_FORWARD_ADDRESS_LIST` regole che indirizzano gli in
 >
 > I filtri di dominio, mittente e destinatario devono essere tutti abbinati; i filtri vuoti sono ignorati. L'abbinamento di Regex è insensibile contro l'indirizzo di busta completo, non le intestazioni MIME. Ad esempio, i destinatari di percorsi `{"domains":["example.com"],"forward":"admin@example.com","recipientPatterns":["^[^@]*admin[^@]*@"]}` contenenti `admin` alla casella di posta interna di amministrazione.
 >
-> Il limite del modello di inoltro è di 200 caratteri. Esprimere espressioni regolari per il backtracking costoso; il limite di lunghezza da solo non impedisce ReDoS.
+> Il limite del modello di inoltro è di 200 caratteri. Evita espressioni regolari che richiedono un backtracking costoso; il limite di lunghezza da solo non impedisce ReDoS.
 >
 > ```toml
 > SUBDOMAIN_FORWARD_ADDRESS_LIST = """
@@ -266,5 +266,5 @@ Amministrazioni o `SUBDOMAIN_FORWARD_ADDRESS_LIST` regole che indirizzano gli in
 > #        ]
 > #    }
 > #]
-> #
+> # """
 > ```

@@ -28,7 +28,7 @@ wrangler kv namespace create DEV --binding KV
 > [!NOTE] Замечание
 > Для более переменных конфигураций, пожалуйста, проверьте [Worker Переменные Документация](/ru/guide/worker-vars)
 
-Перед развертыванием, редактировать `wrangler.toml`Под `[[d1_databases]]`Продолжай. `binding = "DB"` Введите имя и имя (или имя). D1 База данных, которую вы создали. `DOMAINS` и заменить пример `JWT_SECRET` со случайным значением, например, из `openssl rand -hex 32`Если вы позволите `ADMIN_PASSWORDS` или `PASSWORDS`Выберите свои собственные пароли. `DEFAULT_DOMAINS` Реальные дефолты от `DOMAINS`или использовать `[]` использовать все домены в `DOMAINS`.
+Перед развёртыванием отредактируйте `wrangler.toml`. В секции `[[d1_databases]]` оставьте `binding = "DB"` и укажите имя (`database_name`) и идентификатор (`database_id`) созданной базы D1. В `DOMAINS` замените примеры своими доменами, а для `JWT_SECRET` сгенерируйте случайное значение, например командой `openssl rand -hex 32`. Если используете `ADMIN_PASSWORDS` или `PASSWORDS`, задайте собственные пароли. В `DEFAULT_DOMAINS` укажите домены из `DOMAINS` либо оставьте `[]`, чтобы использовать все домены.
 
 ```toml
 name = "cloudflare_temp_email"

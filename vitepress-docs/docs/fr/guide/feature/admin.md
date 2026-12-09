@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > Vous devez configurer `ADMIN_PASSWORDS` ou `ADMIN_USER_ROLE` pour accéder à la console admin
-> Configuration du rôle d'administration : si le rôle de l'utilisateur est égal à ADMIN_USER_ROLE , ils peuvent accéder à la console d'administration
+> L’accès par rôle exige que le système de comptes soit actif (`DISABLE_USER_SYSTEM` doit être désactivé) et que le rôle corresponde à `ADMIN_USER_ROLE`. Sinon, configurez un mot de passe dans `ADMIN_PASSWORDS`.
 
 Après avoir déployé l'application frontend, cliquez 5 fois sur le logo supérieur gauche ou visitez le chemin `/admin` pour entrer dans la console Admin.
 
@@ -16,7 +16,7 @@ La création s'exécute séquentiellement et affiche les progrès accomplis/requ
 
 Cliquez sur **Exportation CSV** pour ouvrir la boîte de dialogue d'exportation, choisissez un format, puis cliquez sur **Télécharger CSV** pour télécharger UTF-8 CSV contenant uniquement `address` et `login_url`. Chaque lien ouvre la boîte aux lettres créée sur cette façade. Les lignes réussies s'accumulent sur des lots et restent lors du changement de modes de création, jusqu'à **Effacer les résultats** est cliqué ou vous quittez la vue ; ils sont conservés uniquement en mémoire. La commutation de mode, les paramètres partagés, l'exportation et la clarté sont indisponibles pendant la création.
 
-- **CSV sans étalons** (`mailbox-login-links.csv`): pour Excel ou Google Sheets. Une cellule qui commence par `=`, `+`, `-`, `@`, onglet ou retour de transport (par exemple une adresse d'un tel `PREFIX`) est écrit avec une `'` donc les feuilles de calcul le gardent comme texte. Programmes lisant ce fichier voir le `'` dans le cadre de la valeur.
+- **Feuilles de calcul CSV (Excel, feuilles Google)** (`mailbox-login-links.csv`): pour Excel ou Google Sheets. Une cellule qui commence par `=`, `+`, `-`, `@`, onglet ou retour de transport (par exemple une adresse d'un tel `PREFIX`) est écrit avec une `'` donc les feuilles de calcul le gardent comme texte. Programmes lisant ce fichier voir le `'` dans le cadre de la valeur.
 - **CSV sans perte** (`mailbox-login-links-raw.csv`) : pour les scripts et les programmes. CSV standard citant seulement, donc un analyseur CSV retourne les adresses originales et les liens de connexion inchangés. Ne l'ouvrez pas dans un tableur si une adresse commence par l'un des caractères ci-dessus.
 
 Toute personne détenant un lien de connexion peut accéder à cette boîte aux lettres. Traitez le CSV comme des identifiants de boîte aux lettres et partagez-le en privé. Les déploiements privés nécessitent toujours leurs identifiants d'accès au site existants; ceux-ci ne sont pas inclus dans l'exportation.

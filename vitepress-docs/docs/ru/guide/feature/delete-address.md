@@ -11,6 +11,7 @@ DELETE /admin/delete_address/:id
 Заголовок:
 
 - `x-admin-auth: <admin_password>`
+- `x-custom-auth: <site_password>` — обязателен, если для сайта настроен пароль
 
 Пример ответа:
 
@@ -29,6 +30,7 @@ DELETE /api/delete_address
 Заголовки:
 
 - `Authorization: Bearer <address_jwt>`
+- `x-custom-auth: <site_password>` — обязателен, если для сайта настроен пароль
 
 Примечания:
 

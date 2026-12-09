@@ -6,7 +6,7 @@
 > - Un domaine dont DNS est hébergé sur Cloudflare .
 > - L'acheminement des courriels est activé sur ce domaine dans le tableau de bord Cloudflare, avec la `Email DNS records` fournie.
 >
-> Après Worker est déployé, vous devez également configurer une règle de routage Catch-all qui livre le courrier à ce Worker. Sans terminer les deux phases, **aucun courrier entrant et aucun code de vérification ne seront jamais reçus**, même si Worker / Le déploiement des pages lui-même réussit.
+> Après avoir déployé le Worker, configurez une règle qui lui transmet les messages du domaine utilisé. Sans routage opérationnel pour ce domaine, aucun message entrant, y compris les codes de vérification envoyés par e-mail à ces adresses, n’atteindra le Worker.
 
 1. Dans la console CF pour le domaine correspondant sous `Email Routing` , configurez le `Email DNS records` . S'il y a plusieurs domaines, vous devez configurer `Email DNS records` pour chaque domaine.
 

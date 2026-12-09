@@ -11,6 +11,7 @@ DELETE /admin/delete_address/:id
 En-tête:
 
 - `x-admin-auth: <admin_password>`
+- `x-custom-auth: <site_password>` — requis si un mot de passe d’accès au site est configuré
 
 Exemple de réponse:
 
@@ -29,6 +30,7 @@ DELETE /api/delete_address
 En-têtes:
 
 - `Authorization: Bearer <address_jwt>`
+- `x-custom-auth: <site_password>` — requis si un mot de passe d’accès au site est configuré
 
 Remarques:
 

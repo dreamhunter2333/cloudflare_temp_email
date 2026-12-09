@@ -117,7 +117,7 @@ Explication de la variable d'environnement:
 - ANOTHER_WORKER_LIST est un tableau JSON, chaque objet contient 3 champs
     - liant: *Obligatoire, doit correspondre à la liaison = "XXX" spécifiée dans la section services*, dans l'exemple c'est AUTH_INBOX
     - méthode: Facultatif, par défaut est rpcEmail, se réfère à quelle méthode RPC de ce travailleur à appeler pour le traitement
-    - mots clés : tableau de mots clés, insensible aux cas. Utilisé pour le filtrage, si le *texte de courriel parsé* correspond à ces mots-clés, ce travailleur est déclenché et le travailleur `method` méthode est appelée
+    - mots clés : tableau de mots clés, insensible aux cas. Utilisé pour le filtrage, si le *texte de courriel parsé* correspond à ces mots-clés, ce travailleur est déclenché et le travailleur `method` méthode est appelée Pour des messages en français, ajoutez au tableau `keywords` des expressions comme `code de vérification` ou `lien de confirmation`.
 
 ### Configuration de l'interface utilisateur {#user-interface-configuration-1}
 

@@ -15,7 +15,7 @@ VITE_DEFAULT_LANG=en
 
 Voir [CLI Déploiement](/fr/guide/cli/pages) et [GitHub Actions Déploiement](/fr/guide/actions/github-action) pour les étapes complètes.
 
-### de l'information sur les droits de propriété intellectuelle {#index-html}
+### Configuration dans `index.html` {#index-html}
 
 Lors de l'utilisation d'un frontend ZIP préconstruit, éditer `app-config` dans `index.html` . Les noms de champs n'utilisent pas le préfixe `VITE_` :
 

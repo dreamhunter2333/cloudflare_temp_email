@@ -32,7 +32,7 @@ pnpm wrangler secret put TELEGRAM_BOT_TOKEN
 
 Salva un valore dedicato come segreto `TELEGRAM_WEBHOOK_SECRET` nel Worker. Usa da 1 a 256 caratteri tra lettere ASCII (`A–Z`, `a–z`), cifre, trattino basso (`_`) e trattino (`-`). Va bene un valore casuale di 32 byte codificato in formato esadecimale. Per un nuovo bot, imposta il segreto prima di scegliere **Inizializza**.
 
-I bot esistenti continuano a funzionare quando il segreto è privo di set o vuoto. Per abilitare la verifica, impostare il Worker Segreto e click **Inizializzare** Puoi anche registrare l'URL esistente con lo stesso `secret_token` usando Telegram’s `setWebhook` prima di impostare il Worker Segreto. `drop_pending_updates` durante l'interruttore, le consegne senza un segreto corrispondente possono ricevere HTTP 401. Telegram riprendono consegne senza successo e mantiene aggiornamenti non consegnati fino a 24 ore.
+I bot esistenti continuano a funzionare senza un segreto. Per attivare la verifica, imposta il segreto nel Worker e scegli di nuovo **Inizializza**. In alternativa, registra lo stesso URL con `setWebhook` e lo stesso `secret_token` prima di impostare il segreto nel Worker. Non impostare `drop_pending_updates` se vuoi conservare gli aggiornamenti in sospeso. Durante il passaggio, le consegne con un segreto mancante o diverso possono ricevere `401`. Telegram ritenta e conserva gli aggiornamenti non consegnati per un massimo di 24 ore.
 
 [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook)
 
@@ -93,7 +93,7 @@ Gli amministratori possono abilitare **spinta della posta globale** nel pannello
 > [!NOTE]
 > Questa funzione è disponibile da v1.5.0
 
-Impostare `ENABLE_TG_PUSH_ATTACHMENT = true` per abilitare l'invio di allegati e-mail tramite la spinta Telegram.
+Imposta `ENABLE_TG_PUSH_ATTACHMENT = true` per inviare gli allegati in gruppi multimediali su Telegram. Ogni gruppo deve contenere almeno due file: un singolo allegato o l’ultimo gruppo con un solo file non viene inviato.
 
 - Limite di dimensione del file singolo è 50MB (limite Telegram Bot API), gli allegati oversize sono saltati
 - Gli allegati multipli vengono inviati in lotti tramite `sendMediaGroup`, fino a 6 per lotto

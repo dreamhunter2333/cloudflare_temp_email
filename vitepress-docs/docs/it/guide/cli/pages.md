@@ -50,7 +50,7 @@ Le richieste di inoltro dalle funzioni di pagina al backend del lavoratore posso
 
 Per il ramo `production`, immettere `production` .
 
-Se il tuo nome di backend del lavoratore non è `cloudflare_temp_email` , si prega di modificare `pages/wrangler.toml` .
+In `pages/wrangler.toml`, imposta `name` sul nome del progetto Pages di destinazione e `service` sotto `[[services]]` sul nome del Worker distribuito.
 
 Per impostare la lingua predefinita, aggiungere `VITE_DEFAULT_LANG=en` a `frontend/.env.pages.local`. Le richieste dello stesso indirizzo non richiedono `VITE_API_BASE`) visto il regolamento (CEE) n. [Variabili frontali](/it/guide/frontend-vars) per altre impostazioni.
 

@@ -11,6 +11,6 @@ Iniziare con l'attività che si desidera eseguire. Gli screenshot mostrano l'int
 | Collegare un client di posta o un agente AI, posta in avanti, fornire notifiche, filtrare webhooks o estendere il parser | [Collegamenti e integrazioni](./connections) |
 | Gestione di domini, utenti, ruoli, limiti di invio, regole di spam, AI, storage, statistiche o pulizia pianificata | [Passaggio dell'amministratore](./operations) |
 
-L'interfaccia web supporta l'inglese, il cinese semplificato, lo spagnolo, il portoghese brasiliano, il giapponese e il tedesco. I messaggi Worker API sono disponibili in inglese e cinese semplificato.
+L’interfaccia web e l’API del Worker supportano questi undici codici: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. Per codici non riconosciuti, l’API del Worker usa l’inglese.
 
 [![Un messaggio di esempio selezionato nella casella di posta](/screenshots/inbox-en.webp)](/screenshots/inbox-en.webp)

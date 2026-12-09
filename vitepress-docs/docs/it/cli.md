@@ -45,6 +45,8 @@ wrangler kv namespace create DEV --binding KV
 
 Utilizzare un nome del database D1 come `temp-email-db` o `cloudflare-temp-email-prod` .
 
+Dopo aver distribuito il Worker con il nuovo database, apri **Admin → Configurazione rapida → Database** e scegli **Inizializza database** per registrare la versione dello schema. Per un database esistente, usa la procedura di migrazione.
+
 ![d1](/readme_assets/d1.png)
 
 ### Backend - Cloudflare lavoratori {#backend-cloudflare-workers}

@@ -93,7 +93,7 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 > [!NOTE]
 > 此功能从 v1.5.0 版本开始支持
 
-配置 `ENABLE_TG_PUSH_ATTACHMENT = true` 后，邮件附件会随推送一起发送到 Telegram。
+设置 `ENABLE_TG_PUSH_ATTACHMENT = true` 后，附件会通过 Telegram 媒体组发送。媒体组至少需要两个文件；单个附件或最后只剩一个的批次目前不会发出。
 
 - 单个附件大小限制 50MB（Telegram Bot API 限制），超过的附件会被跳过
 - 多附件通过 `sendMediaGroup` 批量发送，每批最多 6 个

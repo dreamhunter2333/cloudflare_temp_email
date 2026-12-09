@@ -1,4 +1,4 @@
-# Admin à travers {#admin-walkthrough}
+# Guide de l’administration {#admin-walkthrough}
 
 Ouvrez la console Admin à `/admin` en utilisant un mot de passe d'administrateur ou un compte avec le rôle d'administrateur. [Accès aux administrateurs et permissions](./admin)
 
@@ -28,7 +28,7 @@ Utiliser la **OAuth2** paramètres sous **Utilisateur** pour enregistrer un four
 
 [![OAuth2 Paramètres du fournisseur](/screenshots/oauth-en.webp)](/screenshots/oauth-en.webp)
 
-## Contrôles des abus et Amnesty International {#abuse-controls-and-ai}
+## Protection contre les abus et IA {#abuse-controls-and-ai}
 
 - L'administration de la boîte aux lettres comprend les restrictions relatives à l'IP et à l'ASN, le blocage des empreintes digitales, les limites de demande et l'accès de l'expéditeur.
 - Les opérateurs peuvent également configurer les mots de passe du site, Turnstile , les règles de spam et de transfert.
@@ -37,7 +37,7 @@ Utiliser la **OAuth2** paramètres sous **Utilisateur** pour enregistrer un four
 
 [![Paramètres IP et limite de requête](/screenshots/access-en.webp)](/screenshots/access-en.webp)
 
-La liste d'autorisations régit Workers AI L'extraction de code local reste disponible à l'extérieur de la liste des permis, y compris en tant que retour en mode AI.
+La liste d’adresses autorisées s’applique à l’extraction via Workers AI et aux résumés et traductions du modèle du site, y compris avec OpenAI ou Claude. L’extraction locale des codes reste disponible pour les autres adresses, notamment comme solution de repli en mode IA.
 
 [Configuration AI](./ai-extract)
 

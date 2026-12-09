@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 
 const domain = ref("")
 const downloadUrl = ref("")
-const tip = ref("Download")
+const tip = ref("Скачать")
 const errorMessage = ref("")
 const generating = ref(false)
 
@@ -21,27 +21,27 @@ const resetDownloadUrl = () => {
 const validateDomain = (value) => {
     const normalizedValue = value.trim()
     if (!normalizedValue) {
-        return "Please enter a backend API URL starting with https://"
+        return "Введите HTTPS-адрес API Worker."
     }
     if (/\s/.test(normalizedValue)) {
-        return "The backend API URL must not contain whitespace characters"
+        return "Адрес API не должен содержать пробелы."
     }
     if (!normalizedValue.startsWith("https://")) {
-        return "The backend API URL must start with https://"
+        return "Адрес API должен начинаться с https://."
     }
     if (normalizedValue.endsWith("/")) {
-        return "Do not add a trailing / to the backend API URL"
+        return "Не добавляйте / в конец адреса API."
     }
     try {
         const url = new URL(normalizedValue)
         if (url.protocol !== "https:") {
-            return "The backend API URL must start with https://"
+            return "Адрес API должен начинаться с https://."
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "Enter the HTTPS API origin without a username, password, path, query or fragment."
+            return "Введите источник HTTPS API без учётных данных, пути, запроса и фрагмента."
         }
     } catch {
-        return "The backend API URL format is invalid"
+        return "Недопустимый формат адреса API."
     }
     return ""
 }
@@ -66,7 +66,7 @@ const generate = async () => {
             signal: controller.signal
         });
         if (!response.ok) {
-            errorMessage.value = "Failed to download the frontend zip file. Please try again later"
+            errorMessage.value = "Не удалось скачать ZIP-архив интерфейса. Попробуйте позже."
             return
         }
         const arrayBuffer = await response.arrayBuffer();
@@ -74,25 +74,25 @@ const generate = async () => {
         await zip.loadAsync(arrayBuffer);
         const indexEntry = zip.file("index.html");
         if (!indexEntry) {
-            errorMessage.value = "Could not find index.html. Generation failed"
+            errorMessage.value = "Файл index.html не найден. Не удалось создать архив."
             return
         }
         const content = await indexEntry.async("string");
         const configPattern = /(<script id="app-config" type="application\/json">)([\s\S]*?)(<\/script>)/;
         const configMatch = content.match(configPattern);
         if (!configMatch) {
-            errorMessage.value = "Could not find app-config. Generation failed"
+            errorMessage.value = "Конфигурация app-config не найдена. Не удалось создать архив."
             return
         }
         let appConfig = {};
         try {
             appConfig = JSON.parse(configMatch[2]);
         } catch {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "Некорректная конфигурация app-config. Не удалось создать архив."
             return
         }
         if (!appConfig || typeof appConfig !== "object" || Array.isArray(appConfig)) {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "Некорректная конфигурация app-config. Не удалось создать архив."
             return
         }
         appConfig.API_BASE = apiBase;
@@ -107,10 +107,10 @@ const generate = async () => {
     } catch (error) {
         console.error("Error: ", error);
         if (error instanceof DOMException && error.name === "AbortError") {
-            errorMessage.value = "Download timed out. Please refresh the page and try again"
+            errorMessage.value = "Истекло время скачивания. Обновите страницу и попробуйте снова."
             return
         }
-        errorMessage.value = "Generation failed. Please refresh the page and try again"
+        errorMessage.value = "Не удалось создать архив. Обновите страницу и попробуйте снова."
     } finally {
         window.clearTimeout(timeoutId)
         generating.value = false
@@ -138,7 +138,7 @@ const generate = async () => {
     > Не включайте политики безопасности, такие как Under Attack, Bot Fight или Managed Challenge, в бэкэнд-домен API. Запросы Frontend XHR не могут решить эти проблемы браузера, и распространенным симптомом является `Network Error`.
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Enter a backend API URL starting with https://"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Введите URL API Worker, начиная с https://"></input>
         <button :class="$style.button" :disabled="generating" @click="generate"> генерирует </button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>

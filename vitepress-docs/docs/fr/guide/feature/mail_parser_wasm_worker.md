@@ -1,9 +1,9 @@
-# travailleur du courrier parser Wasm {#mail-parser-wasm-worker}
+# Worker d’analyse des e-mails avec WASM {#mail-parser-wasm-worker}
 
 > [!NOTE]
 > Si vous utilisez webhook redirectioning ou télégramme bot pour recevoir des emails, mais le contenu de l'email est garbled ou ne peut pas être analysé, et vous avez des exigences plus élevées pour l'analyse, vous pouvez utiliser cette fonctionnalité.
 
-## Déploiement de l'assurance-chômage {#ui-deployment}
+## Déploiement depuis le tableau de bord {#ui-deployment}
 
 1. Télécharger [travailleur-avec-wasm-mail-parser.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/worker-with-wasm-mail-parser.zip)
 

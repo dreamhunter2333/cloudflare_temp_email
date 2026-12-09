@@ -18,9 +18,9 @@ Types reconnus en mode `ai` :
 
 - **Code de vérification** (auth_code) - OTP, code de sécurité, code de confirmation, etc.
 - **Lien d'authentification** (auth_link) - Connexion, vérification, activer, mot de passe réinitialiser les liens
-- **Lien de service** (lien _service) - GitHub, GitLab, notifications de déploiement et autres liens liés au service
-- **Lien d'abonnement** (abonnement_lien) - Désabonnement, gestion des liens d'abonnement
-- **Autre lien** (autres_liens) - Autres liens précieux
+- **Lien de service** (`service_link`) - GitHub, GitLab, notifications de déploiement et autres liens liés au service
+- **Lien d'abonnement** (`subscription_link`) - Désabonnement, gestion des liens d'abonnement
+- **Autre lien** (`other_link`) - Autres liens précieux
 
 Les résultats d'extraction sont automatiquement enregistrés dans le champ `metadata` dans la base de données, la façade peut afficher directement les codes de vérification ou les liens extraits, et Telegram pousse et les détenteurs de place webhook réutiliser le même résultat.
 

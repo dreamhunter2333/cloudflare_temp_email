@@ -11,6 +11,6 @@ Las capturas muestran la interfaz web en ejecución local con datos de ejemplo. 
 | Conectar clientes de correo o agentes de IA, reenviar mensajes, enviar notificaciones, filtrar webhooks o ampliar el analizador | [Conexiones e integraciones](./connections) |
 | Administrar dominios, usuarios, roles, límites de envío, reglas antispam, IA, almacenamiento, estadísticas y limpieza programada | [Guía de administración](./operations) |
 
-La interfaz web está disponible en inglés, chino simplificado, español, portugués de Brasil, japonés y alemán. Los mensajes de la API del Worker están disponibles en inglés y chino simplificado. La API responde en inglés a las solicitudes en otros idiomas. Los textos pendientes de traducción en la interfaz aparecen en su idioma de reserva.
+La interfaz web y la API del Worker admiten estos once códigos: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. Para un código desconocido, la API del Worker utiliza el inglés.
 
 [![Mensaje de ejemplo abierto en la bandeja de entrada](/screenshots/inbox-es.webp)](/screenshots/inbox-es.webp)

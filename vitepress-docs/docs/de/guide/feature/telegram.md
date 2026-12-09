@@ -93,7 +93,7 @@ Administratoren können die **globale E-Mail-Push-Funktion** im Admin-Panel unte
 > [!NOTE]
 > Diese Funktion ist seit v1.5.0 verfügbar.
 
-Setzen Sie `ENABLE_TG_PUSH_ATTACHMENT = true`, um die Versendung von E-Mail-Anhängen per Telegram-Push zu aktivieren.
+Setze `ENABLE_TG_PUSH_ATTACHMENT = true`, um Anhänge als Telegram-Mediengruppen zu senden. Gruppen benötigen mindestens zwei Dateien. Ein einzelner Anhang oder eine letzte Gruppe mit nur einer Datei wird derzeit nicht zugestellt.
 
 - Die maximale Größe eines einzelnen Dateis ist 50 MB (Grenze der Telegram-Bot-API), überlange Anhänge werden übersprungen.
 - Mehrere Anhänge werden in Batches über `sendMediaGroup` gesendet, bis zu 6 pro Batch.

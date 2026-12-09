@@ -93,7 +93,7 @@ Telegram Bot الدعم **إخطارات الدفع لكل مستعمل**- بع�
 > [!NOTE]
 > وهذه السمة متاحة منذ صدور القرار v1.5.0
 
-Set `ENABLE_TG_PUSH_ATTACHMENT = true` to enable sending email attachments via Telegram push.
+اضبط `ENABLE_TG_PUSH_ATTACHMENT = true` لإرسال المرفقات إلى Telegram في مجموعات وسائط. تحتاج كل مجموعة إلى ملفين على الأقل؛ فلا يُرسل المرفق الفردي ولا الدفعة الأخيرة المكوّنة من ملف واحد.
 
 - الحد الأقصى لحجم الملف الواحد هو 50 ميغابايت (حد أقصى من Telegram Bot API)، وتُغنى عن الإضرار بحجم كبير
 - ملحقات متعددة ترسل في خفافيش عبر `sendMediaGroup`، حتى 6 لكل دفعة

@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 
 const domain = ref("")
 const downloadUrl = ref("")
-const tip = ref("Download")
+const tip = ref("Télécharger")
 const errorMessage = ref("")
 const generating = ref(false)
 
@@ -21,27 +21,27 @@ const resetDownloadUrl = () => {
 const validateDomain = (value) => {
     const normalizedValue = value.trim()
     if (!normalizedValue) {
-        return "Please enter a backend API URL starting with https://"
+        return "Saisissez l’URL HTTPS de l’API du Worker."
     }
     if (/\s/.test(normalizedValue)) {
-        return "The backend API URL must not contain whitespace characters"
+        return "L’URL de l’API ne doit pas contenir d’espaces."
     }
     if (!normalizedValue.startsWith("https://")) {
-        return "The backend API URL must start with https://"
+        return "L’URL de l’API doit commencer par https://."
     }
     if (normalizedValue.endsWith("/")) {
-        return "Do not add a trailing / to the backend API URL"
+        return "Ne terminez pas l’URL de l’API par /."
     }
     try {
         const url = new URL(normalizedValue)
         if (url.protocol !== "https:") {
-            return "The backend API URL must start with https://"
+            return "L’URL de l’API doit commencer par https://."
         }
         if (url.pathname !== "/" || url.username || url.password || /[?#]/.test(normalizedValue)) {
-            return "Enter the HTTPS API origin without a username, password, path, query or fragment."
+            return "Saisissez l’origine HTTPS de l’API, sans identifiants, chemin, paramètres ni fragment."
         }
     } catch {
-        return "The backend API URL format is invalid"
+        return "Le format de l’URL de l’API est invalide."
     }
     return ""
 }
@@ -66,7 +66,7 @@ const generate = async () => {
             signal: controller.signal
         });
         if (!response.ok) {
-            errorMessage.value = "Failed to download the frontend zip file. Please try again later"
+            errorMessage.value = "Impossible de télécharger le fichier ZIP du frontend. Réessayez plus tard."
             return
         }
         const arrayBuffer = await response.arrayBuffer();
@@ -74,25 +74,25 @@ const generate = async () => {
         await zip.loadAsync(arrayBuffer);
         const indexEntry = zip.file("index.html");
         if (!indexEntry) {
-            errorMessage.value = "Could not find index.html. Generation failed"
+            errorMessage.value = "Fichier index.html introuvable. La génération a échoué."
             return
         }
         const content = await indexEntry.async("string");
         const configPattern = /(<script id="app-config" type="application\/json">)([\s\S]*?)(<\/script>)/;
         const configMatch = content.match(configPattern);
         if (!configMatch) {
-            errorMessage.value = "Could not find app-config. Generation failed"
+            errorMessage.value = "Configuration app-config introuvable. La génération a échoué."
             return
         }
         let appConfig = {};
         try {
             appConfig = JSON.parse(configMatch[2]);
         } catch {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "Configuration app-config invalide. La génération a échoué."
             return
         }
         if (!appConfig || typeof appConfig !== "object" || Array.isArray(appConfig)) {
-            errorMessage.value = "Invalid app-config. Generation failed"
+            errorMessage.value = "Configuration app-config invalide. La génération a échoué."
             return
         }
         appConfig.API_BASE = apiBase;
@@ -107,10 +107,10 @@ const generate = async () => {
     } catch (error) {
         console.error("Error: ", error);
         if (error instanceof DOMException && error.name === "AbortError") {
-            errorMessage.value = "Download timed out. Please refresh the page and try again"
+            errorMessage.value = "Le téléchargement a expiré. Actualisez la page et réessayez."
             return
         }
-        errorMessage.value = "Generation failed. Please refresh the page and try again"
+        errorMessage.value = "La génération a échoué. Actualisez la page et réessayez."
     } finally {
         window.clearTimeout(timeoutId)
         generating.value = false
@@ -138,7 +138,7 @@ const generate = async () => {
     > Ne pas activer les politiques de sécurité comme Under Attack, Bot Fight ou Managed Challenge sur le domaine API backend. Les requêtes Frontend XHR ne peuvent pas compléter ces défis du navigateur, et le symptôme commun est `Network Error` .
 
     <div :class="$style.container">
-        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Enter a backend API URL starting with https://"></input>
+        <input :class="$style.input" type="text" v-model="domain" @input="resetDownloadUrl" :disabled="generating" placeholder="Saisissez l’URL de l’API du Worker, en commençant par https://"></input>
         <button :class="$style.button" :disabled="generating" @click="generate"> Générer </button>
         <a v-if="downloadUrl" :href="downloadUrl" download="frontend.zip">{{ tip }}</a>
     </div>

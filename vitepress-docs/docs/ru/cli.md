@@ -39,6 +39,8 @@ wrangler d1 execute temp-email-db --file=db/schema.sql --remote
 # schema update, if you have initialized the database before this date, you can execute this command to update
 # wrangler d1 execute temp-email-db --file=db/2024-01-13-patch.sql --remote
 # wrangler d1 execute temp-email-db --file=db/2024-04-03-patch.sql --remote
+# For older schemas missing address.password only:
+# wrangler d1 execute temp-email-db --file=db/2025-09-23-patch.sql --remote
 # create a namespace, and copy the output to wrangler.toml in the next step
 wrangler kv namespace create DEV --binding KV
 ```
@@ -172,7 +174,7 @@ database_id = "xxx" # D1 database ID
 
 ![рабочий](/readme_assets/worker.png)
 
-Перед развертыванием, редактировать `wrangler.toml`Под `[[d1_databases]]`Продолжай. `binding = "DB"` Введите имя и имя (или имя). D1 База данных, которую вы создали. `DOMAINS` и заменить пример `JWT_SECRET` со случайным значением, например, из `openssl rand -hex 32`Если вы позволите `ADMIN_PASSWORDS` или `PASSWORDS`Выберите свои собственные пароли. `DEFAULT_DOMAINS` Реальные дефолты от `DOMAINS`или использовать `[]` использовать все домены в `DOMAINS`.
+Перед развёртыванием отредактируйте `wrangler.toml`. В секции `[[d1_databases]]` оставьте `binding = "DB"` и укажите имя (`database_name`) и идентификатор (`database_id`) созданной базы D1. В `DOMAINS` замените примеры своими доменами, а для `JWT_SECRET` сгенерируйте случайное значение, например командой `openssl rand -hex 32`. Если используете `ADMIN_PASSWORDS` или `PASSWORDS`, задайте собственные пароли. В `DEFAULT_DOMAINS` укажите домены из `DOMAINS` либо оставьте `[]`, чтобы использовать все домены.
 
 ```bash
 pnpm run deploy

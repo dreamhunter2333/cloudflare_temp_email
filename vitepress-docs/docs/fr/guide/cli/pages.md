@@ -50,7 +50,7 @@ La transmission des demandes des fonctions de la page au moteur de travail peut 
 
 Le premier déploiement vous invite à créer un projet. Pour la branche `production`, saisissez `production` .
 
-Si votre nom de moteur de travail n'est pas `cloudflare_temp_email` , veuillez modifier `pages/wrangler.toml` .
+Dans `pages/wrangler.toml`, indiquez le nom du projet Pages cible dans `name` et le nom du Worker déployé dans `service` sous `[[services]]`.
 
 Pour définir la langue par défaut, ajouter `VITE_DEFAULT_LANG=en` à `frontend/.env.pages.local`. Les demandes d'origine identique n'exigent pas `VITE_API_BASE`; voir [Variables frontales](/fr/guide/frontend-vars) pour d'autres réglages.
 

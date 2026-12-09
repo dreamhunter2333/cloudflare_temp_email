@@ -33,7 +33,7 @@ send_body = {
 res = requests.post(
     "https://your_worker_domain/api/send_mail",
     json=send_body, headers={
-        "Authorization": f"Bearer {address_JWT}",
+        "Authorization": "Bearer <ADDRESS_JWT>",
         # "x-custom-auth": "<your_website_password>", # If private site password is enabled
         "Content-Type": "application/json"
     }

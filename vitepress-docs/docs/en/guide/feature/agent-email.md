@@ -24,7 +24,7 @@ To avoid entering credentials every time, the agent saves them to `~/.cf-temp-ma
 }
 ```
 
-On first use, the agent reads the file if it exists, otherwise asks the user and saves for next time. Before each request it validates the JWT via `GET /api/settings` — if it returns `401`, the agent informs the user the JWT is expired, asks for a fresh one, and updates the file.
+On first use, the agent reads the saved credentials or asks the user for them. Use `GET /api/settings` to check the Address JWT before making requests.
 
 When `GET /api/settings` returns a non-null `new_address_token`, replace the saved Address JWT.
 
@@ -40,7 +40,7 @@ To let agents consume the mailbox directly, the project adds **server-parsed** r
 | List parsed mails       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | Get one parsed mail     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
-`limit` is clamped to `1..100`, `offset` is 0-based.
+`limit` must be from 1 to 100; values outside that range return `400`. `offset` is zero-based, and `count` is the total only when `offset=0`; later pages return `0`.
 
 `parsedMail` shape:
 
@@ -84,7 +84,7 @@ curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: 
 # → { "address": "abc123@example.com", "send_balance": 0 }
 ```
 
-If this returns `401`, the JWT is wrong / expired / mismatched with `BASE` — ask the user for a fresh one.
+If this returns `401` with a JSON site-password error, check `x-custom-auth`. Otherwise check the Address JWT and `BASE`, and ask for a new JWT if it is expired.
 
 ### 2. List the inbox (parsed)
 

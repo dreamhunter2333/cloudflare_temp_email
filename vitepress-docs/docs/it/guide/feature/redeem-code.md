@@ -16,7 +16,7 @@ Opzionalmente impostare `REDEEM_CODE_URL` alla pagina esterna in cui gli utenti 
 
 Eseguire la migrazione del database dalla pagina del database di Admin dopo l'aggiornamento. I file di migrazione e `db/schema.sql` sono la fonte di verità per la struttura della tabella.
 
-Quando Admin crea i codici, il Worker usi `crypto.randomUUID()` generare codici UUID v4 senza un prefisso fisso. `code` memorizza il codice di redenzione caso-sensibile del testo normale in modo che le esportazioni di Admin possono contenere codici utilizzabili. `redeem_type` seleziona il gestore di affari, e `value` è una semplice stringa parsed da quel gestore. Il sistema mantiene `redeemed`, `result`, e il timestamp di redenzione. `result` negozi il JSON risultato di redenzione crittografato con AES-256-GCM utilizzando una chiave derivata da `JWT_SECRET`. Ogni codice richiede un futuro `expires_at`; redenzione e ricupero dei risultati dopo la sua scadenza. `JWT_SECRET` invalida sia le credenziali di indirizzo esistenti che i risultati di redenzione memorizzati.
+I codici sono UUID v4 generati con `crypto.randomUUID()`. `code` conserva il codice in chiaro e distingue maiuscole e minuscole. `redeem_type` sceglie il tipo di vantaggio; `value` è la stringa letta dal gestore. `result` conserva il risultato JSON, cifrato con AES-256-GCM e una chiave derivata da `JWT_SECRET`. Dopo `expires_at` non si può riscattare il codice né recuperare il risultato. Ruotare `JWT_SECRET` invalida i JWT emessi e rende illeggibili i risultati già cifrati.
 
 La piattaforma esterna vende e distribuisce i codici esportati da Admin. Questo progetto non gestisce il pagamento, gli ordini o l'inventario.
 
