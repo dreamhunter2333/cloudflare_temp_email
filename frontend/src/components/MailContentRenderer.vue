@@ -125,12 +125,12 @@ const processedMail = computed(() => {
   if (allowRemoteImages.value) {
     return { message, blocked: 0 };
   }
-  const { html, blocked } = blockRemoteContent(message);
+  const { html, blocked } = blockRemoteContent(message, { preserveDirection: true });
   return { message: html, blocked };
 });
 
 const shadowMailHtml = computed(() => allowRemoteImages.value
-  ? blockRemoteContent(processedMail.value.message, { allowRemoteImages: true }).html
+  ? blockRemoteContent(processedMail.value.message, { allowRemoteImages: true, preserveDirection: true }).html
   : processedMail.value.message);
 const iframeMailHtml = computed(() => translated.value?.html !== undefined ? shadowMailHtml.value : processedMail.value.message);
 const showTranslatedText = computed(() => translated.value?.text !== undefined);

@@ -1,12 +1,12 @@
 <template>
     <div class="mail-boundary">
-        <div v-if="useFallback" class="mail-document" :dir="contentDir" v-html="htmlContent"></div>
-        <div v-else ref="shadowHost" class="mail-document" :dir="contentDir"></div>
+        <div v-if="useFallback" class="mail-document" dir="ltr" v-html="htmlContent"></div>
+        <div v-else ref="shadowHost" class="mail-document" dir="ltr"></div>
     </div>
 </template>
 
 <script setup>
-import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 const props = defineProps({
     htmlContent: {
@@ -17,17 +17,6 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
-});
-
-/**
- * Direction of the mail body. It comes from the email itself (dir on <html> or <body>),
- * never from the interface language, so switching the UI to Arabic does not flip
- * a mail that declares no direction. Emails without a declaration stay LTR.
- */
-const contentDir = computed(() => {
-    const doc = new DOMParser().parseFromString(props.htmlContent, 'text/html');
-    const declared = (doc.documentElement.dir || doc.body?.dir || '').toLowerCase();
-    return ['ltr', 'rtl', 'auto'].includes(declared) ? declared : 'ltr';
 });
 
 const shadowHost = ref(null);

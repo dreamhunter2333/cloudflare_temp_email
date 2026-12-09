@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp, h } from 'vue'
 import ShadowHtmlComponent from '../ShadowHtmlComponent.vue'
+import { blockRemoteContent } from '../../utils/remote-content-policy'
 
 const TWO_COLUMN_EMAIL = '<table><tr><td>first</td><td>second</td></tr></table>'
 
@@ -9,7 +10,8 @@ describe('ShadowHtmlComponent mail direction', () => {
   let container: HTMLElement
   let app: ReturnType<typeof createApp> | null = null
 
-  const mountMail = (htmlContent: string) => {
+  const mountMail = (html: string, allowRemoteImages = false) => {
+    const { html: htmlContent } = blockRemoteContent(html, { allowRemoteImages, preserveDirection: true })
     container = document.createElement('div')
     document.body.appendChild(container)
     app = createApp({ render: () => h(ShadowHtmlComponent, { htmlContent }) })
@@ -36,18 +38,19 @@ describe('ShadowHtmlComponent mail direction', () => {
     expect(wrapper.getAttribute('dir')).toBe('ltr')
   })
 
-  it('keeps the direction an email declares on its body', () => {
-    const wrapper = mountMail('<html><body dir="rtl"><p>مرحبا</p></body></html>')
-    expect(wrapper.getAttribute('dir')).toBe('rtl')
+  it.each([false, true])('keeps the declared body direction (allow remote images: %s)', allowRemoteImages => {
+    const wrapper = mountMail('<html dir="ltr"><body dir="rtl"><p>مرحبا</p></body></html>', allowRemoteImages)
+    expect(wrapper.shadowRoot?.querySelector('[dir]')?.getAttribute('dir')).toBe('rtl')
   })
 
   it('keeps the direction an email declares on its html element', () => {
     const wrapper = mountMail('<html dir="rtl"><body><p>مرحبا</p></body></html>')
-    expect(wrapper.getAttribute('dir')).toBe('rtl')
+    expect(wrapper.shadowRoot?.querySelector('[dir]')?.getAttribute('dir')).toBe('rtl')
   })
 
   it('falls back to LTR for an unknown direction value', () => {
     const wrapper = mountMail('<body dir="sideways"><p>text</p></body>')
     expect(wrapper.getAttribute('dir')).toBe('ltr')
+    expect(wrapper.shadowRoot?.querySelector('[dir]')).toBeNull()
   })
 })
