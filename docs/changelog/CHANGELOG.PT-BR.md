@@ -23,6 +23,8 @@
 
 ### Melhorias
 
+- perf: |Caixa de entrada| Por padrão, a atualização e a troca de página não recalculam o total de mensagens. Ative a exibição do total em Aparência para navegar por número de página.
+
 ## v1.15.0
 
 ### Novos recursos

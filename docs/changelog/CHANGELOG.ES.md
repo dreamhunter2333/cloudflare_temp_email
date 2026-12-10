@@ -23,6 +23,8 @@
 
 ### Mejoras
 
+- perf: |Bandeja de entrada| Al actualizar o cambiar de página se omite por defecto el recuento total de mensajes. Activa el total en Apariencia para navegar por número de página.
+
 ## v1.15.0
 
 ### Novedades

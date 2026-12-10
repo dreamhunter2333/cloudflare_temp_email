@@ -23,6 +23,8 @@
 
 ### Verbesserungen
 
+- perf: |Posteingang| Beim Aktualisieren und Blättern wird die Gesamtzahl der Nachrichten standardmäßig nicht mehr ermittelt. Unter „Darstellung“ lässt sie sich für die Navigation mit Seitenzahlen wieder einschalten.
+
 ## v1.15.0
 
 ### Neue Funktionen

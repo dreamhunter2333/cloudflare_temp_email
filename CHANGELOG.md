@@ -23,6 +23,8 @@
 
 ### Improvements
 
+- perf: |Mailbox| Skip the inbox total by default when refreshing or paging. Enable the total in Appearance to show numbered pages.
+
 ## v1.15.0
 
 ### Features

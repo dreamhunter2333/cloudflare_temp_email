@@ -35,6 +35,8 @@ res = requests.get(
 
 **Nota**: `/api/mails` retorna dados brutos do RFC822 por design (por exemplo `source`/`raw`), e não garante campos processados como `subject`, `text` ou `html`. Parse o código bruto no lado do cliente (por exemplo, com `mail-parser-wasm` ou `postal-mime`) se você precisar de conteúdo de mensagem legível.
 
+Para consultar a caixa de entrada periodicamente, use `GET /api/mails?limit=20&offset=0&pagination=simple`. A resposta inclui `results` e o booleano `hasMore`, que indica se há outra página. Esse modo dispensa a contagem total e retorna até `limit` mensagens. Omita `pagination` para manter o campo `count`.
+
 ## Resumir ou traduzir um e-mail {#summarize-or-translate-an-email}
 
 Envie o JWT da caixa postal com qualquer uma das solicitações abaixo. Verifique `enableMailProcessing` em `GET /api/settings` para a disponibilidade e `enableMailProcessingReadFromServer` para o modo de origem. Por padrão, envia JSON `{ "subject": "...", "text": "..." }`; o Worker verifica a propriedade do e-mail sem ler ou analisar o conteúdo original.

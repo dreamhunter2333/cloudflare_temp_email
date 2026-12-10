@@ -35,10 +35,9 @@ const { t } = useScopedI18n('views.Index')
 const fetchMailData = async (limit, offset) => {
   if (mailIdQuery.value > 0) {
     const singleMail = await api.fetch(`/api/mail/${mailIdQuery.value}`);
-    if (singleMail) return { results: [singleMail], count: 1 };
-    return { results: [], count: 0 };
+    return { results: singleMail ? [singleMail] : [], count: singleMail ? 1 : 0, hasMore: false };
   }
-  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}`);
+  return api.fetchInboxPage('/api/mails', limit, offset);
 };
 
 const deleteMail = async (curMailId) => {

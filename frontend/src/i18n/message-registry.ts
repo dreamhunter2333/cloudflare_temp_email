@@ -71,6 +71,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "totalEmails": {
+      "en": "Total emails: {count}",
+      "zh": "共 {count} 封邮件"
+    },
     "attachments": {
       "en": "Show Attachments",
       "zh": "查看附件"
@@ -2737,6 +2741,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Appearance": {
+    "inboxShowTotal": {
+      "en": "Show total email count",
+      "zh": "显示邮件总数"
+    },
     "autoLoadRemoteImages": {
       "en": "Automatically load external images in mail body",
       "zh": "自动加载邮件正文中的外部图片"

@@ -20,12 +20,15 @@ import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
-const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading } = useGlobalState()
+const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading, inboxShowTotal } = useGlobalState()
 const message = useMessage()
 
 // 邮件数据
 const currentPage = ref(1)
 const totalCount = ref(0)
+const hasMore = ref(false)
+const fetchingMails = ref(false)
+let latestRequest = 0
 const currentMail = ref(null)
 const mailTranslation = ref(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
@@ -52,17 +55,27 @@ const copyAddress = async () => {
 }
 
 // 获取邮件数据
-const fetchMails = async () => {
+const fetchMails = async (page = 1) => {
+    const request = ++latestRequest
     if (!settings.value.address) return
+    fetchingMails.value = true
     try {
-        const { results, count } = await api.fetch(`/api/mails?limit=1&offset=${currentPage.value - 1}`)
-        totalCount.value = count > 0 ? count : totalCount.value;
-        const rawMail = results && results.length > 0 ? results[0] : null
-        currentMail.value = rawMail ? await processItem(rawMail) : null
+        const { results, count, hasMore: more } = await api.fetchInboxPage('/api/mails', 1, page - 1)
+        if (request !== latestRequest) return
+        if (page > 1 && !results.length) return fetchMails(1)
+        const mail = results[0] ? await processItem(results[0]) : null
+        if (request !== latestRequest) return
+        if (typeof count === 'number' && (page === 1 || count > 0)) totalCount.value = count
+        hasMore.value = more ?? (page < totalCount.value)
+        currentPage.value = page
+        currentMail.value = mail
         return true
     } catch (error) {
+        if (request !== latestRequest) return
         console.error('Failed to fetch mails:', error)
         message.error('获取邮件失败')
+    } finally {
+        if (request === latestRequest) fetchingMails.value = false
     }
 }
 
@@ -100,8 +113,7 @@ const deleteMail = async () => {
 
 // 刷新邮件
 const refreshMails = async () => {
-    if (loading.value) return
-    currentPage.value = 1
+    if (loading.value || fetchingMails.value) return
     showAccountSettingsCard.value = false
     currentAutoRefreshInterval.value = 60
     if (!(await fetchMails())) return
@@ -109,32 +121,19 @@ const refreshMails = async () => {
 }
 
 // 分页控制
-const currentPageDisplay = computed(() => currentPage.value)
-const totalPages = computed(() => Math.max(1, totalCount.value))
-const canGoPrev = computed(() => currentPage.value > 1)
-const canGoNext = computed(() => currentPage.value < totalPages.value)
 const isFirstPage = computed(() => currentPage.value === 1)
 
-const prevPage = async () => {
-    if (canGoPrev.value) {
-        currentPage.value--
-    }
-}
+watch([() => settings.value.address, inboxShowTotal], () => {
+    currentPage.value = 1
+    currentMail.value = null
+    totalCount.value = 0
+    hasMore.value = false
+    fetchingMails.value = false
+    void fetchMails()
+}, { immediate: true })
 
-const nextPage = async () => {
-    if (canGoNext.value) {
-        currentPage.value++
-    }
-}
-
-// 监听页面变化
-watch(currentPage, () => {
-    fetchMails()
-})
-
-onMounted(async () => {
-    await api.getSettings()
-    await fetchMails()
+onMounted(() => {
+    void api.getSettings()
 
     // 启动自动刷新
     timer.value = setInterval(async () => {
@@ -151,6 +150,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+    latestRequest++
     clearInterval(timer.value)
 })
 </script>
@@ -217,9 +217,9 @@ onBeforeUnmount(() => {
 
             <n-card v-else :bordered="false" embedded style="text-align: start;">
 
-                <div v-if="totalCount > 1">
+                <div v-if="inboxShowTotal || !isFirstPage || hasMore">
                     <n-flex justify="space-between">
-                        <n-button @click="prevPage" :disabled="!canGoPrev" text size="small">
+                        <n-button @click="fetchMails(currentPage - 1)" :disabled="isFirstPage || fetchingMails" text size="small">
                             <template #icon>
                                 <n-icon>
                                     <ArrowBackIosNewFilled />
@@ -227,10 +227,10 @@ onBeforeUnmount(() => {
                             </template>
                             {{ t('prevPage') }}
                         </n-button>
-                        <n-text size="small">
-                            {{ t('mailCount', { current: currentPageDisplay, total: totalCount }) }}
+                        <n-text v-if="inboxShowTotal" size="small">
+                            {{ t('mailCount', { current: currentMail ? currentPage : 0, total: totalCount }) }}
                         </n-text>
-                        <n-button @click="nextPage" :disabled="!canGoNext" text size="small" icon-placement="right">
+                        <n-button @click="fetchMails(currentPage + 1)" :disabled="!hasMore || fetchingMails" text size="small" icon-placement="right">
                             <template #icon>
                                 <n-icon>
                                     <ArrowForwardIosFilled />

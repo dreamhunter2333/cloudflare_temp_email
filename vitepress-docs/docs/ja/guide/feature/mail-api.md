@@ -35,6 +35,8 @@ res = requests.get(
 
 **注**: `/api/mails`は設計上、生のRFC822データを返すものです（例: `source`/`raw`）。`subject`、`text`、`html`などの解析済みフィールドを保証するものではありません。 読みやすいメッセージ内容が必要な場合は、クライアントサイドで生のソースを解析します（例えば `mail-parser-wasm` や `postal-mime` を使用）。
 
+ポーリングには `GET /api/mails?limit=20&offset=0&pagination=simple` を使用できます。応答には `results` と、次のページの有無を示す真偽値 `hasMore` が含まれます。総数を集計せず、最大 `limit` 件のメールを返します。`pagination` を省略すると、従来どおり `count` を返します。
+
 ## メールを要約または翻訳する {#summarize-or-translate-an-email}
 
 以下のリクエストのいずれかを使用してメールボックスJWTを送信してください。 `GET /api/settings`で`enableMailProcessing`の有効性を確認し、ソースモードについては`enableMailProcessingReadFromServer`を確認してください。 デフォルトでは、JSON形式の `{ "subject": "...", "text": "..." }` が送信され、Workerは元のメールを読んだり解析したりすることなく、メールの所有権を確認します。

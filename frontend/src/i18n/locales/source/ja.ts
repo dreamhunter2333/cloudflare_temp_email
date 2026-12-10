@@ -432,6 +432,8 @@ export const jaMessages = {
   "views.Admin.mailWebhook": "メールWebhook",
   "views.common.Appearance.mailboxSplitSize": "メールボックス2カラム表示の左側リスト幅",
   "views.common.Appearance.mailListView": "メールボックス全幅リスト表示",
+  "views.common.Appearance.inboxShowTotal": "メールの総数を表示",
+  "components.MailBox.totalEmails": "メール総数：{count} 件",
   "views.common.Appearance.mailListPreviewLineClamp": "本文プレビュー行数",
   "views.common.Appearance.off": "オフ",
   "views.index.SimpleIndex.refreshSuccess": "メールを更新しました",

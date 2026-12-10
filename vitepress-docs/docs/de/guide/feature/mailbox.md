@@ -53,6 +53,7 @@ Automatische Antworten erfordern eine Message-ID. Intern weitergeleitete Kopien 
 
 - Verwenden Sie den Header, um das Farbschema oder die Sprache zu wechseln.
 - **Darstellung** steuert die Breite des geteilten Fensters, den vollbreiten Liste-Modus, die Voransichtlinien und die Aktualisierungsintervalle.
+- Standardmäßig blättern Sie mit „Zurück“ und „Weiter“. Unter **Darstellung** können Sie die exakte Gesamtzahl und die Seitennummern einblenden. Die Einstellung wird in diesem Browser gespeichert.
 - **Einfacher Modus** öffnet einen kompakten Leser.
 - HTML-E-Mails werden getrennt von den Seitenstilen angezeigt.
 

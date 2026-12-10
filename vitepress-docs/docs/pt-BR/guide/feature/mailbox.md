@@ -53,6 +53,7 @@ A resposta automática exige um Message-ID. Cópias encaminhadas internamente n�
 
 - Use o cabeçalho da interface para trocar o tema ou o idioma.
 - **Aparência** controla a largura da janela dividida, o modo de lista de tamanho completo, as linhas de visualização e o intervalo de atualização.
+- Por padrão, use «Anterior» e «Próxima» para navegar pela caixa de entrada. Ative o total de mensagens em **Aparência** para ver a contagem exata e os números de página. A preferência é salva neste navegador.
 - **Modo simples** abre um leitor compacto.
 - Os e-mails HTML são exibidos separadamente dos estilos da página.
 

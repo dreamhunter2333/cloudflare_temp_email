@@ -21,12 +21,7 @@ const queryMail = () => {
 }
 
 const fetchMailData = async (limit, offset) => {
-    return await api.fetch(
-        `/user_api/mails`
-        + `?limit=${limit}`
-        + `&offset=${offset}`
-        + (addressFilter.value ? `&address=${addressFilter.value}` : '')
-    );
+    return api.fetchInboxPage('/user_api/mails', limit, offset, addressFilter.value);
 }
 
 const fetchAddresData = async () => {
