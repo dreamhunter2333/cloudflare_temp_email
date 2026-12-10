@@ -21,6 +21,7 @@ function mockBot(request: APIRequestContext, secret?: string) {
     headers,
     register: () => request.post(`${WORKER_URL}/admin/telegram/init`, { headers: { ...headers, ...ADMIN_HEADERS } }),
     failRegistrationTransport: () => request.post(`${mockUrl}/disconnect`),
+    blockChat: (chatId: string) => request.post(`${mockUrl}/block`, { data: { chatId } }),
     async state(): Promise<BotState> {
       const response = await request.get(mockUrl);
       expect(response.ok()).toBe(true);
@@ -197,21 +198,24 @@ test('runs Bot commands and opens the same mail in the Mini App API', async ({ r
   }
 });
 
-test('pushes mail and its attachments to the bound user and global chat', async ({ request }) => {
+async function checkMailPush(request: APIRequestContext, blockFirstChat: boolean) {
   const bot = mockBot(request, WEBHOOK_SECRET);
   const mailbox = await createTestAddress(request, 'telegram-push-');
   const owner = Date.now();
   const globalChat = owner + 1;
+  const blockedChat = String(owner + 2);
+  const globalMailPushList = blockFirstChat ? [blockedChat, String(globalChat)] : [String(globalChat)];
   const headers = { ...bot.headers, ...ADMIN_HEADERS };
   const settingsUrl = `${WORKER_URL}/admin/telegram/settings`;
   const originalSettings = await (await request.get(settingsUrl, { headers })).json();
   try {
+    if (blockFirstChat) expect((await bot.blockChat(blockedChat)).ok()).toBe(true);
     const bound = await request.post(`${WORKER_URL}/telegram/bind_address`, {
       headers: bot.headers, data: { initData: bot.initData(owner), jwt: mailbox.jwt },
     });
     expect(bound.ok(), await bound.text()).toBe(true);
     expect((await request.post(settingsUrl, { headers, data: {
-      ...originalSettings, enableGlobalMailPush: true, globalMailPushList: [String(globalChat)],
+      ...originalSettings, enableGlobalMailPush: true, globalMailPushList,
     } })).ok()).toBe(true);
     const sharedSettings = await request.get(settingsUrl, { headers: ADMIN_HEADERS });
     expect(sharedSettings.ok()).toBe(true);
@@ -229,6 +233,9 @@ test('pushes mail and its attachments to the bound user and global chat', async 
     });
     expect(received.ok()).toBe(true);
     const { calls } = await bot.state();
+    if (blockFirstChat) {
+      expect(calls.filter(call => call.payload.chat_id === blockedChat).map(call => call.method)).toEqual(['sendMessage']);
+    }
     for (const chatId of [owner, globalChat]) {
       expect(calls).toEqual(expect.arrayContaining([
         { method: 'sendMessage', payload: expect.objectContaining({ chat_id: String(chatId), text: expect.stringContaining('Telegram push body') }) },
@@ -242,4 +249,12 @@ test('pushes mail and its attachments to the bound user and global chat', async 
     await request.post(settingsUrl, { headers, data: originalSettings });
     await deleteAddress(request, mailbox.jwt);
   }
+}
+
+test('pushes mail and its attachments to the bound user and global chat', async ({ request }) => {
+  await checkMailPush(request, false);
+});
+
+test('a blocked global chat does not stop pushes or attachments to later recipients', async ({ request }) => {
+  await checkMailPush(request, true);
 });

@@ -76,7 +76,7 @@ createServer(async (incoming, response) => {
   };
   try {
     if (path === '/health') return send(200, { ok: true });
-    const inspection = /^\/__test\/(e2e-tg-[\w-]+)(?:\/(update|disconnect))?$/.exec(path);
+    const inspection = /^\/__test\/(e2e-tg-[\w-]+)(?:\/(update|disconnect|block))?$/.exec(path);
     if (inspection && incoming.method === 'GET' && !inspection[2]) {
       return send(200, session(inspection[1]));
     }
@@ -94,7 +94,16 @@ createServer(async (incoming, response) => {
     });
     const payload = await readPayload(request);
     if (inspection?.[2] === 'update') return send(200, await deliver(inspection[1], session(inspection[1]), payload));
-    return send(200, { ok: true, result: botApi(session(match[1]), match[2], payload) });
+    if (inspection?.[2] === 'block') {
+      session(inspection[1]).blockedChat = payload.chatId;
+      return send(200, { ok: true });
+    }
+    const state = session(match[1]);
+    if (match[2] === 'sendMessage' && state.blockedChat === String(payload.chat_id)) {
+      state.calls.push({ method: match[2], payload });
+      return send(403, { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' });
+    }
+    return send(200, { ok: true, result: botApi(state, match[2], payload) });
   } catch (error) {
     return send(400, { ok: false, error_code: 400, description: error.message });
   }

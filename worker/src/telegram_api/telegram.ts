@@ -1,6 +1,6 @@
 
 import { Context } from "hono";
-import { Telegraf, Context as TgContext, Markup } from "telegraf";
+import { Telegraf, Context as TgContext, Markup, TelegramError } from "telegraf";
 import { callbackQuery } from "telegraf/filters";
 
 import { CONSTANTS } from "../constants";
@@ -496,9 +496,17 @@ export async function sendMailToTelegram(
             url.searchParams.set("mail_id", String(mailId));
             buttons.push(Markup.button.webApp(msgs.TgViewMailBtnMsg, url.toString()));
         }
-        await bot.telegram.sendMessage(targetUserId, mail, {
-            ...Markup.inlineKeyboard([...buttons])
-        });
+        try {
+            await bot.telegram.sendMessage(targetUserId, mail, {
+                ...Markup.inlineKeyboard([...buttons])
+            });
+        } catch (error) {
+            if (error instanceof TelegramError && error.code === 403
+                && /\bbot (?:was blocked by the user|was kicked|is not a member of the (?:channel|group|supergroup) chat)\b/i.test(error.description)) {
+                return;
+            }
+            throw error;
+        }
         // send attachments via native fetch (telegraf multipart upload is incompatible with CF Workers)
         if (getBooleanValue(c.env.ENABLE_TG_PUSH_ATTACHMENT) && attachments.length > 0) {
             const caption = `From: ${parsedEmailContext.parsedEmail?.sender || ""}\nSubject: ${parsedEmailContext.parsedEmail?.subject || ""}`;
