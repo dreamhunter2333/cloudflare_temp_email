@@ -53,7 +53,7 @@ A resposta automática exige um Message-ID. Cópias encaminhadas internamente n�
 
 - Use o cabeçalho da interface para trocar o tema ou o idioma.
 - **Aparência** controla a largura da janela dividida, o modo de lista de tamanho completo, as linhas de visualização e o intervalo de atualização.
-- A caixa de entrada principal e o modo simples usam «Anterior» e «Próxima» por padrão. Ative **Mostrar o total de páginas** em **Aparência** para solicitar o total exato. A caixa principal volta a mostrar números de página; o modo simples mantém os botões e mostra a posição e o total quando há mais de um e-mail. O mesmo vale se uma versão anterior do Worker retornar `count`. A preferência fica salva neste navegador.
+- A caixa de entrada principal e o modo simples usam «Anterior» e «Próximo» por padrão. Ative **Mostrar o total de páginas** em **Aparência** para solicitar o total exato. A caixa principal mostra botões de página numerados no desktop ou um campo de número da página e o total de páginas no celular; o modo simples mantém os botões e mostra a posição e o total quando há mais de um e-mail. O mesmo vale se uma versão anterior do Worker retornar `count`. A preferência fica salva neste navegador.
 - **Modo simples** abre um leitor compacto.
 - Os e-mails HTML são exibidos separadamente dos estilos da página.
 
