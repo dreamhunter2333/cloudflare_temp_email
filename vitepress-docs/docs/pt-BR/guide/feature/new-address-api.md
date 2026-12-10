@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Esta funcionalidade é controlada por `ENABLE_ADDRESS_EXPIRY` (padrão `false`):
 - **Migrar Antes de Habilitar**: As implantações existentes devem executar a migração do banco de dados `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, ou `db/2026-11-18-address-expires-at.sql`) **antes** de definir `ENABLE_ADDRESS_EXPIRY = true`. Se um banco existente não tiver registro de versão, verifique seu esquema e aplique os patches SQL antigos que faltarem antes de executar `POST /admin/db_migration`. Conclua a migração exigida pela versão atual do Worker antes de habilitar a expiração. `db/2026-11-18-address-expires-at.sql` é apenas o patch de expiração para `v0.0.10` e não registra a versão do esquema.
-- **Comportamento Desativado**: Quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles da interface de expiração são ocultados, as verificações de expiração e a limpeza são suspensas (sem apagar quaisquer valores `expires_at` salvos anteriormente), e a passagem explícita de `expiresAt` gera um erro (`403`) em vez de criar silenciosamente uma caixa postal permanente.
+- **Com a função desativada**: quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles de expiração ficam ocultos e a verificação e a limpeza ficam suspensas, sem apagar os valores `expires_at` salvos. Nesse caso, a verificação retorna `403` se for passado um valor diferente de `null` para `expiresAt`.
 
 Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/new_address` aceitam o campo opcional `expiresAt`:
 - Omita ou passe `null` (padrão) para que o endereço nunca expire.

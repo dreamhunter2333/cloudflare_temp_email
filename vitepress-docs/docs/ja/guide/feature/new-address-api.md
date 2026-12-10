@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",

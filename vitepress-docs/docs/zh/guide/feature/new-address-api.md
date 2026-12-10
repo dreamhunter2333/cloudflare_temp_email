@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<邮箱名称>",
         "domain": "<邮箱域名>",
         # 可选：ISO 8601 时间字符串或毫秒时间戳；不传或传 null 表示永不过期
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<你的网站admin密码>",
@@ -47,7 +47,7 @@ print(res.json())
 
 该功能受环境变量 `ENABLE_ADDRESS_EXPIRY` 控制（默认 `false` 关闭）：
 - **先迁移再开启**：现有部署必须先完成 `v0.0.11` 数据库迁移（`Admin -> 快速设置 -> 数据库 -> 升级数据库 Schema`、`POST /admin/db_migration` 或执行 `db/2026-11-18-address-expires-at.sql`），再将 `ENABLE_ADDRESS_EXPIRY` 设为 `true`。已有数据库若没有版本记录，先核对实际表结构，补齐缺失的旧版 SQL 迁移，再运行 `POST /admin/db_migration`。 开启邮箱过期前，先完成当前 Worker 版本要求的数据库迁移。`db/2026-11-18-address-expires-at.sql` 仅是从 `v0.0.10` 添加过期字段的单独补丁，不会写入数据库版本。
-- **关闭状态语义**：关闭时隐藏过期时间相关界面控件，暂停过期校验与过期清理（不会抹掉数据库中已保存的 `expires_at`），且 API 显式传入 `expiresAt` 时会明确返回错误（`403`），避免悄悄创建永久邮箱。
+- **关闭时**：隐藏过期时间控件，暂停过期校验和清理，保留已存的 `expires_at`。关闭时，传入非 `null` 的 `expiresAt` 会触发此校验并返回 `403`。
 
 开启 `ENABLE_ADDRESS_EXPIRY = true` 后，`/api/new_address` 和 `/admin/new_address` 均支持可选参数 `expiresAt`：
 - 不传或传 `null`（默认）表示该邮箱永不过期。

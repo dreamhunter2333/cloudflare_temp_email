@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -43,16 +43,16 @@ res = requests.post(
 print(res.json())
 ```
 
-### وقت الاستكشاف الاختياري (`expiresAt`) {#optional-expiration-time-expiresat}
+### وقت انتهاء الصلاحية الاختياري (`expiresAt`) {#optional-expiration-time-expiresat}
 
-وهذه السمة تخضع لسيطرة `ENABLE_ADDRESS_EXPIRY` (default `false`):
-- **Migrate before Enabling**: عمليات النشر الحالية يجب أن تجري `v0.0.11` هجرة قاعدة البيانات`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`أو `db/2026-11-18-address-expires-at.sql`) **من قبل** وضع `ENABLE_ADDRESS_EXPIRY = true`- بالنسبة لقاعدة بيانات قائمة لا يوجد بها سجل صيغي، تحقق من شيمتها الفعلية وتطبق المفقود الأكبر سنا SQL رقائق قبل تشغيل `POST /admin/db_migration`تطبيق الهجرة الكاملة لك Worker إطلاق سراحه قبل الإنهاء SQL ملف `db/2026-11-18-address-expires-at.sql` هو فقط رقعة الإنهاء `v0.0.10` ولا تسجل نسخة جديدة من الكيماويات.
-- **منظمة &quot; بيفايور &quot; للمعوقين**عندما `ENABLE_ADDRESS_EXPIRY` هو `false` (العجز)، مراقبة الإنهاء المُخفّفة، وفحص الإنهاء والتنظيف مُمَوَّد (دون أن يُحْطَم أيّ مُنقذ سابقاً) `expires_at` القيم، والتجاوزات غير القائمة `expiresAt` يُرجع خطأ ()`403`بدلاً من إنشاء صندوق بريد دائم بصمت
+تتحكم في هذه الميزة قيمة `ENABLE_ADDRESS_EXPIRY` (القيمة الافتراضية `false`):
+- **ترقية قاعدة البيانات قبل التفعيل**: في عمليات النشر الحالية، رقِّ المخطط إلى `v0.0.11` على الأقل قبل ضبط `ENABLE_ADDRESS_EXPIRY = true`. استخدم **Admin → Quick Setup → Database → Migrate Database** أو `POST /admin/db_migration`. إذا لم يكن للإصدار سجل، افحص المخطط وأكمل ترقيات SQL الأقدم الناقصة أولًا. ملف `db/2026-11-18-address-expires-at.sql` يضيف حقل الانتهاء إلى مخطط `v0.0.10` فقط ولا يسجّل إصدارًا جديدًا للمخطط.
+- **عند إيقاف الميزة**: تختفي إعدادات انتهاء الصلاحية وتتوقف عمليات التحقق والتنظيف دون حذف قيم `expires_at` المحفوظة. إذا مرّرت قيمة `expiresAt` غير `null` في هذه الحالة، يعيد هذا الفحص `403`.
 
-وعندما تقبل شركة `ENABLE_ADDRESS_EXPIRY = true`، تقبل كل من شركة `/api/new_address` و `/admin/new_address` المجال الاختياري للشركة `expiresAt`:
-- Omit or pass `null` (default) so the address never expires.
+عند ضبط `ENABLE_ADDRESS_EXPIRY = true`، تقبل النقطتان `/api/new_address` و`/admin/new_address` الحقل الاختياري `expiresAt`:
+- احذف الحقل من الطلب أو مرّر `null` كي لا تنتهي صلاحية العنوان.
 - `expiresAt`: أرسل وقتًا مستقبليًا على هيئة عدد المللي ثانية منذ بداية حقبة Unix، أو طابعًا زمنيًا بتنسيق ISO 8601 الموسّع مع منطقة زمنية (مثل `"2030-12-31T23:59:59Z"`). يُقبل أيضًا تنسيق قاعدة البيانات `YYYY-MM-DD HH:mm:ss` ويُفسَّر على أنه UTC. يجب أن يكون الوقت قبل `2100-01-01T00:00:00Z`. تحوّل واجهة الويب المدة المحددة إلى هذه القيمة عند الإرسال.
-- وبعد انتهاء مدة صلاحية الصندوق المشترك للتوثيق/اللوائح وإجراءات مستخدمي الملابس الواحدة يرفضون الدخول فورا. `blockReceiveUnknowAddressEmail` حتى يزيل التنظيف العنوان
+- فور انتهاء الصلاحية، يُرفض تسجيل الدخول إلى صندوق البريد والعمليات المصادَق عليها للعنوان. لا يمنع انتهاء الصلاحية وحده وصول البريد؛ يطبّق `blockReceiveUnknowAddressEmail` قواعد العناوين المجهولة بعد حذف العنوان في مهمة التنظيف.
 - يُحذف فعليًا كل عنوان منتهي الصلاحية وبريده بدُفعات محدودة ضمن مهمة Cron المجدولة (`expiredAddress`). يجب تفعيل `[triggers]` و`crons` في `wrangler.toml`؛ الجدولة معطّلة افتراضيًا بالتعليق في `wrangler.toml.template`. يعتمد وقت الحذف الفعلي على موعد Cron وكمية الرسائل المتبقية.
 
 ### إنشاء عنوان بريد فرعي {#create-a-subdomain-mailbox-address}

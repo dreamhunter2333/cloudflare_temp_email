@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Cette fonction est contrôlée par `ENABLE_ADDRESS_EXPIRY` (par défaut `false` ) :
 - **Migrer avant de permettre**: Les déploiements existants doivent `v0.0.11` la migration des bases de données (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`ou `db/2026-11-18-address-expires-at.sql`) **avant** réglage `ENABLE_ADDRESS_EXPIRY = true`. Pour une base de données existante sans enregistrement de version, vérifiez son schéma réel et appliquez l'ancien manquant SQL patchs avant l'exécution `POST /admin/db_migration`. Appliquer la migration complète pour votre Worker libération avant d'autoriser l'expiration. SQL fichier `db/2026-11-18-address-expires-at.sql` est seulement le correctif d'expiration pour `v0.0.10` et n'enregistre pas une nouvelle version de schéma.
-- **Comportement handicapé**: Quand `ENABLE_ADDRESS_EXPIRY` est `false` (par défaut), les contrôles de l'interface utilisateur d'expiration sont cachés, les vérifications de l'expiration et le nettoyage sont interrompus (sans effacer les sauvegardes antérieures) `expires_at` valeurs), et en passant un non-null `expiresAt` renvoie une erreur (`403`) plutôt que de créer silencieusement une boîte aux lettres permanente.
+- **Lorsque la fonction est désactivée** : si `ENABLE_ADDRESS_EXPIRY` vaut `false` (par défaut), les contrôles d’expiration sont masqués et la vérification et le nettoyage sont suspendus, sans effacer les valeurs `expires_at` déjà enregistrées. Dans ce cas, ce contrôle renvoie `403` si `expiresAt` est fourni avec une valeur autre que `null`.
 
 Lorsque `ENABLE_ADDRESS_EXPIRY = true` , `/api/new_address` et `/admin/new_address` acceptent le champ optionnel `expiresAt` :
 - Omettre ou passer `null` (par défaut) de sorte que l'adresse n'expire jamais.

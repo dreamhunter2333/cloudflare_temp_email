@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Esta función está controlada por `ENABLE_ADDRESS_EXPIRY` (por defecto `false`):
 - **Migrar antes de habilitar**: Las implementaciones existentes deben ejecutar la migración de base de datos `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, o `db/2026-11-18-address-expires-at.sql`) **antes** de establecer `ENABLE_ADDRESS_EXPIRY = true`. Si una base existente carece de registro de versión, comprueba su esquema y aplica los parches SQL anteriores que falten antes de ejecutar `POST /admin/db_migration`. Completa la migración de la versión actual del Worker antes de habilitar la caducidad. `db/2026-11-18-address-expires-at.sql` es solo el parche de caducidad para `v0.0.10` y no registra la versión del esquema.
-- **Comportamiento deshabilitado**: Cuando `ENABLE_ADDRESS_EXPIRY` es `false` (valor por defecto), los controles de la interfaz de expiración se ocultan, las verificaciones de expiración y la limpieza se detienen (sin borrar los valores de `expires_at` guardados previamente), y al pasar explícitamente `expiresAt` se genera un error (`403`) en lugar de crear silenciosamente una bandeja de correo permanente.
+- **Con la función desactivada**: con `ENABLE_ADDRESS_EXPIRY` en `false` (valor predeterminado), se ocultan los controles de caducidad y se suspenden la comprobación y la limpieza sin borrar los valores `expires_at` guardados. En este caso, la comprobación devuelve `403` si se pasa un `expiresAt` distinto de `null`.
 
 Cuando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` como `/admin/new_address` aceptan el campo opcional `expiresAt`:
 - Omita o pasa `null` (por defecto) para que la dirección nunca expira.

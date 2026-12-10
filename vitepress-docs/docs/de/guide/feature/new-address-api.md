@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Diese Funktion wird durch `ENABLE_ADDRESS_EXPIRY` gesteuert (Standardwert: `false`):
 - **Migriere vor der Aktivierung**: Bestehende Deployment-Szenarien müssen die `v0.0.11`-Datenbank-Migration durchführen (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration` oder `db/2026-11-18-address-expires-at.sql`) **vor** der Einstellung von `ENABLE_ADDRESS_EXPIRY = true`. Bei einer vorhandenen Datenbank ohne Versionseintrag prüfen Sie zuerst das tatsächliche Schema. Wenden Sie fehlende ältere SQL-Patches an, bevor Sie `POST /admin/db_migration` ausführen. Führen Sie vor dem Aktivieren des Ablaufdatums die vollständige Migration für das Worker-Release aus. `db/2026-11-18-address-expires-at.sql` ist nur der Ablauf-Patch für `v0.0.10` und speichert keine Schemaversion.
-- **Deaktiviertes Verhalten**: Wenn `ENABLE_ADDRESS_EXPIRY` `false` ist (Standardwert), sind die Kontrollen der Ablaufzeit-UI versteckt, die Ablaufzeit-Überprüfungen und -reinigung werden pausiert (ohne dass vorher gespeicherte `expires_at`-Werte gelöscht werden), und die explizite Übermittlung von `expiresAt` liefert einen Fehler (`403`) anstatt eine dauerhafte Postfach stillschweigend zu erstellen.
+- **Bei deaktivierter Funktion**: Ist `ENABLE_ADDRESS_EXPIRY` auf `false` gesetzt (Standard), sind die Felder für den Ablauf ausgeblendet. Prüfung und Bereinigung pausieren, gespeicherte `expires_at`-Werte bleiben erhalten. Nur ein Wert für `expiresAt`, der nicht `null` ist, führt zu `403`.
 
 Wenn `ENABLE_ADDRESS_EXPIRY = true` ist, akzeptieren sowohl `/api/new_address` als auch `/admin/new_address` das optionale `expiresAt`- Feld:
 - Lassen Sie `null` (Standardwert) weg, damit die Adresse nie abläuft.

@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Questa funzione è controllata da `ENABLE_ADDRESS_EXPIRY` (default `false` ):
 - **Migrare prima di abilitare**: Le distribuzioni esistenti devono eseguire il `v0.0.11` database migrazione (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, o `db/2026-11-18-address-expires-at.sql`) **prima di** impostazione `ENABLE_ADDRESS_EXPIRY = true`. Per un database esistente senza record di versione, controllare il suo schema effettivo e applicare il vecchio mancante SQL patch prima di eseguire `POST /admin/db_migration`. Applicare la migrazione completa per il tuo Worker rilascio prima di consentire la scadenza. SQL file `db/2026-11-18-address-expires-at.sql` è solo la patch di scadenza per `v0.0.10` e non registra una nuova versione schema.
-- **Comportamento disabili**Quando `ENABLE_ADDRESS_EXPIRY` è `false` (default), i controlli dell'interfaccia utente di scadenza sono nascosti, i controlli di scadenza e la pulizia vengono interrotti (senza cancellare alcun salvato in precedenza `expires_at` valori), e passando un non-null `expiresAt` restituisce un errore (`403`) piuttosto che silenziosamente creare una casella di posta permanente.
+- **Funzione disattivata**: con `ENABLE_ADDRESS_EXPIRY` impostato a `false` (predefinito), i controlli della scadenza sono nascosti e verifiche e pulizia sono sospese, senza cancellare i valori `expires_at` salvati. In questo caso, questo controllo restituisce `403` se viene passato un valore diverso da `null` per `expiresAt`.
 
 Quando `ENABLE_ADDRESS_EXPIRY = true` , sia `/api/new_address` che `/admin/new_address` accettano il campo `expiresAt` opzionale:
 - Omit o passare `null` (default) quindi l'indirizzo non scade mai.

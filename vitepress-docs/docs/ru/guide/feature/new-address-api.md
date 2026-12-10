@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,7 +47,7 @@ print(res.json())
 
 Эта функция контролируется `ENABLE_ADDRESS_EXPIRY` (по умолчанию `false`):
 - **Мигрант перед тем, как дать**Существующее развертывание должно запускать `v0.0.11` Миграция баз данных`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`или `db/2026-11-18-address-expires-at.sql`) **перед** устанавливать `ENABLE_ADDRESS_EXPIRY = true`Для существующей базы данных без записи версии проверьте ее фактическую схему и примените недостающий старый. SQL патчи перед запуском `POST /admin/db_migration`Примените полную миграцию для вашего Worker освобождение до истечения срока действия. SQL файл `db/2026-11-18-address-expires-at.sql` Это всего лишь патч для истечения срока `v0.0.10` не записывает новую версию схемы.
-- **Инвалидное поведение**Когда `ENABLE_ADDRESS_EXPIRY` это `false` (дефолт), контроль пользовательского интерфейса истекает, проверки истечения срока действия и очистка приостановлены (без стирания каких-либо ранее сохраненных элементов). `expires_at` значения), и прохождение ненулевого `expiresAt` Вернуть ошибку ()`403`) вместо того, чтобы молча создавать постоянный почтовый ящик.
+- **Если функция отключена**: при `ENABLE_ADDRESS_EXPIRY = false` (по умолчанию) элементы управления скрыты, проверка срока и очистка приостановлены, а сохранённые значения `expires_at` не удаляются. В этом случае проверка возвращает `403`, если переданное значение `expiresAt` не равно `null`.
 
 Когда `ENABLE_ADDRESS_EXPIRY = true`, `/api/new_address` и `/admin/new_address` принимают дополнительное поле `expiresAt`:
 - Удалите или перейдите `null` (по умолчанию), чтобы адрес никогда не истекал.
