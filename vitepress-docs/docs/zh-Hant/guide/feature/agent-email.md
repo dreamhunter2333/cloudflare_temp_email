@@ -67,7 +67,7 @@
 
 - `Authorization: Bearer <JWT>` — 所有 `/api/*` 請求必須攜帶
 - `x-custom-auth: <SITE_PASSWORD>` — 僅當站點啟用了私有密碼
-- `x-lang: en` 或 `zh` — 可選，報錯資訊語言
+- `x-lang` — 選填，用於指定錯誤訊息的語言。支援的語言代碼： `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning 不要把 Address JWT 當 User JWT 用
 Address JWT 走 `Authorization: Bearer`，使用者 JWT 走 `x-user-token`，兩種憑證不可混用，否則返回 `401 InvalidAddressCredentialMsg`。

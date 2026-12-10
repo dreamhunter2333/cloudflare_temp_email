@@ -67,7 +67,7 @@ OpenClaw / Codex / CursorなどのAIエージェントの場合：ユーザー�
 
 - `Authorization: Bearer <JWT>` — `/api/*`リクエストでは必須
 - `x-custom-auth: <SITE_PASSWORD>` — サイトがプライベートパスワード機能を有効にしている場合のみ
-- `x-lang: en` または `zh` — オプション、エラーメッセージの言語
+- `x-lang` — エラーメッセージの言語（任意）。対応する言語コード： `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Address JWTとUser JWTを混同しないでください。
 Address JWTは`Authorization: Bearer`に、User JWTは`x-user-token`に記載します。両方を混在させると`401 InvalidAddressCredentialMsg`が返されます。

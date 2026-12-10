@@ -67,7 +67,7 @@ Per permettere agli agenti di consumare direttamente la casella di posta, il pro
 
 - `Authorization: Bearer <JWT>` — richiesto su ogni richiesta `/api/*`
 - `x-custom-auth: <SITE_PASSWORD>` — solo quando il sito consente la password privata
-- `x-lang: en` o `zh` — lingua opzionale, messaggio di errore
+- `x-lang` — Lingua facoltativa dei messaggi di errore. Codici supportati: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Non confondere Indirizzo JWT con l'utente JWT
 Indirizzo JWT va in `Authorization: Bearer`, utente JWT va in `x-user-token`. Mescolarli ritorna `401 InvalidAddressCredentialMsg`.

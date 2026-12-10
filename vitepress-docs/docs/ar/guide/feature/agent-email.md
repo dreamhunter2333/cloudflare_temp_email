@@ -67,7 +67,7 @@
 
 - `Authorization: Bearer <JWT>` - مطلوبة في كل طلب من `/api/*`
 - `x-custom-auth: <SITE_PASSWORD>` - فقط عندما يتيح الموقع كلمة السر الخاصة
-- `x-lang: en` or `zh` — optional, error-mesage language
+- `x-lang` — اختياري لتحديد لغة رسائل الخطأ. الرموز المدعومة: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning لا تشوش العنوان JWT مع مستعمل JWT
 العنوان JWT ادخل `Authorization: Bearer`مستعمل JWT ادخل `x-user-token`خلطهم بالعائدات `401 InvalidAddressCredentialMsg`.

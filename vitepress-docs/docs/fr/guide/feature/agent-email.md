@@ -67,7 +67,7 @@ Forme `parsedMail`:
 
 - `Authorization: Bearer <JWT>` — requis pour chaque requête `/api/*`
 - `x-custom-auth: <SITE_PASSWORD>` — seulement lorsque le site permet le mot de passe privé
-- `x-lang: en` ou `zh` — langage optionnel de mesure des erreurs
+- `x-lang` — Langue facultative des messages d’erreur. Codes pris en charge : `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Ne confondez pas Adresse JWT avec Utilisateur JWT
 Adresse JWT entre dans `Authorization: Bearer`, Utilisateur JWT entre dans `x-user-token`. Les mélanger revient `401 InvalidAddressCredentialMsg`.

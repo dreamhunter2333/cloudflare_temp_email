@@ -67,7 +67,7 @@
 
 - `Authorization: Bearer <JWT>` — требуется для каждого запроса `/api/*`
 - `x-custom-auth: <SITE_PASSWORD>` — только тогда, когда на сайте включен приватный пароль
-- `x-lang: en` или `zh` — факультативный язык сообщений об ошибках
+- `x-lang` — Необязательный язык сообщений об ошибках. Поддерживаемые коды: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Не путайте адрес JWT с пользователем JWT
 Адрес JWT входит в `Authorization: Bearer`Пользователь JWT входит в `x-user-token`Смешивание их возвращается `401 InvalidAddressCredentialMsg`.

@@ -67,7 +67,7 @@ Um den Agenten die Postfach direkt nutzen zu lassen, fügt das Projekt **server-
 
 - `Authorization: Bearer <JWT>` – erforderlich bei jeder `/api/*`-Anfrage
 - `x-custom-auth: <SITE_PASSWORD>` — nur wenn der Site den privaten Passwort-Login aktiviert
-- `x-lang: en` oder `zh` – optional, Sprache für Fehlermeldungen
+- `x-lang` — Optional, Sprache für Fehlermeldungen. Unterstützte Sprachcodes: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Vergessen Sie nicht, dass Address JWT und User JWT unterschiedlich sind.
 Die Adresse im JWT geht in `Authorization: Bearer`, das Benutzer-JWT geht in `x-user-token`. Die Vermischung von beiden liefert `401 InvalidAddressCredentialMsg`.
