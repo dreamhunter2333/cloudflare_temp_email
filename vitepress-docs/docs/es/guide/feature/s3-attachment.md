@@ -31,4 +31,4 @@ Guarda el archivo adjunto
 
 Descargar archivo adjunto
 
-![Descarga S3](/public/feature/s3-download.png)
+![Descarga S3](/feature/s3-download.png)

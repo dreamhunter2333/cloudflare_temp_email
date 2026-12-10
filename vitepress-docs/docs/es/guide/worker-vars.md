@@ -161,7 +161,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 
 | Nombre de la variable                         | Tipo      | Requerido | Descripción                                                                                          | Predeterminado / Cuando no establecido | Ejemplo   |
 | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `USER_DEFAULT_ROLE`                   | Texto      | No       | Rol predeterminado para nuevos usuarios, solo efectivo cuando la verificación de correo electrónico está activada                        | Vacío; no se ha asignado ninguna función. | `vip`  |
+| `USER_DEFAULT_ROLE` | Texto | No | Rol predeterminado al registrarse con verificación por correo o al iniciar sesión por OAuth2 por primera vez. No uses `ADMIN_USER_ROLE`. | Vacío; no se ha asignado ninguna función. | `vip` |
 | `ADMIN_USER_ROLE`                     | Texto      | No       | Los usuarios cuyo rol es `ADMIN_USER_ROLE` pueden acceder a la Consola Administrativa                               | Vacío; ninguna función otorga acceso de administrador | `admin` |
 | `USER_ROLES`                          | JSON      | No       | Lista personalizada de roles de usuario; `role` es un nombre personalizado, mientras que `vip` y `admin` son solo ejemplos.             | `[]`                 | Véase abajo |
 | `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Texto/JSON | No       | Deshabilitar la creación de buzones de correo de usuarios anónimos; cuando esté activado, los usuarios solo pueden crear direcciones después de iniciar sesión.   | `false`              | `true`    |
@@ -181,7 +181,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 
 | Nombre de la variable              | Tipo        | Requerido | Descripción                                                              | Predeterminado / Cuando no establecido | Ejemplo               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error API del Worker, soporta `zh`/`en`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
+| `DEFAULT_LANG`             | Texto        | No       | Idioma predeterminado del mensaje de error API del Worker, soporta `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`                | Las API generales se redirigen a `en`; Telegram se redirige a `zh` | `zh` |
 | `TITLE`                    | Texto        | No       | Título de la página frontend personalizada del sitio web, soporta HTML                        | Título localizado integrado | `Custom Title`    |
 | `ANNOUNCEMENT`             | Texto        | No       | Anuncio de página frontend personalizada, soporta HTML                         | Vacio; oculto        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Texto/JSON   | No       | ¿Mostrar siempre un anuncio incluso cuando no haya cambios?               | `false`              | `true`                |

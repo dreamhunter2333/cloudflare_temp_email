@@ -19,7 +19,7 @@ Pages の手順は、どちらもリポジトリのルートで始めます。
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 `.env.prod`ファイルを修正してください。
@@ -28,7 +28,7 @@ cp .env.example .env.prod
 
 例: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-`VITE_DEFAULT_LANG`を使用してフロントエンドのデフォルト言語を設定します。サポートされる値は`zh`、`en`、`es`、`pt-BR`、`ja`、`de`です。設定されていないまたは有効でない値の場合は`zh`にフォールバックされます。
+`VITE_DEFAULT_LANG`を使用してフロントエンドのデフォルト言語を設定します。サポートされる値は`zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`です。設定されていないまたは有効でない値の場合は`zh`にフォールバックされます。
 
 例: `VITE_DEFAULT_LANG=en`
 

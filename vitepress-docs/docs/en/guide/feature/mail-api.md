@@ -21,6 +21,8 @@ Telegram retains its separate permanent internal binding tokens. Expiry is ignor
 This is a `python` example using the `requests` library to view emails.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(
@@ -42,7 +44,7 @@ For polling, request `GET /api/mails?limit=20&offset=0&pagination=simple`. The r
 Send the mailbox JWT with either request below. Check `enableMailProcessing` in `GET /api/settings` for availability and `enableMailProcessingReadFromServer` for the source mode. By default send JSON `{ "subject": "...", "text": "..." }`; the Worker checks mail ownership without reading or parsing the original.
 
 - `POST /api/mails/:mail_id/summarize` returns `{ "text": "..." }`.
-- `POST /api/mails/:mail_id/translate` returns `{ "subject": "...", "text": "..." }`. Optionally pass `targetLanguage` (`zh`, `en`, `es`, `pt-BR`, `ja`, `de`, or `ar`); otherwise it follows `x-lang`.
+- `POST /api/mails/:mail_id/translate` returns `{ "subject": "...", "text": "..." }`. Optionally pass `targetLanguage` (`zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`); otherwise it follows `x-lang`.
 
 For HTML translation in client mode, send `html` instead of `text`. When server reading is enabled, send `{}` for summaries or `{ "format": "html" }` for translation (use `"text"` to translate only the plain-text part). The Worker reads the stored email and ignores client-supplied subject and body. Read the returned `html` or `text` field: an HTML request falls back to `text` if the stored email has no HTML part. The browser applies its usual email safety filters without comparing the layout or links with the original. Select **Show original** to switch back.
 

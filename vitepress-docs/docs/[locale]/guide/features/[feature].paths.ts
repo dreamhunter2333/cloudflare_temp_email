@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs'
 
-const locales = ['en', 'zh', 'ja', 'es', 'pt-BR', 'de']
+const locales = ['en', 'zh', 'ja', 'es', 'pt-BR', 'de', 'ar', 'zh-Hant', 'fr', 'ru', 'it']
 
 export default {
   paths() {

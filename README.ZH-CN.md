@@ -30,7 +30,12 @@
   <a href="docs/readme/README.JA.md">日本語</a> |
   <a href="docs/readme/README.ES.md">Español</a> |
   <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/readme/README.DE.md">Deutsch</a>
+  <a href="docs/readme/README.DE.md">Deutsch</a> |
+  <a href="docs/readme/README.AR.md">العربية</a> |
+  <a href="docs/readme/README.ZH-HANT.md">繁體中文</a> |
+  <a href="docs/readme/README.FR.md">Français</a> |
+  <a href="docs/readme/README.RU.md">Русский</a> |
+  <a href="docs/readme/README.IT.md">Italiano</a>
 </p>
 
 <p align="center">
@@ -107,8 +112,8 @@
 - **邮箱与账号** · 用自己的域名创建邮箱，设置邮箱密码，并通过 OAuth2 或通行密钥登录账号、绑定邮箱。
 - **管理后台** · 配置角色、发信权限、反垃圾规则和定时清理。
 - **集成** · 支持 SMTP、IMAP、Telegram、Webhook、S3 兼容存储和 AI Agent。
-- 前端界面支持 6 种语言：英语、简体中文、日语、西班牙语、巴西葡萄牙语和德语。
-- 后端 API 消息支持 2 种语言：英语和简体中文。请求其他语言时返回英语。
+- 前端界面和 Worker API 提示均支持 11 种语言：英语、简体中文、繁体中文、日语、西班牙语、巴西葡萄牙语、德语、阿拉伯语、法语、俄语和意大利语。
+- 请求不支持的语言代码时，Worker API 返回英语提示。
 
 [完整功能清单](docs/features/FEATURES.ZH-CN.md) · [功能图解](https://temp-mail-docs.awsl.uk/zh/guide/features/overview)
 

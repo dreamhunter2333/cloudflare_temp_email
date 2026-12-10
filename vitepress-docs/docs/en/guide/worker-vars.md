@@ -161,7 +161,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 
 | Variable Name                         | Type      | Required | Description                                                                                          | Default / When unset | Example   |
 | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `USER_DEFAULT_ROLE`                   | Text      | No       | Default role for new users, only effective when email verification is enabled                        | Empty; no role assigned | `vip`  |
+| `USER_DEFAULT_ROLE` | Text | No | Default role for new users signing up with email verification or signing in through OAuth2 for the first time. Never set this to `ADMIN_USER_ROLE`. | Empty; no role assigned | `vip` |
 | `ADMIN_USER_ROLE`                     | Text      | No       | Users whose role equals `ADMIN_USER_ROLE` can access the Admin Console                               | Empty; no role grants Admin access | `admin` |
 | `USER_ROLES`                          | JSON      | No       | Custom user-role list; `role` is a custom name, while `vip` and `admin` are examples only             | `[]`                 | See below |
 | `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Text/JSON | No       | Disable anonymous user mailbox creation; when enabled, users can create addresses only after login   | `false`              | `true`    |
@@ -181,7 +181,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 
 | Variable Name              | Type        | Required | Description                                                              | Default / When unset | Example               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Text        | No       | Worker error message default language, supports `zh`/`en`                | General APIs fall back to `en`; Telegram falls back to `zh` | `zh` |
+| `DEFAULT_LANG`             | Text        | No       | Worker error message default language, supports `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`                | General APIs fall back to `en`; Telegram falls back to `zh` | `zh` |
 | `TITLE`                    | Text        | No       | Custom frontend page website title, supports HTML                        | Built-in localized title | `Custom Title`    |
 | `ANNOUNCEMENT`             | Text        | No       | Custom frontend page announcement, supports HTML                         | Empty; hidden        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Text/JSON   | No       | Whether to always show an announcement even when unchanged               | `false`              | `true`                |

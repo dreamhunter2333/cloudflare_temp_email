@@ -1,0 +1,64 @@
+# FAQ {#faq}
+
+> [!NOTE] ملاحظة
+> إذا لم تجد حلا هنا، يرجى البحث أو الطلب في `Github Issues`، أو يسأل في مجموعة Telegram.
+
+## معلومات عامة {#general}
+
+| المسألة                                                  | الحلول                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| إرسال رسائل إلكترونية إلى عناوين مصدق عليها المرسلة باستخدام Cloudflare Workers | استخدام CF ل API وللإرسال، لا يقدم سوى الدعم للعناوين المتلقية المتجهة إلى الصندوق المركزي لمواجهة الطوارئ، أي عناوين الوجهة المرسلة من الصندوق المركزي لمواجهة الطوارئ. |
+| المجالات المتعددة الملزمة                               | كل مجال يحتاج إلى مصادرة البريد الإلكتروني المرسل إلى العامل                                         |
+| Subdomain cannot receivemail                         | Review the fixed and random subdomain setups in [Email Routing](./email-routing)- جميع المصيد متاح على نطاق البيكس. |
+| إعادة إنشاء صندوق بريد سبق استخدامه يظهر أن العنوان موجود بالفعل | قد يكون العنوان قد تم اعادة صياغته أو ربطه بمستعمل آخر بعد انتهاء صلاحيته أو عدم وجوده، لذا لا يمكن للمستعمل العادي أن يسترجعه مباشرة، إذا كان لديك تصريح للدخول، ابحث عن العنوان في قائمة العنوان الإصطناعي، واحصل على العنوان الإبداعي، ثم ربطه بالمستعمل المستهدف مرة أخرى. |
+
+## Worker {#worker-related}
+
+| المسألة                                                              | الحلول                                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `Uncaught Error: No such module "path". imported from "worker.js"` | [المرجع](/ar/guide/ui/worker)                                            |
+| `No such module "node:stream". imported from "worker.js"`          | [المرجع](/ar/guide/ui/worker)                                            |
+| `Subdomain cannot send emails`                                     | [المرجع](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/515) |
+| `Failed to send verify code: No balance`                           | وضع رسائل بريدية غير محدودة في صورة تنبيهية أو زيادة الحصص على صفحة الإذن بالإرسال |
+| `GitHub OAuth unable to get email` / `[400]: Failed to get user email from OAuth2 provider` | The GitHub يقرأ النموذج `email` الميدان من `https://api.github.com/user`إذا كان GitHub الحساب يخفي بريده الإلكتروني العام هذا الحقل `null`اختيار `Public email` في GitHub لمحة عامة أو تغيير `User Info URL` إلى `https://api.github.com/user/emails`, `User Email Key` إلى `$[?(@.primary==true)].email`و `Scope` إلى `user:email` |
+| `Cannot read properties of undefined (reading 'map')` أثناء عملية الاستهلال | تحقق أولاً ما إذا كان `/open_api/settings` يعيد البيانات الصحيحة. Worker النشر، وهذا يعني عادة Worker المتغيرات لم تكن مصممة بشكل صحيح لذا تحقق JSON- متغيرات سابقة مثل `DOMAINS` و `ADMIN_PASSWORDS`- إذا حدث ذلك في نشر الصفحات لأن الطلبات تذهب إلى العنوان الداعم الخاطئ، تواصل مع القسم المعنون &quot; الصفحة &quot; أدناه: |
+| Worker backend opens as `OK`, but every frontend request shows `Network Error` | أولاً افتحوا الجبهة في نافذة إنكونيتو لاستبعاد مجموعة من الجبهات القديمة Cloudflare لا تطبق على وسائل الأمن مثل الهجوم أو قتال العظام أو تحدي المناوشات API المجال؛ وتلك التحديات التي تواجه المصفوفينAPI الطلبات والسطحية `Network Error` |
+| يتوقف استلام البريد ويعود عند حذف بعض الرسائل، وتظهر رسالة `D1_ERROR: Exceeded maximum DB size` في سجلات Worker | بلغت قاعدة D1 حدّ الحجم ولا تستطيع الكتابة إلى `raw_mails`. احذف الرسائل القديمة وفعّل التنظيف التلقائي من لوحة الإدارة. تأكد كذلك من وجود جدول `Settings -> Trigger Events -> Cron Triggers` في Worker، وإلا فلن تعمل إعدادات التنظيف تلقائيًا. |
+
+## الصفحات ذات الصلة {#pages-related}
+
+| المسألة           | الحلول                                                  |
+| --------------- | --------------------------------------------------------- |
+| `Network Error` | First use incognito mode or clear browser cache and DNS cache; then inspect the failed request URL, status code, and response body in the browser DevTools Network panel |
+| يظهر الخطأ `map` في نشر Pages، أو تعيد طلبات API مثل `/admin/users` و`/admin/new_address` الخطأ `405 Method Not Allowed`. | السبب عادةً عنوان غير صحيح للخادم الخلفي في الواجهة. تحقق من `VITE_API_BASE` أو عنوان URL المستخدم عند إنشاء ملف ZIP عبر الواجهة أو إعداد `FRONTEND_ENV`. إذا اتصلت الواجهة بـ Worker مباشرةً، استخدم عنوان API الجذري للخادم الذي يبدأ بـ `https://` ولا ينتهي بـ `/`. وإذا استخدمت `PAGE_TOML` لتمرير الطلبات عبر Page Functions، فاترك `VITE_API_BASE` فارغًا لاستخدام طلبات من المصدر نفسه. راجع [نشر الواجهة الأمامية على Pages](/ar/guide/ui/pages). |
+| Rereshing page or directly visiting `/admin`, `/user` returns 404 | تحققي من أن الحمولة تحتوي على أعلى مستوى `404.html`الصفحات تعود إلى `index.html` إذا لم يتمكن من العثور على موجود أو على رقم 404 للمسار. [النشر مقدما](./ui/pages) |
+| وتظهر شركة &quot; أدمين لوغاريين &quot; `Network Error`، والطلب هو `/open_api/admin_login`. | تحقق من ذلك API الجذر الذي يستخدمه (يورل) عندما يولد زهرة الواجهة هو Worker المجال، وليس مجال الصفحات؛ ويجب ألا يشمل ذلك `/admin`, `/api`أو أثر `/`- يؤكد أيضا أن الرد ليس ردا Cloudflare التحدي الأمني الصفحة |
+
+## إرسال البريد الإلكتروني {#email-sending-related}
+
+| المسألة           | الحلول                                                  |
+| --------------- | --------------------------------------------------------- |
+| يظهر `No balance` رغم ضبط `DEFAULT_SEND_BALANCE` | حدّث صفحة الإعدادات أو أعد محاولة الإرسال أولًا. عندما يكون `DEFAULT_SEND_BALANCE > 0`، تُنشأ الحصة الافتراضية فقط للعناوين التي لا تملك سجلًا في `address_sender`. لا تُعدّل السجلات القائمة تلقائيًا، ومنها السجلات القديمة برصيد صفري أو المعطّلة أو المعدّلة يدويًا. لاستعادة الرصيد، فعّل الإرسال واضبط الرصيد يدويًا من لوحة الإدارة، أو استخدم قائمة عناوين الإرسال غير المحدود أو `NO_LIMIT_SEND_ROLE`. |
+| Error: `Please enable resend or smtp for this domain` | يجب أن تخدع نفسك `RESEND_TOKEN` أو `SMTP_CONFIG` أولاً، انظر [Conigure Email Sending](/ar/guide/config-send-mail) |
+| `SMTP_CONFIG` configured but sending fails | تأكد من JSON المفتاح **مجال إرسالك الخاص** (e.g. `your-domain.com`ليس المثال `awsl.uk`انظر [Conigure Email Sending](/ar/guide/config-send-mail#send-emails-using-smtp) |
+
+## عامل البريد ذو الصلة {#mail-client-related}
+
+| المسألة           | الحلول                                                  |
+| --------------- | --------------------------------------------------------- |
+| Set `ENABLE_ADDRESS_PASSWORD` but Foxmail/Outlook cannot login | `ENABLE_ADDRESS_PASSWORD` فقط يُمكّنُ "اللوج كلمة مرورِ الزوجةِ" APIإنه كذلك **لا** 1 - المعيار IMAP/SMTP خدمة، لاستعمال عملاء البريد، عليك نشر [SMTP/IMAP خدمات الادعاء](/ar/guide/feature/config-smtp-proxy) |
+
+## Telegram Bot {#telegram-bot}
+
+| المسألة                                                                      | الحلول                                                       |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `Telgram Bot failed to get email: 400: Bad Request:BUTTON_URL_INVALID`    | Tg mini appL is incorrect, should be the pages URL          |
+| `Telegram bot bind error: bind adress count reach the limit`               | الحاجة إلى تحديد متغير للعامل `TG_MAX_ADDRESS`                   |
+
+## الأعمال المتعلقة بالأخشاب {#github-actions}
+
+| المسألة                                                      | الحلول                                                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `Upstream Sync` reports `workflow scope or permission to merge` | (التوكن) يفتقر إلى الرخصة لربط ملفات سير العمل `UPSTREAM_SYNC_TOKEN` مع `Contents: Read and write` و `Workflows: Read and write` من أجل شوكة الخاص بك [تشكيلة التحديث الآلي](/ar/guide/actions/auto-update)- الاستخدام كبديل `Sync fork` على صفحة المستودعات ليتزامن يدوياً |
+| بعد نشر عمل (جيثوب)، تظهر القوات البحرية المركزية دائماً فرعاً في ما قبل المقابلة | الذهاب إلى صفحات CF تأكيد أن فرع الجبهة يطابق فرع نشر جبهة عمل جيثوب |
+| Use GitHub Actions auto-update while forwarding backend requests through Page Functions | تمكين `Deploy Frontend with page function` سير العمل وتسييره `PAGE_TOML` سرّ، عُلم. `pages/wrangler.toml` إلى `PAGE_TOML`ثم تغير `service` إلى... Worker اسم خلفي، يستخدم تدفق العمل هذا الطلبات ذات المصدر ولا يحتاج إلى `FRONTEND_ENV` |

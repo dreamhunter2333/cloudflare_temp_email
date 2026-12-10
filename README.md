@@ -30,7 +30,12 @@
   <a href="docs/readme/README.JA.md">日本語</a> |
   <a href="docs/readme/README.ES.md">Español</a> |
   <a href="docs/readme/README.PT-BR.md">Português (Brasil)</a> |
-  <a href="docs/readme/README.DE.md">Deutsch</a>
+  <a href="docs/readme/README.DE.md">Deutsch</a> |
+  <a href="docs/readme/README.AR.md">العربية</a> |
+  <a href="docs/readme/README.ZH-HANT.md">繁體中文</a> |
+  <a href="docs/readme/README.FR.md">Français</a> |
+  <a href="docs/readme/README.RU.md">Русский</a> |
+  <a href="docs/readme/README.IT.md">Italiano</a>
 </p>
 
 <p align="center">
@@ -107,8 +112,8 @@ Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 - **Addresses and accounts** — Create mailboxes on your domains, protect them with passwords, and link them to accounts with OAuth2 or passkey sign-in.
 - **Administration** — Manage roles, sending permissions, spam controls and scheduled cleanup.
 - **Integrations** — Use SMTP and IMAP, Telegram, webhooks, S3-compatible storage or an AI agent.
-- Web interface (6): English, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese and German.
-- Worker API messages (2): English and Simplified Chinese. Other requested languages fall back to English.
+- Web interface and Worker API messages (11): English, Simplified Chinese, Traditional Chinese, Japanese, Spanish, Brazilian Portuguese, German, Arabic, French, Russian, and Italian.
+- The Worker API returns English messages for an unsupported language code.
 
 [Full feature list](docs/features/FEATURES.md) · [Illustrated feature guide](https://temp-mail-docs.awsl.uk/en/guide/features/overview)
 

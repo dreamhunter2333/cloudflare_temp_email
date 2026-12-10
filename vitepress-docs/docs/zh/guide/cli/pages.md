@@ -19,7 +19,7 @@
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 修改 `.env.prod` 文件
@@ -28,7 +28,7 @@ cp .env.example .env.prod
 
 例如: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-可通过 `VITE_DEFAULT_LANG` 设置前端默认语言，支持 `zh`、`en`、`es`、`pt-BR`、`ja`、`de`，未配置或配置无效时使用 `zh`。
+可通过 `VITE_DEFAULT_LANG` 设置前端默认语言，支持 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`，未配置或配置无效时使用 `zh`。
 
 例如: `VITE_DEFAULT_LANG=en`
 

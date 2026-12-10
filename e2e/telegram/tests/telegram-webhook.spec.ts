@@ -136,6 +136,10 @@ test('runs Bot commands and opens the same mail in the Mini App API', async ({ r
     expect((await command('/address')).text).toContain(existing.address);
     expect((await command('/lang zh')).text).toContain('中文');
     expect((await command('/address')).text).toContain('地址');
+    expect((await command('/lang pt-br')).text).toContain('Português (Brasil)');
+    expect((await command('/address')).text).toContain('Lista de endereços:');
+    expect((await command('/lang ar')).text).toContain('العربية');
+    expect((await command('/address')).text).toContain('قائمة العناوين:');
     expect((await command('/lang en')).text).toContain('English');
 
     for (const subject of ['Earlier Telegram mail', 'Latest Telegram mail']) {

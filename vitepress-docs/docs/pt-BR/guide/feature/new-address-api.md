@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -47,11 +47,11 @@ print(res.json())
 
 Esta funcionalidade é controlada por `ENABLE_ADDRESS_EXPIRY` (padrão `false`):
 - **Migrar Antes de Habilitar**: As implantações existentes devem executar a migração do banco de dados `v0.0.11` (`Admin -> Quick Setup -> Database -> Migrate Database`, `POST /admin/db_migration`, ou `db/2026-11-18-address-expires-at.sql`) **antes** de definir `ENABLE_ADDRESS_EXPIRY = true`. Se um banco existente não tiver registro de versão, verifique seu esquema e aplique os patches SQL antigos que faltarem antes de executar `POST /admin/db_migration`. Conclua a migração exigida pela versão atual do Worker antes de habilitar a expiração. `db/2026-11-18-address-expires-at.sql` é apenas o patch de expiração para `v0.0.10` e não registra a versão do esquema.
-- **Comportamento Desativado**: Quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles da interface de expiração são ocultados, as verificações de expiração e a limpeza são suspensas (sem apagar quaisquer valores `expires_at` salvos anteriormente), e a passagem explícita de `expiresAt` gera um erro (`403`) em vez de criar silenciosamente uma caixa postal permanente.
+- **Com a função desativada**: quando `ENABLE_ADDRESS_EXPIRY` é `false` (padrão), os controles de expiração ficam ocultos e a verificação e a limpeza ficam suspensas, sem apagar os valores `expires_at` salvos. Nesse caso, a verificação retorna `403` se for passado um valor diferente de `null` para `expiresAt`.
 
 Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/new_address` aceitam o campo opcional `expiresAt`:
 - Omita ou passe `null` (padrão) para que o endereço nunca expire.
-- `expiresAt`: Indique os milissegundos da epoch Unix futura ou um timestamp ISO 8601 com fuso horário (por exemplo, `"2026-12-31T23:59:59Z"`). O formato de banco de dados `YYYY-MM-DD HH:mm:ss` também é aceito em UTC. O prazo deve ser antes de `2100-01-01T00:00:00Z`. A interface web converte os presets de duração para este campo na submissão.
+- `expiresAt`: informe um instante futuro em milissegundos desde a época Unix ou uma data e hora ISO 8601 em formato estendido, com fuso horário explícito (por exemplo, `"2030-12-31T23:59:59Z"`). O formato de banco de dados `YYYY-MM-DD HH:mm:ss` também é aceito e interpretado como UTC. A data deve ser anterior a `2100-01-01T00:00:00Z`. Ao enviar o formulário, a interface converte a duração escolhida neste campo.
 - Uma vez expira, a autenticação/cadastro do mailbox compartilhado e as ações do usuário com endereço único rejeitam o acesso imediatamente. As mensagens de entrada ainda seguem o `blockReceiveUnknowAddressEmail` até que a limpeza remova o endereço.
 - A exclusão real de endereços expirados e seus e-mails ocorre em lotes limitados durante o cron agendado (`expiredAddress`) quando `[triggers]` `crons` está ativado no `wrangler.toml` (comentado para fora por padrão no `wrangler.toml.template`), então o horário exato da remoção depende do cron e do progresso do backlog.
 

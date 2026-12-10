@@ -19,6 +19,8 @@
 ### 方法1：ヘッダー認証（`/api/send_mail`） {#method-1-header-authentication-api-send-mail}
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -31,7 +33,7 @@ send_body = {
 res = requests.post(
     "https://your_worker_domain/api/send_mail",
     json=send_body, headers={
-        "Authorization": f"Bearer {address_JWT}",
+        "Authorization": "Bearer <ADDRESS_JWT>",
         # "x-custom-auth": "<your_website_password>", # If private site password is enabled
         "Content-Type": "application/json"
     }
@@ -43,6 +45,8 @@ res = requests.post(
 外部システム呼び出しに適しています。Address JWTをリクエストボディの`token`フィールドに記載してください。
 
 ```python
+import requests
+
 send_body = {
     "token": "<address_JWT>",
     "from_name": "Sender Name",
@@ -68,6 +72,8 @@ res = requests.post(
 サイトが`NO_LIMIT_SEND_ROLE`を通じて現在のユーザーの役割に対して無制限の送信を許可している場合は、`GET /user_api/settings`から返される`access_token`も送信してください。フロントエンドはこのトークンを自動的に処理します。
 
 ```python
+import requests
+
 send_body = {
     "from_name": "Sender Name",
     "to_name": "Recipient Name",
@@ -82,6 +88,7 @@ res = requests.post(
     json=send_body,
     headers={
         "x-user-token": "<user_JWT>",
+        # 'x-custom-auth': '<SITE_PASSWORD>',  # Only for password-protected sites.
         # "x-user-access-token": "<user_access_token>",  # Required for role permissions
         "Content-Type": "application/json",
     },

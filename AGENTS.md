@@ -15,9 +15,9 @@ This file provides shared guidance to coding agents working in this repository.
 - **Mail parser**: `mail-parser-wasm/` — Rust WASM email parser.
 - **SMTP/IMAP proxy**: `smtp_proxy_server/` — Python proxy server.
 - **DB schema/migrations**: `db/` — SQLite via Cloudflare D1, dated migration patches.
-- **Docs**: `vitepress-docs/` — VitePress documentation site (en, zh, ja, es, pt-BR, de).
+- **Docs**: `vitepress-docs/` — VitePress documentation site; supported locales are registered in `vitepress-docs/docs/.vitepress/config.ts`.
 - **E2E tests**: `e2e/` — Playwright tests in Docker Compose (API, browser, SMTP proxy).
-- **Changelogs**: `CHANGELOG.md` (English) + `CHANGELOG.ZH-CN.md` (简体中文), plus Japanese, Spanish, Brazilian Portuguese and German in `docs/changelog/`.
+- **Changelogs**: `CHANGELOG.md` (English), `CHANGELOG.ZH-CN.md` (简体中文), and the other locale editions in `docs/changelog/`.
 
 ## Build & Dev Commands
 
@@ -63,7 +63,7 @@ Three auth layers applied via Hono middleware, each using different headers:
 | `/admin/*` | `x-admin-auth` | Admin password |
 | (any) | `x-user-access-token` | User role-based access token |
 | (any) | `x-custom-auth` | Optional global access password |
-| (any) | `x-lang` | Language preference (`en`/`zh`) |
+| (any) | `x-lang` | Language preference (see supported locales in `worker/src/i18n/`) |
 
 Public endpoints (no auth): `/open_api/*`, `/user_api/login`, `/user_api/register`, `/user_api/passkey/authenticate_*`, `/user_api/oauth2/*`.
 
@@ -96,13 +96,13 @@ Global state via VueUse `useStorage` for persistence. The `api` module wraps axi
 
 After completing any feature, bug fix, or improvement, **always check**:
 
-1. **Changelogs** — update all six editions under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`.
+1. **Changelogs** — update all supported language editions under the current `(main)` version section with the change entry. Follow the existing format: `- feat/fix/docs: |模块| 描述`. Keep list entries consecutive within each subsection: no blank lines between entries, no trailing whitespace, and no extra spaces around the `|模块|` marker. Keep a single blank line between a heading and its list and between subsections.
 2. **Documentation** — if the change involves new environment variables, new API endpoints, or configuration changes, update the corresponding docs in each language directory under `vitepress-docs/docs/`. Key files:
    - `guide/worker-vars.md` — Worker environment variables
    - `guide/ui/` — Frontend deployment docs
    - `guide/feature/` — Feature-specific docs
    - `api/` — API reference docs
-3. **Translations** — keep the six documentation and changelog editions in sync. Localized READMEs outside the repository root live in `docs/readme/`. Keep detailed architecture in `docs/architecture/` and the full feature lists in `docs/features/`.
+3. **Translations** — keep all documentation and changelog editions in sync. Localized READMEs outside the repository root live in `docs/readme/`. Keep detailed architecture in `docs/architecture/` and the full feature lists in `docs/features/`.
 
 ## Config
 

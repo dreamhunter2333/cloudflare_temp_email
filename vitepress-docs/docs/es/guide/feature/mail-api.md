@@ -21,6 +21,8 @@ Telegram mantiene sus propios tokens internos permanentes separados. La expiraci
 Este es un ejemplo en `python` que utiliza la biblioteca `requests` para ver correos electrónicos.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(
@@ -42,7 +44,7 @@ Para consultar periódicamente la bandeja, usa `GET /api/mails?limit=20&offset=0
 Envíe el JWT del buzón mediante la solicitud a continuación. Verifique `enableMailProcessing` en `GET /api/settings` para conocer su disponibilidad y `enableMailProcessingReadFromServer` para el modo de origen. Por defecto, se envía JSON `{ "subject": "...", "text": "..." }`; el Worker verifica la propiedad del correo sin leer ni analizar el contenido original.
 
 - `POST /api/mails/:mail_id/summarize` devuelve `{ "text": "..." }`.
-- `POST /api/mails/:mail_id/translate` devuelve `{ "subject": "...", "text": "..." }`. Opcionalmente, pasa `targetLanguage` (`zh`, `en`, `es`, `pt-BR`, `ja`, `de` o `ar`); de lo contrario, sigue `x-lang`.
+- `POST /api/mails/:mail_id/translate` devuelve `{ "subject": "...", "text": "..." }`. Opcionalmente, pasa `targetLanguage` (`zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`); de lo contrario, sigue `x-lang`.
 
 Para la traducción HTML en modo cliente, envíe `html` en lugar de `text`. Cuando está activada la lectura del servidor, envíe `{}` para resúmenes o `{ "format": "html" }` para la traducción (use `"text"` para traducir solo la parte de texto plano). El Worker lee el correo electrónico almacenado e ignora el asunto y el cuerpo proporcionados por el cliente. Lea el campo `html` o `text` devuelto: una solicitud HTML se redirige a `text` si el correo guardado no tiene parte HTML. El navegador aplica sus filtros de seguridad de correo electrónico habituales sin comparar el diseño o los enlaces con el original. Seleccione **Ver original** para volver al estado anterior.
 

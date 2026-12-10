@@ -11,6 +11,6 @@ Die Screenshots zeigen die lokal betriebene Weboberfläche mit Beispieldaten. We
 | Mailprogramme oder KI-Agenten anbinden, Nachrichten weiterleiten, Benachrichtigungen einrichten, Webhooks filtern oder den Parser erweitern | [Anbindungen und Integrationen](./connections) |
 | Domains, Benutzer, Rollen, Versandlimits, Spam-Regeln, KI, Speicher, Statistiken und geplante Bereinigungen verwalten | [Verwaltungsleitfaden](./operations) |
 
-Die Weboberfläche unterstützt Englisch, vereinfachtes Chinesisch, Spanisch, brasilianisches Portugiesisch, Japanisch und Deutsch. Die Worker-API liefert Meldungen auf Englisch und vereinfachtem Chinesisch. Bei Anfragen in anderen Sprachen verwendet sie Englisch. Noch nicht übersetzte Texte in der Weboberfläche erscheinen in der Ausweichsprache.
+Weboberfläche und Worker-API unterstützen diese elf Sprachcodes: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`. Bei unbekannten Codes verwendet die Worker-API Englisch.
 
 [![Eine ausgewählte Beispielnachricht im Posteingang](/screenshots/inbox-de.webp)](/screenshots/inbox-de.webp)
