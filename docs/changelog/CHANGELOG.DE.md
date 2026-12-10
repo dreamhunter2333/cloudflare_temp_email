@@ -30,7 +30,7 @@
 
 ### Verbesserungen
 
-- perf: |Posteingang| Beim Aktualisieren und Blättern wird die Gesamtzahl der Nachrichten standardmäßig nicht mehr ermittelt. Unter „Darstellung“ lässt sie sich für die Navigation mit Seitenzahlen wieder einschalten.
+- perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen Nachrichten standardmäßig nicht mehr. Unter „Darstellung“ lässt sich „Gesamtzahl der E-Mails anzeigen“ aktivieren.
 
 ## v1.15.0
 

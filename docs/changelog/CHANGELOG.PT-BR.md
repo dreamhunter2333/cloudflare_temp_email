@@ -30,7 +30,7 @@
 
 ### Melhorias
 
-- perf: |Caixa de entrada| Por padrão, a atualização e a troca de página não recalculam o total de mensagens. Ative a exibição do total em Aparência para navegar por número de página.
+- perf: |Caixa de entrada| A caixa de entrada principal e o modo simples não contam os e-mails por padrão. Ative “Mostrar o total de e-mails” em Aparência para obter o total exato.
 
 ## v1.15.0
 

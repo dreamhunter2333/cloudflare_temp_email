@@ -39,6 +39,8 @@ res = requests.get(
 
 ポーリングには `GET /api/mails?limit=20&offset=0&pagination=simple` を使用できます。応答には `results` と、次のページの有無を示す真偽値 `hasMore` が含まれます。総数を集計せず、最大 `limit` 件のメールを返します。`pagination` を省略すると、従来どおり `count` を返します。
 
+[Web 受信トレイのページ送り設定](./mailbox#appearance-and-reading-layout)
+
 ## メールを要約または翻訳する {#summarize-or-translate-an-email}
 
 以下のリクエストのいずれかを使用してメールボックスJWTを送信してください。 `GET /api/settings`で`enableMailProcessing`の有効性を確認し、ソースモードについては`enableMailProcessingReadFromServer`を確認してください。 デフォルトでは、JSON形式の `{ "subject": "...", "text": "..." }` が送信され、Workerは元のメールを読んだり解析したりすることなく、メールの所有権を確認します。

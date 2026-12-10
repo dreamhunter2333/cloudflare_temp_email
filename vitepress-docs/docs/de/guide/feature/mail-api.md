@@ -39,6 +39,8 @@ res = requests.get(
 
 Für regelmäßige Abfragen eignet sich `GET /api/mails?limit=20&offset=0&pagination=simple`. Die Antwort enthält `results` und den booleschen Wert `hasMore`, der angibt, ob eine weitere Seite vorhanden ist. In diesem Modus werden höchstens `limit` Nachrichten zurückgegeben, ohne die Gesamtzahl zu ermitteln. Ohne `pagination` enthält die Antwort wie bisher das Feld `count`.
 
+[Seitennavigation im Web-Posteingang](./mailbox#appearance-and-reading-layout)
+
 ## Zusammenfassen oder übersetzen eines E-Mails {#summarize-or-translate-an-email}
 
 Senden Sie das Postfach-JWT über die untenstehende Anfrage. Prüfen Sie `enableMailProcessing` in `GET /api/settings` auf Verfügbarkeit und `enableMailProcessingReadFromServer` für den Quellmodus. Standardmäßig wird das JSON `{ "subject": "...", "text": "..." }` gesendet; der Worker überprüft die Eigentümerschaft der E-Mail, ohne den ursprünglichen Inhalt zu lesen oder zu analysieren.

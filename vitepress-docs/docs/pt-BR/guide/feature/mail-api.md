@@ -39,6 +39,8 @@ res = requests.get(
 
 Para consultar a caixa de entrada periodicamente, use `GET /api/mails?limit=20&offset=0&pagination=simple`. A resposta inclui `results` e o booleano `hasMore`, que indica se há outra página. Esse modo dispensa a contagem total e retorna até `limit` mensagens. Omita `pagination` para manter o campo `count`.
 
+[Paginação da caixa de entrada na web](./mailbox#appearance-and-reading-layout)
+
 ## Resumir ou traduzir um e-mail {#summarize-or-translate-an-email}
 
 Envie o JWT da caixa postal com qualquer uma das solicitações abaixo. Verifique `enableMailProcessing` em `GET /api/settings` para a disponibilidade e `enableMailProcessingReadFromServer` para o modo de origem. Por padrão, envia JSON `{ "subject": "...", "text": "..." }`; o Worker verifica a propriedade do e-mail sem ler ou analisar o conteúdo original.

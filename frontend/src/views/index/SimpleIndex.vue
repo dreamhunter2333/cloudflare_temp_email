@@ -26,9 +26,8 @@ const message = useMessage()
 // 邮件数据
 const currentPage = ref(1)
 const totalCount = ref(0)
-const hasMore = ref(false)
-const fetchingMails = ref(false)
-let latestRequest = 0
+const hasMore = ref()
+let requestedPage = null
 const currentMail = ref(null)
 const mailTranslation = ref(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
@@ -55,27 +54,31 @@ const copyAddress = async () => {
 }
 
 // 获取邮件数据
-const fetchMails = async (page = 1) => {
-    const request = ++latestRequest
+const fetchMails = async () => {
     if (!settings.value.address) return
-    fetchingMails.value = true
+    const request = { page: currentPage.value }
+    requestedPage = request
     try {
-        const { results, count, hasMore: more } = await api.fetchInboxPage('/api/mails', 1, page - 1)
-        if (request !== latestRequest) return
-        if (page > 1 && !results.length) return fetchMails(1)
-        const mail = results[0] ? await processItem(results[0]) : null
-        if (request !== latestRequest) return
-        if (typeof count === 'number' && (page === 1 || count > 0)) totalCount.value = count
-        hasMore.value = more ?? (page < totalCount.value)
-        currentPage.value = page
+        const pagination = inboxShowTotal.value ? '' : '&pagination=simple'
+        const { results, count, hasMore: more } = await api.fetch(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
+        if (requestedPage !== request) return
+        if (typeof more === 'boolean' && !results.length && request.page > 1) {
+            currentPage.value = 1
+            return
+        }
+        const rawMail = results && results.length > 0 ? results[0] : null
+        const mail = rawMail ? await processItem(rawMail) : null
+        if (requestedPage !== request) return
+        if (typeof count === 'number' && (request.page === 1 || count > 0)) totalCount.value = count
+        hasMore.value = typeof more === 'boolean' ? more : undefined
         currentMail.value = mail
         return true
     } catch (error) {
-        if (request !== latestRequest) return
+        if (requestedPage !== request) return
         console.error('Failed to fetch mails:', error)
         message.error('获取邮件失败')
     } finally {
-        if (request === latestRequest) fetchingMails.value = false
+        if (requestedPage === request) requestedPage = null
     }
 }
 
@@ -113,7 +116,8 @@ const deleteMail = async () => {
 
 // 刷新邮件
 const refreshMails = async () => {
-    if (loading.value || fetchingMails.value) return
+    if (loading.value) return
+    currentPage.value = 1
     showAccountSettingsCard.value = false
     currentAutoRefreshInterval.value = 60
     if (!(await fetchMails())) return
@@ -121,20 +125,30 @@ const refreshMails = async () => {
 }
 
 // 分页控制
+const currentPageDisplay = computed(() => currentPage.value)
+const totalPages = computed(() => Math.max(1, totalCount.value))
+const canGoPrev = computed(() => currentPage.value > 1)
+const canGoNext = computed(() => hasMore.value ?? (currentPage.value < totalPages.value))
 const isFirstPage = computed(() => currentPage.value === 1)
 
-watch([() => settings.value.address, inboxShowTotal], () => {
-    currentPage.value = 1
-    currentMail.value = null
-    totalCount.value = 0
-    hasMore.value = false
-    fetchingMails.value = false
-    void fetchMails()
-}, { immediate: true })
+const prevPage = async () => {
+    if (canGoPrev.value) {
+        currentPage.value--
+    }
+}
 
-onMounted(() => {
-    void api.getSettings()
+const nextPage = async () => {
+    if (canGoNext.value) {
+        currentPage.value++
+    }
+}
 
+// 监听页面变化
+watch(currentPage, () => {
+    if (requestedPage?.page !== currentPage.value) fetchMails()
+})
+
+onMounted(async () => {
     // 启动自动刷新
     timer.value = setInterval(async () => {
         if (!isFirstPage.value) {
@@ -147,11 +161,14 @@ onMounted(() => {
             await refreshMails()
         }
     }, 1000)
+    await api.getSettings()
+    if (timer.value !== null) await fetchMails()
 })
 
 onBeforeUnmount(() => {
-    latestRequest++
     clearInterval(timer.value)
+    timer.value = null
+    requestedPage = null
 })
 </script>
 
@@ -217,9 +234,9 @@ onBeforeUnmount(() => {
 
             <n-card v-else :bordered="false" embedded style="text-align: start;">
 
-                <div v-if="inboxShowTotal || !isFirstPage || hasMore">
+                <div v-if="hasMore === undefined ? totalCount > 1 : (!isFirstPage || hasMore)">
                     <n-flex justify="space-between">
-                        <n-button @click="fetchMails(currentPage - 1)" :disabled="isFirstPage || fetchingMails" text size="small">
+                        <n-button @click="prevPage" :disabled="!canGoPrev" text size="small">
                             <template #icon>
                                 <n-icon>
                                     <ArrowBackIosNewFilled />
@@ -227,10 +244,10 @@ onBeforeUnmount(() => {
                             </template>
                             {{ t('prevPage') }}
                         </n-button>
-                        <n-text v-if="inboxShowTotal" size="small">
-                            {{ t('mailCount', { current: currentMail ? currentPage : 0, total: totalCount }) }}
+                        <n-text v-if="hasMore === undefined" size="small">
+                            {{ t('mailCount', { current: currentPageDisplay, total: totalCount }) }}
                         </n-text>
-                        <n-button @click="fetchMails(currentPage + 1)" :disabled="!hasMore || fetchingMails" text size="small" icon-placement="right">
+                        <n-button @click="nextPage" :disabled="!canGoNext" text size="small" icon-placement="right">
                             <template #icon>
                                 <n-icon>
                                     <ArrowForwardIosFilled />

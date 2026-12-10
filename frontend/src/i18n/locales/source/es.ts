@@ -433,7 +433,6 @@ export const esMessages = {
   "views.common.Appearance.mailboxSplitSize": "Ancho de la lista izquierda en la vista de buzón de dos columnas",
   "views.common.Appearance.mailListView": "Vista de lista del buzón de ancho completo",
   "views.common.Appearance.inboxShowTotal": "Mostrar el total de correos",
-  "components.MailBox.totalEmails": "Total de correos: {count}",
   "views.common.Appearance.mailListPreviewLineClamp": "Líneas de vista previa del cuerpo",
   "views.common.Appearance.off": "Desactivado",
   "views.index.SimpleIndex.refreshSuccess": "Correos actualizados correctamente",

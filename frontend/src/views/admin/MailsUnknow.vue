@@ -3,7 +3,11 @@ import { api } from '../../api'
 import MailBox from '../../components/MailBox.vue';
 
 const fetchMailUnknowData = async (limit, offset) => {
-    return api.fetchInboxPage('/admin/mails_unknow', limit, offset);
+    return await api.fetch(
+        `/admin/mails_unknow`
+        + `?limit=${limit}`
+        + `&offset=${offset}`
+    );
 }
 
 const deleteMail = async (curMailId) => {

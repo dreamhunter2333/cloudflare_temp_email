@@ -18,7 +18,12 @@ const queryMail = () => {
 }
 
 const fetchMailData = async (limit, offset) => {
-    return api.fetchInboxPage('/admin/mails', limit, offset, adminMailTabAddress.value);
+    return await api.fetch(
+        `/admin/mails`
+        + `?limit=${limit}`
+        + `&offset=${offset}`
+        + (adminMailTabAddress.value ? `&address=${adminMailTabAddress.value}` : '')
+    );
 }
 
 const deleteMail = async (curMailId) => {

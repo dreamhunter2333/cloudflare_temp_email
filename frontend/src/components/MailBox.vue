@@ -1,5 +1,5 @@
 <script setup>
-import { watch, onMounted, ref, shallowRef, onBeforeUnmount, computed } from "vue";
+import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -72,16 +72,17 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, configAutoRefreshInterval, sendMailModel, inboxShowTotal
+  autoRefresh, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref([])
 const timer = ref(null)
 
 const count = ref(0)
-const hasMore = ref(false)
+const hasMore = ref()
 const page = ref(1)
 const pageSize = ref(20)
+const canGoNextPage = computed(() => hasMore.value ?? (count.value > page.value * pageSize.value))
 
 const mailListPreviewLineClampValue = computed(() => {
   const value = Number(mailListPreviewLineClamp.value)
@@ -138,7 +139,7 @@ const canGoPrevMail = computed(() => {
 const canGoNextMail = computed(() => {
   if (!curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex < data.value.length - 1 || hasMore.value
+  return currentIndex < data.value.length - 1 || canGoNextPage.value
 })
 
 const prevMail = async () => {
@@ -162,7 +163,7 @@ const nextMail = async () => {
 
   if (currentIndex < data.value.length - 1) {
     openMail(data.value[currentIndex + 1])
-  } else if (hasMore.value) {
+  } else if (canGoNextPage.value) {
     page.value++
     const refreshed = await refresh()
     if (refreshed && data.value.length > 0) {
@@ -207,9 +208,9 @@ watch(autoRefresh, async (autoRefresh, old) => {
 }, { immediate: true })
 
 let loadedPage = { page: page.value, pageSize: pageSize.value }
-const requestedPage = shallowRef(null)
+let requestedPage = null
 watch([page, pageSize], async ([page, pageSize]) => {
-  if (requestedPage.value?.page === page && requestedPage.value.pageSize === pageSize) return
+  if (requestedPage?.page === page && requestedPage.pageSize === pageSize) return
   if (loadedPage.page !== page || loadedPage.pageSize !== pageSize) {
     await refresh();
   }
@@ -217,13 +218,13 @@ watch([page, pageSize], async ([page, pageSize]) => {
 
 const refresh = async () => {
   const pagination = { page: page.value, pageSize: pageSize.value }
-  requestedPage.value = pagination
+  requestedPage = pagination
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
-    if (requestedPage.value !== pagination) return false
-    if (!inboxShowTotal.value && !results.length && pagination.page > 1) {
+    if (requestedPage !== pagination) return false
+    if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
     }
@@ -232,21 +233,20 @@ const refresh = async () => {
       item.checked = false;
       return await processItem(item);
     }));
-    if (requestedPage.value !== pagination) return false
+    if (requestedPage !== pagination) return false
     rawData.value = rows
+    hasMore.value = typeof more === 'boolean' ? more : undefined
     loadedPage = pagination
     if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
       count.value = totalCount;
     }
-    // Older Workers only return the count on the first page.
-    hasMore.value = more ?? (pagination.page * pagination.pageSize < count.value)
     curMail.value = null;
     if (!isMobile.value && !mailListView.value && data.value.length > 0) {
       curMail.value = data.value[0];
     }
     return true
   } catch (error) {
-    if (requestedPage.value !== pagination) return false
+    if (requestedPage !== pagination) return false
     message.error(error.message || "error");
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
@@ -254,8 +254,8 @@ const refresh = async () => {
       pageSize.value = loadedPage.pageSize
     }
   } finally {
-    if (requestedPage.value === pagination) {
-      requestedPage.value = null
+    if (requestedPage === pagination) {
+      requestedPage = null
       loading.value = false
     }
   }
@@ -265,7 +265,6 @@ const backFirstPageAndRefresh = async () => {
   page.value = 1;
   await refresh();
 }
-watch(inboxShowTotal, backFirstPageAndRefresh)
 
 const clickRow = (row) => {
   if (multiActionMode.value) {
@@ -361,6 +360,7 @@ const multiActionDeleteMail = async () => {
     count.value = Math.max(0, count.value - deletedIds.size)
     if (deletedIds.has(curMail.value?.id)) curMail.value = null
     message.error(error.message || "error");
+    if (hasMore.value && deletedIds.size > 0) await refresh()
   } finally {
     loading.value = false;
   }
@@ -398,8 +398,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   clearInterval(timer.value)
-  if (requestedPage.value) {
-    requestedPage.value = null
+  if (requestedPage) {
+    requestedPage = null
     loading.value = false
   }
 })
@@ -436,8 +436,9 @@ onBeforeUnmount(() => {
           <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <InboxPagination v-model:page="page" v-model:page-size="pageSize" :count="count" :has-more="hasMore"
-            :disabled="!!requestedPage" />
+          <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" />
+          <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
+            show-size-picker />
           <n-switch v-model:value="autoRefresh" :round="false">
             <template #checked>
               {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
@@ -487,7 +488,7 @@ onBeforeUnmount(() => {
                   </template>
                   {{ t('backToList') }}
                 </n-button>
-                <n-button @click="prevMail" :disabled="!canGoPrevMail || !!requestedPage" text size="small">
+                <n-button @click="prevMail" :disabled="!canGoPrevMail" text size="small">
                   <template #icon>
                     <n-icon>
                       <ArrowBackIosNewFilled />
@@ -496,7 +497,7 @@ onBeforeUnmount(() => {
                   {{ t('prevMail') }}
                 </n-button>
               </n-space>
-                <n-button @click="nextMail" :disabled="!canGoNextMail || !!requestedPage" text size="small" icon-placement="right">
+              <n-button @click="nextMail" :disabled="!canGoNextMail" text size="small" icon-placement="right">
                 <template #icon>
                   <n-icon>
                     <ArrowForwardIosFilled />
@@ -538,8 +539,8 @@ onBeforeUnmount(() => {
     </div>
     <div class="left" v-else>
       <n-space justify="space-between" align="center" :size="[8, 8]">
-        <InboxPagination v-model:page="page" v-model:page-size="pageSize" :count="count" :has-more="hasMore"
-          :disabled="!!requestedPage" compact />
+        <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" compact />
+        <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         <n-switch v-model:value="autoRefresh" size="small" :round="false">
           <template #checked>
             {{ t('refreshAfter', { msg: autoRefreshInterval }) }}

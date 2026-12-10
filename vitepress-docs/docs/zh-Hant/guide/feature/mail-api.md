@@ -37,6 +37,10 @@ res = requests.get(
 
 **注意**：`/api/mails` 按設計返回的是原始 RFC822 資料（如 `source`/`raw`），不保證直接包含 `subject`、`text`、`html` 等已解析欄位。若要直接讀取正文，請在客戶端側解析 `raw`（例如 `mail-parser-wasm`、`postal-mime`）。
 
+定期查詢收件匣時，可使用 `GET /api/mails?limit=20&offset=0&pagination=simple` 略過總數統計。`results` 最多包含 `limit` 封郵件，`hasMore` 表示是否還有下一頁。省略 `pagination` 時，回應會沿用原有的 `count` 欄位。
+
+[網頁收件匣的分頁設定](./mailbox#appearance-and-reading-layout)
+
 ## 郵件摘要或翻譯
 
 使用郵箱 JWT 呼叫下列介面。透過 `GET /api/settings` 的 `enableMailProcessing` 確認可用性，`enableMailProcessingReadFromServer` 表示取信模式。預設傳 JSON `{ "subject": "...", "text": "..." }`；Worker 校驗郵件歸屬，不讀取或解析原信。

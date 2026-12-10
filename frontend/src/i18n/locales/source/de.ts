@@ -433,7 +433,6 @@ export const deMessages = {
   "views.common.Appearance.mailboxSplitSize": "Breite der linken Liste in der zweispaltigen Postfachansicht",
   "views.common.Appearance.mailListView": "Postfach-Listenansicht in voller Breite",
   "views.common.Appearance.inboxShowTotal": "Gesamtzahl der E-Mails anzeigen",
-  "components.MailBox.totalEmails": "E-Mails insgesamt: {count}",
   "views.common.Appearance.mailListPreviewLineClamp": "Zeilen der Textvorschau",
   "views.common.Appearance.off": "Aus",
   "views.index.SimpleIndex.refreshSuccess": "E-Mails erfolgreich aktualisiert",

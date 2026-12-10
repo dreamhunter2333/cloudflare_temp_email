@@ -12,7 +12,7 @@ import { ErrorCode } from './error-codes'
 
 const API_BASE = APP_CONFIG.API_BASE || "";
 const {
-    loading, auth, jwt, settings, openSettings, inboxShowTotal,
+    loading, auth, jwt, settings, openSettings,
     userOpenSettings, userSettings, announcement,
     showAuth, adminAuth, showAdminAuth, userJwt, showUserSystem
 } = useGlobalState();
@@ -273,16 +273,8 @@ const bindUserAddress = async () => {
     }
 }
 
-const fetchInboxPage = (path, limit, offset, address) => {
-    const query = new URLSearchParams({ limit, offset });
-    if (address) query.set('address', address);
-    if (!inboxShowTotal.value) query.set('pagination', 'simple');
-    return apiFetch(`${path}?${query}`);
-};
-
 export const api = {
     fetch: apiFetch,
-    fetchInboxPage,
     proxyMailProcessing,
     getSettings,
     getOpenSettings,

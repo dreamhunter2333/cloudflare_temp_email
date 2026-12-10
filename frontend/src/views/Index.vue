@@ -19,7 +19,7 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
+const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
 const isMobile = useIsMobile()
@@ -35,9 +35,11 @@ const { t } = useScopedI18n('views.Index')
 const fetchMailData = async (limit, offset) => {
   if (mailIdQuery.value > 0) {
     const singleMail = await api.fetch(`/api/mail/${mailIdQuery.value}`);
-    return { results: singleMail ? [singleMail] : [], count: singleMail ? 1 : 0, hasMore: false };
+    if (singleMail) return { results: [singleMail], count: 1 };
+    return { results: [], count: 0 };
   }
-  return api.fetchInboxPage('/api/mails', limit, offset);
+  const pagination = inboxShowTotal.value ? '' : '&pagination=simple';
+  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}${pagination}`);
 };
 
 const deleteMail = async (curMailId) => {
@@ -108,7 +110,7 @@ onMounted(() => {
 <template>
   <div>
     <div v-if="useSimpleIndex">
-      <SimpleIndex />
+      <SimpleIndex :key="Number(inboxShowTotal)" />
     </div>
     <div v-else>
       <AddressBar />
@@ -132,7 +134,7 @@ onMounted(() => {
               </n-button>
             </n-input-group>
           </div>
-          <MailBox :key="mailBoxKey" :showEMailTo="false" :showReply="openSettings.enableSendMail" :showSaveS3="openSettings.isS3Enabled"
+          <MailBox :key="`${mailBoxKey}:${inboxShowTotal}`" :showEMailTo="false" :showReply="openSettings.enableSendMail" :showSaveS3="openSettings.isS3Enabled"
             :saveToS3="saveToS3" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"
             :fetchMailData="fetchMailData" :deleteMail="deleteMail" :showFilterInput="true"
             :enableMailReadStatus="openSettings.enableMailReadStatus" :updateMailReadStatus="updateMailReadStatus"

@@ -71,10 +71,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
-    "totalEmails": {
-      "en": "Total emails: {count}",
-      "zh": "共 {count} 封邮件"
-    },
     "attachments": {
       "en": "Show Attachments",
       "zh": "查看附件"

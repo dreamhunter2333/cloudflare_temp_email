@@ -39,6 +39,8 @@ res = requests.get(
 
 轮询收件箱时可请求 `GET /api/mails?limit=20&offset=0&pagination=simple`。响应包含 `results` 和布尔值 `hasMore`，表示是否还有下一页。此模式跳过总数统计，最多返回 `limit` 封邮件。省略 `pagination` 时沿用原有的 `count` 字段。
 
+[网页收件箱的分页设置](./mailbox#appearance-and-reading-layout)
+
 ## 邮件摘要或翻译
 
 使用邮箱 JWT 调用下列接口。通过 `GET /api/settings` 的 `enableMailProcessing` 确认可用性，`enableMailProcessingReadFromServer` 表示取信模式。默认传 JSON `{ "subject": "...", "text": "..." }`；Worker 校验邮件归属，不读取或解析原信。

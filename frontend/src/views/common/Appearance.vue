@@ -33,7 +33,7 @@ const { t } = useScopedI18n('views.common.Appearance')
             <n-form-item-row v-if="!isMobile" :label="t('mailListView')">
                 <n-switch v-model:value="mailListView" :round="false" />
             </n-form-item-row>
-            <n-form-item-row :label="t('inboxShowTotal')">
+            <n-form-item-row v-if="props.showUseSimpleIndex" :label="t('inboxShowTotal')">
                 <n-switch v-model:value="inboxShowTotal" :aria-label="t('inboxShowTotal')" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t('mailListPreviewLineClamp')">

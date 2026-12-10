@@ -39,6 +39,8 @@ res = requests.get(
 
 For polling, request `GET /api/mails?limit=20&offset=0&pagination=simple`. The response contains `results` and a boolean `hasMore`. This mode skips the total count and returns at most `limit` messages. Omit `pagination` to keep the existing `count` response.
 
+[Pagination in the web inbox](./mailbox#appearance-and-reading-layout)
+
 ## Summarize or translate an email
 
 Send the mailbox JWT with either request below. Check `enableMailProcessing` in `GET /api/settings` for availability and `enableMailProcessingReadFromServer` for the source mode. By default send JSON `{ "subject": "...", "text": "..." }`; the Worker checks mail ownership without reading or parsing the original.

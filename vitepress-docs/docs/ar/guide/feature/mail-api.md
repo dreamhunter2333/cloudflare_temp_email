@@ -37,6 +37,10 @@ res = requests.get(
 
 **ملاحظة**: `/api/mails` يعود بيانات خام RFC822 حسب التصميم (على سبيل المثال) `source`/`raw`ولا تضمن حقول مقسمة مثل `subject`, `text`أو `html`- تطهير المصدر الخام من جانب العملاء (على سبيل المثال مع) `mail-parser-wasm` أو `postal-mime`إذا كنت بحاجة لمحتوى الرسائل قابل للقراءة
 
+للاستعلام الدوري، استخدم `GET /api/mails?limit=20&offset=0&pagination=simple`. يُرجع `results` ما يصل إلى `limit` رسالة بدون حساب العدد الإجمالي، ويشير `hasMore` إلى وجود صفحة تالية. احذف `pagination` لاستلام حقل `count` المعتاد.
+
+[إعدادات تصفح صفحات صندوق الوارد على الويب](./mailbox#appearance-and-reading-layout)
+
 ## Summarize or translate an email {#summarize-or-translate-an-email}
 
 أرسل صندوق البريد JWT مع أي من الطلبين أدناه `enableMailProcessing` في `GET /api/settings` للتوافر والتوافر `enableMailProcessingReadFromServer` من أجل طريقة المصدر، من خلال إرسال الفشل JSON `{ "subject": "...", "text": "..." }`; Worker يفحص ملكية البريد دون قراءة أو تطابق الأصل.

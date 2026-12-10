@@ -723,6 +723,7 @@ export const frMessages = {
   "views.admin.RoleAddressConfig.successTip": "Succès",
   "views.common.Appearance.autoLoadRemoteImages": "Charger automatiquement les images externes dans le corps du courrier",
   "views.common.Appearance.autoRefreshInterval": "Intervalle de rafraîchissement automatique (Sec)",
+  "views.common.Appearance.inboxShowTotal": "Afficher le nombre total de messages",
   "views.common.Appearance.bottom": "inférieur",
   "views.common.Appearance.globalTabplacement": "Placement de l'onglet global",
   "views.common.Appearance.left": "gauche",
