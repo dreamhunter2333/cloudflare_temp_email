@@ -723,7 +723,7 @@ export const ruMessages = {
   "views.admin.RoleAddressConfig.successTip": "Успех",
   "views.common.Appearance.autoLoadRemoteImages": "Автоматическая загрузка внешних изображений в теле почты",
   "views.common.Appearance.autoRefreshInterval": "Auto Refresh Interval (автоперезагрузка)",
-  "views.common.Appearance.inboxShowTotal": "Показывать общее число писем",
+  "views.common.Appearance.inboxShowTotal": "Показывать общее число страниц",
   "views.common.Appearance.bottom": "дно",
   "views.common.Appearance.globalTabplacement": "Глобальное размещение вкладок",
   "views.common.Appearance.left": "левый",

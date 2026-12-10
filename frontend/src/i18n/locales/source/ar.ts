@@ -728,7 +728,7 @@ export const arMessages = {
   "views.common.Appearance.left": "بداية",
   "views.common.Appearance.mailboxSplitSize": "نسبة عرض القائمة الأولى في عرض صندوق البريد ثنائي الأعمدة",
   "views.common.Appearance.mailListView": "عرض قائمة صناديق البريد بالعرض الكامل",
-  "views.common.Appearance.inboxShowTotal": "عرض إجمالي عدد الرسائل",
+  "views.common.Appearance.inboxShowTotal": "عرض إجمالي عدد الصفحات",
   "views.common.Appearance.mailListPreviewLineClamp": "عدد أسطر معاينة المحتوى",
   "views.common.Appearance.off": "إيقاف",
   "views.common.Appearance.preferShowTextMail": "عرض الرسائل النصية افتراضيًا",

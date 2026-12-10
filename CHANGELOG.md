@@ -30,7 +30,7 @@
 
 ### Improvements
 
-- perf: |Mailbox| The main inbox and Simple Mode skip the email count by default. Turn on **Show total email count** in Appearance to request exact totals.
+- perf: |Mailbox| The main inbox and Simple Mode skip the email count by default. Enable **Show total pages** in Appearance to use the count for pagination.
 
 ## v1.15.0
 

@@ -53,7 +53,7 @@ Les réponses automatiques nécessitent un message-ID. Les copies transmises en 
 
 - Utilisez l'en-tête pour changer de thème ou de langue.
 - **Apparence** contrôle la largeur du panneau, le mode de liste de la largeur totale, les lignes d'aperçu et l'intervalle de rafraîchissement.
-- La boîte principale et le mode simple utilisent par défaut les boutons « Précédent » et « Suivant ». Activez **Afficher le nombre total de messages** dans **Apparence** pour demander `count` et retrouver la navigation d’origine par numéro de page. Une ancienne version du Worker qui renvoie `count` utilise la même pagination. Ce réglage est enregistré dans le navigateur actuel et s’applique uniquement à ces deux vues.
+- La boîte de réception principale et le mode simple utilisent par défaut les boutons « Précédent » et « Suivant ». Activez **Afficher le nombre total de pages** dans **Apparence** pour demander le total exact. La boîte principale affiche alors des boutons de page numérotés sur ordinateur, ou un champ de numéro de page et le nombre total de pages sur mobile ; le mode simple conserve les boutons et affiche la position et le total s’il y a plusieurs messages. Ces deux vues fonctionnent de la même façon si un ancien Worker renvoie `count`. Ce réglage est enregistré dans le navigateur actuel.
 - **Mode simple** ouvre un lecteur compact.
 - Le courriel HTML est affiché séparément des styles de page.
 

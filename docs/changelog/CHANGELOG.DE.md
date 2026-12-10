@@ -30,7 +30,7 @@
 
 ### Verbesserungen
 
-- perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen Nachrichten standardmäßig nicht mehr. Unter „Darstellung“ lässt sich „Gesamtzahl der E-Mails anzeigen“ aktivieren.
+- perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen E-Mails standardmäßig nicht. Unter „Darstellung“ lässt sich „Gesamtzahl der Seiten anzeigen“ einschalten.
 
 ## v1.15.0
 
