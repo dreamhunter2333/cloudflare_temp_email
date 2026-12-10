@@ -27,9 +27,9 @@ async function openInbox(page: Page, legacyWorker = false) {
   return requests;
 }
 
-test('Appearance switches inbox totals on and off across reloads', async ({ page }) => {
+test('Appearance switches inbox pagination modes across reloads', async ({ page }) => {
   const requests = await openInbox(page);
-  const toggle = page.getByRole('switch', { name: 'Show total email count' });
+  const toggle = page.getByRole('switch', { name: 'Count emails for pagination' });
   const appearance = page.getByText('Appearance', { exact: true });
   const inbox = page.getByText('Inbox', { exact: true });
   const numberedPage = page.locator('.n-pagination').getByText('2', { exact: true });

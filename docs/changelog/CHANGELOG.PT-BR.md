@@ -30,7 +30,7 @@
 
 ### Melhorias
 
-- perf: |Caixa de entrada| A caixa de entrada principal e o modo simples não contam os e-mails por padrão. Ative “Mostrar o total de e-mails” em Aparência para obter o total exato.
+- perf: |Caixa de entrada| A caixa de entrada principal e o modo simples não contam os e-mails por padrão. Ative “Contar e-mails para a paginação” em Aparência para usar o total na paginação.
 
 ## v1.15.0
 

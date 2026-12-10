@@ -723,7 +723,7 @@ export const zhHantMessages = {
   "views.admin.RoleAddressConfig.successTip": "成功",
   "views.common.Appearance.autoLoadRemoteImages": "自動載入郵件正文中的外部圖片",
   "views.common.Appearance.autoRefreshInterval": "自動重新整理間隔(秒)",
-  "views.common.Appearance.inboxShowTotal": "顯示郵件總數",
+  "views.common.Appearance.inboxShowTotal": "按郵件總數分頁",
   "views.common.Appearance.bottom": "底部",
   "views.common.Appearance.globalTabplacement": "全域性選項卡位置",
   "views.common.Appearance.left": "左側",

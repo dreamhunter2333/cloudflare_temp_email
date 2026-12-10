@@ -53,7 +53,7 @@ Automatische Antworten erfordern eine Message-ID. Intern weitergeleitete Kopien 
 
 - Verwenden Sie den Header, um das Farbschema oder die Sprache zu wechseln.
 - **Darstellung** steuert die Breite des geteilten Fensters, den vollbreiten Liste-Modus, die Voransichtlinien und die Aktualisierungsintervalle.
-- Im Hauptposteingang und im einfachen Modus blättern Sie standardmäßig mit „Zurück“ und „Weiter“. Aktivieren Sie **Gesamtzahl der E-Mails anzeigen** unter **Darstellung**, um `count` abzufragen und wieder mit den bisherigen Seitenzahlen zu navigieren. Gibt ein älterer Worker `count` zurück, wird dieselbe Navigation verwendet. Die Einstellung wird im aktuellen Browser gespeichert und gilt nur für diese beiden Ansichten.
+- Der Hauptposteingang und der einfache Modus verwenden standardmäßig „Zurück“ und „Weiter“. Aktiviere **E-Mails für die Seitennavigation zählen** unter **Darstellung**, um die genaue Anzahl abzufragen. Der Hauptposteingang verwendet dann Seitenzahlen; im einfachen Modus bleiben die Schaltflächen erhalten und bei mehreren E-Mails werden die aktuelle Position und die Gesamtzahl angezeigt. Gibt ein älterer Worker `count` zurück, gilt dasselbe Verhalten. Die Einstellung wird im aktuellen Browser gespeichert.
 - **Einfacher Modus** öffnet einen kompakten Leser.
 - HTML-E-Mails werden getrennt von den Seitenstilen angezeigt.
 
