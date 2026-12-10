@@ -30,6 +30,8 @@
 
 ### Améliorations
 
+- perf: |Boîte de réception| La boîte principale et le mode simple ne comptent plus les messages par défaut. Activez « Afficher le nombre total de messages » dans Apparence pour obtenir le total exact.
+
 ## v1.15.0
 
 ### Caractéristiques

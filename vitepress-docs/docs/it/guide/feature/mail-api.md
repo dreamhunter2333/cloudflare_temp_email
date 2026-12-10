@@ -37,6 +37,10 @@ res = requests.get(
 
 **Nota**: `/api/mails` restituisce dati RFC822 grezzi per design (ad esempio `source`/`raw`), e non garantisce campi parziali come `subject`, `text`, o `html`. Parsare la fonte grezza sul lato client (ad esempio con `mail-parser-wasm` o `postal-mime`) se avete bisogno di contenuti di messaggi leggibili.
 
+Per le richieste periodiche usa `GET /api/mails?limit=20&offset=0&pagination=simple`. Il campo `results` contiene al massimo `limit` messaggi senza calcolare il totale, mentre `hasMore` indica se è disponibile un’altra pagina. Ometti `pagination` per ricevere il consueto campo `count`.
+
+[Paginazione della casella di posta sul web](./mailbox#appearance-and-reading-layout)
+
 ## Summarizzare o tradurre un'email {#summarize-or-translate-an-email}
 
 Invia la casella di posta JWT con una richiesta qui sotto. `enableMailProcessing` in `GET /api/settings` per la disponibilità e `enableMailProcessingReadFromServer` per la modalità sorgente. Invio predefinito JSON `{ "subject": "...", "text": "..." }`; Worker controlla la proprietà della posta senza leggere o analizzare l'originale.

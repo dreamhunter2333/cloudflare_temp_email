@@ -53,6 +53,7 @@ Automatic replies require a Message-ID. Internally forwarded copies skip the tar
 
 - Use the header to switch theme or language.
 - **Appearance** controls split-pane width, full-width list mode, preview lines and refresh interval.
+- The main inbox and Simple Mode use previous and next navigation by default. Enable **Show total email count** in **Appearance** to request `count` and use the original numbered pages. An older Worker that returns `count` uses the same pagination. This setting is saved in the current browser and applies only to these two views.
 - **Simple Mode** opens a compact reader.
 - HTML mail is displayed separately from the page styles.
 

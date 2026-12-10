@@ -376,7 +376,8 @@ test('simple mode pauses only automatic refresh while the custom model form is o
     await page.route('**/api/settings', route => route.continue({
       headers: { ...route.request().headers(), 'x-test-custom-mail-processing': 'true' },
     }));
-    await page.route('**/api/mails?limit=1&offset=0', route => {
+    await page.route(url => url.pathname === '/api/mails'
+      && url.searchParams.get('limit') === '1' && url.searchParams.get('offset') === '0', route => {
       inboxRequests++;
       return route.continue();
     });

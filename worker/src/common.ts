@@ -673,10 +673,15 @@ export const handleMailListQuery = async (
     if (offset == null || offset == undefined || offset < 0) return c.text(msgs.InvalidOffsetMsg, 400);
     const orderClause = orderBy || 'id desc';
     const resultsQuery = `${query} order by ${orderClause} limit ? offset ?`;
+    const simplePagination = c.req.query("pagination") === "simple";
     const { results } = await c.env.DB.prepare(resultsQuery).bind(
-        ...params, limit, offset
+        ...params, simplePagination ? limit + 1 : limit, offset
     ).all();
-    const resolvedResults = await resolveRawEmailList(c.env.DB, results);
+    const page = simplePagination ? results.slice(0, limit) : results;
+    const resolvedResults = await resolveRawEmailList(c.env.DB, page);
+    if (simplePagination) {
+        return c.json({ results: resolvedResults, hasMore: results.length > limit });
+    }
     const count = offset == 0 ? await c.env.DB.prepare(
         countQuery
     ).bind(...params).first("count") : 0;

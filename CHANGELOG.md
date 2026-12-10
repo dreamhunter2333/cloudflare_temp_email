@@ -30,6 +30,8 @@
 
 ### Improvements
 
+- perf: |Mailbox| The main inbox and Simple Mode skip the email count by default. Turn on **Show total email count** in Appearance to request exact totals.
+
 ## v1.15.0
 
 ### Features

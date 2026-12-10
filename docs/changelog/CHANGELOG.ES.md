@@ -30,6 +30,8 @@
 
 ### Mejoras
 
+- perf: |Buzón| La bandeja principal y el modo simple omiten el recuento por defecto. Activa «Mostrar el total de correos» en Apariencia para obtener el total exacto.
+
 ## v1.15.0
 
 ### Novedades

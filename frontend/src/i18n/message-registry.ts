@@ -2737,6 +2737,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Appearance": {
+    "inboxShowTotal": {
+      "en": "Show total email count",
+      "zh": "显示邮件总数"
+    },
     "autoLoadRemoteImages": {
       "en": "Automatically load external images in mail body",
       "zh": "自动加载邮件正文中的外部图片"

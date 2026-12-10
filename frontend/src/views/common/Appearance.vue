@@ -11,7 +11,7 @@ const props = defineProps({
 })
 
 const {
-    mailboxSplitSize, mailListView, mailListPreviewLineClamp, useIframeShowMail, preferShowTextMail, configAutoRefreshInterval,
+    mailboxSplitSize, mailListView, inboxShowTotal, mailListPreviewLineClamp, useIframeShowMail, preferShowTextMail, configAutoRefreshInterval,
     globalTabplacement, useSideMargin, useUTCDate, useSimpleIndex, autoLoadRemoteImages
 } = useGlobalState()
 const isMobile = useIsMobile()
@@ -32,6 +32,9 @@ const { t } = useScopedI18n('views.common.Appearance')
             </n-form-item-row>
             <n-form-item-row v-if="!isMobile" :label="t('mailListView')">
                 <n-switch v-model:value="mailListView" :round="false" />
+            </n-form-item-row>
+            <n-form-item-row v-if="props.showUseSimpleIndex" :label="t('inboxShowTotal')">
+                <n-switch v-model:value="inboxShowTotal" :aria-label="t('inboxShowTotal')" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t('mailListPreviewLineClamp')">
                 <n-slider v-model:value="mailListPreviewLineClamp" :min="0" :max="5" :step="1" :marks="{

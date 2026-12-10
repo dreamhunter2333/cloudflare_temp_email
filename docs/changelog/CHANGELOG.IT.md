@@ -30,6 +30,8 @@
 
 ### Miglioramenti
 
+- perf: |Casella di posta| La casella principale e la modalità semplice saltano il conteggio dei messaggi per impostazione predefinita. Attiva «Mostra il numero totale di messaggi» in Aspetto per ottenere il totale esatto.
+
 ## v1.15.0
 
 ### Caratteristiche

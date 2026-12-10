@@ -34,9 +34,11 @@ const listParsedMails = async (c: Context<HonoCustomType>) => {
         [address], limit, offset
     );
     if (listRes.status !== 200) return listRes;
-    const { results, count } = await listRes.json() as { results: Record<string, unknown>[], count: number };
+    const { results, ...pagination } = await listRes.json() as {
+        results: Record<string, unknown>[];
+    } & ({ count: number } | { hasMore: boolean });
     const parsed = await Promise.all(results.map(toParsedMailRow));
-    return c.json({ results: parsed, count });
+    return c.json({ results: parsed, ...pagination });
 };
 
 const getParsedMail = async (c: Context<HonoCustomType>) => {

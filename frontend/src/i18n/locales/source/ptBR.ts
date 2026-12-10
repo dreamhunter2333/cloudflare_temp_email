@@ -432,6 +432,7 @@ export const ptBRMessages = {
   "views.Admin.mailWebhook": "Webhook de e-mail",
   "views.common.Appearance.mailboxSplitSize": "Largura da lista esquerda na visualização de duas colunas da caixa de correio",
   "views.common.Appearance.mailListView": "Visualização de lista da caixa de correio em largura total",
+  "views.common.Appearance.inboxShowTotal": "Mostrar o total de e-mails",
   "views.common.Appearance.mailListPreviewLineClamp": "Linhas da prévia do corpo",
   "views.common.Appearance.off": "Desativado",
   "views.index.SimpleIndex.refreshSuccess": "E-mails atualizados com sucesso",
