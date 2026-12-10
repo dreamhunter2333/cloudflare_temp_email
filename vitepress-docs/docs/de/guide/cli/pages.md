@@ -19,7 +19,7 @@ Die erste Ausführung wird Sie bitten, ein Projekt zu erstellen. Für die `produ
 ```bash
 cd frontend
 pnpm install
-cp .env.example .env.prod
+test -e .env.prod || cp .env.example .env.prod
 ```
 
 Ändern Sie die `.env.prod`-Datei.
@@ -28,7 +28,7 @@ cp .env.example .env.prod
 
 Zum Beispiel: `VITE_API_BASE=https://xxx.xxx.workers.dev`
 
-Setzen Sie die Standardsprache des Frontends mit `VITE_DEFAULT_LANG`. Unterstützte Werte sind `zh`, `en`, `es`, `pt-BR`, `ja` und `de`; ein nicht gesetzter oder ungültiger Wert weicht auf `zh` um.
+Setzen Sie die Standardsprache des Frontends mit `VITE_DEFAULT_LANG`. Unterstützte Werte sind `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`; ein nicht gesetzter oder ungültiger Wert weicht auf `zh` um.
 
 Zum Beispiel: `VITE_DEFAULT_LANG=en`
 

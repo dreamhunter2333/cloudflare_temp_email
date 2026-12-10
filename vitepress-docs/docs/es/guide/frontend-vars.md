@@ -37,7 +37,7 @@ No se requiere ninguna variable frontend para cada método de despliegue. `VITE_
 | Variable ENV | Campo `app-config` | Requerido | Tipo | Predeterminado | Descripción |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | Depende de la implementación | Texto | Vacío | URL raíz de la API de backend que comienza con `https://` y sin el final `/`; un valor vacío utiliza la API de origen igual. |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | No | Texto | `zh` | Idioma predeterminado: `zh`, `en`, `es`, `pt-BR`, `ja`, `de` o `ar` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | No | Texto | `zh` | Idioma predeterminado: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | No | Texto | Vacío | Token de Análisis Web de Cloudflare |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | No | Booleano | `false` | ¿Activar la Mini App de Telegram? Consulte [Configuración de Telegram](/es/guide/feature/telegram). |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | No | Texto | Vacío | ID de cliente de Google AdSense; ver [Configuración de Google Ads](/es/guide/feature/google-ads) |

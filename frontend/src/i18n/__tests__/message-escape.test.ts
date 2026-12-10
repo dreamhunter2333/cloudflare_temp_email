@@ -17,6 +17,10 @@ const flatten = (tree: Record<string, unknown>, prefix = ''): string[] => {
 }
 
 describe.each(Object.keys(I18N_MESSAGES))('message escaping (%s)', locale => {
+  it('contains the same message keys as English', () => {
+    expect(flatten(I18N_MESSAGES[locale]).sort()).toEqual(flatten(I18N_MESSAGES.en).sort())
+  })
+
   it('renders every message without a compilation error', () => {
     const i18n = createI18n({ legacy: false, locale, fallbackLocale: false, messages: I18N_MESSAGES, missingWarn: false, fallbackWarn: false })
     const failures: string[] = []
@@ -30,10 +34,15 @@ describe.each(Object.keys(I18N_MESSAGES))('message escaping (%s)', locale => {
     expect(failures).toEqual([])
   })
 
-  it('shows the literal "@" in the escaped placeholder and tooltip', () => {
+  it('preserves literal addresses, regexes, SQL, and protocol names', () => {
     const i18n = createI18n({ legacy: false, locale, fallbackLocale: false, messages: I18N_MESSAGES, missingWarn: false, fallbackWarn: false })
     expect(i18n.global.t('views.admin.AccountSettings.forward_placeholder')).toBe('forward@example.com')
     expect(i18n.global.t('views.admin.UserOauth2Settings.userEmailFormatTip')).toContain('@old')
     expect(i18n.global.t('views.admin.UserOauth2Settings.userEmailFormatTip')).toContain('$1@new.com')
+    expect(i18n.global.t('views.admin.AiExtractSettings.allowListTip')).toContain('*@example.com')
+    expect(i18n.global.t('views.admin.UserSettings.emailCheckRegex')).toContain('^[^.]+@.+$')
+    expect(i18n.global.t('views.admin.IpBlacklistSettings.ip_whitelist_placeholder')).toContain('^192\\.168\\.1\\.\\d+$')
+    expect(i18n.global.t('views.admin.Maintenance.sqlPlaceholder')).toContain("DELETE FROM raw_mails WHERE source GLOB '*@example.com' AND created_at < datetime('now', '-3 day')")
+    expect(i18n.global.t('components.AddressCredentialModal.starttls')).toBe('STARTTLS')
   })
 })

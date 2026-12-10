@@ -20,7 +20,7 @@ test -e wrangler.toml || cp wrangler.toml.template wrangler.toml
 コマンドラインを使ってKVキャッシュを作成するか、Cloudflareコンソールで作成し、`wrangler.toml`ファイルに対応する設定をコピーします。
 
 ```bash
-wrangler kv:namespace create DEV
+wrangler kv namespace create DEV --binding KV
 ```
 
 ## `wrangler.toml`設定ファイルを修正する {#modify-wrangler-toml-configuration-file}

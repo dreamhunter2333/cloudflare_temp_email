@@ -62,6 +62,22 @@ test.describe('Locale switching', () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de');
   });
 
+  test('matches a Taiwanese browser preference and switches to each new locale', async ({ page }) => {
+    await installLocaleInitScript(page, ['zh-TW']);
+    await page.goto(`${FRONTEND_URL}/`);
+    await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('zh-Hant');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+
+    await page.goto(`${FRONTEND_URL}/en/`);
+    let current = 'English';
+    for (const [code, label] of [['zh-Hant', '繁體中文'], ['fr', 'Français'], ['ru', 'Русский'], ['it', 'Italiano']]) {
+      await selectLanguage(page, page.getByRole('button', { name: current, exact: true }), label);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/${code}/`);
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      current = label;
+    }
+  });
+
   for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'mobile', width: 390 }]) {
     test(`switches between English and Arabic using the visible ${name} language menu`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });

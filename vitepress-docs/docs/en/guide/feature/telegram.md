@@ -49,7 +49,7 @@ Existing bots continue working when the secret is unset or empty. To enable veri
 > [!NOTE]
 > This feature is available since v1.2.0
 
-Telegram Bot supports Chinese and English switching. Users can set their language preference via the `/lang` command.
+Use `/lang <code>` to choose a language. Supported codes: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### Enable Language Switching
 
@@ -93,7 +93,7 @@ Admins can enable **global mail push** in the admin panel under `Settings` -> `T
 > [!NOTE]
 > This feature is available since v1.5.0
 
-Set `ENABLE_TG_PUSH_ATTACHMENT = true` to enable sending email attachments via Telegram push.
+Set `ENABLE_TG_PUSH_ATTACHMENT = true` to send attachments as Telegram media groups. Groups must contain at least two files, so a single attachment or a final batch of one is not delivered.
 
 - Single file size limit is 50MB (Telegram Bot API limit), oversized attachments are skipped
 - Multiple attachments are sent in batches via `sendMediaGroup`, up to 6 per batch

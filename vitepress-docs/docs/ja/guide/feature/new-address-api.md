@@ -30,7 +30,7 @@ res = requests.post(
         "name": "<email_name>",
         "domain": "<email_domain>",
         # Optional: ISO 8601 string or epoch ms; omit or null for never expiring
-        # "expiresAt": "2026-12-31T23:59:59Z",
+        # "expiresAt": "2030-12-31T23:59:59Z",  # Replace with a future date when using expiry.
     },
     headers={
         'x-admin-auth': "<your_website_admin_password>",
@@ -51,7 +51,7 @@ print(res.json())
 
 `ENABLE_ADDRESS_EXPIRY = true`が`/api/new_address`と`/admin/new_address`の両方がオプションの`expiresAt`フィールドを受け入れるとき:
 - `null`（デフォルト）を省略または渡すことで、アドレスが永遠に有効状態を維持します。
-- `expiresAt`: 将来のUnix epochのミリ秒、またはタイムゾーンを含むISO 8601タイムスタンプ（例: `"2026-12-31T23:59:59Z"`）を指定します。 データベース形式`YYYY-MM-DD HH:mm:ss`はUTCでも受け入れられます。 締切日は`2100-01-01T00:00:00Z`より前でなければなりません。 Web UIは、送信時に期間プリセットをこのフィールドに変換します。
+- `expiresAt`：将来の時刻を Unix エポックからのミリ秒、またはタイムゾーンを明示した ISO 8601 の拡張形式（例：`"2030-12-31T23:59:59Z"`）で指定します。データベース形式の `YYYY-MM-DD HH:mm:ss` も UTC として受け付けます。有効期限は `2100-01-01T00:00:00Z` より前にしてください。Web UI は送信時に選択した期間をこの値に換算します。
 - 有効期限が切れると、共有メールボックスの認証/ログインや単一アドレスのユーザー操作によるアクセスが即座に拒否されます。受信メールは、アドレスが削除されるまで `blockReceiveUnknowAddressEmail` に従って処理されます。
 - 期限切れのアドレスとそのメールの実際の削除は、`wrangler.toml`で`[triggers]` `crons`が有効になっている場合、予定されたcron（`expiredAddress`）の間に限定的なバッチで行われます（デフォルトでは`wrangler.toml.template`で非表示です）。したがって、正確な削除時期はcronのスケジュールとバックログの進捗状況に依存します。
 

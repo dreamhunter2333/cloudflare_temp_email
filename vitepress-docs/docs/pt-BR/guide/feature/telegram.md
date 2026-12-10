@@ -49,7 +49,7 @@ Os bots existentes continuam funcionando se o segredo não for configurado ou es
 > [!NOTE]
 > Esta funcionalidade está disponível desde a versão 1.2.0
 
-O Bot do Telegram suporta alternância entre chinês e inglês. Os usuários podem definir sua preferência de idioma por meio do comando `/lang`.
+Use `/lang <código>` para definir o idioma. `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`.
 
 ### Ativar Comutação de Idioma {#enable-language-switching}
 
@@ -93,7 +93,7 @@ Os administradores podem ativar **Global mail push** no painel de administraçã
 > [!NOTE]
 > Esta funcionalidade está disponível desde a versão 1.5.0
 
-Defina `ENABLE_TG_PUSH_ATTACHMENT = true` para ativar o envio de anexos de e-mail via Telegram push.
+Defina `ENABLE_TG_PUSH_ATTACHMENT = true` para enviar anexos em grupos de mídia no Telegram. Um grupo precisa de pelo menos dois arquivos; um anexo único ou um último lote com apenas um arquivo não é enviado.
 
 - O limite de tamanho do arquivo único é de 50MB (limite da API do Telegram Bot), e anexos muito grandes são ignorados
 - Vários anexos são enviados em lotes por meio de `sendMediaGroup`, até 6 por lote

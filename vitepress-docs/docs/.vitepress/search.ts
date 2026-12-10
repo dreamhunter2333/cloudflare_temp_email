@@ -20,4 +20,9 @@ export const searchLocales: NonNullable<DefaultTheme.LocalSearchOptions['locales
   'es': searchLocale(['Buscar en la documentación', 'Mostrar detalles', 'Borrar búsqueda', 'Volver', 'Sin resultados', 'Seleccionar', 'Navegar', 'Cerrar', 'Subir', 'Bajar']),
   'pt-BR': searchLocale(['Pesquisar na documentação', 'Mostrar detalhes', 'Limpar pesquisa', 'Voltar', 'Nenhum resultado', 'Selecionar', 'Navegar', 'Fechar', 'Subir', 'Descer']),
   'de': searchLocale(['Dokumentation durchsuchen', 'Details anzeigen', 'Suche zurücksetzen', 'Zurück', 'Keine Ergebnisse', 'Auswählen', 'Navigieren', 'Schließen', 'Nach oben', 'Nach unten']),
+  ar: searchLocale(['البحث في الوثائق', 'إظهار التفاصيل', 'مسح البحث', 'رجوع', 'لا توجد نتائج', 'اختيار', 'تنقّل', 'إغلاق', 'أعلى', 'أسفل']),
+  'zh-Hant': searchLocale(['搜尋文件', '顯示詳細結果', '清除搜尋', '返回', '沒有相關結果', '選取', '切換', '關閉', '向上', '向下']),
+  fr: searchLocale(['Rechercher dans la documentation', 'Afficher les détails', 'Effacer la recherche', 'Retour', 'Aucun résultat', 'Sélectionner', 'Naviguer', 'Fermer', 'Monter', 'Descendre']),
+  ru: searchLocale(['Поиск по документации', 'Показать подробности', 'Очистить поиск', 'Назад', 'Ничего не найдено', 'Выбрать', 'Перемещение', 'Закрыть', 'Вверх', 'Вниз']),
+  it: searchLocale(['Cerca nella documentazione', 'Mostra dettagli', 'Cancella ricerca', 'Indietro', 'Nessun risultato', 'Seleziona', 'Naviga', 'Chiudi', 'Su', 'Giù']),
 }

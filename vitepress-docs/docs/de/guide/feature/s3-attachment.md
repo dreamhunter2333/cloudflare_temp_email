@@ -31,4 +31,4 @@ Anhang speichern
 
 Anhang herunterladen
 
-![S3 Download](/public/feature/s3-download.png)
+![S3 Download](/feature/s3-download.png)

@@ -11,7 +11,7 @@ import { bindTelegramAddress, deleteTelegramAddress, jwtListToAddressData, tgUse
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { UserFromGetMe } from "telegraf/types";
-import i18n from "../i18n";
+import i18n, { locales, resolveLocale } from "../i18n";
 import { LocaleMessages } from "../i18n/type";
 import type { ExtractResult, RawMailRow } from "../models";
 
@@ -71,7 +71,7 @@ const COMMANDS = [
     },
     {
         command: "lang",
-        description: "设置语言 /lang <zh|en> | Set language /lang <zh|en>"
+        description: "设置语言 /lang <语言代码> | Set language /lang <code>"
     },
 ]
 
@@ -317,18 +317,17 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
         }
 
         // @ts-ignore
-        const lang = ctx?.message?.text.slice("/lang".length).trim().toLowerCase();
-        if (lang === 'zh' || lang === 'en') {
+        const lang = resolveLocale(ctx?.message?.text.slice("/lang".length));
+        if (lang) {
             await c.env.KV.put(`${CONSTANTS.TG_KV_PREFIX}:lang:${userId}`, lang);
-            return await ctx.reply(`${msgs.TgLangSetSuccessMsg} ${lang === 'zh' ? '中文' : 'English'}`);
+            return await ctx.reply(`${msgs.TgLangSetSuccessMsg} ${locales[lang].label}`);
         }
 
         const currentLang = await c.env.KV.get(`${CONSTANTS.TG_KV_PREFIX}:lang:${userId}`);
         return await ctx.reply(
             `${msgs.TgCurrentLangMsg} ${currentLang || 'auto'}\n`
             + `${msgs.TgSelectLangMsg}\n`
-            + `/lang zh - 中文\n`
-            + `/lang en - English`
+            + Object.entries(locales).map(([code, { label }]) => `/lang ${code} - ${label}`).join("\n")
         );
     });
 

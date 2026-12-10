@@ -21,6 +21,8 @@ Telegramは、独立した永続的な内部バインドトークンを保持し
 これは、`requests`ライブラリを使用してメールを閲覧する`python`の例です。
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(
@@ -40,7 +42,7 @@ res = requests.get(
 以下のリクエストのいずれかを使用してメールボックスJWTを送信してください。 `GET /api/settings`で`enableMailProcessing`の有効性を確認し、ソースモードについては`enableMailProcessingReadFromServer`を確認してください。 デフォルトでは、JSON形式の `{ "subject": "...", "text": "..." }` が送信され、Workerは元のメールを読んだり解析したりすることなく、メールの所有権を確認します。
 
 - `POST /api/mails/:mail_id/summarize`は `{ "text": "..." }`を返します。
-- `POST /api/mails/:mail_id/translate`は `{ "subject": "...", "text": "..." }`を返します。`targetLanguage`（`zh`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`）を指定することができます。指定しない場合は`x-lang`が適用されます。
+- `POST /api/mails/:mail_id/translate`は `{ "subject": "...", "text": "..." }`を返します。`targetLanguage`（`zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it`）を指定することができます。指定しない場合は`x-lang`が適用されます。
 
 クライアントモードでのHTML翻訳の場合は、`text`の代わりに`html`を送信してください。 サーバー読み取りが有効になっている場合、要約には`{}`、翻訳には`{ "format": "html" }`を送信します（単にテキスト部分のみを翻訳する場合は`"text"`を使用してください）。 ワーカーは保存されたメールを読み取り、クライアントが提供する件名や本文は無視します。 返される`html`または`text`フィールドを読む：保存されたメールにHTML部分がない場合、HTMLリクエストは`text`に切り替わる。 ブラウザは、レイアウトやリンクを元のものと比較することなく、通常の電子メールセキュリティフィルターを適用します。 元の状態に戻すには、**原文を表示**を選択してください。
 

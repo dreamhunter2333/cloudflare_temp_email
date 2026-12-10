@@ -6,6 +6,11 @@ import { ja } from './ja'
 import { es } from './es'
 import { ptBR } from './pt-BR'
 import { de } from './de'
+import { ar } from './ar'
+import { fr } from './fr'
+import { it } from './it'
+import { ru } from './ru'
+import { zhHant } from './zh-Hant'
 
 const siteUrl = 'https://temp-mail-docs.awsl.uk'
 const locales = {
@@ -15,6 +20,11 @@ const locales = {
   es: { label: 'Español', ...es },
   'pt-BR': { label: 'Português (Brasil)', ...ptBR },
   de: { label: 'Deutsch', ...de },
+  ar: { label: 'العربية', ...ar },
+  'zh-Hant': { label: '繁體中文', ...zhHant },
+  fr: { label: 'Français', ...fr },
+  ru: { label: 'Русский', ...ru },
+  it: { label: 'Italiano', ...it },
 }
 
 export default defineConfig({

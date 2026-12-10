@@ -49,7 +49,7 @@ Um den Agenten die Postfach direkt nutzen zu lassen, fügt das Projekt **server-
   "id": 42,
   "message_id": "<...>",
   "source": "noreply@foo.com",
-  "to": "abc@yourdomain.com",
+  "address": "abc@yourdomain.com",
   "created_at": "2026-04-21 10:00:00",
   "sender":  "Foo <noreply@foo.com>",
   "subject": "Your code is 123456",
@@ -67,7 +67,7 @@ Um den Agenten die Postfach direkt nutzen zu lassen, fügt das Projekt **server-
 
 - `Authorization: Bearer <JWT>` – erforderlich bei jeder `/api/*`-Anfrage
 - `x-custom-auth: <SITE_PASSWORD>` — nur wenn der Site den privaten Passwort-Login aktiviert
-- `x-lang: en` oder `zh` – optional, Sprache für Fehlermeldungen
+- `x-lang` — Optional, Sprache für Fehlermeldungen. Unterstützte Sprachcodes: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`
 
 ::: warning Vergessen Sie nicht, dass Address JWT und User JWT unterschiedlich sind.
 Die Adresse im JWT geht in `Authorization: Bearer`, das Benutzer-JWT geht in `x-user-token`. Die Vermischung von beiden liefert `401 InvalidAddressCredentialMsg`.
@@ -171,12 +171,23 @@ async function parseRaw(raw) {
     };
 }
 
-const row = await (await fetch(`${BASE}/api/mail/${id}`, {
+// Set MAIL_API_BASE, ADDRESS_JWT and MAIL_ID in the Node.js process environment.
+// Set SITE_PASSWORD only if the site requires a password.
+const { MAIL_API_BASE, ADDRESS_JWT, MAIL_ID, SITE_PASSWORD } = process.env;
+if (!MAIL_API_BASE || !ADDRESS_JWT || !MAIL_ID || !/^[1-9]\d*$/.test(MAIL_ID)) {
+    throw new Error("Set MAIL_API_BASE, ADDRESS_JWT and a positive MAIL_ID");
+}
+
+const base = MAIL_API_BASE.replace(/\/+$/, "");
+const response = await fetch(`${base}/api/mail/${MAIL_ID}`, {
     headers: {
-        Authorization: `Bearer ${JWT}`,
-        ...(process.env.SITE_PASSWORD ? { "x-custom-auth": process.env.SITE_PASSWORD } : {}),
+        Authorization: `Bearer ${ADDRESS_JWT}`,
+        ...(SITE_PASSWORD ? { "x-custom-auth": SITE_PASSWORD } : {}),
     },
-})).json();
+});
+if (!response.ok) throw new Error(`Mail request failed: ${response.status}`);
+const row = await response.json();
+if (!row) throw new Error(`Mail ${MAIL_ID} not found`);
 const parsed = await parseRaw(row.raw);
 ```
 
@@ -202,11 +213,16 @@ npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-
 npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-agent-mail -g
 
 # Option 2: npx degit to copy into your agent's skills folder
-npx degit dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/cf-temp-mail-agent-mail
+SKILL_INSTALL_DIR="$HOME/.agents/skills" # Adjust for your agent if needed
+mkdir -p "$SKILL_INSTALL_DIR"
+npx degit "dreamhunter2333/cloudflare_temp_email/skills/cf-temp-mail-agent-mail#main" "$SKILL_INSTALL_DIR/cf-temp-mail-agent-mail"
 
 # Option 3: clone and copy
-git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git /tmp/cf-temp-mail
-cp -r /tmp/cf-temp-mail/skills/cf-temp-mail-agent-mail <your-agent-skills-dir>/
+SKILL_INSTALL_DIR="$HOME/.agents/skills" # Adjust for your agent if needed
+SKILL_SOURCE_DIR=$(mktemp -d)
+git clone --depth 1 https://github.com/dreamhunter2333/cloudflare_temp_email.git "$SKILL_SOURCE_DIR"
+mkdir -p "$SKILL_INSTALL_DIR"
+cp -R "$SKILL_SOURCE_DIR/skills/cf-temp-mail-agent-mail" "$SKILL_INSTALL_DIR/"
 ```
 
 Siehe [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md) für weitere Details.

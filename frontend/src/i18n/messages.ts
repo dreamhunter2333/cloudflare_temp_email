@@ -5,8 +5,12 @@ import type { MessageKey, MessageNamespace } from './message-registry'
 import { arMessages } from './locales/source/ar'
 import { deMessages } from './locales/source/de'
 import { esMessages } from './locales/source/es'
+import { frMessages } from './locales/source/fr'
+import { itMessages } from './locales/source/it'
 import { jaMessages } from './locales/source/ja'
 import { ptBRMessages } from './locales/source/ptBR'
+import { ruMessages } from './locales/source/ru'
+import { zhHantMessages } from './locales/source/zhHant'
 
 import type { SupportedLocale } from './locale-registry'
 
@@ -20,6 +24,10 @@ const additionalLocaleSources: Record<AdditionalLocale, Record<string, string>> 
   ja: jaMessages,
   de: deMessages,
   ar: arMessages,
+  fr: frMessages,
+  ru: ruMessages,
+  it: itMessages,
+  'zh-Hant': zhHantMessages,
 }
 
 const setNestedValue = (target: LocaleTree, path: string, value: unknown) => {
@@ -73,6 +81,10 @@ export const I18N_MESSAGES: Record<SupportedLocale, LocaleTree> = {
   ja: buildAdditionalLocaleMessages('ja'),
   de: buildAdditionalLocaleMessages('de'),
   ar: buildAdditionalLocaleMessages('ar'),
+  fr: buildAdditionalLocaleMessages('fr'),
+  ru: buildAdditionalLocaleMessages('ru'),
+  it: buildAdditionalLocaleMessages('it'),
+  'zh-Hant': buildAdditionalLocaleMessages('zh-Hant'),
 }
 
 export const getLocalizedMessage = (

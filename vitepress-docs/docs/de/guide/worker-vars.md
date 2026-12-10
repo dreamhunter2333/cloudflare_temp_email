@@ -161,7 +161,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 
 | Variablenname                         | Typ      | Erforderlich | Beschreibung                                                                                          | Standardwert / Wenn nicht gesetzt | Beispiel   |
 | ------------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------- | -------------------- | --------- |
-| `USER_DEFAULT_ROLE`                   | Text      | Kein       | Standardrolle für neue Benutzer – nur dann gültig, wenn die E-Mail-Verifizierung aktiviert ist                        | Leer; keine Rolle zugewiesen | `vip`  |
+| `USER_DEFAULT_ROLE` | Text | Kein | Standardrolle bei der Registrierung mit E-Mail-Verifizierung oder der ersten Anmeldung über OAuth2. Nie auf `ADMIN_USER_ROLE` setzen. | Leer; keine Rolle zugewiesen | `vip` |
 | `ADMIN_USER_ROLE`                     | Text      | Kein       | Benutzer, deren Rolle `ADMIN_USER_ROLE` entspricht, können den Admin-Console zugänglich machen.                               | Leer – keine Rolle gewährt Admin-Zugriff | `admin` |
 | `USER_ROLES`                          | JSON      | Kein       | Benutzerrolle-Liste mit individuellen Eigenschaften; `role` ist ein benutzerdefinierter Name, während `vip` und `admin` nur Beispiele sind.             | `[]`                 | Siehe unten |
 | `DISABLE_ANONYMOUS_USER_CREATE_EMAIL` | Text/JSON | Kein       | Deaktivieren der Erstellung von anonymen Benutzer-Postfächer; wenn aktiviert, können Benutzer Adressen nur nach Anmeldung erstellen   | `false`              | `true`    |
@@ -181,7 +181,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 
 | Variablenname              | Typ        | Erforderlich | Beschreibung                                                              | Standardwert / Wenn nicht gesetzt | Beispiel               |
 | -------------------------- | ----------- | -------- | ------------------------------------------------------------------------ | -------------------- | --------------------- |
-| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Worker-Fehlermeldungen, unterstützt `zh`/`en`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
+| `DEFAULT_LANG`             | Text        | Kein       | Standardsprache für die Worker-Fehlermeldungen, unterstützt `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`                | Allgemeine APIs weichen auf `en` um; Telegram weicht auf `zh` um. | `zh` |
 | `TITLE`                    | Text        | Kein       | Benutzerdefinierte Frontend-Seiten-Titel für Webseiten, unterstützt HTML                        | In内置e Lokalisierte Titel | `Custom Title`    |
 | `ANNOUNCEMENT`             | Text        | Kein       | Anzeige für eine benutzerdefinierte Frontend-Seite, unterstützt HTML                         | Leer; versteckt        | `Custom Announcement` |
 | `ALWAYS_SHOW_ANNOUNCEMENT` | Text/JSON   | Kein       | Sollten immer eine Ankündigung angezeigt werden, auch wenn sie unverändert bleibt?               | `false`              | `true`                |

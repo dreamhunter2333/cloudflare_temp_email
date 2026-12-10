@@ -21,6 +21,8 @@ Telegram behält seine eigenen, separaten dauerhaften internen Bindungstoken bei
 Dies ist ein `python`-Beispiel, das die `requests`-Bibliothek verwendet, um E-Mails anzusehen.
 
 ```python
+import requests
+
 limit = 10
 offset = 0
 res = requests.get(
@@ -40,7 +42,7 @@ res = requests.get(
 Senden Sie das Postfach-JWT über die untenstehende Anfrage. Prüfen Sie `enableMailProcessing` in `GET /api/settings` auf Verfügbarkeit und `enableMailProcessingReadFromServer` für den Quellmodus. Standardmäßig wird das JSON `{ "subject": "...", "text": "..." }` gesendet; der Worker überprüft die Eigentümerschaft der E-Mail, ohne den ursprünglichen Inhalt zu lesen oder zu analysieren.
 
 - `POST /api/mails/:mail_id/summarize` gibt `{ "text": "..." }` zurück.
-- `POST /api/mails/:mail_id/translate` gibt `{ "subject": "...", "text": "..." }` zurück. Optional kann `targetLanguage` (`zh`, `en`, `es`, `pt-BR`, `ja`, `de` oder `ar`) übergeben werden; ansonsten folgt `x-lang`.
+- `POST /api/mails/:mail_id/translate` gibt `{ "subject": "...", "text": "..." }` zurück. Optional kann `targetLanguage` (`zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it`) übergeben werden; ansonsten folgt `x-lang`.
 
 Für die HTML-Übersetzung im Client-Modus senden Sie `html` anstelle von `text`. Wenn die Serverlese-Einstellung aktiviert ist, senden Sie `{}` für Zusammenfassungen oder `{ "format": "html" }` für die Übersetzung (verwenden Sie `"text"` um nur den reinen Textteil zu übersetzen). Der Worker liest die gespeicherte E-Mail und ignoriert den von dem Client angegebenen Betreff und den Inhalt. Lesen Sie den zurückgegebenen `html` oder `text`-Feld: Eine HTML-Anfrage weicht auf `text` um, wenn der gespeicherte E-Mailinhalt keinen HTML-Teil hat. Der Browser anwendet seine üblichen E-Mail-Sicherheitsfilter, ohne den Aufbau oder die Links mit dem Original zu vergleichen. Wählen Sie **Original anzeigen**, um zurückzukehren.
 
