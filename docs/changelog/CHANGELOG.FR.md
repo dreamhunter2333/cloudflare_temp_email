@@ -30,7 +30,7 @@
 
 ### Améliorations
 
-- perf: |Boîte de réception| La boîte principale et le mode simple ne comptent pas les messages par défaut. Activez « Compter les messages pour la pagination » dans Apparence pour utiliser le total pour la pagination.
+- perf: |Boîte de réception| La boîte principale et le mode simple ne comptent pas les messages par défaut. Activez « Afficher le nombre total de pages » dans Apparence pour utiliser le total pour la pagination.
 
 ## v1.15.0
 

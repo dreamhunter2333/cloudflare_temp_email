@@ -53,7 +53,7 @@ Le risposte automatiche richiedono un Message-ID. Le copie inoltrate internament
 
 - Utilizzare l'intestazione per cambiare il tema o la lingua.
 - **Aspetto** controlla la larghezza della divisa, la modalità di elenco a tutta larghezza, le linee di anteprima e l'intervallo di aggiornamento.
-- La casella principale e la modalità semplice usano «Precedente» e «Successiva» per impostazione predefinita. Attiva **Conta i messaggi per la paginazione** in **Aspetto** per richiedere il totale esatto. La casella principale torna alla paginazione numerata; la modalità semplice mantiene i pulsanti e mostra la posizione e il totale quando c’è più di un messaggio. Lo stesso comportamento si applica se un Worker precedente restituisce `count`. La preferenza viene salvata nel browser corrente.
+- La casella principale e la modalità semplice usano «Precedente» e «Successiva» per impostazione predefinita. Attiva **Mostra il numero totale di pagine** in **Aspetto** per richiedere il totale esatto. La casella principale torna alla paginazione numerata; la modalità semplice mantiene i pulsanti e mostra la posizione e il totale quando c’è più di un messaggio. Lo stesso comportamento si applica se un Worker precedente restituisce `count`. La preferenza viene salvata nel browser corrente.
 - **Modalità semplice** apre un lettore compatto.
 - La posta HTML viene visualizzata separatamente dagli stili di pagina.
 

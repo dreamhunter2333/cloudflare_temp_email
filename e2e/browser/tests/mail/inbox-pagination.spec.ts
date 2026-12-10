@@ -29,7 +29,7 @@ async function openInbox(page: Page, legacyWorker = false) {
 
 test('Appearance switches inbox pagination modes across reloads', async ({ page }) => {
   const requests = await openInbox(page);
-  const toggle = page.getByRole('switch', { name: 'Count emails for pagination' });
+  const toggle = page.getByRole('switch', { name: 'Show total pages' });
   const appearance = page.getByText('Appearance', { exact: true });
   const inbox = page.getByText('Inbox', { exact: true });
   const numberedPage = page.locator('.n-pagination').getByText('2', { exact: true });

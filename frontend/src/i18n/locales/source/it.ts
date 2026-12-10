@@ -723,7 +723,7 @@ export const itMessages = {
   "views.admin.RoleAddressConfig.successTip": "Successo",
   "views.common.Appearance.autoLoadRemoteImages": "Carica automaticamente immagini esterne nel corpo della posta",
   "views.common.Appearance.autoRefreshInterval": "Intervallo di riflessione automatica(Sec)",
-  "views.common.Appearance.inboxShowTotal": "Conta i messaggi per la paginazione",
+  "views.common.Appearance.inboxShowTotal": "Mostra il numero totale di pagine",
   "views.common.Appearance.bottom": "fondo inferiore",
   "views.common.Appearance.globalTabplacement": "Posizionamento globale delle schede",
   "views.common.Appearance.left": "sinistra",

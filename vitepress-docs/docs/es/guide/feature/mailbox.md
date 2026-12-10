@@ -53,7 +53,7 @@ La respuesta automática requiere un Message-ID. Una copia reenviada internament
 
 - Utilice el encabezado para cambiar el tema o el idioma.
 - **Apariencia** controla el ancho de la ventana dividida, el modo de lista de ancho completo, las líneas de vista previa y el intervalo de actualización.
-- La bandeja de entrada principal y el modo simple usan «Anterior» y «Siguiente» por defecto. Activa **Contar correos para la paginación** en **Apariencia** para solicitar el total exacto. La bandeja principal vuelve a mostrar números de página; el modo simple mantiene los botones y muestra la posición y el total cuando hay más de un correo. Si un Worker anterior devuelve `count`, se aplica el mismo comportamiento. La preferencia se guarda en este navegador.
+- La bandeja de entrada principal y el modo simple usan «Anterior» y «Siguiente» por defecto. Activa **Mostrar el total de páginas** en **Apariencia** para solicitar el total exacto. La bandeja principal vuelve a mostrar números de página; el modo simple mantiene los botones y muestra la posición y el total cuando hay más de un correo. Si un Worker anterior devuelve `count`, se aplica el mismo comportamiento. La preferencia se guarda en este navegador.
 - **Modo simple** abre un lector compacto.
 - El correo HTML se muestra por separado de los estilos de la página.
 

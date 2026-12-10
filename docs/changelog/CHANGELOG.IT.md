@@ -30,7 +30,7 @@
 
 ### Miglioramenti
 
-- perf: |Casella di posta| La casella principale e la modalità semplice non contano i messaggi per impostazione predefinita. Per usare il conteggio nella paginazione, attiva «Conta i messaggi per la paginazione» in Aspetto.
+- perf: |Casella di posta| La casella principale e la modalità semplice non contano i messaggi per impostazione predefinita. Per usare il conteggio nella paginazione, attiva «Mostra il numero totale di pagine» in Aspetto.
 
 ## v1.15.0
 
