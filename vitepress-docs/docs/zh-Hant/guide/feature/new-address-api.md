@@ -51,7 +51,7 @@ print(res.json())
 
 開啟 `ENABLE_ADDRESS_EXPIRY = true` 後，`/api/new_address` 和 `/admin/new_address` 均支援可選引數 `expiresAt`：
 - 不傳或傳 `null`（預設）表示該郵箱永不過期。
-- `expiresAt`：傳入將來的毫秒時間戳，或帶時區的 ISO 8601 字串（例如 `"2026-12-31T23:59:59Z"`）。也接受資料庫格式 `YYYY-MM-DD HH:mm:ss`，按 UTC 解釋。過期時間必須早於 `2100-01-01T00:00:00Z`。網頁的時長預設會在提交時換算成這個欄位。
+- `expiresAt`：傳入未來的 Unix 毫秒時間戳，或帶明確時區的 ISO 8601 擴充格式（例如 `"2030-12-31T23:59:59Z"`）。也接受資料庫格式 `YYYY-MM-DD HH:mm:ss`，按 UTC 解釋。到期時間必須早於 `2100-01-01T00:00:00Z`。網頁會在提交時將所選時長換算為這個欄位。
 - 到期後，共享郵箱鑑權/登入及單地址使用者操作將立即拒絕訪問；在清理刪除該地址前，收件流程仍沿用 `blockReceiveUnknowAddressEmail` 策略，清理之後再按原有未知地址規則處理。
 - 過期郵箱及關聯資料的實際刪除在 `wrangler.toml` 啟用 `[triggers]` `crons`（`wrangler.toml.template` 預設註釋了該項）後由 `expiredAddress` 定時分批執行，因此實際刪除時間取決於 cron 週期與批處理清理進度。
 

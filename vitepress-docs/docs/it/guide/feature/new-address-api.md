@@ -51,7 +51,7 @@ Questa funzione è controllata da `ENABLE_ADDRESS_EXPIRY` (default `false` ):
 
 Quando `ENABLE_ADDRESS_EXPIRY = true` , sia `/api/new_address` che `/admin/new_address` accettano il campo `expiresAt` opzionale:
 - Omit o passare `null` (default) quindi l'indirizzo non scade mai.
-- `expiresAt`: Pass future Unix epoca milliseconds o un timestamp ISO 8601 con una zona di tempo (ad esempio `"2026-12-31T23:59:59Z"` ). Il formato del database `YYYY-MM-DD HH:mm:ss` è anche accettato come UTC. Il termine deve essere prima di `2100-01-01T00:00:00Z` . Il web UI converte i preset di durata in questo campo alla presentazione.
+- `expiresAt`: indica un istante futuro in millisecondi dall’epoca Unix o come data e ora ISO 8601 in formato esteso con fuso orario esplicito (ad esempio `"2030-12-31T23:59:59Z"`). È accettato anche il formato del database `YYYY-MM-DD HH:mm:ss`, interpretato come UTC. La scadenza deve precedere `2100-01-01T00:00:00Z`. L’interfaccia converte la durata selezionata in questo campo all’invio.
 - Alla scadenza, l’accesso e le operazioni autenticate per l’indirizzo vengono rifiutati. La scadenza in sé non blocca la ricezione; `blockReceiveUnknowAddressEmail` considera l’indirizzo sconosciuto solo dopo che la pulizia lo ha rimosso.
 - La cancellazione effettiva degli indirizzi scaduti e le loro mail avviene in lotti rilegati durante il cron programmato (`expiredAddress`Quando `[triggers]` `crons` è abilitato in `wrangler.toml` (commentato per impostazione predefinita in `wrangler.toml.template`), così esatta tempi di rimozione dipende dal vostro programma di cron e il progresso di backlog.
 

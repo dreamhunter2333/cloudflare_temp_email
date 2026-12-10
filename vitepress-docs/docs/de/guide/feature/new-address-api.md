@@ -51,7 +51,7 @@ Diese Funktion wird durch `ENABLE_ADDRESS_EXPIRY` gesteuert (Standardwert: `fals
 
 Wenn `ENABLE_ADDRESS_EXPIRY = true` ist, akzeptieren sowohl `/api/new_address` als auch `/admin/new_address` das optionale `expiresAt`- Feld:
 - Lassen Sie `null` (Standardwert) weg, damit die Adresse nie abläuft.
-- `expiresAt`: Gibt in Millisekunden die Zukunft des Unix-Epochs oder eine ISO 8601-Zeitstempel mit Zeitzone an (z. B. `"2026-12-31T23:59:59Z"`). Das Datenbankformat `YYYY-MM-DD HH:mm:ss` wird auch als UTC akzeptiert. Die Frist muss vor `2100-01-01T00:00:00Z` liegen. Die Web-Oberfläche konvertiert die Dauervoreinstellungen bei der Eingabe in dieses Feld.
+- `expiresAt`: Gib einen zukünftigen Zeitpunkt in Unix-Millisekunden oder als ISO-8601-Zeitstempel im erweiterten Format mit Zeitzone an (z. B. `"2030-12-31T23:59:59Z"`). Das Datenbankformat `YYYY-MM-DD HH:mm:ss` wird als UTC akzeptiert. Der Zeitpunkt muss vor `2100-01-01T00:00:00Z` liegen. Die Weboberfläche rechnet die gewählte Dauer beim Absenden in dieses Feld um.
 - Sobald die Gültigkeit abgelaufen ist, werden die Authentifizierung/Anmeldung des gemeinsamen Postfachs und die Aktionen des einzelnen Benutzers sofort die Zugriffsmöglichkeit verweigern. Die eingehenden E-Mails folgen weiterhin dem Protokoll `blockReceiveUnknowAddressEmail`, bis die Adresse entfernt
 - Die tatsächliche Löschung abgelaufener Adressen und deren E-Mails erfolgt in begrenzten Batches während des geplanten Cron-Befehls (`expiredAddress`), wenn `[triggers]` `crons` in `wrangler.toml` aktiviert sind (standardmäßig kommentiert in `wrangler.toml.template`). Der genaue Zeitpunkt der Löschung hängt daher von Ihrer Cron-Planung und dem Fortschritt des Backlogs ab.
 

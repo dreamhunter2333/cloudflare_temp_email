@@ -51,7 +51,7 @@ Esta funcionalidade é controlada por `ENABLE_ADDRESS_EXPIRY` (padrão `false`):
 
 Quando `ENABLE_ADDRESS_EXPIRY = true`, tanto `/api/new_address` quanto `/admin/new_address` aceitam o campo opcional `expiresAt`:
 - Omita ou passe `null` (padrão) para que o endereço nunca expire.
-- `expiresAt`: Indique os milissegundos da epoch Unix futura ou um timestamp ISO 8601 com fuso horário (por exemplo, `"2026-12-31T23:59:59Z"`). O formato de banco de dados `YYYY-MM-DD HH:mm:ss` também é aceito em UTC. O prazo deve ser antes de `2100-01-01T00:00:00Z`. A interface web converte os presets de duração para este campo na submissão.
+- `expiresAt`: informe um instante futuro em milissegundos desde a época Unix ou uma data e hora ISO 8601 em formato estendido, com fuso horário explícito (por exemplo, `"2030-12-31T23:59:59Z"`). O formato de banco de dados `YYYY-MM-DD HH:mm:ss` também é aceito e interpretado como UTC. A data deve ser anterior a `2100-01-01T00:00:00Z`. Ao enviar o formulário, a interface converte a duração escolhida neste campo.
 - Uma vez expira, a autenticação/cadastro do mailbox compartilhado e as ações do usuário com endereço único rejeitam o acesso imediatamente. As mensagens de entrada ainda seguem o `blockReceiveUnknowAddressEmail` até que a limpeza remova o endereço.
 - A exclusão real de endereços expirados e seus e-mails ocorre em lotes limitados durante o cron agendado (`expiredAddress`) quando `[triggers]` `crons` está ativado no `wrangler.toml` (comentado para fora por padrão no `wrangler.toml.template`), então o horário exato da remoção depende do cron e do progresso do backlog.
 

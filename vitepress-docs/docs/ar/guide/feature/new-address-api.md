@@ -51,7 +51,7 @@ print(res.json())
 
 وعندما تقبل شركة `ENABLE_ADDRESS_EXPIRY = true`، تقبل كل من شركة `/api/new_address` و `/admin/new_address` المجال الاختياري للشركة `expiresAt`:
 - Omit or pass `null` (default) so the address never expires.
-- `expiresAt`: Pass future Unix epoch milliseconds or an ISO 8601 timestamp with a time zone (e.g. `"2026-12-31T23:59:59Z"`) and the database format `YYYY-MM-DD HH:mm:ss` is also accepted as UTC. The deadline must be before `2100-01-01T00:00:00Z`. The web UI converts duration presets to this field at submission.
+- `expiresAt`: أرسل وقتًا مستقبليًا على هيئة عدد المللي ثانية منذ بداية حقبة Unix، أو طابعًا زمنيًا بتنسيق ISO 8601 الموسّع مع منطقة زمنية (مثل `"2030-12-31T23:59:59Z"`). يُقبل أيضًا تنسيق قاعدة البيانات `YYYY-MM-DD HH:mm:ss` ويُفسَّر على أنه UTC. يجب أن يكون الوقت قبل `2100-01-01T00:00:00Z`. تحوّل واجهة الويب المدة المحددة إلى هذه القيمة عند الإرسال.
 - وبعد انتهاء مدة صلاحية الصندوق المشترك للتوثيق/اللوائح وإجراءات مستخدمي الملابس الواحدة يرفضون الدخول فورا. `blockReceiveUnknowAddressEmail` حتى يزيل التنظيف العنوان
 - يُحذف فعليًا كل عنوان منتهي الصلاحية وبريده بدُفعات محدودة ضمن مهمة Cron المجدولة (`expiredAddress`). يجب تفعيل `[triggers]` و`crons` في `wrangler.toml`؛ الجدولة معطّلة افتراضيًا بالتعليق في `wrangler.toml.template`. يعتمد وقت الحذف الفعلي على موعد Cron وكمية الرسائل المتبقية.
 
