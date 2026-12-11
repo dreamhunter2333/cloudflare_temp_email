@@ -27,6 +27,7 @@
 
 - fix: |Frontend| Keep the language menu onscreen in the Arabic interface on desktop and mobile.
 - fix: |Config| Use the default for malformed or non-finite numeric settings (such as an empty string, `12abc`, or `Infinity`) while preserving the integer value of existing numeric strings such as `1e3`.
+- fix: |Telegram| Continue sending Telegram mail notifications to other recipients when delivery to one chat fails.
 
 ### Improvements
 

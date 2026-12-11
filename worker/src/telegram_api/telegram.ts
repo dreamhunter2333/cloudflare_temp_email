@@ -496,9 +496,14 @@ export async function sendMailToTelegram(
             url.searchParams.set("mail_id", String(mailId));
             buttons.push(Markup.button.webApp(msgs.TgViewMailBtnMsg, url.toString()));
         }
-        await bot.telegram.sendMessage(targetUserId, mail, {
-            ...Markup.inlineKeyboard([...buttons])
-        });
+        try {
+            await bot.telegram.sendMessage(targetUserId, mail, {
+                ...Markup.inlineKeyboard([...buttons])
+            });
+        } catch (error) {
+            console.error("Failed to send Telegram mail notification:", String(error));
+            return;
+        }
         // send attachments via native fetch (telegraf multipart upload is incompatible with CF Workers)
         if (getBooleanValue(c.env.ENABLE_TG_PUSH_ATTACHMENT) && attachments.length > 0) {
             const caption = `From: ${parsedEmailContext.parsedEmail?.sender || ""}\nSubject: ${parsedEmailContext.parsedEmail?.subject || ""}`;

@@ -27,6 +27,7 @@
 
 - fix: |Fronte| Tenere il menu di lingua sullo schermo nell'interfaccia araba sul desktop e sul mobile.
 - fix: |Configurazione| Utilizzare l'impostazione predefinita per le impostazioni numeriche malformate o non-finite (come una stringa vuota, `12abc` , o `Infinity` ) preservando al contempo il valore intero delle stringhe numeriche esistenti come `1e3` .
+- fix: |Telegram| Continuare a inviare le notifiche delle email su Telegram agli altri destinatari se l’invio a una chat non riesce.
 
 ### Miglioramenti
 
