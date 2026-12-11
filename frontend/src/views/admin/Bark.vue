@@ -32,7 +32,20 @@ const fetchData = async () => {
     } finally { loading.value = false }
 }
 
-const payload = () => ({ ...settings.value, keyConfigured: undefined })
+// Typing a new key cancels a pending clear-retry marker immediately;
+// an empty input keeps it so clearing can still be retried.
+const onKeyInput = (value) => {
+    settings.value.key = value
+    if (value && value.trim()) settings.value.clearKey = undefined
+}
+
+const payload = () => ({
+    ...settings.value,
+    keyConfigured: undefined,
+    // Defence in depth: a non-empty new key always wins over clearKey.
+    clearKey: settings.value.key && settings.value.key.trim()
+        ? undefined : settings.value.clearKey,
+})
 
 const save = async () => {
     if (!loaded.value) return false
@@ -79,7 +92,7 @@ onMounted(fetchData)
             <n-form-item :label="t('enabled')"><n-switch v-model:value="settings.enabled" /></n-form-item>
             <n-form-item :label="t('mail_push')"><n-switch v-model:value="settings.mailPushEnabled" /></n-form-item>
             <n-form-item :label="t('key')">
-                <n-input v-model:value="settings.key" type="password" show-password-on="click"
+                <n-input :value="settings.key" @update:value="onKeyInput" type="password" show-password-on="click"
                     :placeholder="settings.keyConfigured ? t('key_configured') : t('key_placeholder')" />
             </n-form-item>
             <n-form-item :label="t('server')">
