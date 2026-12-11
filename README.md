@@ -80,6 +80,18 @@
 
 ## Deployment Documentation - Quick Start
 
+### Deploy with an AI agent
+
+Copy this prompt into your AI agent:
+
+```text
+Help me deploy dreamhunter2333/cloudflare_temp_email using the official deployment guide:
+https://temp-mail-docs.awsl.uk/en/guide/quick-start
+First confirm my Cloudflare account, mail domain, and whether this is a new deployment or an upgrade.
+Show me the plan and resources you would change, then wait for my approval before making changes. Do not expose secrets in chat or commits.
+After deployment, verify the frontend and backend and give me their URLs.
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/en/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-terminal"><img src="docs/assets/readme/buttons.svg#en-terminal" width="168" height="36" alt="Deploy with the CLI"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/en/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#en-cloudflare"><img src="docs/assets/readme/buttons.svg#en-cloudflare" width="259" height="36" alt="Deploy with Cloudflare Dashboard"></picture></a>

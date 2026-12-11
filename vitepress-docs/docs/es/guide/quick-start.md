@@ -1,5 +1,17 @@
 # Inicio rápido {#quick-start}
 
+## Desplegar con un agente de IA {#deploy-with-an-ai-agent}
+
+Copia esta instrucción en tu agente de IA:
+
+```text
+Ayúdame a desplegar dreamhunter2333/cloudflare_temp_email siguiendo la guía oficial:
+https://temp-mail-docs.awsl.uk/es/guide/quick-start
+Primero confirma mi cuenta de Cloudflare, el dominio de correo y si es un despliegue nuevo o una actualización.
+Muéstrame el plan y los recursos que cambiarías, y espera mi confirmación antes de hacer cambios. No expongas secretos en el chat ni en commits de Git.
+Tras el despliegue, verifica el frontend y el backend y dame sus URL.
+```
+
 ## Antes de comenzar {#before-you-begin}
 
 > [!IMPORTANT] Se necesita un dominio primero

@@ -31,6 +31,7 @@
 ### Miglioramenti
 
 - perf: |Casella di posta| La casella principale e la modalità semplice non contano i messaggi per impostazione predefinita. Per usare il conteggio nella paginazione, attiva «Mostra il numero totale di pagine» in Aspetto.
+- docs: |Docs| Aggiungere al README e alla guida rapida una richiesta da copiare per la distribuzione con un agente IA.
 
 ## v1.15.0
 

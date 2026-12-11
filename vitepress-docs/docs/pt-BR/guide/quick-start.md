@@ -1,5 +1,17 @@
 # Início rápido {#quick-start}
 
+## Implantar com um agente de IA {#deploy-with-an-ai-agent}
+
+Copie esta instrução para o seu agente de IA:
+
+```text
+Ajude-me a implantar dreamhunter2333/cloudflare_temp_email seguindo o guia oficial:
+https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start
+Primeiro, confirme minha conta da Cloudflare, o domínio de e-mail e se é uma implantação nova ou uma atualização.
+Mostre o plano e os recursos que seriam alterados e aguarde minha confirmação antes de fazer mudanças. Não exponha segredos no chat nem em commits do Git.
+Após a implantação, verifique o frontend e o backend e me informe os URLs.
+```
+
 ## Antes de começar {#before-you-begin}
 
 > [!IMPORTANT] É necessário ter um domínio primeiro

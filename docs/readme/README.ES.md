@@ -80,6 +80,18 @@
 
 ## Guía de despliegue
 
+### Desplegar con un agente de IA
+
+Copia esta instrucción en tu agente de IA:
+
+```text
+Ayúdame a desplegar dreamhunter2333/cloudflare_temp_email siguiendo la guía oficial:
+https://temp-mail-docs.awsl.uk/es/guide/quick-start
+Primero confirma mi cuenta de Cloudflare, el dominio de correo y si es un despliegue nuevo o una actualización.
+Muéstrame el plan y los recursos que cambiarías, y espera mi confirmación antes de hacer cambios. No expongas secretos en el chat ni en commits de Git.
+Tras el despliegue, verifica el frontend y el backend y dame sus URL.
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#es-terminal"><img src="../assets/readme/buttons.svg#es-terminal" width="174" height="36" alt="Desplegar con la CLI"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/es/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#es-cloudflare"><img src="../assets/readme/buttons.svg#es-cloudflare" width="290" height="36" alt="Desplegar desde el panel de Cloudflare"></picture></a>

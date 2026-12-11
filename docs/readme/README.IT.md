@@ -80,6 +80,18 @@
 
 ## Documentazione di distribuzione - avvio rapido
 
+### Distribuire con un agente IA
+
+Copia questa richiesta nel tuo agente IA:
+
+```text
+Aiutami a distribuire dreamhunter2333/cloudflare_temp_email seguendo la guida ufficiale:
+https://temp-mail-docs.awsl.uk/it/guide/quick-start
+Prima conferma il mio account Cloudflare, il dominio di posta e se si tratta di una nuova installazione o di un aggiornamento.
+Mostrami il piano e le risorse da modificare, poi attendi la mia conferma prima di procedere. Non esporre segreti nella chat o nei commit Git.
+Dopo la distribuzione, verifica frontend e backend e inviami i loro URL.
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/it/guide/cli/pre-requisite">Distribuisci da riga di comando</a> ·
   <a href="https://temp-mail-docs.awsl.uk/it/guide/ui/d1">Distribuisci dalla dashboard Cloudflare</a> ·

@@ -80,6 +80,18 @@
 
 ## Guia de implantação
 
+### Implantar com um agente de IA
+
+Copie esta instrução para o seu agente de IA:
+
+```text
+Ajude-me a implantar dreamhunter2333/cloudflare_temp_email seguindo o guia oficial:
+https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start
+Primeiro, confirme minha conta da Cloudflare, o domínio de e-mail e se é uma implantação nova ou uma atualização.
+Mostre o plano e os recursos que seriam alterados e aguarde minha confirmação antes de fazer mudanças. Não exponha segredos no chat nem em commits do Git.
+Após a implantação, verifique o frontend e o backend e me informe os URLs.
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-terminal"><img src="../assets/readme/buttons.svg#pt-br-terminal" width="160" height="36" alt="Implantar pela CLI"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-cloudflare"><img src="../assets/readme/buttons.svg#pt-br-cloudflare" width="264" height="36" alt="Implantar pelo painel da Cloudflare"></picture></a>

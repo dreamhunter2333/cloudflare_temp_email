@@ -1,5 +1,17 @@
 # クイックスタート {#quick-start}
 
+## AI エージェントでデプロイ {#deploy-with-an-ai-agent}
+
+次のプロンプトを AI エージェントに貼り付けてください。
+
+```text
+公式のデプロイガイドに従って dreamhunter2333/cloudflare_temp_email のデプロイを手伝ってください。
+https://temp-mail-docs.awsl.uk/ja/guide/quick-start
+まず、Cloudflare アカウント、受信用のドメイン、新規デプロイかアップグレードかを確認してください。
+計画と変更対象のリソースを提示し、私が確認してから実行してください。チャットや Git のコミットに機密情報を含めないでください。
+デプロイ後にフロントエンドとバックエンドの動作を確認し、URL を教えてください。
+```
+
 ## 始める前に {#before-you-begin}
 
 > [!IMPORTANT] ドメインが必要です

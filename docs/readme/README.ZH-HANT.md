@@ -80,6 +80,18 @@
 
 ## 部署文件 - 快速開始
 
+### 使用 AI Agent 部署
+
+把下面這段話複製給你的 AI Agent：
+
+```text
+請依照官方部署指南幫我部署 dreamhunter2333/cloudflare_temp_email：
+https://temp-mail-docs.awsl.uk/zh-Hant/guide/quick-start
+先確認我的 Cloudflare 帳號、收件網域，以及這是全新部署還是升級。
+列出部署計畫與會變更的資源，等我確認後再執行。不要在聊天或 Git 提交中揭露金鑰。
+部署後驗證前端與後端，並把存取網址傳給我。
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/cli/pre-requisite">使用指令列部署</a> ·
   <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/ui/d1">使用 Cloudflare 控制台部署</a> ·

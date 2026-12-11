@@ -80,6 +80,18 @@
 
 ## Bereitstellung
 
+### Mit einem KI-Agenten bereitstellen
+
+Kopiere diesen Prompt in deinen KI-Agenten:
+
+```text
+Hilf mir, dreamhunter2333/cloudflare_temp_email anhand der offiziellen Anleitung bereitzustellen:
+https://temp-mail-docs.awsl.uk/de/guide/quick-start
+Kläre zuerst, welches Cloudflare-Konto und welche Mail-Domain ich verwenden will und ob es eine Neuinstallation oder ein Upgrade ist.
+Zeige mir den Plan und die betroffenen Ressourcen. Warte auf meine Bestätigung, bevor du Änderungen vornimmst. Gib keine Geheimnisse im Chat oder in Git-Commits preis.
+Prüfe nach der Bereitstellung Frontend und Backend und nenne mir ihre URLs.
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#de-terminal"><img src="../assets/readme/buttons.svg#de-terminal" width="170" height="36" alt="Per CLI bereitstellen"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/de/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#de-cloudflare"><img src="../assets/readme/buttons.svg#de-cloudflare" width="285" height="36" alt="Per Cloudflare-Dashboard bereitstellen"></picture></a>
