@@ -5,6 +5,7 @@ import { sendMailToTelegram } from "../telegram_api";
 import { auto_reply } from "./auto_reply";
 import { isBlocked } from "./black_list";
 import { triggerWebhook, triggerAnotherWorker } from "../common";
+import { sendMailToBark } from "../bark_api/bark";
 import { commonParseMail } from "../utils/mail_parser";
 import { check_if_junk_mail } from "./check_junk";
 import { remove_attachment_if_need } from "./check_attachment";
@@ -110,6 +111,13 @@ async function receiveEmail(
         );
     } catch (error) {
         console.error("send webhook error", error);
+    }
+
+    // send Bark push (isolated: failure never affects receiving)
+    try {
+        await sendMailToBark(env, toAddress, parsedEmailContext, aiExtractResult);
+    } catch (error) {
+        console.error("send mail to bark error", error);
     }
 
     // trigger another worker

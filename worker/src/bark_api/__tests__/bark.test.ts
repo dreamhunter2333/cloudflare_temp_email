@@ -1,0 +1,59 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+// @ts-ignore -- node --test needs the explicit .ts extension
+import { defaultBarkSettings, normalizeBarkSettings, sendBarkPush } from '../bark.ts';
+
+describe('normalizeBarkSettings', () => {
+    it('keeps stored key on empty input, clears only on clearKey', () => {
+        const existing = { ...defaultBarkSettings(), key: 'secret-key' };
+        const kept = normalizeBarkSettings({ enabled: true, key: '' }, existing);
+        assert.ok('settings' in kept && kept.settings.key === 'secret-key');
+        const cleared = normalizeBarkSettings({ enabled: false, clearKey: true }, existing);
+        assert.ok('settings' in cleared && cleared.settings.key === '');
+    });
+
+    it('rejects non-https and private server URLs', () => {
+        for (const serverUrl of ['http://api.day.app', 'https://127.0.0.1', 'https://[::ffff:7f00:1]']) {
+            const res = normalizeBarkSettings({ enabled: true, key: 'k', serverUrl }, defaultBarkSettings());
+            assert.ok('error' in res, serverUrl);
+        }
+    });
+
+    it('requires key when enabled and defaults level/group', () => {
+        const res = normalizeBarkSettings({ enabled: true, key: '', level: 'bogus' as never }, defaultBarkSettings());
+        assert.ok('error' in res);
+        const ok = normalizeBarkSettings({ enabled: true, key: 'k', level: 'bogus' as never }, defaultBarkSettings());
+        assert.ok('settings' in ok && ok.settings.level === 'active' && ok.settings.group === 'email');
+    });
+});
+
+describe('sendBarkPush', () => {
+    it('posts device_key in body, not URL, manual redirect', async () => {
+        const original = globalThis.fetch;
+        let seenUrl = ''; let seenInit: RequestInit = {};
+        globalThis.fetch = (async (url: string, init: RequestInit) => {
+            seenUrl = String(url); seenInit = init;
+            return new Response(JSON.stringify({ code: 200 }), { status: 200 });
+        }) as typeof fetch;
+        try {
+            const settings = { ...defaultBarkSettings(), enabled: true, key: 'my-key' };
+            const res = await sendBarkPush(settings, 'title', 'body', { copy: '123456' });
+            assert.equal(res.success, true);
+            assert.equal(seenUrl, 'https://api.day.app/push');
+            assert.ok(!seenUrl.includes('my-key'));
+            assert.equal(seenInit.redirect, 'manual');
+            const body = JSON.parse(String(seenInit.body));
+            assert.equal(body.device_key, 'my-key');
+            assert.equal(body.copy, '123456');
+        } finally { globalThis.fetch = original; }
+    });
+
+    it('reports HTTP and business failures without throwing', async () => {
+        const original = globalThis.fetch;
+        globalThis.fetch = (async () => new Response('no', { status: 500 })) as typeof fetch;
+        try {
+            const settings = { ...defaultBarkSettings(), enabled: true, key: 'k' };
+            assert.equal((await sendBarkPush(settings, 't', 'b')).success, false);
+        } finally { globalThis.fetch = original; }
+    });
+});

@@ -762,6 +762,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Logout successful",
       "zh": "退出成功"
     },
+    "bark": {
+      "en": "Bark",
+      "zh": "Bark 推送"
+    },
     "mailWebhook": {
       "en": "Mail Webhook",
       "zh": "邮件 Webhook"
@@ -2215,6 +2219,92 @@ export const MESSAGE_REGISTRY = {
     "unavailable": {
       "en": "Unavailable",
       "zh": "暂不可用"
+    }
+  },
+  "views.admin.Bark": {
+    "title": {
+      "en": "Bark Push Notification",
+      "zh": "Bark 推送通知"
+    },
+    "tip": {
+      "en": "Native Bark channel, independent from Telegram/Webhook. Placeholders: {'{to}'} {'{from}'} {'{subject}'} {'{date}'} {'{preview}'} {'{code}'}. The key is never shown again after saving.",
+      "zh": "原生 Bark 渠道，与 Telegram/Webhook 独立。占位符：{'{to}'} {'{from}'} {'{subject}'} {'{date}'} {'{preview}'} {'{code}'}。Key 保存后不再回显。"
+    },
+    "enabled": {
+      "en": "Enable Bark",
+      "zh": "启用 Bark"
+    },
+    "mail_push": {
+      "en": "Notify on incoming mail",
+      "zh": "新邮件通知"
+    },
+    "key": {
+      "en": "Device Key",
+      "zh": "设备 Key"
+    },
+    "key_configured": {
+      "en": "Configured (leave empty to keep)",
+      "zh": "已配置（留空保持不变）"
+    },
+    "key_placeholder": {
+      "en": "Bark device key",
+      "zh": "Bark 设备 Key"
+    },
+    "server": {
+      "en": "Server URL (official or self-hosted, https only)",
+      "zh": "服务器地址（官方或自建，仅 https）"
+    },
+    "group": {
+      "en": "Group",
+      "zh": "分组"
+    },
+    "sound": {
+      "en": "Sound",
+      "zh": "铃声"
+    },
+    "level": {
+      "en": "Level",
+      "zh": "级别"
+    },
+    "archive": {
+      "en": "Archive",
+      "zh": "保存到历史"
+    },
+    "qr": {
+      "en": "QR code page on tap (verification code)",
+      "zh": "点击打开验证码二维码页"
+    },
+    "title_template": {
+      "en": "Title template",
+      "zh": "标题模板"
+    },
+    "body_template": {
+      "en": "Body template",
+      "zh": "正文模板"
+    },
+    "save": {
+      "en": "Save",
+      "zh": "保存"
+    },
+    "test": {
+      "en": "Test push",
+      "zh": "测试推送"
+    },
+    "clear_key": {
+      "en": "Clear key",
+      "zh": "清除 Key"
+    },
+    "saved": {
+      "en": "Saved",
+      "zh": "已保存"
+    },
+    "test_sent": {
+      "en": "Test push sent",
+      "zh": "测试推送已发送"
+    },
+    "qr_tip": {
+      "en": "QR code of the server URL, rendered locally. No key is encoded.",
+      "zh": "服务器地址二维码，本地生成，不含 Key。"
     }
   },
   "views.admin.IpBlacklistSettings": {

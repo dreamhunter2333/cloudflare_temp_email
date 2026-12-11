@@ -1,0 +1,102 @@
+<script setup>
+import { onMounted, ref } from 'vue';
+import { useScopedI18n } from '@/i18n/app'
+import { useGlobalState } from '../../store'
+import { api } from '../../api'
+
+const { loading } = useGlobalState()
+const message = useMessage()
+const { t } = useScopedI18n('views.admin.Bark')
+
+const settings = ref({
+    enabled: false, mailPushEnabled: true, key: '', keyConfigured: false,
+    serverUrl: 'https://api.day.app', sound: '', group: 'email',
+    level: 'active', isArchive: false, qrCodeEnabled: false,
+    titleTemplate: '{code} {subject}',
+    bodyTemplate: 'From: {from}\nTo: {to}\n{preview}',
+})
+const levelOptions = ['active', 'timeSensitive', 'passive', 'critical']
+    .map(v => ({ label: v, value: v }))
+
+const fetchData = async () => {
+    try {
+        loading.value = true
+        settings.value = { ...settings.value, ...(await api.fetch('/admin/bark/settings')) }
+    } catch (error) {
+        message.error(error.message || 'error')
+    } finally { loading.value = false }
+}
+
+const payload = () => ({ ...settings.value, keyConfigured: undefined })
+
+const save = async () => {
+    try {
+        loading.value = true
+        const res = await api.fetch('/admin/bark/settings', {
+            method: 'POST', body: JSON.stringify(payload()),
+        })
+        settings.value = { ...settings.value, ...res, key: '' }
+        message.success(t('saved'))
+    } catch (error) {
+        message.error(error.message || 'error')
+    } finally { loading.value = false }
+}
+
+const test = async () => {
+    try {
+        loading.value = true
+        await api.fetch('/admin/bark/test', {
+            method: 'POST', body: JSON.stringify(payload()),
+        })
+        message.success(t('test_sent'))
+    } catch (error) {
+        message.error(error.message || 'error')
+    } finally { loading.value = false }
+}
+
+const clearKey = async () => {
+    settings.value = { ...settings.value, enabled: false, key: '', clearKey: true }
+    await save()
+    settings.value.clearKey = undefined
+}
+
+onMounted(fetchData)
+</script>
+
+<template>
+    <n-card :title="t('title')">
+        <n-space vertical>
+            <n-alert type="info">{{ t('tip') }}</n-alert>
+            <n-form-item :label="t('enabled')"><n-switch v-model:value="settings.enabled" /></n-form-item>
+            <n-form-item :label="t('mail_push')"><n-switch v-model:value="settings.mailPushEnabled" /></n-form-item>
+            <n-form-item :label="t('key')">
+                <n-input v-model:value="settings.key" type="password" show-password-on="click"
+                    :placeholder="settings.keyConfigured ? t('key_configured') : t('key_placeholder')" />
+            </n-form-item>
+            <n-form-item :label="t('server')">
+                <n-input v-model:value="settings.serverUrl" placeholder="https://api.day.app" />
+            </n-form-item>
+            <n-form-item :label="t('group')"><n-input v-model:value="settings.group" /></n-form-item>
+            <n-form-item :label="t('sound')"><n-input v-model:value="settings.sound" /></n-form-item>
+            <n-form-item :label="t('level')">
+                <n-select v-model:value="settings.level" :options="levelOptions" />
+            </n-form-item>
+            <n-form-item :label="t('archive')"><n-switch v-model:value="settings.isArchive" /></n-form-item>
+            <n-form-item :label="t('qr')"><n-switch v-model:value="settings.qrCodeEnabled" /></n-form-item>
+            <n-form-item :label="t('title_template')"><n-input v-model:value="settings.titleTemplate" /></n-form-item>
+            <n-form-item :label="t('body_template')">
+                <n-input v-model:value="settings.bodyTemplate" type="textarea" :rows="3" />
+            </n-form-item>
+            <n-space>
+                <n-button type="primary" @click="save">{{ t('save') }}</n-button>
+                <n-button @click="test">{{ t('test') }}</n-button>
+                <n-button v-if="settings.keyConfigured" type="error" @click="clearKey">{{ t('clear_key') }}</n-button>
+            </n-space>
+            <!-- Local QR preview of the configured server (no key encoded) -->
+            <n-space vertical align="center">
+                <n-qr-code :value="settings.serverUrl" :size="140" />
+                <n-text depth="3">{{ t('qr_tip') }}</n-text>
+            </n-space>
+        </n-space>
+    </n-card>
+</template>
