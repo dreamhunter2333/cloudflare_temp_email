@@ -199,6 +199,7 @@ function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
             items: [
                 { text: 'Configure Telegram Bot', link: 'telegram' },
                 { text: 'Configure Webhook', link: 'webhook' },
+                { text: 'Configure Bark', link: 'bark' },
                 { text: 'Configure SMTP/IMAP Mail Client', link: 'config-smtp-proxy' },
                 { text: 'OAuth2 Third-party Login', link: 'user-oauth2' },
             ]

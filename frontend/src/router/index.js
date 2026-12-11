@@ -43,6 +43,11 @@ const router = createRouter({
             component: () => import('../views/Admin.vue')
         },
         {
+            path: '/bark-qr',
+            alias: '/:lang/bark-qr',
+            component: () => import('../views/BarkQr.vue')
+        },
+        {
             path: '/telegram_mail',
             alias: '/:lang/telegram_mail',
             component: () => import('../views/telegram/Mail.vue')

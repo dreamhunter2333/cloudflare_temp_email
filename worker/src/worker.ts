@@ -96,6 +96,9 @@ app.use('/*', async (c, next) => {
 		}
 	}
 	// webhook check
+	if (c.req.path.startsWith("/admin/bark") && !c.env.KV) {
+		return c.text(msgs.KVNotAvailableMsg, 400);
+	}
 	if (
 		c.req.path.startsWith("/api/webhook")
 		|| c.req.path.startsWith("/admin/webhook")

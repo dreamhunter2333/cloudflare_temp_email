@@ -17,6 +17,7 @@ import { sendMailbyAdmin, sendMailByBindingAdmin } from './send_mail'
 import db_api from './db_api'
 import ip_blacklist_settings from './ip_blacklist_settings'
 import ai_extract_settings from './ai_extract_settings'
+import bark_settings from '../bark_api/bark'
 import config_api from './config_api'
 import redeem_code_api from '../redeem_api/admin_redeem_code_api'
 
@@ -114,6 +115,11 @@ api.delete('/admin/redeem_codes/:id', redeem_code_api.deleteRedeemCode)
 // IP blacklist settings
 api.get('/admin/ip_blacklist/settings', ip_blacklist_settings.getIpBlacklistSettings)
 api.post('/admin/ip_blacklist/settings', ip_blacklist_settings.saveIpBlacklistSettings)
+
+// Bark push notification settings
+api.get('/admin/bark/settings', bark_settings.getBarkSettings)
+api.post('/admin/bark/settings', bark_settings.saveBarkSettings)
+api.post('/admin/bark/test', bark_settings.testBarkSettings)
 
 // AI extract settings
 api.get('/admin/ai_extract/settings', ai_extract_settings.getAiExtractSettings)
