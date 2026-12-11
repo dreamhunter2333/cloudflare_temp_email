@@ -85,11 +85,8 @@
 Kopiere diesen Prompt in deinen KI-Agenten:
 
 ```text
-Hilf mir, dreamhunter2333/cloudflare_temp_email anhand der offiziellen Anleitung bereitzustellen:
+Hilf mir, Cloudflare Temp Email nach dieser Anleitung bereitzustellen, und sag mir zuerst, was ich vorbereiten muss:
 https://temp-mail-docs.awsl.uk/de/guide/quick-start
-Kläre zuerst, welches Cloudflare-Konto und welche Mail-Domain ich verwenden will und ob es eine Neuinstallation oder ein Upgrade ist.
-Zeige mir den Plan und die betroffenen Ressourcen. Warte auf meine Bestätigung, bevor du Änderungen vornimmst. Gib keine Geheimnisse im Chat oder in Git-Commits preis.
-Prüfe nach der Bereitstellung Frontend und Backend und nenne mir ihre URLs.
 ```
 
 <p>

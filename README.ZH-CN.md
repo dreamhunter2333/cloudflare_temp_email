@@ -85,11 +85,8 @@
 把下面这段话复制给你的 AI Agent：
 
 ```text
-请按官方部署指南帮我部署 dreamhunter2333/cloudflare_temp_email：
+请按下面的指南帮我部署 Cloudflare 临时邮箱，先告诉我需要准备什么：
 https://temp-mail-docs.awsl.uk/zh/guide/quick-start
-先确认我的 Cloudflare 账号、收件域名，以及这是新部署还是升级。
-列出部署计划和会改动的资源，等我确认后再执行。不要在聊天或 Git 提交中暴露密钥。
-部署后验证前端和后端，并把访问地址发给我。
 ```
 
 <p>

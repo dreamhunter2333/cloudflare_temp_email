@@ -85,11 +85,8 @@
 Copy this prompt into your AI agent:
 
 ```text
-Help me deploy dreamhunter2333/cloudflare_temp_email using the official deployment guide:
+Help me deploy Cloudflare Temp Email using this guide. Tell me what I need before we start:
 https://temp-mail-docs.awsl.uk/en/guide/quick-start
-First confirm my Cloudflare account, mail domain, and whether this is a new deployment or an upgrade.
-Show me the plan and resources you would change, then wait for my approval before making changes. Do not expose secrets in chat or commits.
-After deployment, verify the frontend and backend and give me their URLs.
 ```
 
 <p>

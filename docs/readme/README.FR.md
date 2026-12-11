@@ -85,11 +85,8 @@
 Copiez cette consigne dans votre agent IA :
 
 ```text
-Aide-moi à déployer dreamhunter2333/cloudflare_temp_email en suivant le guide officiel :
+Aide-moi à déployer Cloudflare Temp Email en suivant ce guide et dis-moi d’abord ce que je dois préparer :
 https://temp-mail-docs.awsl.uk/fr/guide/quick-start
-Confirme d’abord mon compte Cloudflare, mon domaine de réception des e-mails et s’il s’agit d’une nouvelle installation ou d’une mise à niveau.
-Présente le plan et les ressources concernées, puis attends mon accord avant toute modification. N’expose aucun secret dans la conversation ni dans les commits Git.
-Après le déploiement, vérifie le frontend et le backend et donne-moi leurs URL.
 ```
 
 <p>
