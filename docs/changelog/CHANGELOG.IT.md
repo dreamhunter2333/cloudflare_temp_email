@@ -19,7 +19,7 @@
 
 ### Funzionalità
 
-- feat: |Bark| Canale nativo di notifiche Bark: interruttori indipendenti di attivazione/e-mail, chiave del dispositivo in KV mai più mostrata, server https ufficiale o self-hosted, push di prova, suono/gruppo/livello/archivio, modelli titolo/corpo con rilevamento codice e pagina QR generata localmente. Configurazione nel pannello admin, Impostazioni -> Bark.
+- feat: |Bark| Canale nativo di notifiche Bark: interruttori indipendenti di attivazione/e-mail, chiave del dispositivo in KV mai più mostrata, server https ufficiale o self-hosted, push di prova, suono/gruppo/livello/archivio, modelli titolo/corpo con rilevamento codice e pagina QR generata localmente. Configurazione nel pannello admin, la scheda Bark.
 - feat: |i18n| Aggiungere cinese tradizionale, francese, russo e italiano all’interfaccia, al Worker, a Telegram e alla documentazione.
 - feat: |i18n| Aggiungi errori Worker localizzati, selezione della lingua Telegram e documentazione araba
 - feat: |Fronte| Aggiungi un linguaggio di interfaccia arabo ( `ar` ) con un layout di destra a sinistra, caratteri arabi-capable e una traduzione completa; l'arabo è disponibile anche come destinazione di traduzione per posta

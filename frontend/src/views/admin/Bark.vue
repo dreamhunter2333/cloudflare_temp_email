@@ -41,7 +41,7 @@ const save = async () => {
         const res = await api.fetch('/admin/bark/settings', {
             method: 'POST', body: JSON.stringify(payload()),
         })
-        settings.value = { ...settings.value, ...res, key: '' }
+        settings.value = { ...settings.value, ...res, key: '', clearKey: undefined }
         message.success(t('saved'))
         return true
     } catch (error) {
@@ -65,8 +65,8 @@ const test = async () => {
 
 const clearKey = async () => {
     settings.value = { ...settings.value, enabled: false, key: '', clearKey: true }
-    // Keep the clearKey marker on failure so the user can retry.
-    if (await save()) settings.value.clearKey = undefined
+    // save() clears the marker on success and keeps it on failure for retry.
+    await save()
 }
 
 onMounted(fetchData)

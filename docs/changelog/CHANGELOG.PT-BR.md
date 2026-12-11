@@ -19,7 +19,7 @@
 
 ### Novos recursos
 
-- feat: |Bark| Canal nativo de notificações Bark: interruptores independentes de ativação/e-mail, chave do dispositivo no KV nunca exibida novamente, servidor https oficial ou auto-hospedado, push de teste, som/grupo/nível/arquivo, modelos de título/corpo com detecção de código e página QR gerada localmente. Configure no painel admin, Configurações -> Bark.
+- feat: |Bark| Canal nativo de notificações Bark: interruptores independentes de ativação/e-mail, chave do dispositivo no KV nunca exibida novamente, servidor https oficial ou auto-hospedado, push de teste, som/grupo/nível/arquivo, modelos de título/corpo com detecção de código e página QR gerada localmente. Configure no painel admin, a aba Bark.
 - feat: |i18n| Adicionar chinês tradicional, francês, russo e italiano à interface, ao Worker, ao Telegram e à documentação.
 - feat: |i18n| Traduzir erros do Worker e a seleção de idioma do Telegram e adicionar a documentação em árabe
 - feat: |Frontend| Adicione um idioma de interface em árabe (`ar`) com layout da direita para a esquerda, fontes compatíveis com árabe e tradução completa; o árabe também está disponível como idioma de destino para a tradução de e-mails.

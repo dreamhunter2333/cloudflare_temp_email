@@ -104,6 +104,10 @@ describe('htmlToText', () => {
         assert.equal(htmlToText('<p>Tom &amp; Jerry &lt;3 &#65;&#x42; &copy;</p>'), 'Tom & Jerry <3 AB ©');
         assert.equal(htmlToText('&amp;#65; &amp;amp;#66; &amp;lt;'), 'A B <');
         assert.equal(htmlToText('a&nbsp;&nbsp;b &unknown; c'), 'a b &unknown; c');
+        // Entities are case-sensitive; inherited names are not entities.
+        assert.equal(htmlToText('&Aacute; &aacute; &constructor; &__proto__;'), 'Á á &constructor; &__proto__;');
+        // Long runs of '&' without ';' stay linear and literal.
+        assert.equal(htmlToText('&'.repeat(50000)).length, 50000);
     });
 
     it('strips style/script, collapses whitespace, survives unclosed <', () => {

@@ -19,7 +19,7 @@
 
 ### Neue Funktionen
 
-- feat: |Bark| Nativer Bark-Push-Kanal: unabhängige Schalter für Aktivierung/E-Mail, Geräteschlüssel in KV gespeichert und nie wieder angezeigt, offizieller oder selbst gehosteter https-Server, Test-Push, Ton/Gruppe/Stufe/Archiv, Titel-/Textvorlagen mit Code-Erkennung und lokal erstellte QR-Code-Seite. Konfiguration im Admin-Panel unter Einstellungen -> Bark.
+- feat: |Bark| Nativer Bark-Push-Kanal: unabhängige Schalter für Aktivierung/E-Mail, Geräteschlüssel in KV gespeichert und nie wieder angezeigt, offizieller oder selbst gehosteter https-Server, Test-Push, Ton/Gruppe/Stufe/Archiv, Titel-/Textvorlagen mit Code-Erkennung und lokal erstellte QR-Code-Seite. Konfiguration im Admin-Panel im Tab Bark.
 - feat: |i18n| Traditionelles Chinesisch, Französisch, Russisch und Italienisch für Oberfläche, Worker, Telegram und Dokumentation hinzufügen.
 - feat: |i18n| Worker-Fehlermeldungen und Telegram-Sprachauswahl übersetzen und die arabische Dokumentation ergänzen
 - feat: |Frontend| Fügen Sie eine arabische (`ar`) Oberflächensprache mit einem Layout von rechts nach links, arabisch-tauglichen Schriftarten und einer vollständigen Übersetzung hinzu; Arabisch steht auch als Zielsprache für die Mailübersetzung zur Verfügung.

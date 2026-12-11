@@ -198,6 +198,13 @@ const NAMED_ENTITIES: Record<string, string> = {
     igrave: "ì", iacute: "í", icirc: "î", iuml: "ï", ntilde: "ñ",
     ograve: "ò", oacute: "ó", ocirc: "ô", otilde: "õ", ouml: "ö", oslash: "ø",
     ugrave: "ù", uacute: "ú", ucirc: "û", uuml: "ü", yacute: "ý", yuml: "ÿ",
+    // Case-sensitive uppercase forms (HTML entities are case-sensitive).
+    AMP: "&", LT: "<", GT: ">", QUOT: '"', COPY: "©", REG: "®",
+    Agrave: "À", Aacute: "Á", Acirc: "Â", Atilde: "Ã", Auml: "Ä", Aring: "Å",
+    AElig: "Æ", Ccedil: "Ç", Egrave: "È", Eacute: "É", Ecirc: "Ê", Euml: "Ë",
+    Igrave: "Ì", Iacute: "Í", Icirc: "Î", Iuml: "Ï", Ntilde: "Ñ",
+    Ograve: "Ò", Oacute: "Ó", Ocirc: "Ô", Otilde: "Õ", Ouml: "Ö", Oslash: "Ø",
+    Ugrave: "Ù", Uacute: "Ú", Ucirc: "Û", Uuml: "Ü", Yacute: "Ý",
 };
 
 /**
@@ -206,21 +213,24 @@ const NAMED_ENTITIES: Record<string, string> = {
  * whole decoder stays linear even for repeatedly-encoded entities.
  */
 function parseEntityBody(html: string, start: number): { text: string; end: number } | null {
-    const semi = html.indexOf(";", start);
-    if (semi === -1 || semi - start > 32 || semi === start) return null;
-    const body = html.slice(start, semi);
+    // Only scan the allowed entity window; searching the whole rest of
+    // the input for ";" would make runs of "&" quadratic.
+    const semi = html.slice(start, start + 33).indexOf(";");
+    if (semi === -1 || semi === 0) return null;
+    const end = start + semi;
+    const body = html.slice(start, end);
     if (body.startsWith("#x") || body.startsWith("#X")) {
         if (!/^[0-9a-fA-F]+$/.test(body.slice(2))) return null;
         const cp = parseInt(body.slice(2), 16);
-        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: semi + 1 } : null;
+        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: end + 1 } : null;
     }
     if (body.startsWith("#")) {
         if (!/^\d+$/.test(body.slice(1))) return null;
         const cp = parseInt(body.slice(1), 10);
-        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: semi + 1 } : null;
+        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: end + 1 } : null;
     }
-    const named = NAMED_ENTITIES[body.toLowerCase()];
-    return named === undefined ? null : { text: named, end: semi + 1 };
+    const named = Object.hasOwn(NAMED_ENTITIES, body) ? NAMED_ENTITIES[body] : undefined;
+    return named === undefined ? null : { text: named, end: end + 1 };
 }
 
 /**
@@ -314,9 +324,9 @@ export async function sendMailToBark(
         const title = renderTemplate(settings.titleTemplate || "{subject}", values)
             || subject || "New email";
         const body = renderTemplate(settings.bodyTemplate || "{preview}", values);
-        // QR page is served by our own frontend; the code travels in the
-        // URL fragment (never sent to a server, no third-party QR service)
-        // and is rendered locally with n-qr-code.
+        // QR page is served by our own frontend and rendered locally with
+        // n-qr-code (no third-party QR service). The Bark server does
+        // receive the code, via the copy field and the tap URL fragment.
         const qrUrl = settings.qrCodeEnabled && code && env.FRONTEND_URL
             ? `${env.FRONTEND_URL.replace(/\/+$/, "")}/bark-qr#code=${encodeURIComponent(code)}&to=${encodeURIComponent(toAddress)}`
             : undefined;

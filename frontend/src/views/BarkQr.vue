@@ -33,11 +33,15 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('hashchange', syncFromHash))
 
 const copy = async () => {
+    const target = code.value
     try {
-        await navigator.clipboard.writeText(code.value)
+        await navigator.clipboard.writeText(target)
+        // A hash change during the async write invalidates this result.
+        if (code.value !== target) return
         copied.value = true
         copyError.value = false
     } catch {
+        if (code.value !== target) return
         copied.value = false
         copyError.value = true
     }
