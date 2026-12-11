@@ -8,6 +8,7 @@ import { CONSTANTS } from './constants';
 import { AdminWebhookSettings, ExtractResult, WebhookMail, WebhookSettings } from './models';
 import i18n from './i18n';
 import { formatWebhookBody, getWebhookAttachments } from './utils/webhook';
+import { validateOutboundUrl } from './utils/ssrf';
 import { compileFilter, type FilterValues } from './utils/filter';
 import { commonParseMail } from './utils/mail_parser';
 import { isAddressExpiryEnabled, normalizeAddressExpiresAt, shouldRejectExpiryInput } from './utils/address_expiry';
@@ -768,12 +769,31 @@ export function compileWebhookFilter(filter: unknown): (
 export async function sendWebhook(
     settings: WebhookSettings, formatMap: WebhookMail
 ): Promise<{ success: boolean, message?: string }> {
-    // send webhook
+    // SSRF guard: the URL is user-configured (per-address webhooks can be
+    // set by any address holder), so never fetch private/local targets.
+    const urlError = validateOutboundUrl(settings.url);
+    if (urlError) {
+        return { success: false, message: `send webhook error: ${urlError}` };
+    }
+    const method = (settings.method || 'POST').toUpperCase();
+    if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+        return { success: false, message: 'send webhook error: unsupported method' };
+    }
+    let headers: Record<string, string>;
+    try {
+        headers = JSON.parse(settings.headers);
+    } catch {
+        return { success: false, message: 'send webhook error: invalid headers JSON' };
+    }
     const body = formatWebhookBody(settings.body, formatMap);
     const response = await fetch(settings.url, {
-        method: settings.method,
-        headers: JSON.parse(settings.headers),
-        body: body
+        method,
+        headers,
+        body: method === 'GET' ? undefined : body,
+        // Do not follow redirects: a public URL must not bounce the
+        // request (with mail content) to a private/internal target.
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) {
         console.log("send webhook error", response.status, response.statusText);

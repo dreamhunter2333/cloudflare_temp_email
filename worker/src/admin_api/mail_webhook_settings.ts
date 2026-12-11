@@ -6,6 +6,7 @@ import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import i18n from "../i18n";
 import { getWebhookAttachments } from '../utils/webhook';
+import { validateOutboundUrl } from '../utils/ssrf';
 
 async function getWebhookSettings(c: Context<HonoCustomType>): Promise<Response> {
     const settings = await c.env.KV.get<WebhookSettings>(
@@ -19,6 +20,10 @@ async function saveWebhookSettings(c: Context<HonoCustomType>): Promise<Response
     const settings = await c.req.json<WebhookSettings>();
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
         return c.text(msgs.InvalidRequestBodyMsg, 400);
+    }
+    if (settings.enabled || settings.url) {
+        const urlError = validateOutboundUrl(settings.url);
+        if (urlError) return c.text(urlError, 400);
     }
     try {
         compileWebhookFilter(settings.filter);
