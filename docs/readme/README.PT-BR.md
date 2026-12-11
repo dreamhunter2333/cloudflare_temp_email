@@ -85,7 +85,7 @@
 Copie esta instrução para o seu agente de IA:
 
 ```text
-Ajude-me a implantar o Cloudflare Temp Email com este guia e diga primeiro o que preciso preparar:
+Ajude-me a implantar o Cloudflare Temp Email com este guia: liste primeiro os pré-requisitos e, ao terminar, informe as URLs do frontend e da API e os resultados da verificação.
 https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start
 ```
 

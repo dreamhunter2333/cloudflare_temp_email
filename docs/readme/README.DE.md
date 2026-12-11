@@ -85,7 +85,7 @@
 Kopiere diesen Prompt in deinen KI-Agenten:
 
 ```text
-Hilf mir, Cloudflare Temp Email nach dieser Anleitung bereitzustellen, und sag mir zuerst, was ich vorbereiten muss:
+Hilf mir bei der Bereitstellung von Cloudflare Temp Email nach dieser Anleitung: Liste zuerst die Voraussetzungen auf und nenne mir danach die URLs von Frontend und API sowie die Prüfergebnisse.
 https://temp-mail-docs.awsl.uk/de/guide/quick-start
 ```
 

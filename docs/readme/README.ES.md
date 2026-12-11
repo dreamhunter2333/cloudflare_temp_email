@@ -85,7 +85,7 @@
 Copia esta instrucción en tu agente de IA:
 
 ```text
-Ayúdame a desplegar Cloudflare Temp Email con esta guía y dime primero qué necesito preparar:
+Ayúdame a desplegar Cloudflare Temp Email con esta guía: enumera primero lo que necesito y, al terminar, dame las URL del frontend y la API y los resultados de la verificación.
 https://temp-mail-docs.awsl.uk/es/guide/quick-start
 ```
 

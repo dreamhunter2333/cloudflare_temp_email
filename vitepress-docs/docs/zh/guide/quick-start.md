@@ -5,7 +5,7 @@
 把下面这段话复制给你的 AI Agent：
 
 ```text
-请按下面的指南帮我部署 Cloudflare 临时邮箱，先告诉我需要准备什么：
+请按指南部署 Cloudflare 临时邮箱：先列出准备事项，完成后给我前端和 API 地址及验证结果。
 https://temp-mail-docs.awsl.uk/zh/guide/quick-start
 ```
 

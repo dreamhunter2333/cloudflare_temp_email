@@ -5,7 +5,7 @@
 Copia questa richiesta nel tuo agente IA:
 
 ```text
-Aiutami a distribuire Cloudflare Temp Email con questa guida e dimmi prima cosa devo preparare:
+Aiutami a distribuire Cloudflare Temp Email con questa guida: elenca prima i prerequisiti e, alla fine, dammi gli URL del frontend e dell’API e i risultati delle verifiche.
 https://temp-mail-docs.awsl.uk/it/guide/quick-start
 ```
 
