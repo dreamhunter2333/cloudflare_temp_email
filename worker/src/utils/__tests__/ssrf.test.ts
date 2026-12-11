@@ -10,6 +10,9 @@ describe('validateOutboundUrl', () => {
             'https://example.com/hook?x=1',
             'http://example.com/hook',
             'https://8.8.8.8/hook',
+            'https://192.0.1.1/hook',
+            'https://198.51.101.1/hook',
+            'https://203.0.114.1/hook',
             'https://[2606:4700:4700::1111]/hook',
         ]) assert.equal(validateOutboundUrl(url), null, url);
     });
@@ -22,6 +25,10 @@ describe('validateOutboundUrl', () => {
             'http://192.168.1.1/',
             'http://169.254.169.254/latest/meta-data/',
             'http://100.64.0.1/',
+            'http://192.0.0.1/',
+            'http://192.0.2.1/',
+            'http://198.51.100.1/',
+            'http://203.0.113.1/',
             'http://0.0.0.0/',
             'https://localhost:8080/',
             'https://foo.local/',

@@ -786,15 +786,21 @@ export async function sendWebhook(
         return { success: false, message: 'send webhook error: invalid headers JSON' };
     }
     const body = formatWebhookBody(settings.body, formatMap);
-    const response = await fetch(settings.url, {
-        method,
-        headers,
-        body: method === 'GET' ? undefined : body,
-        // Do not follow redirects: a public URL must not bounce the
-        // request (with mail content) to a private/internal target.
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10000),
-    });
+    let response: Response;
+    try {
+        response = await fetch(settings.url, {
+            method,
+            headers,
+            body: method === 'GET' ? undefined : body,
+            // Do not follow redirects: a public URL must not bounce the
+            // request (with mail content) to a private/internal target.
+            redirect: 'manual',
+            signal: AbortSignal.timeout(10000),
+        });
+    } catch (error) {
+        console.log("send webhook error", error);
+        return { success: false, message: `send webhook error: ${error instanceof Error ? error.message : String(error)}` };
+    }
     if (!response.ok) {
         console.log("send webhook error", response.status, response.statusText);
         return { success: false, message: `send webhook error: ${response.status} ${response.statusText}` };
