@@ -31,6 +31,7 @@
 ### Améliorations
 
 - perf: |Boîte de réception| La boîte principale et le mode simple ne comptent pas les messages par défaut. Activez « Afficher le nombre total de pages » dans Apparence pour utiliser le total pour la pagination.
+- docs: |Docs| Ajouter une consigne de déploiement avec un agent IA à copier depuis le README et le guide de démarrage rapide.
 
 ## v1.15.0
 

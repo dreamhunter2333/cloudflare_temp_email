@@ -1,5 +1,14 @@
 # البدء السريع {#quick-start}
 
+## النشر بمساعدة وكيل ذكاء اصطناعي {#deploy-with-an-ai-agent}
+
+انسخ هذا الطلب إلى وكيل الذكاء الاصطناعي:
+
+```text
+ساعدني في نشر Cloudflare Temp Email باتباع هذا الدليل: اذكر ما أحتاج إلى تجهيزه أولًا، ثم أرسل عنوانَي الواجهة وواجهة API ونتائج التحقق بعد النشر.
+https://temp-mail-docs.awsl.uk/ar/guide/quick-start
+```
+
 ## قبل أن تبدأ {#before-you-begin}
 
 > [!IMPORTANT] يجب أن يكون لديك نطاق

@@ -80,6 +80,15 @@
 
 ## وثائق النشر - البداية السريعة
 
+### النشر بمساعدة وكيل ذكاء اصطناعي
+
+انسخ هذا الطلب إلى وكيل الذكاء الاصطناعي:
+
+```text
+ساعدني في نشر Cloudflare Temp Email باتباع هذا الدليل: اذكر ما أحتاج إلى تجهيزه أولًا، ثم أرسل عنوانَي الواجهة وواجهة API ونتائج التحقق بعد النشر.
+https://temp-mail-docs.awsl.uk/ar/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/ar/guide/cli/pre-requisite">النشر عبر سطر الأوامر</a> ·
   <a href="https://temp-mail-docs.awsl.uk/ar/guide/ui/d1">النشر عبر لوحة Cloudflare</a> ·

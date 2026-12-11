@@ -80,6 +80,15 @@
 
 ## デプロイドキュメント - クイックスタート
 
+### AI エージェントでデプロイ
+
+次のプロンプトを AI エージェントに貼り付けてください。
+
+```text
+このガイドに沿って Cloudflare Temp Email をデプロイするために、まず準備するものを挙げ、完了後にフロントエンドと API の URL および動作確認の結果を教えてください。
+https://temp-mail-docs.awsl.uk/ja/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/ja/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#ja-terminal"><img src="../assets/readme/buttons.svg#ja-terminal" width="137" height="36" alt="CLI でデプロイ"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/ja/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#ja-cloudflare"><img src="../assets/readme/buttons.svg#ja-cloudflare" width="273" height="36" alt="Cloudflare ダッシュボードでデプロイ"></picture></a>

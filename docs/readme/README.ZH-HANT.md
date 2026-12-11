@@ -80,6 +80,15 @@
 
 ## 部署文件 - 快速開始
 
+### 使用 AI Agent 部署
+
+把下面這段話複製給你的 AI Agent：
+
+```text
+請依照指南部署 Cloudflare 臨時信箱：先列出準備事項，完成後提供前端和 API 網址及驗證結果。
+https://temp-mail-docs.awsl.uk/zh-Hant/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/cli/pre-requisite">使用指令列部署</a> ·
   <a href="https://temp-mail-docs.awsl.uk/zh-Hant/guide/ui/d1">使用 Cloudflare 控制台部署</a> ·

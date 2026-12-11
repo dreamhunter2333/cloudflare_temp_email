@@ -80,6 +80,15 @@
 
 ## Guía de despliegue
 
+### Desplegar con un agente de IA
+
+Copia esta instrucción en tu agente de IA:
+
+```text
+Ayúdame a desplegar Cloudflare Temp Email con esta guía: enumera primero lo que necesito y, al terminar, dame las URL del frontend y la API y los resultados de la verificación.
+https://temp-mail-docs.awsl.uk/es/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/es/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#es-terminal"><img src="../assets/readme/buttons.svg#es-terminal" width="174" height="36" alt="Desplegar con la CLI"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/es/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#es-cloudflare"><img src="../assets/readme/buttons.svg#es-cloudflare" width="290" height="36" alt="Desplegar desde el panel de Cloudflare"></picture></a>

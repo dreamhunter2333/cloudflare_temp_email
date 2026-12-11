@@ -80,6 +80,15 @@
 
 ## Bereitstellung
 
+### Mit einem KI-Agenten bereitstellen
+
+Kopiere diesen Prompt in deinen KI-Agenten:
+
+```text
+Hilf mir bei der Bereitstellung von Cloudflare Temp Email nach dieser Anleitung: Liste zuerst die Voraussetzungen auf und nenne mir danach die URLs von Frontend und API sowie die Prüfergebnisse.
+https://temp-mail-docs.awsl.uk/de/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/de/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#de-terminal"><img src="../assets/readme/buttons.svg#de-terminal" width="170" height="36" alt="Per CLI bereitstellen"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/de/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#de-cloudflare"><img src="../assets/readme/buttons.svg#de-cloudflare" width="285" height="36" alt="Per Cloudflare-Dashboard bereitstellen"></picture></a>

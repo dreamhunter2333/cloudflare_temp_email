@@ -80,6 +80,15 @@
 
 ## 部署文档 - 快速开始
 
+### 使用 AI Agent 部署
+
+把下面这段话复制给你的 AI Agent：
+
+```text
+请按指南部署 Cloudflare 临时邮箱：先列出准备事项，完成后给我前端和 API 地址及验证结果。
+https://temp-mail-docs.awsl.uk/zh/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/zh/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-terminal"><img src="docs/assets/readme/buttons.svg#zh-terminal" width="140" height="36" alt="使用命令行部署"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/zh/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/buttons-dark.svg#zh-cloudflare"><img src="docs/assets/readme/buttons.svg#zh-cloudflare" width="211" height="36" alt="使用 Cloudflare 控制台部署"></picture></a>

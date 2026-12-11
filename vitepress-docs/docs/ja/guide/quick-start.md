@@ -1,5 +1,14 @@
 # クイックスタート {#quick-start}
 
+## AI エージェントでデプロイ {#deploy-with-an-ai-agent}
+
+次のプロンプトを AI エージェントに貼り付けてください。
+
+```text
+このガイドに沿って Cloudflare Temp Email をデプロイするために、まず準備するものを挙げ、完了後にフロントエンドと API の URL および動作確認の結果を教えてください。
+https://temp-mail-docs.awsl.uk/ja/guide/quick-start
+```
+
 ## 始める前に {#before-you-begin}
 
 > [!IMPORTANT] ドメインが必要です

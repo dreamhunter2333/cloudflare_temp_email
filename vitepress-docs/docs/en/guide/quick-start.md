@@ -1,5 +1,14 @@
 # Quick Start
 
+## Deploy with an AI agent {#deploy-with-an-ai-agent}
+
+Copy this prompt into your AI agent:
+
+```text
+Help me deploy Cloudflare Temp Email using this guide: list what I need first, then share the frontend and API URLs and the verification results after deployment.
+https://temp-mail-docs.awsl.uk/en/guide/quick-start
+```
+
 ## Before You Begin
 
 > [!IMPORTANT] A domain is required first

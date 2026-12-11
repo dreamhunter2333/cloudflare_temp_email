@@ -1,5 +1,14 @@
 # Schnellstart {#quick-start}
 
+## Mit einem KI-Agenten bereitstellen {#deploy-with-an-ai-agent}
+
+Kopiere diesen Prompt in deinen KI-Agenten:
+
+```text
+Hilf mir bei der Bereitstellung von Cloudflare Temp Email nach dieser Anleitung: Liste zuerst die Voraussetzungen auf und nenne mir danach die URLs von Frontend und API sowie die Prüfergebnisse.
+https://temp-mail-docs.awsl.uk/de/guide/quick-start
+```
+
 ## Bevor Sie beginnen {#before-you-begin}
 
 > [!IMPORTANT] Erst muss ein Domänenname vorliegen

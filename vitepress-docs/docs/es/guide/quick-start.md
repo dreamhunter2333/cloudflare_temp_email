@@ -1,5 +1,14 @@
 # Inicio rápido {#quick-start}
 
+## Desplegar con un agente de IA {#deploy-with-an-ai-agent}
+
+Copia esta instrucción en tu agente de IA:
+
+```text
+Ayúdame a desplegar Cloudflare Temp Email con esta guía: enumera primero lo que necesito y, al terminar, dame las URL del frontend y la API y los resultados de la verificación.
+https://temp-mail-docs.awsl.uk/es/guide/quick-start
+```
+
 ## Antes de comenzar {#before-you-begin}
 
 > [!IMPORTANT] Se necesita un dominio primero

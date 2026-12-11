@@ -80,6 +80,15 @@
 
 ## Guia de implantação
 
+### Implantar com um agente de IA
+
+Copie esta instrução para o seu agente de IA:
+
+```text
+Ajude-me a implantar o Cloudflare Temp Email com este guia: liste primeiro os pré-requisitos e, ao terminar, informe as URLs do frontend e da API e os resultados da verificação.
+https://temp-mail-docs.awsl.uk/pt-BR/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/cli/pre-requisite"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-terminal"><img src="../assets/readme/buttons.svg#pt-br-terminal" width="160" height="36" alt="Implantar pela CLI"></picture></a>
   <a href="https://temp-mail-docs.awsl.uk/pt-BR/guide/ui/d1"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme/buttons-dark.svg#pt-br-cloudflare"><img src="../assets/readme/buttons.svg#pt-br-cloudflare" width="264" height="36" alt="Implantar pelo painel da Cloudflare"></picture></a>

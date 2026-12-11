@@ -80,6 +80,15 @@
 
 ## Документация по развертыванию - Быстрый старт
 
+### Развёртывание с помощью ИИ-агента
+
+Скопируйте этот запрос в чат с ИИ-агентом:
+
+```text
+Помоги мне развернуть Cloudflare Temp Email по этому руководству: сначала перечисли, что нужно подготовить, а после развёртывания сообщи URL веб-интерфейса и API, а также результаты проверки.
+https://temp-mail-docs.awsl.uk/ru/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/ru/guide/cli/pre-requisite">Развернуть из командной строки</a> ·
   <a href="https://temp-mail-docs.awsl.uk/ru/guide/ui/d1">Развернуть через панель Cloudflare</a> ·

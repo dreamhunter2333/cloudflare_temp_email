@@ -1,5 +1,14 @@
 # Guida rapida {#quick-start}
 
+## Distribuire con un agente IA {#deploy-with-an-ai-agent}
+
+Copia questa richiesta nel tuo agente IA:
+
+```text
+Aiutami a distribuire Cloudflare Temp Email con questa guida: elenca prima i prerequisiti e, alla fine, dammi gli URL del frontend e dell’API e i risultati delle verifiche.
+https://temp-mail-docs.awsl.uk/it/guide/quick-start
+```
+
 ## Prima di iniziare {#before-you-begin}
 
 > [!IMPORTANT] È necessario un dominio

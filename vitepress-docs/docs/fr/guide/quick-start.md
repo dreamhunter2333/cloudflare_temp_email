@@ -1,5 +1,14 @@
 # Démarrage rapide {#quick-start}
 
+## Déployer avec un agent IA {#deploy-with-an-ai-agent}
+
+Copiez cette consigne dans votre agent IA :
+
+```text
+Aide-moi à déployer Cloudflare Temp Email avec ce guide : liste d’abord les prérequis, puis donne-moi les URL du frontend et de l’API ainsi que les résultats des vérifications.
+https://temp-mail-docs.awsl.uk/fr/guide/quick-start
+```
+
 ## Avant de commencer {#before-you-begin}
 
 > [!IMPORTANT] Un nom de domaine est nécessaire

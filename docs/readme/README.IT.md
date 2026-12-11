@@ -80,6 +80,15 @@
 
 ## Documentazione di distribuzione - avvio rapido
 
+### Distribuire con un agente IA
+
+Copia questa richiesta nel tuo agente IA:
+
+```text
+Aiutami a distribuire Cloudflare Temp Email con questa guida: elenca prima i prerequisiti e, alla fine, dammi gli URL del frontend e dell’API e i risultati delle verifiche.
+https://temp-mail-docs.awsl.uk/it/guide/quick-start
+```
+
 <p>
   <a href="https://temp-mail-docs.awsl.uk/it/guide/cli/pre-requisite">Distribuisci da riga di comando</a> ·
   <a href="https://temp-mail-docs.awsl.uk/it/guide/ui/d1">Distribuisci dalla dashboard Cloudflare</a> ·
