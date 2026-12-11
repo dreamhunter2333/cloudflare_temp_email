@@ -40,7 +40,7 @@ function parseIpv4(host: string): number[] | null {
     return nums;
 }
 
-function isPrivateIpv4([a, b]: number[]): boolean {
+function isPrivateIpv4([a, b, c]: number[]): boolean {
     return (
         a === 0 || // 0.0.0.0/8 "this host"
         a === 10 || // private
@@ -48,10 +48,11 @@ function isPrivateIpv4([a, b]: number[]): boolean {
         (a === 169 && b === 254) || // link-local (cloud metadata)
         (a === 172 && b >= 16 && b <= 31) || // private
         (a === 192 && b === 168) || // private
-        (a === 192 && b === 0) || // 192.0.0.0/24 IETF special registry
+        (a === 192 && b === 0 && c === 0) || // 192.0.0.0/24 IETF special registry
+        (a === 192 && b === 0 && c === 2) || // 192.0.2.0/24 TEST-NET-1 (documentation)
         (a === 198 && (b === 18 || b === 19)) || // benchmarking
-        (a === 198 && b === 51) || // TEST-NET-2 (documentation, never a real webhook)
-        (a === 203 && b === 0) || // TEST-NET-3
+        (a === 198 && b === 51 && c === 100) || // 198.51.100.0/24 TEST-NET-2
+        (a === 203 && b === 0 && c === 113) || // 203.0.113.0/24 TEST-NET-3
         (a === 100 && b >= 64 && b <= 127) || // CGNAT 100.64.0.0/10
         a >= 224 // multicast + reserved
     );

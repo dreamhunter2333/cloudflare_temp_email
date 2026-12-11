@@ -199,6 +199,7 @@ function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
             items: [
                 { text: '配置 Telegram Bot', link: 'telegram' },
                 { text: '配置 webhook', link: 'webhook' },
+                { text: '配置 Bark', link: 'bark' },
                 { text: '配置 SMTP/IMAP 邮件客户端', link: 'config-smtp-proxy' },
                 { text: 'Oauth2 第三方登录', link: 'user-oauth2' },
             ]

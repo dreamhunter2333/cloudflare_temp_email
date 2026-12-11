@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Bark| Add a native Bark push notification channel: independent enable/mail switches, device key stored in KV and never echoed, official or self-hosted https server, test push, sound/group/level/archive, title/body templates with verification-code extraction, and a locally-rendered QR code page. Configure it in the admin panel under Settings -> Bark.
 - feat: |i18n| Add Traditional Chinese, French, Russian, and Italian across the interface, Worker, Telegram, and documentation.
 - feat: |i18n| Add localized Worker errors, Telegram language selection, and Arabic documentation
 - feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target

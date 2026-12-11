@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-ignore -- node --test needs the explicit .ts extension
-import { defaultBarkSettings, normalizeBarkSettings, sendBarkPush } from '../bark.ts';
+import { defaultBarkSettings, htmlToText, normalizeBarkSettings, sendBarkPush } from '../bark.ts';
 
 describe('normalizeBarkSettings', () => {
     it('keeps stored key on empty input, clears only on clearKey', () => {
@@ -17,6 +17,15 @@ describe('normalizeBarkSettings', () => {
             const res = normalizeBarkSettings({ enabled: true, key: 'k', serverUrl }, defaultBarkSettings());
             assert.ok('error' in res, serverUrl);
         }
+    });
+
+    it('rejects server URLs with query or fragment', () => {
+        for (const serverUrl of ['https://api.day.app?x=1', 'https://api.day.app/#frag', 'https://example.com/bark?a=b']) {
+            const res = normalizeBarkSettings({ enabled: true, key: 'k', serverUrl }, defaultBarkSettings());
+            assert.ok('error' in res, serverUrl);
+        }
+        const ok = normalizeBarkSettings({ enabled: true, key: 'k', serverUrl: 'https://example.com/bark/' }, defaultBarkSettings());
+        assert.ok('settings' in ok && ok.settings.serverUrl === 'https://example.com/bark');
     });
 
     it('requires key when enabled and defaults level/group', () => {
@@ -48,6 +57,20 @@ describe('sendBarkPush', () => {
         } finally { globalThis.fetch = original; }
     });
 
+    it('builds /push correctly even if stored serverUrl has query/fragment', async () => {
+        const original = globalThis.fetch;
+        let seenUrl = '';
+        globalThis.fetch = (async (url: string) => {
+            seenUrl = String(url);
+            return new Response(JSON.stringify({ code: 200 }), { status: 200 });
+        }) as typeof fetch;
+        try {
+            const settings = { ...defaultBarkSettings(), enabled: true, key: 'k', serverUrl: 'https://example.com/bark/?x=1#frag' };
+            assert.equal((await sendBarkPush(settings, 't', 'b')).success, true);
+            assert.equal(seenUrl, 'https://example.com/bark/push');
+        } finally { globalThis.fetch = original; }
+    });
+
     it('reports HTTP and business failures without throwing', async () => {
         const original = globalThis.fetch;
         globalThis.fetch = (async () => new Response('no', { status: 500 })) as typeof fetch;
@@ -73,5 +96,20 @@ describe('sendBarkPush', () => {
                 assert.equal(res.success, false, body);
             }
         } finally { globalThis.fetch = original; }
+    });
+});
+
+describe('htmlToText', () => {
+    it('decodes named, numeric and repeatedly-encoded entities', () => {
+        assert.equal(htmlToText('<p>Tom &amp; Jerry &lt;3 &#65;&#x42; &copy;</p>'), 'Tom & Jerry <3 AB ©');
+        assert.equal(htmlToText('&amp;#65; &amp;amp;#66; &amp;lt;'), 'A B <');
+        assert.equal(htmlToText('a&nbsp;&nbsp;b &unknown; c'), 'a b &unknown; c');
+    });
+
+    it('strips style/script, collapses whitespace, survives unclosed <', () => {
+        assert.equal(htmlToText('<style>.x{color:red}</style>Hello <b> brave </b>\n world'), 'Hello brave world');
+        assert.equal(htmlToText('<script>alert(1)</script>hi'), 'hi');
+        assert.equal(htmlToText('price < 100 and rising <'), 'price < 100 and rising <');
+        assert.equal(htmlToText('x'.repeat(10000) + '<'.repeat(10000)).length, 20000);
     });
 });

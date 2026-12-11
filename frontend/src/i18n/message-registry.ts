@@ -2305,6 +2305,28 @@ export const MESSAGE_REGISTRY = {
     "qr_tip": {
       "en": "QR code of the server URL, rendered locally. No key is encoded.",
       "zh": "服务器地址二维码，本地生成，不含 Key。"
+    },
+    "reload": {
+      "en": "Reload",
+      "zh": "重新加载"
+    }
+  },
+  "views.BarkQr": {
+    "no_code": {
+      "en": "No code",
+      "zh": "没有验证码"
+    },
+    "copied": {
+      "en": "Copied",
+      "zh": "已复制"
+    },
+    "copy_code": {
+      "en": "Copy code",
+      "zh": "复制验证码"
+    },
+    "copy_failed": {
+      "en": "Copy failed. Please copy the code manually.",
+      "zh": "复制失败，请手动复制验证码。"
     }
   },
   "views.admin.IpBlacklistSettings": {

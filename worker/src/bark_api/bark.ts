@@ -67,6 +67,11 @@ export function normalizeBarkSettings(
         : DEFAULT_BARK_SERVER;
     const urlError = validateOutboundUrl(serverUrl, { httpsOnly: true });
     if (urlError) return { error: `Invalid Bark server URL: ${urlError}` };
+    // A query/fragment would corrupt the /push endpoint construction.
+    const parsedServer = new URL(serverUrl);
+    if (parsedServer.search || parsedServer.hash) {
+        return { error: "Invalid Bark server URL: query and fragment are not allowed" };
+    }
     settings.serverUrl = serverUrl;
 
     settings.level = LEVELS.includes(input.level || "") ? input.level : "active";
@@ -98,7 +103,8 @@ async function getBarkSettings(c: Context<HonoCustomType>): Promise<Response> {
 }
 
 async function saveBarkSettings(c: Context<HonoCustomType>): Promise<Response> {
-    const input = await c.req.json<Partial<BarkSettings> & { clearKey?: boolean }>().catch(() => null);
+    // Malformed JSON throws to the global error handler.
+    const input = await c.req.json<Partial<BarkSettings> & { clearKey?: boolean }>();
     if (!input || typeof input !== "object" || Array.isArray(input)) {
         return c.text("Invalid request body", 400);
     }
@@ -122,7 +128,11 @@ export async function sendBarkPush(
     const urlError = validateOutboundUrl(settings.serverUrl, { httpsOnly: true });
     if (urlError) return { success: false, message: `Invalid Bark server URL: ${urlError}` };
     try {
-        const response = await fetch(`${settings.serverUrl.replace(/\/+$/, "")}/push`, {
+        const pushUrl = new URL(settings.serverUrl);
+        pushUrl.search = "";
+        pushUrl.hash = "";
+        pushUrl.pathname = `${pushUrl.pathname.replace(/\/+$/, "")}/push`;
+        const response = await fetch(pushUrl.toString(), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -160,7 +170,7 @@ export async function sendBarkPush(
 }
 
 async function testBarkSettings(c: Context<HonoCustomType>): Promise<Response> {
-    const input = await c.req.json<Partial<BarkSettings> & { clearKey?: boolean }>().catch(() => ({}));
+    const input = await c.req.json<Partial<BarkSettings> & { clearKey?: boolean }>();
     const result = normalizeBarkSettings(
         { ...(input || {}), enabled: true }, await loadSettings(c.env));
     if ("error" in result) return c.text(result.error, 400);
@@ -175,9 +185,101 @@ function renderTemplate(template: string, values: Record<string, string>): strin
         (_, name: string) => values[name] || "").replace(/[ \t]+\n/g, "\n").trim();
 }
 
-function htmlToText(html: string): string {
-    return html.replace(/<style[\s\S]*?<\/style>/gi, " ")
-        .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const NAMED_ENTITIES: Record<string, string> = {
+    amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
+    copy: "©", reg: "®", trade: "™", hellip: "…", mdash: "—", ndash: "–",
+    lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»",
+    times: "×", divide: "÷", plusmn: "±", deg: "°", micro: "µ", para: "¶",
+    middot: "·", bull: "•", dagger: "†", permil: "‰", euro: "€",
+    pound: "£", yen: "¥", cent: "¢", curren: "¤", sect: "§", uml: "¨",
+    ordf: "ª", ordm: "º", iexcl: "¡", iquest: "¿", szlig: "ß",
+    agrave: "à", aacute: "á", acirc: "â", atilde: "ã", auml: "ä", aring: "å",
+    aelig: "æ", ccedil: "ç", egrave: "è", eacute: "é", ecirc: "ê", euml: "ë",
+    igrave: "ì", iacute: "í", icirc: "î", iuml: "ï", ntilde: "ñ",
+    ograve: "ò", oacute: "ó", ocirc: "ô", otilde: "õ", ouml: "ö", oslash: "ø",
+    ugrave: "ù", uacute: "ú", ucirc: "û", uuml: "ü", yacute: "ý", yuml: "ÿ",
+};
+
+/**
+ * Parse one entity body (between & and ;) starting at `start`, where the
+ * leading & may be implicit (from a decoded &amp;). Bounded scan, so the
+ * whole decoder stays linear even for repeatedly-encoded entities.
+ */
+function parseEntityBody(html: string, start: number): { text: string; end: number } | null {
+    const semi = html.indexOf(";", start);
+    if (semi === -1 || semi - start > 32 || semi === start) return null;
+    const body = html.slice(start, semi);
+    if (body.startsWith("#x") || body.startsWith("#X")) {
+        if (!/^[0-9a-fA-F]+$/.test(body.slice(2))) return null;
+        const cp = parseInt(body.slice(2), 16);
+        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: semi + 1 } : null;
+    }
+    if (body.startsWith("#")) {
+        if (!/^\d+$/.test(body.slice(1))) return null;
+        const cp = parseInt(body.slice(1), 10);
+        return cp <= 0x10ffff ? { text: String.fromCodePoint(cp), end: semi + 1 } : null;
+    }
+    const named = NAMED_ENTITIES[body.toLowerCase()];
+    return named === undefined ? null : { text: named, end: semi + 1 };
+}
+
+/**
+ * Single-pass HTML to text: strips tags (dropping style/script content),
+ * decodes named/numeric entities including repeatedly-encoded forms
+ * (&amp;#65; -> A), collapses whitespace. Linear time; an unclosed '<'
+ * ends tag scanning instead of rescanning the rest of the input.
+ */
+export function htmlToText(html: string): string {
+    let out = "";
+    let pendingSpace = false;
+    const append = (text: string) => {
+        for (const ch of text) {
+            if (/\s/.test(ch)) { pendingSpace = out.length > 0; continue; }
+            if (pendingSpace) { out += " "; pendingSpace = false; }
+            out += ch;
+        }
+    };
+    let i = 0;
+    while (i < html.length) {
+        const ch = html[i];
+        if (ch === "<") {
+            const close = html.indexOf(">", i + 1);
+            if (close === -1) { append(html.slice(i)); break; }
+            const tag = html.slice(i + 1, close).trim().toLowerCase();
+            const name = tag.replace(/^\//, "").split(/[\s/>]/)[0];
+            i = close + 1;
+            if ((name === "style" || name === "script") && !tag.startsWith("/")) {
+                // Bounded manual scan for the close tag (no whole-input copies).
+                let endTag = -1;
+                for (let j = html.indexOf("</", i); j !== -1; j = html.indexOf("</", j + 2)) {
+                    if (html.slice(j + 2, j + 2 + name.length).toLowerCase() === name) { endTag = j; break; }
+                }
+                if (endTag === -1) { i = html.length; break; }
+                const endClose = html.indexOf(">", endTag);
+                i = endClose === -1 ? html.length : endClose + 1;
+            }
+            append(" ");
+            continue;
+        }
+        if (ch === "&") {
+            let entity = parseEntityBody(html, i + 1);
+            if (entity) {
+                // Repeatedly-encoded: &amp;#65; / &amp;amp;#65; — the decoded
+                // & combines with the following source text as a new entity.
+                while (entity.text === "&") {
+                    const next = parseEntityBody(html, entity.end);
+                    if (!next) break;
+                    entity = next;
+                }
+                append(entity.text);
+                i = entity.end;
+                continue;
+            }
+        }
+        append(ch);
+        i++;
+    }
+    return out;
 }
 
 /**

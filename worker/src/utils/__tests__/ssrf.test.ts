@@ -32,6 +32,15 @@ describe('validateOutboundUrl', () => {
         ]) assert.notEqual(validateOutboundUrl(url), null, url);
     });
 
+    it('matches documentation/special /24s exactly, allows neighbours', () => {
+        for (const url of [
+            'https://192.0.0.1/', 'https://192.0.2.1/', 'https://198.51.100.1/', 'https://203.0.113.1/',
+        ]) assert.notEqual(validateOutboundUrl(url), null, url);
+        for (const url of [
+            'https://192.0.1.1/', 'https://192.0.3.1/', 'https://198.51.101.1/', 'https://203.0.114.1/', 'https://203.1.113.1/',
+        ]) assert.equal(validateOutboundUrl(url), null, url);
+    });
+
     it('rejects encoded and IPv4-mapped forms', () => {
         for (const url of [
             'http://2130706433/',

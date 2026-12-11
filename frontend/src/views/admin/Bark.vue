@@ -15,6 +15,9 @@ const settings = ref({
     titleTemplate: '{code} {subject}',
     bodyTemplate: 'From: {from}\nTo: {to}\n{preview}',
 })
+// Save/test/clear stay disabled until settings load successfully, so a
+// failed GET can never overwrite stored settings with local defaults.
+const loaded = ref(false)
 const levelOptions = ['active', 'timeSensitive', 'passive', 'critical']
     .map(v => ({ label: v, value: v }))
 
@@ -22,7 +25,9 @@ const fetchData = async () => {
     try {
         loading.value = true
         settings.value = { ...settings.value, ...(await api.fetch('/admin/bark/settings')) }
+        loaded.value = true
     } catch (error) {
+        loaded.value = false
         message.error(error.message || 'error')
     } finally { loading.value = false }
 }
@@ -30,6 +35,7 @@ const fetchData = async () => {
 const payload = () => ({ ...settings.value, keyConfigured: undefined })
 
 const save = async () => {
+    if (!loaded.value) return false
     try {
         loading.value = true
         const res = await api.fetch('/admin/bark/settings', {
@@ -37,12 +43,15 @@ const save = async () => {
         })
         settings.value = { ...settings.value, ...res, key: '' }
         message.success(t('saved'))
+        return true
     } catch (error) {
         message.error(error.message || 'error')
+        return false
     } finally { loading.value = false }
 }
 
 const test = async () => {
+    if (!loaded.value) return
     try {
         loading.value = true
         await api.fetch('/admin/bark/test', {
@@ -56,8 +65,8 @@ const test = async () => {
 
 const clearKey = async () => {
     settings.value = { ...settings.value, enabled: false, key: '', clearKey: true }
-    await save()
-    settings.value.clearKey = undefined
+    // Keep the clearKey marker on failure so the user can retry.
+    if (await save()) settings.value.clearKey = undefined
 }
 
 onMounted(fetchData)
@@ -88,9 +97,10 @@ onMounted(fetchData)
                 <n-input v-model:value="settings.bodyTemplate" type="textarea" :rows="3" />
             </n-form-item>
             <n-space>
-                <n-button type="primary" @click="save">{{ t('save') }}</n-button>
-                <n-button @click="test">{{ t('test') }}</n-button>
-                <n-button v-if="settings.keyConfigured" type="error" @click="clearKey">{{ t('clear_key') }}</n-button>
+                <n-button type="primary" :disabled="!loaded" @click="save">{{ t('save') }}</n-button>
+                <n-button :disabled="!loaded" @click="test">{{ t('test') }}</n-button>
+                <n-button v-if="settings.keyConfigured" type="error" :disabled="!loaded" @click="clearKey">{{ t('clear_key') }}</n-button>
+                <n-button v-if="!loaded" @click="fetchData">{{ t('reload') }}</n-button>
             </n-space>
             <!-- Local QR preview of the configured server (no key encoded) -->
             <n-space vertical align="center">
