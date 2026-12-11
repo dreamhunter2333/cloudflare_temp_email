@@ -142,8 +142,14 @@ export async function sendBarkPush(
         if (!response.ok) {
             return { success: false, message: `Bark push failed: HTTP ${response.status}` };
         }
-        const data = await response.json().catch(() => null) as { code?: number } | null;
-        if (data && typeof data.code === "number" && data.code !== 200) {
+        const data = await response.json().catch(() => null) as { code?: unknown } | null;
+        // Only a numeric business code of 200 confirms delivery. A 200
+        // response with a non-JSON body or a missing/non-numeric code
+        // (e.g. a proxy or captive portal page) must not report success.
+        if (!data || typeof data.code !== "number") {
+            return { success: false, message: "Bark push failed: invalid response (missing business code)" };
+        }
+        if (data.code !== 200) {
             return { success: false, message: `Bark push failed: code ${data.code}` };
         }
         return { success: true };

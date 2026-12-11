@@ -56,4 +56,22 @@ describe('sendBarkPush', () => {
             assert.equal((await sendBarkPush(settings, 't', 'b')).success, false);
         } finally { globalThis.fetch = original; }
     });
+
+    it('does not report success when HTTP 200 lacks a numeric code 200', async () => {
+        const original = globalThis.fetch;
+        const settings = { ...defaultBarkSettings(), enabled: true, key: 'k' };
+        const bodies = [
+            '<html>proxy page</html>',          // non-JSON
+            JSON.stringify({ message: 'ok' }),  // missing code
+            JSON.stringify({ code: '200' }),    // non-numeric code
+            JSON.stringify({ code: 400 }),      // business failure
+        ];
+        try {
+            for (const body of bodies) {
+                globalThis.fetch = (async () => new Response(body, { status: 200 })) as typeof fetch;
+                const res = await sendBarkPush(settings, 't', 'b');
+                assert.equal(res.success, false, body);
+            }
+        } finally { globalThis.fetch = original; }
+    });
 });
