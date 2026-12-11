@@ -1,6 +1,6 @@
 
 import { Context } from "hono";
-import { Telegraf, Context as TgContext, Markup, TelegramError } from "telegraf";
+import { Telegraf, Context as TgContext, Markup } from "telegraf";
 import { callbackQuery } from "telegraf/filters";
 
 import { CONSTANTS } from "../constants";
@@ -501,11 +501,8 @@ export async function sendMailToTelegram(
                 ...Markup.inlineKeyboard([...buttons])
             });
         } catch (error) {
-            if (error instanceof TelegramError && error.code === 403
-                && /\bbot (?:was blocked by the user|was kicked|is not a member of the (?:channel|group|supergroup) chat)\b/i.test(error.description)) {
-                return;
-            }
-            throw error;
+            console.error("Failed to send Telegram mail notification:", String(error));
+            return;
         }
         // send attachments via native fetch (telegraf multipart upload is incompatible with CF Workers)
         if (getBooleanValue(c.env.ENABLE_TG_PUSH_ATTACHMENT) && attachments.length > 0) {

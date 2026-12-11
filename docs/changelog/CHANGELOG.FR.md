@@ -27,7 +27,7 @@
 
 - fix: |Frontière| Gardez le menu langue à l'écran dans l'interface arabe sur le bureau et mobile.
 - fix: |Config| Utilisez la valeur par défaut pour les paramètres numériques malformés ou non finis (comme une chaîne vide, `12abc` , ou `Infinity` ) tout en préservant la valeur entière des chaînes numériques existantes telles que `1e3` .
-- fix: |Telegram| Continuer à envoyer les notifications de courrier aux autres destinataires lorsqu’une discussion bloque ou retire le bot.
+- fix: |Telegram| Continuer à envoyer les notifications de courrier via Telegram aux autres destinataires en cas d’échec de l’envoi à une discussion.
 
 ### Améliorations
 

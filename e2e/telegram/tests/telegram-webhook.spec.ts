@@ -21,7 +21,7 @@ function mockBot(request: APIRequestContext, secret?: string) {
     headers,
     register: () => request.post(`${WORKER_URL}/admin/telegram/init`, { headers: { ...headers, ...ADMIN_HEADERS } }),
     failRegistrationTransport: () => request.post(`${mockUrl}/disconnect`),
-    blockChat: (chatId: string) => request.post(`${mockUrl}/block`, { data: { chatId } }),
+    failSendMessage: (chatId: string) => request.post(`${mockUrl}/fail-send`, { data: { chatId } }),
     async state(): Promise<BotState> {
       const response = await request.get(mockUrl);
       expect(response.ok()).toBe(true);
@@ -198,18 +198,18 @@ test('runs Bot commands and opens the same mail in the Mini App API', async ({ r
   }
 });
 
-async function checkMailPush(request: APIRequestContext, blockFirstChat: boolean) {
+async function checkMailPush(request: APIRequestContext, failFirstChat: boolean) {
   const bot = mockBot(request, WEBHOOK_SECRET);
   const mailbox = await createTestAddress(request, 'telegram-push-');
   const owner = Date.now();
   const globalChat = owner + 1;
-  const blockedChat = String(owner + 2);
-  const globalMailPushList = blockFirstChat ? [blockedChat, String(globalChat)] : [String(globalChat)];
+  const failedChat = String(owner + 2);
+  const globalMailPushList = failFirstChat ? [failedChat, String(globalChat)] : [String(globalChat)];
   const headers = { ...bot.headers, ...ADMIN_HEADERS };
   const settingsUrl = `${WORKER_URL}/admin/telegram/settings`;
   const originalSettings = await (await request.get(settingsUrl, { headers })).json();
   try {
-    if (blockFirstChat) expect((await bot.blockChat(blockedChat)).ok()).toBe(true);
+    if (failFirstChat) expect((await bot.failSendMessage(failedChat)).ok()).toBe(true);
     const bound = await request.post(`${WORKER_URL}/telegram/bind_address`, {
       headers: bot.headers, data: { initData: bot.initData(owner), jwt: mailbox.jwt },
     });
@@ -233,8 +233,8 @@ async function checkMailPush(request: APIRequestContext, blockFirstChat: boolean
     });
     expect(received.ok()).toBe(true);
     const { calls } = await bot.state();
-    if (blockFirstChat) {
-      expect(calls.filter(call => call.payload.chat_id === blockedChat).map(call => call.method)).toEqual(['sendMessage']);
+    if (failFirstChat) {
+      expect(calls.filter(call => String(call.payload.chat_id) === failedChat).map(call => call.method)).toEqual(['sendMessage']);
     }
     for (const chatId of [owner, globalChat]) {
       expect(calls).toEqual(expect.arrayContaining([
@@ -255,6 +255,6 @@ test('pushes mail and its attachments to the bound user and global chat', async 
   await checkMailPush(request, false);
 });
 
-test('a blocked global chat does not stop pushes or attachments to later recipients', async ({ request }) => {
+test('a failed Telegram send does not stop pushes or attachments to later recipients', async ({ request }) => {
   await checkMailPush(request, true);
 });
