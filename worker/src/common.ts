@@ -775,10 +775,6 @@ export async function sendWebhook(
     if (urlError) {
         return { success: false, message: `send webhook error: ${urlError}` };
     }
-    const method = (settings.method || 'POST').toUpperCase();
-    if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-        return { success: false, message: 'send webhook error: unsupported method' };
-    }
     let headers: Record<string, string>;
     try {
         headers = JSON.parse(settings.headers);
@@ -789,13 +785,12 @@ export async function sendWebhook(
     let response: Response;
     try {
         response = await fetch(settings.url, {
-            method,
+            method: settings.method,
             headers,
-            body: method === 'GET' ? undefined : body,
+            body: body,
             // Do not follow redirects: a public URL must not bounce the
             // request (with mail content) to a private/internal target.
             redirect: 'manual',
-            signal: AbortSignal.timeout(10000),
         });
     } catch (error) {
         console.log("send webhook error", error);

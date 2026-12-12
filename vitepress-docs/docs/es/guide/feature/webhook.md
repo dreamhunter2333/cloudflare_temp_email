@@ -5,6 +5,10 @@
 >
 > Si desea que el webhook tenga capacidades más avanzadas de análisis de correos electrónicos, consulte [Configurar el Worker para usar WASM para el análisis de correos](./mail_parser_wasm_worker).
 
+## Restricciones de URL de webhook
+
+Las URL de webhook deben ser direcciones públicas `http`/`https` sin credenciales incrustadas. Localhost, las direcciones privadas, las de enlace local (incluidos los metadatos en la nube) y otras IP de uso especial se rechazan al activar, probar o entregar. No se siguen redirecciones: si una URL existente depende de una redirección, sustitúyala por el destino final. Un webhook desactivado con una URL antigua bloqueada aún puede guardarse (apagarse), pero volver a activarlo se rechaza hasta corregir la URL. Una entrega fallida no impide enviar otros webhooks del mismo correo.
+
 ## Requisitos previos {#prerequisites}
 
 Necesita configurar su propio `webhook service` o utilizar un `third-party platform`. Este servicio necesita ser capaz de recibir solicitudes `POST` y parse datos `json`.

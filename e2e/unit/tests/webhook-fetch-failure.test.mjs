@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 
+// Real SSRF validator (not mocked), same module the Worker ships.
+import { validateOutboundUrl } from '../../../worker/src/utils/ssrf.ts';
+
 const loadTsModule = async (relativePath, mocks = {}) => {
   const fileUrl = new URL(relativePath, import.meta.url);
   const raw = readFileSync(fileUrl, 'utf8');
@@ -20,44 +23,122 @@ const loadTsModule = async (relativePath, mocks = {}) => {
   }
 };
 
+const CONSTANTS = {
+  WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY: 'admin-mail-webhook',
+  WEBHOOK_KV_SETTINGS_KEY: 'webhook-settings',
+  WEBHOOK_KV_USER_SETTINGS_KEY: 'user-webhook',
+};
+
 const common = await loadTsModule('../../../worker/src/common.ts', {
+  CONSTANTS,
   formatWebhookBody: (body) => body,
-  validateOutboundUrl: () => null,
+  getBooleanValue: () => true,
+  getWebhookAttachments: async () => [],
+  commonParseMail: async () => ({
+    sender: 'sender@example.com', subject: 'subject',
+    text: 'text', html: 'html', attachments: [], headers: [],
+  }),
+  validateOutboundUrl,
 });
 
+const mail = {
+  id: '1', from: 'sender@example.com', to: 'mailbox@example.com',
+  subject: 'subject', raw: 'raw', parsedText: 'text', parsedHtml: 'html',
+  aiExtract: null, aiExtractType: '', aiExtractResult: '', aiExtractResultText: '',
+};
+const settingsFor = (url) => ({
+  enabled: true, url, method: 'POST',
+  headers: JSON.stringify({ 'Content-Type': 'application/json' }), body: '{}',
+});
 const originalFetch = globalThis.fetch;
+const withFetch = (t, impl) => {
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = impl;
+};
 
 test('sendWebhook returns a failure instead of throwing when fetch rejects', async (t) => {
-  t.after(() => {
-    globalThis.fetch = originalFetch;
-  });
-  globalThis.fetch = async () => {
-    throw new Error('request timeout');
-  };
-
-  const settings = {
-    enabled: true,
-    url: 'https://example.com/hook',
-    method: 'POST',
-    headers: JSON.stringify({ 'Content-Type': 'application/json' }),
-    body: '{}',
-  };
-  const mail = {
-    id: '1',
-    from: 'sender@example.com',
-    to: 'mailbox@example.com',
-    subject: 'subject',
-    raw: 'raw',
-    parsedText: 'text',
-    parsedHtml: 'html',
-    aiExtract: null,
-    aiExtractType: '',
-    aiExtractResult: '',
-    aiExtractResultText: '',
-  };
-
-  const result = await common.sendWebhook(settings, mail);
-
+  withFetch(t, async () => { throw new Error('request failed'); });
+  const result = await common.sendWebhook(settingsFor('https://example.com/hook'), mail);
   assert.equal(result.success, false);
-  assert.match(result.message || '', /request timeout/);
+  assert.match(result.message || '', /request failed/);
 });
+
+test('sendWebhook does not follow redirects', async (t) => {
+  const calls = [];
+  withFetch(t, async (url, init) => {
+    calls.push({ url, init });
+    return new Response(null, { status: 302, headers: { Location: 'http://127.0.0.1/admin' } });
+  });
+  const result = await common.sendWebhook(settingsFor('https://example.com/hook'), mail);
+  assert.equal(result.success, false);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.redirect, 'manual');
+});
+
+test('sendWebhook rejects a private URL before fetching', async (t) => {
+  let fetched = false;
+  withFetch(t, async () => { fetched = true; return new Response('ok'); });
+  const result = await common.sendWebhook(settingsFor('http://169.254.169.254/latest/meta-data/'), mail);
+  assert.equal(result.success, false);
+  assert.equal(fetched, false);
+});
+
+test('a failed admin delivery does not suppress mailbox delivery', async (t) => {
+  const urls = [];
+  withFetch(t, async (url) => {
+    urls.push(url);
+    if (url.includes('admin.example.com')) throw new Error('admin down');
+    return new Response('ok');
+  });
+  const kv = {
+    get: async (key) => {
+      if (key === CONSTANTS.WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY) return settingsFor('https://admin.example.com/hook');
+      if (key.startsWith(CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY)) return settingsFor('https://mailbox.example.com/hook');
+      return null;
+    },
+  };
+  const c = { env: { KV: kv, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
+  await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+  assert.deepEqual(urls, ['https://admin.example.com/hook', 'https://mailbox.example.com/hook']);
+});
+
+// Save handlers: a legacy blocked URL can be turned off, re-enabling is rejected.
+const handlerMocks = {
+  CONSTANTS,
+  WebhookSettings: class {},
+  sendWebhook: common.sendWebhook,
+  compileWebhookFilter: common.compileWebhookFilter,
+  commonParseMail: async () => null,
+  resolveRawEmail: async () => '',
+  getWebhookAttachments: async () => [],
+  validateOutboundUrl,
+  i18n: { getMessagesbyContext: () => ({
+    InvalidRequestBodyMsg: 'bad request',
+    InvalidWebhookFilterMsg: 'bad filter',
+    WebhookNotAllowedForUserMsg: 'not allowed',
+  }) },
+};
+const adminApi = (await loadTsModule('../../../worker/src/admin_api/mail_webhook_settings.ts', handlerMocks)).default;
+const mailboxApi = (await loadTsModule('../../../worker/src/mails_api/webhook_settings.ts', handlerMocks)).default;
+
+const saveContext = (settings, puts) => ({
+  req: { json: async () => settings },
+  env: { KV: { get: async () => null, put: async (k, v) => puts.push([k, v]) } },
+  get: () => ({ address: 'mailbox@example.com' }),
+  text: (body, status) => ({ body, status }),
+  json: (body) => ({ body, status: 200 }),
+});
+
+for (const [name, api] of [['admin', adminApi], ['mailbox', mailboxApi]]) {
+  test(`${name} settings: disabling a legacy blocked URL saves, re-enabling is rejected`, async () => {
+    const legacy = { ...settingsFor('http://127.0.0.1:8080/admin'), enabled: false };
+    const puts = [];
+    const off = await api.saveWebhookSettings(saveContext(legacy, puts));
+    assert.equal(off.status, 200);
+    assert.equal(puts.length, 1);
+
+    const on = await api.saveWebhookSettings(saveContext({ ...legacy, enabled: true }, puts));
+    assert.equal(on.status, 400);
+    assert.equal(puts.length, 1);
+  });
+}

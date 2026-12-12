@@ -5,6 +5,10 @@
 >
 > 如果你想 webhook 的解析邮件能力更强，参考 [配置 worker 使用 wasm 解析邮件](./mail_parser_wasm_worker)
 
+## Webhook URL 限制
+
+Webhook URL 必须是公网 `http`/`https` 地址，且不能包含内嵌凭据。启用、测试或实际发送时，localhost、私有地址、链路本地地址（包括云元数据地址）及其他特殊用途 IP 都会被拒绝。请求不跟随重定向：如果旧 URL 依赖跳转，请改成最终地址。已关闭的旧 Webhook 即使 URL 被新规则拦截也可以保存（关闭），但重新启用前必须先修正 URL。单个 Webhook 发送失败不会阻止同一封邮件的其他 Webhook 发送。
+
 ## 前提条件
 
 你需要自建一个 `webhook 服务` 或者 使用 `第三方平台`，这个服务需要能够接收 `POST` 请求，并且能够解析 `json` 数据。

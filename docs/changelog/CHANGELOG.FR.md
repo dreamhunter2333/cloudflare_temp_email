@@ -25,6 +25,7 @@
 
 ### Corrections des bugs
 
+- fix: |Webhook| Bloquer le SSRF via les URL de webhook configurées par l'utilisateur : lors de l'activation, du test et de la livraison, seules les URL http/https publiques sans identifiants intégrés sont acceptées, les redirections ne sont plus suivies (remplacez les URL qui redirigent par la destination finale), un ancien webhook désactivé peut toujours être éteint, et un échec de livraison ne supprime plus les autres.
 - fix: |Frontière| Gardez le menu langue à l'écran dans l'interface arabe sur le bureau et mobile.
 - fix: |Config| Utilisez la valeur par défaut pour les paramètres numériques malformés ou non finis (comme une chaîne vide, `12abc` , ou `Infinity` ) tout en préservant la valeur entière des chaînes numériques existantes telles que `1e3` .
 - fix: |Telegram| Continuer à envoyer les notifications de courrier via Telegram aux autres destinataires en cas d’échec de l’envoi à une discussion.

@@ -5,6 +5,10 @@
 >
 > Wenn Sie möchten, dass der Webhook bessere E-Mail-Parsing-Fähigkeiten hat, besuchen Sie [Configure den Worker, um WASM für die E-Mail-Parsing zu verwenden](./mail_parser_wasm_worker).
 
+## Einschränkungen für Webhook-URLs
+
+Webhook-URLs müssen öffentliche `http`/`https`-Adressen ohne eingebettete Zugangsdaten sein. Localhost, private, Link-Local- (einschließlich Cloud-Metadaten) und andere IP-Adressen für besondere Zwecke werden beim Aktivieren, Testen und Zustellen abgelehnt. Weiterleitungen werden nicht gefolgt: Ersetzen Sie eine bestehende URL, die auf eine Weiterleitung angewiesen ist, durch das endgültige Ziel. Ein deaktivierter Webhook mit einer alten blockierten URL kann weiterhin gespeichert (ausgeschaltet) werden, aber das erneute Aktivieren wird abgelehnt, bis die URL korrigiert ist. Eine fehlgeschlagene Zustellung verhindert nicht den Versand anderer Webhooks für dieselbe E-Mail.
+
 ## Voraussetzungen {#prerequisites}
 
 Sie müssen Ihre eigene `webhook service` einrichten oder eine `third-party platform` verwenden. Dieser Dienst muss in der Lage sein, `POST`-Anfragen zu empfangen und `json`-Daten zu analysieren.

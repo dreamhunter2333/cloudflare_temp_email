@@ -21,7 +21,9 @@ async function saveWebhookSettings(c: Context<HonoCustomType>): Promise<Response
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
         return c.text(msgs.InvalidRequestBodyMsg, 400);
     }
-    if (settings.enabled || settings.url) {
+    // Only validate on enable, so a legacy blocked URL can still be
+    // saved while disabled (turned off); test/delivery always validate.
+    if (settings.enabled) {
         const urlError = validateOutboundUrl(settings.url);
         if (urlError) return c.text(urlError, 400);
     }
