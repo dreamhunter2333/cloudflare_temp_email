@@ -55,6 +55,10 @@ type Bindings = {
     JWT_SECRET: string
     BLACK_LIST: string | undefined
     ENABLE_AUTO_REPLY: string | boolean | undefined
+    ENABLE_WEB_PUSH?: string | boolean
+    VAPID_PUBLIC_KEY?: string
+    VAPID_PRIVATE_KEY?: string
+    VAPID_SUBJECT?: string
     ENABLE_WEBHOOK: string | boolean | undefined
     DISABLE_USER_SYSTEM: string | boolean | undefined
     ENABLE_USER_CREATE_EMAIL: string | boolean | undefined

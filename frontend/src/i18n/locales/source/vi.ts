@@ -1,4 +1,13 @@
 export const viMessages = {
+  "views.Index.missingMail": "Không tìm thấy thư trong hộp thư này. Hãy chuyển sang hộp thư nhận hoặc kiểm tra xem thư đã bị xóa chưa.",
+  "views.index.AccountSettings.pushTitle": "Thông báo thư mới",
+  "views.index.AccountSettings.pushEnable": "Bật",
+  "views.index.AccountSettings.pushDisable": "Tắt",
+  "views.index.AccountSettings.pushUnconfirmed": "Chưa xác nhận đăng ký. Tắt thông báo để hủy đăng ký.",
+  "views.index.AccountSettings.pushInstall": "Thêm trang web này vào Màn hình chính rồi mở từ đó để bật thông báo.",
+  "views.index.AccountSettings.pushUnsupported": "Web Push yêu cầu HTTPS và trình duyệt hỗ trợ thông báo đẩy.",
+  "views.index.AccountSettings.pushPermission": "Hãy cho phép thông báo trong phần cài đặt trình duyệt hoặc thiết bị.",
+  "views.index.AccountSettings.pushError": "Không thể cập nhật cài đặt thông báo. Vui lòng thử lại.",
   "views.index.AccountSettings.customAiUseProxy": "Dùng proxy phía máy chủ",
   "views.index.AccountSettings.customAiDescription": "Tóm tắt và dịch email bằng mô hình của riêng bạn. Cần có URL API và khóa.",
   "views.index.AccountSettings.customAiConfigure": "Cấu hình mô hình",

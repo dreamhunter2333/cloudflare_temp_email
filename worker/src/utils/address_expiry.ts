@@ -5,15 +5,19 @@ import { getBooleanValue } from '../utils';
 export const isAddressExpiryEnabled = (c: Context<HonoCustomType>): boolean =>
     getBooleanValue(c.env.ENABLE_ADDRESS_EXPIRY);
 
+export const addressExpiryTime = (expiresAt: string): number => {
+    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(expiresAt)
+        ? `${expiresAt.replace(' ', 'T')}Z`
+        : expiresAt;
+    return Date.parse(normalized);
+};
+
 export const isAddressExpired = (
     c: Context<HonoCustomType>,
     expiresAt: string | null | undefined,
 ): boolean => {
     if (!expiresAt || !isAddressExpiryEnabled(c)) return false;
-    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(expiresAt)
-        ? `${expiresAt.replace(' ', 'T')}Z`
-        : expiresAt;
-    const ts = Date.parse(normalized);
+    const ts = addressExpiryTime(expiresAt);
     return Number.isFinite(ts) && ts <= Date.now();
 };
 

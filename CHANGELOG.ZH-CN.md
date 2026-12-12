@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Web Push| 支持关闭邮箱页面后接收新邮件通知。
 - feat: |i18n| 前端界面、Worker 提示、Telegram 以及 AI 邮件摘要和翻译支持越南语（`vi`）。
 - feat: |前端| 加入 miuix_frontend 前端。
 - feat: |管理后台| 单个和批量创建邮箱时均可设置随机字母位数和自定义前缀。

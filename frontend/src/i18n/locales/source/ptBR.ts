@@ -1,4 +1,13 @@
 export const ptBRMessages = {
+  "views.Index.missingMail": "Mensagem não encontrada nesta caixa. Mude para a caixa de destino ou verifique se a mensagem foi excluída.",
+  "views.index.AccountSettings.pushTitle": "Notificações de novos e-mails",
+  "views.index.AccountSettings.pushEnable": "Ativar",
+  "views.index.AccountSettings.pushDisable": "Desativar",
+  "views.index.AccountSettings.pushUnconfirmed": "Inscrição não confirmada. Desative as notificações para cancelar a inscrição.",
+  "views.index.AccountSettings.pushInstall": "Adicione o site à tela de início e abra-o por lá para ativar as notificações.",
+  "views.index.AccountSettings.pushUnsupported": "O Web Push requer HTTPS e um navegador compatível.",
+  "views.index.AccountSettings.pushPermission": "Permita notificações nas configurações do navegador ou dispositivo.",
+  "views.index.AccountSettings.pushError": "Não foi possível atualizar as notificações. Tente novamente.",
   "views.index.AccountSettings.customAiUseProxy": "Usar o proxy do servidor",
   "views.index.AccountSettings.customAiDescription": "Resuma e traduza e-mails com seu próprio modelo. Você precisa de um endereço e de uma chave de API.",
   "views.index.AccountSettings.customAiConfigure": "Configurar modelo",

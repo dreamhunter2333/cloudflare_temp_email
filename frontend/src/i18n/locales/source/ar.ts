@@ -1,4 +1,13 @@
 export const arMessages = {
+  "views.Index.missingMail": "لم يتم العثور على الرسالة في هذا الصندوق. انتقل إلى صندوق المستلم أو تحقق مما إذا كانت الرسالة قد حُذفت.",
+  "views.index.AccountSettings.pushTitle": "إشعارات البريد الجديد",
+  "views.index.AccountSettings.pushEnable": "تفعيل",
+  "views.index.AccountSettings.pushDisable": "إيقاف",
+  "views.index.AccountSettings.pushUnconfirmed": "لم يتأكد الاشتراك بعد. أوقف الإشعارات لإلغاء الاشتراك.",
+  "views.index.AccountSettings.pushInstall": "أضف الموقع إلى الشاشة الرئيسية وافتحه من هناك لتفعيل الإشعارات.",
+  "views.index.AccountSettings.pushUnsupported": "يتطلب Web Push اتصال HTTPS ومتصفحًا متوافقًا.",
+  "views.index.AccountSettings.pushPermission": "اسمح بالإشعارات في إعدادات المتصفح أو الجهاز.",
+  "views.index.AccountSettings.pushError": "تعذّر تحديث الإشعارات. حاول مجددًا.",
   "components.FilterEditor.hint": "بدون شروط: تطابق كل شيء",
   "components.FilterEditor.visual": "المرئي",
   "components.FilterEditor.invalid": "القاعدة غير صالحة: تحقق من البنية والمعاملات والخيارات والتعبيرات النمطية. الحد الأقصى 8 مستويات و100 عقدة.",

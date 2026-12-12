@@ -1,4 +1,13 @@
 export const ruMessages = {
+  "views.Index.missingMail": "Письмо не найдено в этом ящике. Переключитесь на ящик получателя или проверьте, не удалено ли письмо.",
+  "views.index.AccountSettings.pushTitle": "Уведомления о новых письмах",
+  "views.index.AccountSettings.pushEnable": "Включить",
+  "views.index.AccountSettings.pushDisable": "Отключить",
+  "views.index.AccountSettings.pushUnconfirmed": "Подписка не подтверждена. Выключите уведомления, чтобы отписаться.",
+  "views.index.AccountSettings.pushInstall": "Добавьте сайт на экран «Домой» и откройте его оттуда, чтобы включить уведомления.",
+  "views.index.AccountSettings.pushUnsupported": "Для Web Push нужны HTTPS и совместимый браузер.",
+  "views.index.AccountSettings.pushPermission": "Разрешите уведомления в настройках браузера или устройства.",
+  "views.index.AccountSettings.pushError": "Не удалось обновить уведомления. Повторите попытку.",
   "components.FilterEditor.hint": "Никаких условий: соответствуй всему",
   "components.FilterEditor.visual": "визуальный",
   "components.FilterEditor.invalid": "Недействительное правило: проверка структуры, операторов, опций и регекса. Максимально 8 уровней и 100 узлов.",

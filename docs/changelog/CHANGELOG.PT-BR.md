@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |Web Push| Receba notificações de novos e-mails mesmo com a página fechada.
 - feat: |i18n| Adicionar suporte ao vietnamita (`vi`) na interface, nas mensagens do Worker, no Telegram e nos resumos e traduções de e-mails com IA.
 - feat: |Frontend| Adicionar o frontend miuix_frontend.
 - feat: |Administração| Defina a quantidade de letras aleatórias e um prefixo personalizado ao criar uma ou várias caixas de correio.

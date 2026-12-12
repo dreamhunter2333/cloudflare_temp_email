@@ -20,6 +20,10 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `ENABLE_USER_CREATE_EMAIL` | Testo/JSON   | No.       | Se consentire agli utenti di creare caselle di posta                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Testo/JSON   | No.       | Se consentire agli utenti di eliminare le email                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Testo/JSON   | No.       | Consente di leggere / non leggere lo stato della posta. Aggiornare lo schema del database prima di abilitare | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | No | [Notifiche per nuove email](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | No | Web Push · Chiave pubblica | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | No | Web Push · Chiave privata | — | Base64url |
+| `VAPID_SUBJECT` | Text | No | Web Push · Contatto | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Testo/JSON   | No.       | Abilitare i riassunti e la traduzione on-demand tramite [sito AI servizio](./feature/ai-extract#mail-processing), indipendentemente dall'estrazione automatica | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Testo/JSON | No. | Consente di usare [modelli configurati nel browser](./feature/ai-extract#custom-mail-models) per tutte le caselle | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Testo/JSON | No. | Leggere e analizzare l'email memorizzata per i riassunti e la traduzione invece di accettare il contenuto fornito dal browser | `false` | `true` |

@@ -1,4 +1,13 @@
 export const frMessages = {
+  "views.Index.missingMail": "Message introuvable dans cette boîte. Ouvrez la boîte destinataire ou vérifiez si le message a été supprimé.",
+  "views.index.AccountSettings.pushTitle": "Notifications de nouveaux messages",
+  "views.index.AccountSettings.pushEnable": "Activer",
+  "views.index.AccountSettings.pushDisable": "Désactiver",
+  "views.index.AccountSettings.pushUnconfirmed": "Abonnement non confirmé. Désactivez les notifications pour vous désabonner.",
+  "views.index.AccountSettings.pushInstall": "Ajoutez ce site à l’écran d’accueil et ouvrez-le depuis cet écran pour activer les notifications.",
+  "views.index.AccountSettings.pushUnsupported": "Web Push nécessite HTTPS et un navigateur compatible.",
+  "views.index.AccountSettings.pushPermission": "Autorisez les notifications dans les réglages du navigateur ou de l’appareil.",
+  "views.index.AccountSettings.pushError": "Impossible de mettre à jour les notifications. Réessayez.",
   "components.FilterEditor.hint": "Pas de conditions: tout correspond",
   "components.FilterEditor.visual": "Visuel",
   "components.FilterEditor.invalid": "Règle non valide : contrôle de la structure, des opérateurs, des options et du régex. Maximum 8 niveaux et 100 nœuds.",

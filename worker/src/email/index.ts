@@ -9,6 +9,7 @@ import { commonParseMail } from "../utils/mail_parser";
 import { check_if_junk_mail } from "./check_junk";
 import { remove_attachment_if_need } from "./check_attachment";
 import { extractEmailInfo } from "../mail_ai_processing/ai_extract";
+import { sendWebPush, webPushEnabled } from "./web_push";
 import { forwardEmail } from "./forward";
 import { EmailRuleSettings } from "../models";
 import { CONSTANTS } from "../constants";
@@ -130,8 +131,13 @@ async function receiveEmail(
     // auto reply email
     if (allowForward) await auto_reply(message, env, toAddress);
 
-    const shouldDeleteMail = deleteAfterForward;
-    if (shouldDeleteMail && storedMailId) await deleteRawMail(env, storedMailId, toAddress);
+    if (!storedMailId) return;
+    if (deleteAfterForward && await deleteRawMail(env, storedMailId, toAddress)) return;
+
+    if (webPushEnabled(env)) {
+        ctx.waitUntil(sendWebPush(env, toAddress, storedMailId, parsedEmailContext.parsedEmail, aiExtractResult)
+            .catch(() => console.error("Web Push delivery failed")));
+    }
 }
 
 async function email(message: ForwardableEmailMessage, env: Bindings, ctx: ExecutionContext): Promise<void> {

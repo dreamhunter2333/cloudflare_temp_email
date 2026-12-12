@@ -156,14 +156,16 @@ export const splitRawMail = (
 
 export const deleteRawMail = async (
     env: Bindings, mailId: number, address: string
-): Promise<void> => {
+): Promise<boolean> => {
     try {
         const { success } = await env.DB.prepare(
             `DELETE FROM raw_mails WHERE id = ? AND address = ?`
         ).bind(mailId, address).run();
         if (!success) throw new Error(`Failed to delete mail ${mailId}`);
+        return true;
     } catch (error) {
         console.error("delete mail error", error);
+        return false;
     }
 };
 

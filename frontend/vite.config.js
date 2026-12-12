@@ -39,6 +39,7 @@ export default defineConfig({
         enabled: false
       },
       workbox: {
+        importScripts: ['/web-push.js'],
         disableDevLogs: true,
         globPatterns: [],
         runtimeCaching: [],

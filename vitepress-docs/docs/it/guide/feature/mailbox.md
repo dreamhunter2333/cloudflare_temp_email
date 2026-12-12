@@ -17,6 +17,14 @@
 
 [Estrazione, sintesi e traduzione dell'IA](./ai-extract)
 
+## Notifiche per nuove email {#web-push}
+
+Il permesso viene richiesto solo quando attivi le notifiche nelle impostazioni della casella tramite HTTPS. Su iOS/iPadOS 16.4 o successivi aggiungi il sito alla schermata Home e aprilo da lì. Solo l’ultimo dispositivo attivato per ogni casella riceve le notifiche. L’oggetto, il mittente e il codice estratto o un’anteprima possono apparire sulla schermata di blocco. Tocca per aprire il messaggio. Gli avvisi non recapitati scadono dopo un’ora.
+
+Aggiorna D1 a `v0.0.13`. Genera le chiavi con `npx web-push generate-vapid-keys` e salva la chiave privata con `wrangler secret put VAPID_PRIVATE_KEY`. `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+Il collegamento dura fino a 180 giorni, entro la scadenza della casella e dell’abbonamento del browser. Si rinnova aprendo la casella negli ultimi 30 giorni. La disattivazione non riguarda le altre caselle.
+
 ## Compose, risposta e avanti {#compose-reply-and-forward}
 
 - Uso **Invia la mail** per scegliere il mittente, inserire il destinatario e il soggetto, quindi scrivere in testo normale o HTML.
