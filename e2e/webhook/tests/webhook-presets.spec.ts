@@ -38,7 +38,7 @@ test.describe('Webhook Presets', () => {
         {
           name: 'Bark',
           urlPattern: 'api.day.app/push',
-          bodyKeys: ['device_key', 'title', 'body', 'group'],
+          bodyKeys: ['device_key', 'title', 'body', 'url', 'group'],
         },
         {
           name: 'ntfy',

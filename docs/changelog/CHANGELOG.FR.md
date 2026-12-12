@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |Webhook| Améliorer le modèle Bark pour utiliser POST `/push` avec `device_key` dans le corps JSON plutôt que dans l'URL ; le contenu du courrier n'est plus inclus par défaut et les configurations Webhook enregistrées restent inchangées.
 - feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
 - feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe
 - feat: |Frontière| Ajouter une langue d'interface arabe ( `ar` ) avec une mise en page de droite à gauche, des polices compatibles avec l'arabe et une traduction complète; l'arabe est également disponible comme cible de traduction par courrier

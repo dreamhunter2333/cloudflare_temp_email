@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |Webhook| Die Bark-Vorlage auf POST `/push` verbessern, mit `device_key` im JSON-Text statt in der URL; der Mailinhalt wird standardmäßig nicht mehr mitgesendet, und gespeicherte Webhook-Konfigurationen bleiben unverändert.
 - feat: |i18n| Traditionelles Chinesisch, Französisch, Russisch und Italienisch für Oberfläche, Worker, Telegram und Dokumentation hinzufügen.
 - feat: |i18n| Worker-Fehlermeldungen und Telegram-Sprachauswahl übersetzen und die arabische Dokumentation ergänzen
 - feat: |Frontend| Fügen Sie eine arabische (`ar`) Oberflächensprache mit einem Layout von rechts nach links, arabisch-tauglichen Schriftarten und einer vollständigen Übersetzung hinzu; Arabisch steht auch als Zielsprache für die Mailübersetzung zur Verfügung.

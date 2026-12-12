@@ -79,7 +79,8 @@ const presets: WebhookPreset[] = [
             body: JSON.stringify({
                 "device_key": "YOUR_KEY",
                 "title": "${subject}",
-                "body": "From: ${from}\nTo: ${to}\nURL: ${url}",
+                "body": "From: ${from}\nTo: ${to}",
+                "url": "${url}",
                 "group": "email"
             }, null, 2),
         },
