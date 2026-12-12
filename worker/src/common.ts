@@ -775,6 +775,9 @@ export async function sendWebhook(
     if (urlError) {
         return { success: false, message: `send webhook error: ${urlError}` };
     }
+    if (typeof settings.body !== 'string') {
+        return { success: false, message: 'send webhook error: invalid body' };
+    }
     let headers: Record<string, string>;
     try {
         headers = JSON.parse(settings.headers);
@@ -837,7 +840,14 @@ export async function triggerWebhook(
         return
     }
     const parsedEmail = await commonParseMail(parsedEmailContext);
-    const matchingWebhooks = filterWebhooks(webhookList, parsedEmail, address);
+    // Skip malformed settings already stored in KV (e.g. a missing or
+    // non-string body) so one bad Webhook cannot block the others.
+    const matchingWebhooks = filterWebhooks(webhookList, parsedEmail, address)
+        .filter(settings => {
+            if (typeof settings.body === 'string') return true;
+            console.error('Skipping webhook with invalid body', settings.url);
+            return false;
+        });
     if (matchingWebhooks.length === 0) return;
     const mailRow = storedMailId ? await c.env.DB.prepare(
         `SELECT id, address, created_at FROM raw_mails WHERE id = ? AND address = ?`

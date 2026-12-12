@@ -5,6 +5,8 @@ import { test } from 'node:test';
 
 // Real SSRF validator (not mocked), same module the Worker ships.
 import { validateOutboundUrl } from '../../../worker/src/utils/ssrf.ts';
+// Real body formatter: a non-string body throws here if not skipped first.
+import { formatWebhookBody } from '../../../worker/src/utils/webhook.ts';
 
 const loadTsModule = async (relativePath, mocks = {}) => {
   const fileUrl = new URL(relativePath, import.meta.url);
@@ -31,7 +33,7 @@ const CONSTANTS = {
 
 const common = await loadTsModule('../../../worker/src/common.ts', {
   CONSTANTS,
-  formatWebhookBody: (body) => body,
+  formatWebhookBody,
   getBooleanValue: () => true,
   getWebhookAttachments: async () => [],
   commonParseMail: async () => ({
@@ -101,6 +103,25 @@ test('a failed admin delivery does not suppress mailbox delivery', async (t) => 
   await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
   assert.deepEqual(urls, ['https://admin.example.com/hook', 'https://mailbox.example.com/hook']);
 });
+
+for (const [name, body] of [['missing', undefined], ['array', []]]) {
+  test(`a malformed admin body (${name}) is skipped, mailbox still receives once`, async (t) => {
+    const urls = [];
+    withFetch(t, async (url) => { urls.push(url); return new Response('ok'); });
+    const admin = settingsFor('https://admin.example.com/hook');
+    if (body === undefined) delete admin.body; else admin.body = body;
+    const kv = {
+      get: async (key) => {
+        if (key === CONSTANTS.WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY) return admin;
+        if (key.startsWith(CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY)) return settingsFor('https://mailbox.example.com/hook');
+        return null;
+      },
+    };
+    const c = { env: { KV: kv, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
+    await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+    assert.deepEqual(urls, ['https://mailbox.example.com/hook']);
+  });
+}
 
 // Save handlers: a legacy blocked URL can be turned off, re-enabling is rejected.
 const handlerMocks = {
