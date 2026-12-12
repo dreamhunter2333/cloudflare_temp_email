@@ -36,6 +36,9 @@ describe('validateOutboundUrl', () => {
             'https://[::1]/',
             'https://[fe80::1]/',
             'https://[fd00::1]/',
+            'https://[2001:2::1]/', // benchmarking 2001:2::/48
+            'https://[2001:10::1]/', // ORCHID 2001:10::/28
+            'https://[2001:20::1]/', // ORCHIDv2 2001:20::/28
         ]) assert.notEqual(validateOutboundUrl(url), null, url);
     });
 

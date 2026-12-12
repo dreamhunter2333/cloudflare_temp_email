@@ -92,6 +92,9 @@ function isPrivateIpv6(g: number[]): boolean {
     if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
     if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 multicast
     if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // documentation
+    if (g[0] === 0x2001 && g[1] === 0x0002 && g[2] === 0x0000) return true; // 2001:2::/48 benchmarking (RFC 5180)
+    if (g[0] === 0x2001 && (g[1] & 0xfff0) === 0x0010) return true; // 2001:10::/28 ORCHID (RFC 4843)
+    if (g[0] === 0x2001 && (g[1] & 0xfff0) === 0x0020) return true; // 2001:20::/28 ORCHIDv2 (RFC 7343)
     if (g[0] === 0x0064 && g[1] === 0xff9b) return true; // NAT64 well-known prefix
     return false;
 }
