@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Webhook| 改進 Bark 模板：改用 POST `/push`，`device_key` 放在 JSON 請求體而非 URL 中；預設不再包含郵件正文，已儲存的 Webhook 設定不受影響。
 - feat: |i18n| 為前端、Worker、Telegram 和文件加入繁體中文、法文、俄文及義大利文。
 - feat: |i18n| 補齊 Worker 錯誤提示、Telegram 語言選擇和阿拉伯語文件
 - feat: |前端| 新增阿拉伯語（`ar`）介面語言，支援從右到左的佈局、阿拉伯文字型和完整翻譯；阿拉伯語也可作為郵件翻譯的目標語言
