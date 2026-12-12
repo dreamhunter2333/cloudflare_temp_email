@@ -20,6 +20,10 @@
 | `ENABLE_USER_CREATE_EMAIL` | 文字/JSON   | 否       | 是否允許使用者建立郵箱                       | `false`         | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | 文字/JSON   | 否       | 是否允許使用者刪除郵件                       | `false`         | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | 文字/JSON   | 否       | 啟用郵件已讀/未讀狀態。啟用前需要升級資料庫 Schema | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | 否 | [新郵件通知](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | 否 | Web Push · 公開金鑰 | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | 否 | Web Push · 私密金鑰 | — | Base64url |
+| `VAPID_SUBJECT` | Text | 否 | Web Push · 聯絡地址 | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | 文字/JSON   | 否       | 啟用[站點 AI 服務](./feature/ai-extract#mail-processing)提供的按需摘要和翻譯，不影響自動提取 | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | 文字/JSON | 否 | 允許所有郵箱在[瀏覽器中設定模型](./feature/ai-extract#custom-mail-models) | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | 文字/JSON | 否 | 摘要和翻譯時由 Worker 讀取並解析原信，不使用瀏覽器上傳的內容 | `false` | `true` |

@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Web Push| Ricevi notifiche per le nuove email anche a pagina chiusa.
 - feat: |Email| Aggiunge un controllo IA facoltativo per bloccare gli invii abusivi. Le email di verifica del sistema rientrano nel limite globale senza scalare il saldo dell’indirizzo mittente.
 - feat: |Email| Aggiunge un canale di riserva facoltativo tramite Resend o SMTP e un menu a discesa a selezione multipla per i mittenti di verifica di riserva. Invia le email di verifica nella lingua dell’utente.
 - feat: |i18n| Aggiungere il vietnamita (`vi`) all’interfaccia, ai messaggi del Worker, a Telegram e ai riepiloghi e alle traduzioni delle email con IA.

@@ -17,6 +17,14 @@
 
 [AI extraction, summaries and translation](./ai-extract)
 
+## New mail notifications {#web-push}
+
+On HTTPS, turn on **New mail notifications** in Mailbox Settings to request permission. On iOS/iPadOS 16.4 or later, first add the site to the Home Screen and open it there. Only the last device enabled for each mailbox receives alerts. Notifications show the subject, sender and an extracted code or short preview, possibly on the lock screen. Tap to open the message. Undelivered alerts expire after one hour.
+
+Upgrade D1 to `v0.0.13`. Generate keys with `npx web-push generate-vapid-keys` and store the private key with `wrangler secret put VAPID_PRIVATE_KEY`. `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+Bindings last up to 180 days, capped by mailbox and browser expiry. Returning in the final 30 days renews the current binding. Turning off one mailbox leaves other mailboxes on this device subscribed.
+
 ## Compose, reply and forward {#compose-reply-and-forward}
 
 - Use **Send Mail** to choose the sender, enter the recipient and subject, then write in plain text or HTML.

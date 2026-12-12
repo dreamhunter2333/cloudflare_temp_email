@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { inject, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
+import WebPushSettings from './WebPushSettings.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -14,6 +15,7 @@ const {
 } = useGlobalState()
 const router = useRouter()
 const message = useMessage()
+const { enabled, revokeBeforeLogout } = inject('webPush')
 
 const showLogout = ref(false)
 const showDeleteAccount = ref(false)
@@ -25,6 +27,7 @@ const confirmPassword = ref('')
 const { locale, t } = useScopedI18n('views.index.AccountSettings')
 
 const logout = async () => {
+    if (!await revokeBeforeLogout()) return
     jwt.value = '';
     await router.push(getRouterPathWithLang("/", locale.value))
     location.reload()
@@ -94,6 +97,7 @@ const changePassword = async () => {
 <template>
     <div class="center" v-if="settings.address">
         <n-card :bordered="false" embedded class="account-card">
+            <WebPushSettings v-if="openSettings.webPushPublicKey || enabled" />
             <n-button @click="showAddressCredential = true" type="primary" secondary block strong>
                 {{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}
             </n-button>

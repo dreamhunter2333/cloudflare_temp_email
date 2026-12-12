@@ -96,6 +96,7 @@ test.describe('Webhook — triggered on incoming mail', () => {
       ].join('\r\n');
 
       const res = await request.post(`${WORKER_URL}/__test/receive_mail`, {
+        headers: { 'x-test-web-push': 'enabled' },
         data: {
           from,
           to: address,
@@ -108,6 +109,7 @@ test.describe('Webhook — triggered on incoming mail', () => {
         },
       });
       expect(res.ok()).toBe(true);
+      expect((await res.json()).pushes).toEqual([]);
 
       // Wait for webhook to be called
       const received = await firstRequest;

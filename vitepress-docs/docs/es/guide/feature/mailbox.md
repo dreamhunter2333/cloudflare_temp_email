@@ -17,6 +17,14 @@
 
 [Extracción de IA, resúmenes y traducción](./ai-extract)
 
+## Notificaciones de correo nuevo {#web-push}
+
+Solo se pide permiso al activar los avisos en los ajustes del buzón por HTTPS. En iOS/iPadOS 16.4 o posterior, añade el sitio a la pantalla de inicio y ábrelo desde allí. Solo recibe avisos el último dispositivo activado para cada buzón. El asunto, el remitente y el código extraído o una vista previa pueden aparecer en la pantalla de bloqueo. Toca para abrir el mensaje. Los avisos no entregados caducan en una hora.
+
+Actualiza D1 a `v0.0.13`. Genera las claves con `npx web-push generate-vapid-keys` y guarda la privada con `wrangler secret put VAPID_PRIVATE_KEY`. `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+El vínculo dura hasta 180 días, limitado por la vigencia del buzón y de la suscripción del navegador. Se renueva al abrir el buzón en los últimos 30 días. Desactivarlo no afecta a los demás buzones.
+
 ## Redactar, responder y reenviar {#compose-reply-and-forward}
 
 - Usa **Enviar correo** para elegir el remitente, escribir el destinatario y el asunto, y luego escribir en texto plano o HTML.

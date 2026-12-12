@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, h, onMounted } from 'vue';
+import { ref, h, inject, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { NPopconfirm, NButton } from 'naive-ui'
+import type { useWebPush } from './useWebPush'
 
 // @ts-ignore
 import { useGlobalState } from '../../store'
@@ -10,7 +11,8 @@ import { api } from '../../api'
 // @ts-ignore
 import Login from '../common/Login.vue';
 
-const { jwt, telegramApp } = useGlobalState()
+const { jwt, settings, telegramApp } = useGlobalState()
+const { revokeBeforeLogout } = inject<ReturnType<typeof useWebPush>>('webPush')!
 // @ts-ignore
 const message = useMessage()
 
@@ -93,16 +95,20 @@ const columns = [
                 ),
                 h(NPopconfirm,
                     {
-                        onPositiveClick: () => {
-                            api.fetch(`/telegram/unbind_address`, {
-                                method: 'POST',
-                                body: JSON.stringify({
-                                    initData: telegramApp.value.initData,
-                                    address: row.address
+                        onPositiveClick: async () => {
+                            const current = row.address === settings.value.address
+                            const token = jwt.value
+                            if (current && !await revokeBeforeLogout()) return
+                            try {
+                                await api.fetch(`/telegram/unbind_address`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ initData: telegramApp.value.initData, address: row.address })
                                 })
-                            });
-                            jwt.value = ""
-                            location.reload()
+                                if (current && jwt.value === token) jwt.value = ""
+                                location.reload()
+                            } catch (error) {
+                                message.error((error as Error).message || "error")
+                            }
                         }
                     },
                     {

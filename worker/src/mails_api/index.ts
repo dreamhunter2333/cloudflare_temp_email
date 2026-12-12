@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 
+import webPush from './web_push';
 import parsed_mail_api from './parsed_mail_api';
 import mail_ai_processing_api from './mail_ai_processing_api';
 import mails_crud from './mails_crud';
@@ -10,6 +11,8 @@ import s3_attachment from './s3_attachment';
 import address_auth from './address_auth';
 
 export const api = new Hono<HonoCustomType>()
+
+api.route('/api/web_push', webPush)
 
 // auto reply
 api.get('/api/auto_reply', auto_reply.getAutoReply)

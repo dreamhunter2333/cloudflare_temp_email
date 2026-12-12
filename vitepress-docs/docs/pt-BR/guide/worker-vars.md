@@ -20,6 +20,10 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | `ENABLE_USER_CREATE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários criem caixas postais                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários apaguem e-mails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texto/JSON   | Não       | Permite o estado de e-mails lidos/não lidos. Atualize o esquema do banco de dados antes de habilitar. | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Não | [Notificações de novos e-mails](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Não | Web Push · Chave pública | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Não | Web Push · Chave privada | — | Base64url |
+| `VAPID_SUBJECT` | Text | Não | Web Push · Contato | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Texto/JSON   | Não       | Ative resumos sob demanda e tradução através do [serviço de IA do site](./feature/ai-extract#mail-processing), de forma independente da extração automática | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Texto/JSON | Não | Permite usar [modelos configurados no navegador](./feature/ai-extract#custom-mail-models) em todas as caixas postais | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texto/JSON | Não | Leia e analise o e-mail armazenado para resumos e traduções, em vez de aceitar o conteúdo fornecido pelo navegador | `false` | `true` |

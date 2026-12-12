@@ -20,6 +20,10 @@
 | `ENABLE_USER_CREATE_EMAIL` | Текст: JSON   | Нет.       | Позволить ли пользователям создавать почтовые ящики                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Текст: JSON   | Нет.       | Позволить ли пользователям удалять электронные письма                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Текст: JSON   | Нет.       | Позволяет читать/не читать состояние почты. Обновить схему базы данных, прежде чем включить | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Нет | [Уведомления о новых письмах](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Нет | Web Push · Открытый ключ | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Нет | Web Push · Закрытый ключ | — | Base64url |
+| `VAPID_SUBJECT` | Text | Нет | Web Push · Контакт | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Текст: JSON   | Нет.       | Включите резюме по запросу и перевод через [Сайт AI Сервис](./feature/ai-extract#mail-processing)независимо от автоматического извлечения | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Текст: JSON | Нет. | Разрешить [настройку модели в браузере](./feature/ai-extract#custom-mail-models) для всех ящиков | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Текст: JSON | Нет. | Читайте и анализируйте сохраненную электронную почту для резюме и перевода вместо того, чтобы принимать контент, предоставляемый браузером. | `false` | `true` |

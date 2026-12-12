@@ -52,6 +52,19 @@ testApi.post('/telegram_binding', async c => {
 
 const app = new Hono<HonoCustomType>();
 app.use('*', async (c, next) => {
+  const publicKey = c.req.header('x-test-web-push');
+  if (publicKey) {
+    c.env = {
+      ...c.env,
+      ENABLE_WEB_PUSH: true,
+      VAPID_PUBLIC_KEY: publicKey,
+      VAPID_PRIVATE_KEY: c.req.header('x-test-web-push-private') || 'unused',
+      VAPID_SUBJECT: 'mailto:test@example.com',
+    };
+  }
+  await next();
+});
+app.use('*', async (c, next) => {
   const token = c.req.header('x-test-telegram-session');
   const { TEST_TELEGRAM_API_URL: apiRoot, TEST_TELEGRAM_KV: telegramKV } = c.env as Bindings & {
     TEST_TELEGRAM_API_URL?: string;

@@ -20,6 +20,10 @@
 | `ENABLE_USER_CREATE_EMAIL` | النص/الرمز JSON   | لا       | ما إذا كان يسمح للمستعملين بإنشاء صناديق بريدية                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | النص/الرمز JSON   | لا       | ما إذا كان يسمح للمستعملين بحذف البريد الإلكتروني                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | النص/الرمز JSON   | لا       | يمكن قراءة/غير قراءة البريد، رفع مستوى شيمة قاعدة البيانات قبل تمكينها | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | لا | [إشعارات البريد الجديد](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | لا | Web Push · المفتاح العام | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | لا | Web Push · المفتاح الخاص | — | Base64url |
+| `VAPID_SUBJECT` | Text | لا | Web Push · جهة الاتصال | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | النص/الرمز JSON   | لا       | يمكن الحصول على ملخصات وترجمة حسب الطلب عن طريق [خدمة الموقع AI](./feature/ai-extract#mail-processing)مستقلة عن الاستخراج التلقائي | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | النص/الرمز JSON | لا | السماح لجميع صناديق البريد باستخدام [نماذج مخصصة في المتصفح](./feature/ai-extract#custom-mail-models) | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | النص/الرمز JSON | لا | قراءة ونسخ البريد الإلكتروني المخزن للملخصات والترجمة بدلا من قبول المحتوى المقدم من المصفوفين | `false` | `true` |
