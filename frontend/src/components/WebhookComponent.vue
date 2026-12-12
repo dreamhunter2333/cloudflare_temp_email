@@ -71,14 +71,15 @@ const presets: WebhookPreset[] = [
         doc: 'https://github.com/Finb/Bark',
         settings: {
             enabled: true,
-            url: 'https://api.day.app/YOUR_KEY',
+            url: 'https://api.day.app/push',
             method: 'POST',
             headers: JSON.stringify({
                 'Content-Type': 'application/json',
             }, null, 2),
             body: JSON.stringify({
+                "device_key": "YOUR_KEY",
                 "title": "${subject}",
-                "body": "From: ${from}\nTo: ${to}\n\n${parsedText}",
+                "body": "From: ${from}\nTo: ${to}\nURL: ${url}",
                 "group": "email"
             }, null, 2),
         },
