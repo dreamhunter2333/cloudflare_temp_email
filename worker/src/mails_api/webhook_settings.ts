@@ -5,6 +5,7 @@ import { sendWebhook, compileWebhookFilter } from "../common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { getWebhookAttachments } from '../utils/webhook';
+import { validateOutboundUrl } from '../utils/ssrf';
 import i18n from "../i18n";
 
 async function getWebhookSettings(c: Context<HonoCustomType>): Promise<Response> {
@@ -31,6 +32,12 @@ async function saveWebhookSettings(c: Context<HonoCustomType>): Promise<Response
     const adminSettings = await c.env.KV.get<AdminWebhookSettings>(CONSTANTS.WEBHOOK_KV_SETTINGS_KEY, "json");
     if (adminSettings?.enableAllowList && !adminSettings?.allowList.includes(address)) {
         return c.text(msgs.WebhookNotAllowedForUserMsg, 403);
+    }
+    // Only validate on enable, so a legacy blocked URL can still be
+    // saved while disabled (turned off); test/delivery always validate.
+    if (settings.enabled) {
+        const urlError = validateOutboundUrl(settings.url);
+        if (urlError) return c.text(urlError, 400);
     }
     try {
         compileWebhookFilter(settings.filter);

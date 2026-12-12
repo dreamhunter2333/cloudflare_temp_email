@@ -25,6 +25,7 @@
 
 ### Correzioni di bug
 
+- fix: |Webhook| Bloccare SSRF tramite URL webhook configurati dall'utente: all'attivazione, al test e alla consegna sono accettati solo URL http/https pubblici senza credenziali incorporate, i reindirizzamenti non vengono più seguiti (sostituire gli URL che reindirizzano con la destinazione finale), un vecchio webhook disattivato può ancora essere spento e una consegna fallita non sopprime più le altre.
 - fix: |Fronte| Tenere il menu di lingua sullo schermo nell'interfaccia araba sul desktop e sul mobile.
 - fix: |Configurazione| Utilizzare l'impostazione predefinita per le impostazioni numeriche malformate o non-finite (come una stringa vuota, `12abc` , o `Infinity` ) preservando al contempo il valore intero delle stringhe numeriche esistenti come `1e3` .
 - fix: |Telegram| Continuare a inviare le notifiche delle email su Telegram agli altri destinatari se l’invio a una chat non riesce.

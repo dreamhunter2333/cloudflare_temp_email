@@ -5,6 +5,10 @@
 >
 > Se si desidera webhook per avere più forti capacità di analisi e-mail, fare riferimento [Configurare il lavoratore a utilizzare wasm per la parasing email](./mail_parser_wasm_worker)
 
+## Restrizioni sugli URL webhook
+
+Gli URL webhook devono essere indirizzi pubblici `http`/`https` senza credenziali incorporate. Localhost, indirizzi privati, link-local (inclusi i metadati cloud) e altri IP per usi speciali vengono rifiutati all'attivazione, al test e alla consegna. I reindirizzamenti non vengono seguiti: se un URL esistente dipende da un reindirizzamento, sostituirlo con la destinazione finale. Un webhook disattivato con un vecchio URL bloccato può ancora essere salvato (spento), ma la riattivazione viene rifiutata finché l'URL non viene corretto. Una consegna fallita non impedisce l'invio degli altri webhook per la stessa e-mail.
+
 ## Presupposti {#prerequisites}
 
 È necessario configurare il proprio `webhook service` o utilizzare un `third-party platform` . Questo servizio deve essere in grado di ricevere richieste `POST` e dati di parse `json`.

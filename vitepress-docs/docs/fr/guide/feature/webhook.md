@@ -5,6 +5,10 @@
 >
 > Si vous voulez que webhook ait des capacités d'analyse d'email plus fortes, se référer à [Configurer le travailleur à utiliser étaitm pour l'analyse par courriel](./mail_parser_wasm_worker)
 
+## Restrictions sur les URL de webhook
+
+Les URL de webhook doivent être des adresses publiques `http`/`https` sans identifiants intégrés. Localhost, les adresses privées, les adresses lien-local (y compris les métadonnées cloud) et les autres IP à usage spécial sont rejetées lors de l'activation, du test ou de la livraison. Les redirections ne sont pas suivies : si une URL existante dépend d'une redirection, remplacez-la par la destination finale. Un webhook désactivé avec une ancienne URL bloquée peut toujours être enregistré (désactivé), mais sa réactivation est rejetée tant que l'URL n'est pas corrigée. Un échec de livraison n'empêche pas l'envoi des autres webhooks du même e-mail.
+
 ## Préalables {#prerequisites}
 
 Vous devez configurer votre propre `webhook service` ou utiliser un `third-party platform` . Ce service doit être en mesure de recevoir les requêtes `POST` et d'analyser les données `json`.

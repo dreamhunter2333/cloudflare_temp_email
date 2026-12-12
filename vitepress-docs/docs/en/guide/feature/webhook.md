@@ -5,6 +5,10 @@
 >
 > If you want webhook to have stronger email parsing capabilities, refer to [Configure worker to use wasm for email parsing](./mail_parser_wasm_worker)
 
+## Webhook URL restrictions
+
+Webhook URLs must be public `http`/`https` addresses without embedded credentials. Localhost, private, link-local (including cloud metadata), and other special-use IP addresses are rejected when a webhook is enabled, tested, or delivered. Redirects are not followed: if an existing URL relies on a redirect, replace it with the final endpoint. A disabled webhook with a legacy blocked URL can still be saved (turned off), but re-enabling it is rejected until the URL is fixed. A failed delivery does not prevent other webhooks for the same mail from being sent.
+
 ## Prerequisites
 
 You need to set up your own `webhook service` or use a `third-party platform`. This service needs to be able to receive `POST` requests and parse `json` data.
