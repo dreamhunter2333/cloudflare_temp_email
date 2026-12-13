@@ -26,6 +26,7 @@
 
 ### 問題修復
 
+- fix: |郵箱| 只需啟用 `ENABLE_CUSTOM_MAIL_PROCESSING` 即可使用自訂模型代理，無需修改 Worker 路由設定。
 - fix: |Webhook| 阻止透過使用者設定的 Webhook URL 進行 SSRF：啟用、測試和發送時只接受不含內嵌憑據的公網 http/https URL，不再跟隨重新導向（依賴跳轉的 URL 請改成最終位址），已關閉的舊 Webhook 仍可儲存關閉，單一發送失敗不再阻止其他 Webhook。
 - fix: |前端| 修復阿拉伯語介面下桌面和移動端的語言選單彈出到螢幕外的問題。
 - fix: |配置| 數值配置格式錯誤或不是有限數（例如空字串、`12abc` 或 `Infinity`）時使用預設值；`1e3` 等原有數字字串仍按原來的整數值處理。

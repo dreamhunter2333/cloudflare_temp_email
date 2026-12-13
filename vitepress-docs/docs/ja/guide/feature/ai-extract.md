@@ -141,6 +141,6 @@ Worker内で`MAIL_PROCESSING_SUMMARY_PROMPT`および`MAIL_PROCESSING_TRANSLATIO
 
 既定では **要約** や **翻訳** を選ぶと、件名と本文をブラウザから直接送ります。直接接続には、プロバイダー側でサイトのオリジンとリクエストヘッダーを CORS で許可する必要があります。HTML 翻訳では既存の閲覧画面を使い、モデルにリンクとレイアウトを保持するよう指示します。結果はモデルによって異なります。
 
-HTTPS のサーバー側プロキシを使うには、メイン Worker の `compatibility_flags` に [`global_fetch_strictly_public`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public) が必要です。未設定の場合、メールの内容やキーを送信する前にプロキシの事前確認が失敗します。ブラウザからの直接接続では不要です。このフラグは既定では無効です。追加前に Worker のゾーン内にリクエストする既存の連携を確認してください。
+HTTPS サイトでは、互換性フラグを追加せずにサーバー側プロキシを利用できます。同じ Cloudflare ゾーン内のリクエストは Worker の既存のルーティングに従い、オリジンに直接送信される場合があります。
 
-プロキシには公開 HTTPS のモデルホスト名を指定します。IP アドレスの直接指定とローカルホスト名は使用できません。ブラウザは `GET /api/mails/custom-model?baseUrl=...` で URL とプロキシの利用可否を確認してから、メールの内容とキーを `POST /api/mails/:mail_id/custom-model` に送ります。Worker は転送前に URL とメールボックスの所有権を確認し、公開インターネット経由で送信します。リダイレクトを追跡せず、内容とキーの保存・キャッシュ・ログ出力も行いません。プロキシを利用できない場合は設定をオフにして保存すると直接接続できます。自動では切り替わりません。
+プロキシには公開 HTTPS のモデルホスト名を指定します。IP アドレスの直接指定とローカルホスト名は使用できません。ブラウザは `GET /api/mails/custom-model?baseUrl=...` で URL とプロキシの利用可否を確認してから、メールの内容とキーを `POST /api/mails/:mail_id/custom-model` に送ります。Worker は転送前に URL とメールボックスの所有権を確認します。リダイレクトを追跡せず、内容とキーの保存・キャッシュ・ログ出力も行いません。プロキシを利用できない場合は設定をオフにして保存すると直接接続できます。自動では切り替わりません。
