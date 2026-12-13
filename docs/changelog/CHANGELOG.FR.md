@@ -26,6 +26,7 @@
 
 ### Corrections des bugs
 
+- fix: |Boîte aux lettres| Les boîtes autorisées peuvent utiliser leur propre modèle à la place du modèle par défaut du site.
 - fix: |Boîte aux lettres| Le proxy pour les modèles personnalisés ne nécessite que `ENABLE_CUSTOM_MAIL_PROCESSING`, sans modifier le routage du Worker.
 - fix: |Webhook| Bloquer le SSRF via les URL de webhook configurées par l'utilisateur : lors de l'activation, du test et de la livraison, seules les URL http/https publiques sans identifiants intégrés sont acceptées, les redirections ne sont plus suivies (remplacez les URL qui redirigent par la destination finale), un ancien webhook désactivé peut toujours être éteint, et un échec de livraison ne supprime plus les autres.
 - fix: |Frontière| Gardez le menu langue à l'écran dans l'interface arabe sur le bureau et mobile.

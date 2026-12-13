@@ -135,7 +135,7 @@ admin*@company.com
 
 ### 浏览器自定义模型 {#custom-mail-models}
 
-设置 `ENABLE_CUSTOM_MAIL_PROCESSING = true` 后，无法使用站点模型的邮箱可在 **邮箱设置 → 邮件 AI 助手** 中看到「自定义模型」。开关默认关闭，不要求先配置站点模型。若 Worker 无法确认已配置的站点模型的使用权限，则暂停开放自定义模型，直到可以重新确认。不改变原有白名单和自动验证码提取。
+设置 `ENABLE_CUSTOM_MAIL_PROCESSING = true` 后，可在 **邮箱设置 → 邮件 AI 助手** 中配置自定义模型。有权限的邮箱默认使用站点模型。保存自定义模型后，摘要和翻译优先使用自定义模型；移除后恢复站点模型。开关默认关闭，不要求先配置站点模型。若 Worker 无法确认已配置的站点模型的使用权限，则暂停开放自定义模型，直到可以重新确认。不改变原有白名单和自动验证码提取。
 
 点击「配置模型」，选择 OpenAI Chat Completions、OpenAI Responses 或 Claude Messages，填写 HTTPS API 地址（必要时带版本前缀）、模型名和专用 API Key。配置按邮箱保存在浏览器，密钥只保留在当前标签页会话中。请使用可信服务，避免使用长期主密钥。
 

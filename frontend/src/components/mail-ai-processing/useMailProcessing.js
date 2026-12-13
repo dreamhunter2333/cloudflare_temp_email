@@ -102,7 +102,7 @@ export function useMailProcessing(currentMail, translation, showTextMail) {
       translation.value = null;
       return;
     }
-    const useCustom = customAvailable.value;
+    const useCustom = customAvailable.value && (!settings.value.enableMailProcessing || Boolean(profile.value));
     const customProfile = useCustom ? profile.value : null;
     const customApiKey = useCustom ? apiKey.value : '';
     if (useCustom && (!customProfile || !customApiKey)) {

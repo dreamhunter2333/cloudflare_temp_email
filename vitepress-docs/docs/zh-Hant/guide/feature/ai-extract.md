@@ -135,7 +135,7 @@ admin*@company.com
 
 ### 瀏覽器自定義模型 {#custom-mail-models}
 
-設定 `ENABLE_CUSTOM_MAIL_PROCESSING = true` 後，無法使用站點模型的郵箱可在 **郵箱設定 → 郵件 AI 助手** 中看到「自定義模型」。開關預設關閉，不要求先配置站點模型。若 Worker 無法確認已配置的站點模型的使用許可權，則暫停開放自定義模型，直到可以重新確認。不改變原有白名單和自動驗證碼提取。
+設定 `ENABLE_CUSTOM_MAIL_PROCESSING = true` 後，可在 **郵箱設定 → 郵件 AI 助手** 中設定自訂模型。有權限的郵箱預設使用站點模型。儲存自訂模型後，摘要和翻譯優先使用自訂模型；移除後恢復站點模型。開關預設關閉，不要求先配置站點模型。若 Worker 無法確認已配置的站點模型的使用許可權，則暫停開放自定義模型，直到可以重新確認。不改變原有白名單和自動驗證碼提取。
 
 點選「配置模型」，選擇 OpenAI Chat Completions、OpenAI Responses 或 Claude Messages，填寫 HTTPS API 地址（必要時帶版本字首）、模型名和專用 API Key。配置按郵箱儲存在瀏覽器，金鑰只保留在當前標籤頁會話中。請使用可信服務，避免使用長期主金鑰。
 

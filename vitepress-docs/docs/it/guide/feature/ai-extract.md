@@ -135,7 +135,7 @@ Il modello del sito utilizza la lista dei permessi di indirizzo esistente sotto 
 
 ### Modelli configurati dal browser {#custom-mail-models}
 
-Set Set `ENABLE_CUSTOM_MAIL_PROCESSING = true` per mostrare il **Modello personalizzato** forma in **Impostazioni Mailbox → Mail AI Assistant** per mailbox senza accesso a un modello di sito. Questa bandiera è disattivata per impostazione predefinita e funziona anche se non è configurato nessun modello di sito. Worker Non è possibile verificare l'accesso a un modello di sito configurato, i modelli personalizzati non sono disponibili fino a quando non può controllare di nuovo.
+Imposta `ENABLE_CUSTOM_MAIL_PROCESSING = true` per mostrare il modello personalizzato in **Impostazioni della casella → Assistente IA**. Le caselle autorizzate usano il modello del sito per impostazione predefinita. Il modello personalizzato salvato ha la precedenza per riassunti e traduzioni. Rimuovendolo si torna al modello del sito. L’opzione è disattivata per impostazione predefinita e funziona anche senza un modello del sito. Se il Worker non può verificare l’accesso al modello del sito, i modelli personalizzati restano disattivati fino alla prossima verifica riuscita. La lista di indirizzi autorizzati e l’estrazione automatica dei codici restano invariate.
 
 Seleziona **Configurare il modello**, scegliere OpenAI Chat Completions, OpenAI Responses, o Claude Messages, e inserire un HTTPS API URL di base (incluso il prefisso della versione se richiesto), un nome del modello e un dedicato API chiave. Il profilo viene salvato per casella di posta in questo browser; la chiave viene mantenuta solo nella sessione della scheda. Utilizzare un provider affidabile ed evitare chiavi primarie di lunga durata.
 

@@ -21,7 +21,7 @@
 | `ENABLE_USER_DELETE_EMAIL` | Текст: JSON   | Нет.       | Позволить ли пользователям удалять электронные письма                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Текст: JSON   | Нет.       | Позволяет читать/не читать состояние почты. Обновить схему базы данных, прежде чем включить | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Текст: JSON   | Нет.       | Включите резюме по запросу и перевод через [Сайт AI Сервис](./feature/ai-extract#mail-processing)независимо от автоматического извлечения | `false` | `true` |
-| `ENABLE_CUSTOM_MAIL_PROCESSING` | Текст: JSON | Нет. | Разрешить [Модели, настроенные браузером](./feature/ai-extract#custom-mail-models) для почтовых ящиков без доступа к модели сайта | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | Текст: JSON | Нет. | Разрешить [настройку модели в браузере](./feature/ai-extract#custom-mail-models) для всех ящиков | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Текст: JSON | Нет. | Читайте и анализируйте сохраненную электронную почту для резюме и перевода вместо того, чтобы принимать контент, предоставляемый браузером. | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Текст: JSON | Нет. | Предел входного символа модели для обоих режимов, до 120 000; собственные пределы модели все еще применяются. | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Текст        | когда включен | Сайт-модель провайдера для резюме по запросу и перевода | Ни одного | `workers-ai` |

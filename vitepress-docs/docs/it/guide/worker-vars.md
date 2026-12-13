@@ -21,7 +21,7 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `ENABLE_USER_DELETE_EMAIL` | Testo/JSON   | No.       | Se consentire agli utenti di eliminare le email                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Testo/JSON   | No.       | Consente di leggere / non leggere lo stato della posta. Aggiornare lo schema del database prima di abilitare | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Testo/JSON   | No.       | Abilitare i riassunti e la traduzione on-demand tramite [sito AI servizio](./feature/ai-extract#mail-processing), indipendentemente dall'estrazione automatica | `false` | `true` |
-| `ENABLE_CUSTOM_MAIL_PROCESSING` | Testo/JSON | No. | Consentire [modelli configurati dal browser](./feature/ai-extract#custom-mail-models) per mailbox senza accesso a un modello di sito | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | Testo/JSON | No. | Consente di usare [modelli configurati nel browser](./feature/ai-extract#custom-mail-models) per tutte le caselle | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Testo/JSON | No. | Leggere e analizzare l'email memorizzata per i riassunti e la traduzione invece di accettare il contenuto fornito dal browser | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Testo/JSON | No. | Limite di caratteri di input del modello per entrambe le modalità, fino a 120.000; i limiti del modello si applicano ancora | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Testo        | Quando abilitata | Fornitore di modelli di sito per sintesi e traduzione on-demand | Nessuno | `workers-ai` |

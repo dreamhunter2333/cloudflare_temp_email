@@ -17,8 +17,11 @@ test('browser-configured models have an independent default-off flag', async ({ 
   try {
     expect(await getSettings()).toMatchObject({ enableMailProcessing: false, enableCustomMailProcessing: false });
     expect(await getSettings(custom)).toMatchObject({ enableMailProcessing: false, enableCustomMailProcessing: true });
-    expect(await getSettings({ ...custom, ...resultHeaders })).toMatchObject({
+    expect(await getSettings(resultHeaders)).toMatchObject({
       enableMailProcessing: true, enableCustomMailProcessing: false,
+    });
+    expect(await getSettings({ ...custom, ...resultHeaders })).toMatchObject({
+      enableMailProcessing: true, enableCustomMailProcessing: true,
     });
     const blocked = { ...resultHeaders, 'x-test-ai-allowlist': '{"enableAllowList":true,"allowList":[]}' };
     expect(await getSettings({ ...custom, ...blocked })).toMatchObject({
@@ -71,7 +74,11 @@ test('custom proxy accepts public HTTPS model hosts and preserves mailbox author
     expect((await checkBase(publicBase, enableProxy)).status()).toBe(401);
     expect(await (await checkBase(publicBase, { ...headers, 'x-test-https': 'false' })).json()).toEqual({ allowed: false });
     expect(await (await checkBase(publicBase, { ...headers, 'x-test-custom-mail-processing': 'false' })).json()).toEqual({ allowed: false });
-    expect(await (await checkBase(publicBase, { ...headers, ...resultHeaders })).json()).toEqual({ allowed: false });
+    const allowlisted = {
+      ...headers, ...resultHeaders,
+      'x-test-ai-allowlist': JSON.stringify({ enableAllowList: true, allowList: [owner.address] }),
+    };
+    expect(await (await checkBase(publicBase, allowlisted)).json()).toEqual({ allowed: true });
     for (const protocol of ['openai-chat', 'openai-responses', 'claude-messages']) {
       const summary = await request.post(url, { headers, data: { ...data, protocol } });
       expect(summary.status(), await summary.text()).toBe(200);
@@ -92,7 +99,7 @@ test('custom proxy accepts public HTTPS model hosts and preserves mailbox author
     expect((await request.post(url, { headers: { ...enableProxy, ...auth(other.jwt) }, data })).status()).toBe(404);
     expect((await request.post(url, { headers: { ...headers, 'x-test-https': 'false' }, data })).status()).toBe(403);
     expect((await request.post(url, { headers: { ...headers, 'x-test-custom-mail-processing': 'false' }, data })).status()).toBe(403);
-    expect((await request.post(url, { headers: { ...headers, ...resultHeaders }, data })).status()).toBe(403);
+    expect((await request.post(url, { headers: allowlisted, data })).status()).toBe(200);
     for (const baseUrl of [publicBase + '?x=1', publicBase.replace('https:', 'http:'),
       'https://localhost/', 'https://model.internal/', 'https://model.lan/', 'https://model.home.arpa/',
       'https://127.0.0.1/', 'https://[::1]/', 'https://8.8.8.8/', 'https://user:pass@model.example.com/']) {

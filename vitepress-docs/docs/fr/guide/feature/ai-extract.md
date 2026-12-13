@@ -135,7 +135,7 @@ Le modèle de site utilise la liste d'adresses existante sous **Paramètres d'ex
 
 ### Modèles configurés par le navigateur {#custom-mail-models}
 
-Jeu `ENABLE_CUSTOM_MAIL_PROCESSING = true` pour montrer le **Modèle personnalisé** la forme sous **Paramètres de la boîte aux lettres → Assistant AI de messagerie** pour les boîtes aux lettres sans accès à un modèle de site. Ce drapeau est désactivé par défaut et fonctionne même si aucun modèle de site n'est configuré. Worker ne peut pas vérifier l'accès à un modèle de site configuré, les modèles personnalisés ne sont pas disponibles jusqu'à ce qu'il puisse vérifier à nouveau.
+Activez `ENABLE_CUSTOM_MAIL_PROCESSING = true` pour afficher le modèle personnalisé dans **Paramètres de la boîte aux lettres → Assistant IA**. Les boîtes autorisées utilisent par défaut le modèle du site. Un modèle personnalisé enregistré est prioritaire pour les résumés et les traductions. Le supprimer rétablit le modèle du site. Cette option est désactivée par défaut et fonctionne sans modèle de site. Si le Worker ne peut pas vérifier l’accès au modèle du site, les modèles personnalisés restent indisponibles jusqu’à la prochaine vérification réussie. La liste des adresses autorisées et l’extraction automatique des codes restent inchangées.
 
 Sélectionner **Configurer le modèle**, choisissez OpenAI Chat Completions, OpenAI Responsesou Claude Messages, et entrez un HTTPS API URL de base (y compris le préfixe de la version si nécessaire), un nom de modèle et un API key. Le profil est enregistré par boîte aux lettres dans ce navigateur; la clé est conservée seulement dans la session de l'onglet. Utilisez un fournisseur de confiance et évitez les clés primaires de longue durée.
 

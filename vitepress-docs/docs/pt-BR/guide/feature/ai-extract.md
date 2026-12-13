@@ -135,7 +135,7 @@ O modelo do site usa a lista de endereços permitidos das configurações de ext
 
 ### Modelos configurados no navegador {#custom-mail-models}
 
-Defina `ENABLE_CUSTOM_MAIL_PROCESSING = true` para exibir o formulário de modelo personalizado em **Configurações da caixa de correio → Assistente de e-mail com IA** nas caixas postais sem acesso ao modelo do site. A opção vem desativada e funciona mesmo quando o site não tem um modelo. Se o Worker não conseguir verificar o acesso ao modelo do site, o modelo personalizado fica indisponível até uma nova verificação bem-sucedida. A lista de endereços permitidos e a extração automática de códigos continuam funcionando normalmente.
+Defina `ENABLE_CUSTOM_MAIL_PROCESSING = true` para exibir o modelo personalizado em **Configurações da caixa de correio → Assistente de e-mail com IA**. As caixas postais com acesso ao modelo do site usam esse modelo por padrão. Ao salvar um modelo personalizado, ele passa a ser usado nos resumos e nas traduções. Ao removê-lo, o modelo do site volta a ser usado. A opção vem desativada e funciona mesmo quando o site não tem um modelo. Se o Worker não conseguir verificar o acesso ao modelo do site, o modelo personalizado fica indisponível até uma nova verificação bem-sucedida. A lista de endereços permitidos e a extração automática de códigos continuam funcionando normalmente.
 
 Abra a configuração do modelo, selecione OpenAI Chat Completions, OpenAI Responses ou Claude Messages e informe a URL base HTTPS da API, o nome do modelo e uma chave de API dedicada. Inclua o prefixo de versão quando o provedor exigir. O navegador salva o perfil por caixa postal e guarda a chave apenas durante a sessão da aba. Use um provedor confiável e evite chaves principais de longa duração.
 

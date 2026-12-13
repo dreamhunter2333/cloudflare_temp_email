@@ -21,7 +21,7 @@
 | `ENABLE_USER_DELETE_EMAIL` | 文字/JSON   | 否       | 是否允許使用者刪除郵件                       | `false`         | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | 文字/JSON   | 否       | 啟用郵件已讀/未讀狀態。啟用前需要升級資料庫 Schema | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | 文字/JSON   | 否       | 啟用[站點 AI 服務](./feature/ai-extract#mail-processing)提供的按需摘要和翻譯，不影響自動提取 | `false` | `true` |
-| `ENABLE_CUSTOM_MAIL_PROCESSING` | 文字/JSON | 否 | 允許無法使用站點模型的郵箱在[瀏覽器中配置模型](./feature/ai-extract#custom-mail-models) | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | 文字/JSON | 否 | 允許所有郵箱在[瀏覽器中設定模型](./feature/ai-extract#custom-mail-models) | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | 文字/JSON | 否 | 摘要和翻譯時由 Worker 讀取並解析原信，不使用瀏覽器上傳的內容 | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | 文字/JSON | 否 | 兩種模式共用的模型輸入字元上限，最多 120,000；仍受模型自身限制 | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | 文字       | 功能開啟時 | 按需摘要和翻譯的站點模型服務 | 無 | `workers-ai` |
