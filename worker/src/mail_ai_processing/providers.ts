@@ -1,3 +1,5 @@
+import { validateOutboundUrl } from '../utils/ssrf';
+
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const MAX_OUTPUT_TOKENS = 8192;
 
@@ -12,12 +14,13 @@ const PATHS = {
 };
 
 export function getPublicMailProxyBase(value: unknown): URL | null {
-    const url = typeof value === 'string' ? URL.parse(value.trim()) : null;
-    if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
+    if (typeof value !== 'string' || validateOutboundUrl(value, { httpsOnly: true })) return null;
+    const url = new URL(value.trim());
+    if (url.search || url.hash) return null;
     const hostname = url.hostname.replace(/\.$/, '');
-    // URL normalizes IP literals; actual DNS destinations are restricted by the Worker runtime.
+    // Unlike webhooks, model endpoints require a hostname, not an IP literal.
     if (!hostname.includes('.') || /^\d+(?:\.\d+){3}$/.test(hostname)
-        || /(?:^|\.)(?:localhost|local|internal|home\.arpa)$/.test(hostname)) return null;
+        || /(?:^|\.)home\.arpa$/.test(hostname)) return null;
     return url;
 }
 

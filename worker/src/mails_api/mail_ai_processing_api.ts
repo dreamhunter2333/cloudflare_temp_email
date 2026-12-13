@@ -128,8 +128,6 @@ function limitProxyBody(c: Context<HonoCustomType>, next: Next) {
 
 async function isCustomMailProxyAvailable(c: Context<HonoCustomType>): Promise<boolean> {
     if (!getBooleanValue(c.env.ENABLE_CUSTOM_MAIL_PROCESSING)) return false;
-    // Without public routing, same-zone fetches may bypass the public Cloudflare entry point.
-    if (typeof Cloudflare === 'undefined' || !Cloudflare.compatibilityFlags?.global_fetch_strictly_public) return false;
     const { address } = c.get('jwtPayload');
     return (await getMailProcessingProviderForAddress(c, address)) === null;
 }

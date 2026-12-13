@@ -26,6 +26,7 @@
 
 ### Bug Fixes
 
+- fix: |Mailbox| Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.
 - fix: |Webhook| Block SSRF via user-configured webhook URLs: only public http/https URLs without embedded credentials are accepted on enable, test and delivery, redirects are no longer followed (replace redirecting URLs with the final endpoint), a disabled legacy webhook can still be turned off, and one failed delivery no longer suppresses the others.
 - fix: |Frontend| Keep the language menu onscreen in the Arabic interface on desktop and mobile.
 - fix: |Config| Use the default for malformed or non-finite numeric settings (such as an empty string, `12abc`, or `Infinity`) while preserving the integer value of existing numeric strings such as `1e3`.

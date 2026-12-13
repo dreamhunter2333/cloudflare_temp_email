@@ -26,6 +26,7 @@
 
 ### Correções de erros
 
+- fix: |Caixa postal| Basta ativar `ENABLE_CUSTOM_MAIL_PROCESSING` para usar o proxy com modelos personalizados, sem alterar o roteamento do Worker.
 - fix: |Webhook| Bloquear SSRF por URLs de webhook configuradas pelo usuário: ao ativar, testar e entregar, apenas URLs http/https públicas sem credenciais incorporadas são aceitas, redirecionamentos não são mais seguidos (substitua URLs que redirecionam pelo destino final), um webhook antigo desativado ainda pode ser desligado e uma entrega com falha não suprime mais as outras.
 - fix: |Frontend| Manter o menu de idiomas da interface em árabe dentro da tela em computadores e celulares.
 - fix: |Configuração| Usa o valor padrão para configurações numéricas inválidas ou não finitas (como uma string vazia, `12abc` ou `Infinity`), mantendo o valor inteiro anterior de strings numéricas como `1e3`.

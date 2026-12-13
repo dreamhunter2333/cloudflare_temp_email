@@ -141,6 +141,6 @@ admin*@company.com
 
 預設在點選「摘要」或「翻譯」時由瀏覽器直接向模型傳送主題和正文。直連要求模型服務透過 CORS 允許本站來源及對應協議的請求頭。HTML 翻譯複用原有閱讀器並要求模型保留連結和排版，實際結果取決於模型。
 
-如需在 HTTPS 站點使用「使用服務端代理」，主 Worker 的 `compatibility_flags` 必須已包含 [`global_fetch_strictly_public`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public)。否則預檢會拒絕代理，瀏覽器不會提交郵件內容或金鑰。瀏覽器直連不需要此設定。該標誌預設不啟用；如需新增，請先驗證已有的同區域整合。
+在 HTTPS 網站上使用伺服器代理無需額外設定相容性旗標。同一 Cloudflare 區域內的請求沿用 Worker 現有路由，可能直接連線至來源伺服器。
 
-由使用者填寫模型的公網 HTTPS 域名。服務端代理不支援直接填寫 IP 或本地域名。瀏覽器先透過 `GET /api/mails/custom-model?baseUrl=...` 檢查代理和地址，再透過 `POST /api/mails/:mail_id/custom-model` 提交郵件內容和金鑰。Worker 代發前會校驗地址和郵件歸屬，只透過公網連線，不跟隨重定向，不儲存、不快取、不記錄內容或金鑰。代理不可用時，取消勾選「使用服務端代理」並儲存即可改用直連，不會自動切換。
+由使用者填寫模型的公網 HTTPS 域名。服務端代理不支援直接填寫 IP 或本地域名。瀏覽器先透過 `GET /api/mails/custom-model?baseUrl=...` 檢查代理和地址，再透過 `POST /api/mails/:mail_id/custom-model` 提交郵件內容和金鑰。Worker 代發前會校驗地址和郵件歸屬，不跟隨重定向，不儲存、不快取、不記錄內容或金鑰。代理不可用時，取消勾選「使用服務端代理」並儲存即可改用直連，不會自動切換。
