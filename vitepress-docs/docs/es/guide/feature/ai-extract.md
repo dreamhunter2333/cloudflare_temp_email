@@ -135,7 +135,7 @@ El modelo del sitio utiliza la lista de direcciones permitidas de la configuraci
 
 ### Modelos configurados en el navegador {#custom-mail-models}
 
-Configura `ENABLE_CUSTOM_MAIL_PROCESSING = true` para mostrar el formulario de modelo personalizado en **Configuración del buzón → Asistente de correo con IA** en los buzones sin acceso a un modelo del sitio. La opción está desactivada por defecto y funciona incluso si el sitio carece de un modelo. Si el Worker no puede comprobar el acceso al modelo del sitio, el modelo personalizado no estará disponible hasta que pueda repetir la comprobación. La lista de direcciones permitidas y la extracción automática de códigos se mantienen.
+Configura `ENABLE_CUSTOM_MAIL_PROCESSING = true` para mostrar el modelo personalizado en **Configuración del buzón → Asistente de correo con IA**. Los buzones con acceso al modelo del sitio lo usan por defecto. Si guardas un modelo personalizado, se usará para resumir y traducir. Al eliminarlo, se volverá al modelo del sitio. La opción está desactivada por defecto y funciona incluso si el sitio carece de un modelo. Si el Worker no puede comprobar el acceso al modelo del sitio, el modelo personalizado no estará disponible hasta que pueda repetir la comprobación. La lista de direcciones permitidas y la extracción automática de códigos se mantienen.
 
 Abre la configuración del modelo, elige OpenAI Chat Completions, OpenAI Responses o Claude Messages e introduce la URL base HTTPS de la API, el nombre del modelo y una clave de API dedicada. Incluye el prefijo de versión si el proveedor lo exige. El navegador guarda el perfil por buzón y conserva la clave solo durante la sesión de la pestaña. Usa un proveedor de confianza y evita las claves principales de larga duración.
 

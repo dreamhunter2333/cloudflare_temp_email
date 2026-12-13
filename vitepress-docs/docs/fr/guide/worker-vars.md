@@ -21,7 +21,7 @@ A moins qu'une entrée ou ses notes ne décrivent un recul différent, `Text/JSO
 | `ENABLE_USER_DELETE_EMAIL` | Texte/ JSON   | Non       | Indique s'il faut permettre aux utilisateurs de supprimer des courriels                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texte/ JSON   | Non       | Active l'état de lecture/non lecture du courriel. Mettre à jour le schéma de base de données avant d'activer | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | Texte/ JSON   | Non       | Activer les résumés et la traduction à la demande via le [service AI du site](./feature/ai-extract#mail-processing), indépendamment de l'extraction automatique | `false` | `true` |
-| `ENABLE_CUSTOM_MAIL_PROCESSING` | Texte/ JSON | Non | Autoriser [modèles configurés par le navigateur](./feature/ai-extract#custom-mail-models) pour les boîtes aux lettres sans accès à un modèle de site | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | Texte/ JSON | Non | Autoriser les [modèles configurés dans le navigateur](./feature/ai-extract#custom-mail-models) pour toutes les boîtes mail | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texte/ JSON | Non | Lire et analyser l'e-mail stocké pour les résumés et la traduction au lieu d'accepter le contenu fourni par le navigateur | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | Texte/ JSON | Non | Limite de caractères d'entrée du modèle pour les deux modes, jusqu'à 120 000; les limites du modèle s'appliquent toujours | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | Texte        | Lorsqu'il est activé | Fournisseur de modèles de site pour les résumés et la traduction à la demande | Aucune | `workers-ai` |

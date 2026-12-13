@@ -135,7 +135,7 @@ The site model uses the existing address allowlist under **AI Extract Settings**
 
 ### Browser-configured models {#custom-mail-models}
 
-Set `ENABLE_CUSTOM_MAIL_PROCESSING = true` to show the **Custom model** form in **Mailbox Settings → Mail AI Assistant** for mailboxes without access to a site model. This flag is off by default and works even if no site model is configured. If the Worker cannot verify access to a configured site model, custom models are unavailable until it can check again. The existing allowlist and automatic verification-code extraction are unchanged.
+Set `ENABLE_CUSTOM_MAIL_PROCESSING = true` to show **Custom model** under **Mailbox Settings → Mail AI Assistant**. Mailboxes with site access use the site model by default. Saving a custom model overrides it for summaries and translations; removing it restores the site model. This flag is off by default and works even if no site model is configured. If the Worker cannot verify access to a configured site model, custom models are unavailable until it can check again. The existing allowlist and automatic verification-code extraction are unchanged.
 
 Select **Configure model**, choose OpenAI Chat Completions, OpenAI Responses, or Claude Messages, and enter an HTTPS API base URL (including the version prefix if required), a model name, and a dedicated API key. The profile is saved per mailbox in this browser; the key is kept only in the tab session. Use a trusted provider and avoid long-lived primary keys.
 

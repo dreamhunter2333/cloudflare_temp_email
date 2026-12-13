@@ -21,7 +21,7 @@
 | `ENABLE_USER_DELETE_EMAIL` | النص/الرمز JSON   | لا       | ما إذا كان يسمح للمستعملين بحذف البريد الإلكتروني                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | النص/الرمز JSON   | لا       | يمكن قراءة/غير قراءة البريد، رفع مستوى شيمة قاعدة البيانات قبل تمكينها | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING`   | النص/الرمز JSON   | لا       | يمكن الحصول على ملخصات وترجمة حسب الطلب عن طريق [خدمة الموقع AI](./feature/ai-extract#mail-processing)مستقلة عن الاستخراج التلقائي | `false` | `true` |
-| `ENABLE_CUSTOM_MAIL_PROCESSING` | النص/الرمز JSON | لا | الاستحقاق [نماذج محجوبة](./feature/ai-extract#custom-mail-models) لصناديق البريد بدون الوصول إلى نموذج الموقع | `false` | `true` |
+| `ENABLE_CUSTOM_MAIL_PROCESSING` | النص/الرمز JSON | لا | السماح لجميع صناديق البريد باستخدام [نماذج مخصصة في المتصفح](./feature/ai-extract#custom-mail-models) | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | النص/الرمز JSON | لا | قراءة ونسخ البريد الإلكتروني المخزن للملخصات والترجمة بدلا من قبول المحتوى المقدم من المصفوفين | `false` | `true` |
 | `MAIL_PROCESSING_MAX_INPUT_LENGTH` | النص/الرمز JSON | لا | الحد الأقصى لخصائص المدخلات النموذجية لكلا الواسطين، حتى 120000؛ حدود النموذج لا تزال سارية | `24000` | `36000` |
 | `MAIL_PROCESSING_PROVIDER` | النص        | متى تم ذلك | مزود نموذجي للملخصات والترجمة التحريرية حسب الطلب | لا شيء | `workers-ai` |

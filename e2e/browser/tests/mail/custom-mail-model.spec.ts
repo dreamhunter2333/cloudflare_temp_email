@@ -189,6 +189,65 @@ async function openModelForm(page: Page, jwt: string, frontendUrl = FRONTEND_URL
   return openModelDialog(page);
 }
 
+test('allowlisted mailboxes use the site model until a custom model is saved and again after removal', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'custom-allowed-');
+  const calls: string[] = [];
+  try {
+    await page.route(/\/api\/(settings|mails\/(\d+\/)?(custom-model|summarize|translate))(\?|$)/, route => {
+      const req = route.request();
+      if (req.method() === 'POST') calls.push(new URL(req.url()).pathname.split('/').pop()!);
+      return route.continue({ headers: {
+        ...req.headers(), 'x-test-https': 'true', 'x-test-custom-mail-processing': 'true',
+        'x-test-mail-processing-provider': 'workers-ai',
+        'x-test-ai-allowlist': JSON.stringify({ enableAllowList: true, allowList: [mailbox.address] }),
+      } });
+    });
+    const seeded = await request.post(`${WORKER_URL}/__test/seed_mail`, {
+      data: { address: mailbox.address, raw: `Subject: ${subject}\r\nContent-Type: text/plain\r\n\r\n${text}` },
+    });
+    expect(seeded.ok()).toBe(true);
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    const summarize = page.getByRole('button', { name: 'Summarize', exact: true });
+    const translate = page.getByRole('button', { name: 'Translate', exact: true });
+    const summary = page.locator('.mail-processing-summary');
+    const translation = page.locator('.mail-content > .mail-translation');
+    await summarize.click();
+    await expect(summary).toContainText('Summary (en):');
+    expect(calls).toEqual(['summarize']);
+
+    await page.getByText('Mailbox Settings', { exact: true }).click();
+    await page.locator('summary', { hasText: 'Mail AI Assistant' }).click();
+    const form = await openModelDialog(page);
+    await form.getByLabel('API Base URL').fill('https://mail-processing.e2e.invalid/v1');
+    await form.getByLabel('Model name').fill('e2e-mail-model');
+    await form.getByLabel('API Key').fill('e2e-mail-processing-key');
+    await form.getByRole('checkbox', { name: 'Use server-side proxy' }).click();
+    await form.getByRole('button', { name: 'Save model' }).click();
+    await expect(form.getByRole('status')).toHaveText('Saved in this browser');
+    await closeModelDialog(page);
+    await page.getByText('Inbox', { exact: true }).click();
+    await summarize.click();
+    await expect(summary).toContainText('Summary (en):');
+    await translate.click();
+    await expect(translation).toHaveText(`Translation (en): ${text}`);
+    expect(calls).toEqual(['summarize', 'custom-model', 'custom-model']);
+
+    await page.getByRole('button', { name: 'Show original', exact: true }).click();
+    await page.getByText('Mailbox Settings', { exact: true }).click();
+    await page.locator('summary', { hasText: 'Mail AI Assistant' }).click();
+    await openModelDialog(page);
+    await form.getByRole('button', { name: 'Remove model' }).click();
+    await expect(form.getByRole('status')).toHaveText('Model removed');
+    await closeModelDialog(page);
+    await page.getByText('Inbox', { exact: true }).click();
+    await translate.click();
+    await expect(translation).toHaveText(`Translation (en): ${text}`);
+    expect(calls.at(-1)).toBe('translate');
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
 test('site forwarding checks the selected base URL before sending content and keeps only same-origin session cookies', async ({ page, request }) => {
   const mailbox = await createTestAddress(request, 'custom-proxy-');
   const baseUrl = 'https://mail-processing.e2e.invalid/v1';
