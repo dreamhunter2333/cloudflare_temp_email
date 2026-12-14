@@ -43,6 +43,11 @@ res = requests.post(
 print(res.json())
 ```
 
+### Nomi casuali e prefissi personalizzati
+
+- Invia `randomNameLength` come intero da 1 a 30 al posto di `name`. La parte generata contiene esattamente quel numero di lettere minuscole. Il Worker riprova se l’indirizzo esiste già.
+- Imposta `enablePrefix` su `true` e invia `customPrefix` per sostituire il prefisso del sito per questa richiesta. Sono ammessi da 1 a 34 lettere ASCII, cifre, trattini o trattini bassi. Il prefisso viene ripulito dagli spazi esterni, convertito in minuscolo e concatenato al nome.
+
 ### Tempo di scadenza facoltativo ( `expiresAt`) {#optional-expiration-time-expiresat}
 
 Questa funzione è controllata da `ENABLE_ADDRESS_EXPIRY` (default `false` ):

@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |Administration| Définir la longueur du nom aléatoire et un préfixe personnalisé lors de la création individuelle ou par lot de boîtes aux lettres.
 - feat: |Webhook| Améliorer le modèle Bark pour utiliser POST `/push` avec `device_key` dans le corps JSON plutôt que dans l'URL ; le contenu du courrier n'est plus inclus par défaut et les configurations Webhook enregistrées restent inchangées.
 - feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
 - feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe

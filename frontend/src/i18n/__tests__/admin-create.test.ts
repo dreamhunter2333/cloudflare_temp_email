@@ -4,7 +4,8 @@ import { MESSAGE_REGISTRY } from '../message-registry'
 import { I18N_MESSAGES } from '../messages'
 
 const keys = [
-  ...['creationMode', 'singleMode', 'batchMode', 'domain'].map(key => `views.admin.CreateAccount.${key}`),
+  ...['creationMode', 'singleMode', 'batchMode', 'domain', 'customPrefix', 'customPrefixTip',
+    'nameMode', 'manualName', 'randomName', 'randomNameLength', 'generateName', 'randomNameUnavailable'].map(key => `views.admin.CreateAccount.${key}`),
   ...Object.keys(MESSAGE_REGISTRY['views.admin.BatchCreate']).map(key => `views.admin.BatchCreate.${key}`),
   ...Object.keys(MESSAGE_REGISTRY['views.admin.BatchExportModal']).map(key => `views.admin.BatchExportModal.${key}`),
 ]

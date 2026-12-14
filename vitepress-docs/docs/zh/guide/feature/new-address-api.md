@@ -43,6 +43,11 @@ res = requests.post(
 print(res.json())
 ```
 
+### 随机字母和自定义前缀
+
+- 生成随机名称时，省略 `name`，传入 1–30 的整数 `randomNameLength`。随机部分由指定位数的小写英文字母组成，遇到同名地址时 Worker 会重试。
+- 将 `enablePrefix` 设为 `true` 并传入 `customPrefix`，即可为本次请求替换站点前缀。前缀允许 1–34 位英文字母、数字、短横线或下划线，去除首尾空白并转为小写后直接拼接到名称前。
+
 ### 可选过期时间（`expiresAt`）
 
 该功能受环境变量 `ENABLE_ADDRESS_EXPIRY` 控制（默认 `false` 关闭）：

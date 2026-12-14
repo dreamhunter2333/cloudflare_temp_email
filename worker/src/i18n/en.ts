@@ -75,6 +75,9 @@ const messages: LocaleMessages = {
     // Address related
     NameTooShortMsg: "Name is too short",
     NameTooLongMsg: "Name is too long",
+    InvalidCustomAddressPrefixMsg: "Use 1–34 letters, digits, hyphens or underscores for the custom prefix.",
+    InvalidRandomAddressLengthMsg: "Enter a valid number of random letters.",
+    RandomAddressNameUnavailableMsg: "The address normalization rule cannot generate a name with the requested number of lowercase letters.",
     InvalidDomainMsg: "Invalid domain",
     RandomSubdomainNotAllowedMsg: "Random subdomain is not enabled for this domain",
     AddressAlreadyExistsMsg: "Address already exists",

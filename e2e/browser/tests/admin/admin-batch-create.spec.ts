@@ -15,12 +15,12 @@ async function openCreate(page: Page, locale = 'en', domains = ['test.example.co
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
   await page.locator('.n-tabs-tab').getByText(locale === 'en' ? 'Create Email Address' : '创建邮箱', { exact: true }).click();
   await expect(page.getByRole('radio', { name: locale === 'en' ? 'Single creation' : '单个创建', exact: true })).toBeChecked();
-  await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Batch count' : '批量数量' })).toBeHidden();
+  await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Number to create' : '创建数量' })).toBeHidden();
   await page.locator('.n-radio').getByText(locale === 'en' ? 'Batch creation' : '批量创建', { exact: true }).click();
-  await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Batch count' : '批量数量' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Number to create' : '创建数量' })).toBeVisible();
 }
 
-const countInput = (page: Page) => page.getByRole('textbox', { name: 'Batch count' });
+const countInput = (page: Page) => page.getByRole('textbox', { name: 'Number to create' });
 const createBatch = (page: Page) => page.getByRole('button', { name: /Create batch$/ });
 const form = (page: Page) => page.locator('.n-card').filter({
   has: page.getByRole('radio', { name: /^(Single creation|单个创建)$/ }),
@@ -78,11 +78,15 @@ test('admin exports a batch of mailbox login links', async ({ page, request, bro
 
   try {
     await openCreate(page);
-    await page.getByRole('textbox', { name: 'Batch count' }).fill('3');
+    await page.getByRole('textbox', { name: 'Number to create' }).fill('3');
+    await page.getByRole('textbox', { name: 'Random address length' }).fill('8');
+    await page.getByRole('textbox', { name: 'Custom prefix' }).fill('team-');
     await page.getByRole('button', { name: 'Create batch', exact: true }).click();
     await expect(page.getByText('Completed: 3 / 3', { exact: true })).toBeVisible();
     const { records } = await exportCsv(page, { mode: 'raw' });
     expect(created).toHaveLength(3);
+    for (const { address } of created) expect(address).toMatch(/^team-[a-z]{8}@test\.example\.com$/);
+    expect(new Set(created.map(({ address }) => address)).size).toBe(3);
     expect(decodeRows(records)).toEqual(pick(created));
     const origin = new URL(FRONTEND_URL).origin;
 
@@ -127,6 +131,61 @@ test('rejects invalid counts and accepts both boundaries', async ({ page }) => {
     await expect(page.getByText(`Completed: ${value} / ${value}`, { exact: true })).toBeVisible();
   }
   expect(calls).toBe(101);
+});
+
+test('single and batch share the custom prefix and random letter count', async ({ page }) => {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route('**/admin/new_address', route => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ json: row(bodies.length) });
+  });
+  await openCreate(page);
+  await page.locator('.n-radio').getByText('Single creation', { exact: true }).click();
+  await page.locator('.n-radio').getByText('Random address', { exact: true }).click();
+  const letters = page.getByRole('textbox', { name: 'Random address length' });
+  const prefix = page.getByRole('textbox', { name: 'Custom prefix' });
+  const singleCreate = form(page).getByRole('button', { name: 'Create Email Address', exact: true });
+  await letters.fill('31');
+  await letters.blur();
+  await expect(singleCreate).toBeDisabled();
+  await letters.fill('7');
+  await prefix.fill('bad@');
+  await expect(singleCreate).toBeDisabled();
+  await prefix.fill('Ops_');
+  const generate = form(page).getByRole('button', { name: 'Generate random address' });
+  const preview = form(page).getByRole('textbox', { name: 'Email Address', exact: true });
+  await expect(singleCreate).toBeDisabled();
+  await generate.click();
+  await expect(preview).toHaveValue(/^ops_[a-z]{7}$/);
+  await letters.fill('6');
+  await letters.blur();
+  await expect(preview).toHaveValue('');
+  await expect(singleCreate).toBeDisabled();
+  await letters.fill('7');
+  await generate.click();
+  const generatedName = (await preview.inputValue()).slice('ops_'.length);
+  expect(generatedName).toMatch(/^[a-z]{7}$/);
+  await singleCreate.click();
+  await expect(page.locator('.n-modal')).toBeVisible();
+  await page.locator('.n-modal').getByRole('button', { name: 'close', exact: true }).click();
+
+  await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
+  await expect(letters).toHaveValue('7');
+  await expect(prefix).toHaveValue('Ops_');
+  await letters.fill('1');
+  await countInput(page).fill('27');
+  await expect(createBatch(page)).toBeDisabled();
+  await letters.fill('7');
+  await countInput(page).fill('1');
+  await createBatch(page).click();
+  await expect(page.getByText('Completed: 1 / 1', { exact: true })).toBeVisible();
+  const options = {
+    enablePrefix: true, customPrefix: 'ops_', enableRandomSubdomain: false, domain: 'test.example.com',
+  };
+  expect(bodies).toEqual([
+    { ...options, name: generatedName },
+    { ...options, randomNameLength: 7 },
+  ]);
 });
 
 test('requires a domain', async ({ page }) => {
@@ -198,7 +257,7 @@ test('switching modes retains shared settings, the single name and batch results
   await form(page).locator('.n-input-group .n-input input').last().fill('team');
   await expect(createBatch(page)).toBeHidden();
   await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
-  await expect(form(page).getByRole('button', { name: 'Generate Fake Name' })).toHaveCount(0);
+  await expect(form(page).getByRole('button', { name: 'Generate random address' })).toHaveCount(0);
   await expect(form(page).getByRole('button', { name: 'Create Email Address', exact: true })).toHaveCount(0);
   await countInput(page).fill('1');
   await createBatch(page).click();
@@ -213,7 +272,7 @@ test('switching modes retains shared settings, the single name and batch results
   await expect(countInput(page)).toHaveValue('1');
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z0-9]{1,30}$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', randomNameLength: 30 },
     { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: 'singlemailbox' },
   ]);
   const { records } = await exportCsv(page, { mode: 'raw' });
@@ -246,11 +305,10 @@ test('sends selected domain, prefix and subdomain settings and retains CSV resul
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 3', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z0-9]{1,30}$/) },
-    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z0-9]{1,30}$/) },
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z0-9]{1,30}$/) },
+    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', randomNameLength: 30 },
+    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', randomNameLength: 30 },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', randomNameLength: 30 },
   ]);
-  expect(new Set(bodies.map(body => body.name)).size).toBe(3);
   const { records } = await exportCsv(page);
   expect(decodeRows(records)).toEqual(pick([rows[0], rows[1], { ...rows[2], address: "'=1+1@team.other.example.com" }]));
   await page.getByRole('button', { name: 'Clear results', exact: true }).click();
@@ -320,7 +378,7 @@ test('locks shared settings and mode switching for the entire sequential batch',
       await expect.poll(() => calls).toBe(i + 1);
       await expect(createBatch(page)).toBeDisabled();
       await expect(form(page).getByRole('button', { name: 'Create Email Address', exact: true })).toHaveCount(0);
-      await expect(form(page).getByRole('button', { name: 'Generate Fake Name' })).toHaveCount(0);
+      await expect(form(page).getByRole('button', { name: 'Generate random address' })).toHaveCount(0);
       await expect(countInput(page)).toBeDisabled();
       for (const input of await form(page).locator('.n-input-group .n-input input').all()) await expect(input).toBeDisabled();
       for (const select of await form(page).locator('.n-select .n-base-selection').all()) {
@@ -358,7 +416,7 @@ for (const scenario of [
     });
     await openCreate(page, scenario.locale);
     const chinese = scenario.locale === 'zh';
-    await page.getByRole('textbox', { name: chinese ? '批量数量' : 'Batch count' }).fill('5');
+    await page.getByRole('textbox', { name: chinese ? '创建数量' : 'Number to create' }).fill('5');
     const button = page.getByRole('button', { name: chinese ? '批量创建' : 'Create batch', exact: true });
     await button.click();
     await expect(page.getByText(chinese ? '已完成：2 / 5' : `Completed: ${scenario.successes} / 5`, { exact: true })).toBeVisible();
@@ -420,7 +478,7 @@ for (const locale of ['en', 'zh']) {
     await testInfo.attach('desktop', { body: await page.screenshot(), contentType: 'image/png' });
     await page.setViewportSize({ width: 390, height: 844 });
     const chinese = locale === 'zh';
-    const count = page.getByRole('textbox', { name: chinese ? '批量数量' : 'Batch count' });
+    const count = page.getByRole('textbox', { name: chinese ? '创建数量' : 'Number to create' });
     const card = form(page);
     for (const control of [count, page.getByRole('button', { name: chinese ? '批量创建' : 'Create batch', exact: true }), page.getByRole('button', { name: chinese ? '导出 CSV' : 'Export CSV' })]) {
       await expect(control).toBeVisible();

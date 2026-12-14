@@ -2,7 +2,7 @@ import { Context } from 'hono'
 import { createAddressToken } from '../address_auth';
 
 import i18n from '../i18n'
-import { getBooleanValue } from '../utils'
+import { getBooleanValue, trimLower } from '../utils'
 import { newAddress, handleListQuery } from '../common'
 import { shouldRejectExpiryInput } from '../utils/address_expiry'
 import { unbindTelegramByAddress } from '../telegram_api/common'
@@ -48,20 +48,24 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
 };
 
 const createNewAddress = async (c: Context<HonoCustomType>) => {
-    const { name, domain, enablePrefix, enableRandomSubdomain, expiresAt } = await c.req.json();
+    const { name, domain, enablePrefix, customPrefix, randomNameLength, enableRandomSubdomain, expiresAt } = await c.req.json();
     const msgs = i18n.getMessagesbyContext(c);
-    if (!name) {
+    if (!name && randomNameLength === undefined) {
         return c.text(msgs.RequiredFieldMsg, 400)
     }
     if (shouldRejectExpiryInput(c, expiresAt)) {
         return c.text(msgs.AddressExpiryDisabledMsg, 403)
     }
+    if (customPrefix !== undefined && (typeof customPrefix !== 'string'
+        || !/^[a-z0-9_-]{1,34}$/.test(trimLower(customPrefix)))) {
+        return c.text(msgs.InvalidCustomAddressPrefixMsg, 400);
+    }
     try {
         const res = await newAddress(c, {
-            name, domain, enablePrefix,
+            name: name ?? '', domain, enablePrefix, randomNameLength,
             enableRandomSubdomain: getBooleanValue(enableRandomSubdomain),
             checkLengthByConfig: false,
-            addressPrefix: null,
+            addressPrefix: enablePrefix ? customPrefix : undefined,
             checkAllowDomains: false,
             enableCheckNameRegex: false,
             sourceMeta: 'admin',

@@ -7,7 +7,6 @@ import BatchExportModal from './BatchExportModal.vue'
 
 const props = defineProps({
     options: { type: Object, required: true },
-    addressRegex: { type: RegExp, required: true },
     disabled: Boolean,
 })
 const emit = defineEmits(['busy'])
@@ -27,8 +26,11 @@ onBeforeUnmount(() => { unmounted = true })
 const validBatchCount = computed(() => Number.isInteger(batchCount.value)
     && batchCount.value >= 1 && batchCount.value <= 100)
 
+const exceedsNameCapacity = computed(() => props.options.randomNameLength === 1
+    && !props.options.enableRandomSubdomain && batchCount.value > 26)
+
 const createBatch = async () => {
-    if (busy.value || props.disabled) return
+    if (busy.value || props.disabled || exceedsNameCapacity.value) return
     if (!validBatchCount.value) {
         message.error(t('batchValidation'))
         return
@@ -43,7 +45,6 @@ const createBatch = async () => {
     batchCompleted.value = 0
     batchRequested.value = count
     batchError.value = ''
-    const normalization = props.addressRegex
     busy.value = true
     emit('busy', true)
     try {
@@ -52,16 +53,9 @@ const createBatch = async () => {
             if (!expiry) {
                 throw new Error(createAccountT('invalidExpiryDateTime'))
             }
-            const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'
-            const name = Array.from(crypto.getRandomValues(new Uint8Array(30)),
-                byte => alphabet[byte % alphabet.length]).join('')
-                .replace(normalization, '').slice(0, 30)
-            if (!name || !/^[a-z0-9]{1,30}$/.test(name)) {
-                throw new Error(t('batchNameError'))
-            }
             const res = await api.fetch('/admin/new_address', {
                 method: 'POST',
-                body: JSON.stringify({ ...options, name, ...expiry }),
+                body: JSON.stringify({ ...options, ...expiry }),
                 showLoading: false,
             })
             if (unmounted) break
@@ -88,12 +82,13 @@ const clearBatch = () => {
 <template>
     <div>
         <BatchExportModal v-model:show="showExportModal" :rows="batchRows" />
-        <n-form-item-row :label="t('batchCount')" :feedback="t('randomNameTip')">
+        <n-form-item-row :label="t('batchCount')" :validation-status="exceedsNameCapacity ? 'error' : undefined"
+            :feedback="t(exceedsNameCapacity ? 'oneLetterLimit' : 'randomNameTip')">
             <n-input-number v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
                 :input-props="{ 'aria-label': t('batchCount') }" style="width: 100%;" />
         </n-form-item-row>
         <n-button @click="createBatch" type="primary" block :loading="busy"
-            :disabled="busy || disabled || !validBatchCount">
+            :disabled="busy || disabled || !validBatchCount || exceedsNameCapacity">
             {{ t('createBatch') }}
         </n-button>
         <p>{{ t('batchProgress', { completed: batchCompleted, requested: batchRequested }) }}</p>

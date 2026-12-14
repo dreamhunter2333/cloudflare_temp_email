@@ -43,6 +43,11 @@ res = requests.post(
 print(res.json())
 ```
 
+### 隨機名稱與自訂前綴
+
+- 省略 `name`，改傳 1–30 的整數 `randomNameLength`。產生的名稱部分會包含指定數量的小寫英文字母。若地址已存在，Worker 會重試。
+- 將 `enablePrefix` 設為 `true` 並傳入 `customPrefix`，即可為本次請求覆寫網站前綴。可使用 1–34 個英文字母、數字、連字號或底線。前綴會去除首尾空白、轉為小寫，並直接接到名稱前面。
+
 ### 可選過期時間（`expiresAt`）
 
 該功能受環境變數 `ENABLE_ADDRESS_EXPIRY` 控制（預設 `false` 關閉）：
