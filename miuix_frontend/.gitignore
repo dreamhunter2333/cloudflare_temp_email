@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.vercel
+.wrangler
+tsconfig.tsbuildinfo
+*.log
+.DS_Store

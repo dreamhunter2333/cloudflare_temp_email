@@ -1,0 +1,53 @@
+{
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/open_api/:path*",
+      "destination": "https://your-backend.example.com/open_api/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://your-backend.example.com/api/:path*"
+    },
+    {
+      "source": "/user_api/:path*",
+      "destination": "https://your-backend.example.com/user_api/:path*"
+    },
+    {
+      "source": "/admin/:path+",
+      "destination": "https://your-backend.example.com/admin/:path+"
+    },
+    {
+      "source": "/external/:path*",
+      "destination": "https://your-backend.example.com/external/:path*"
+    },
+    {
+      "source": "/redeem_api/:path*",
+      "destination": "https://your-backend.example.com/redeem_api/:path*"
+    },
+    {
+      "source": "/health_check",
+      "destination": "https://your-backend.example.com/health_check"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
