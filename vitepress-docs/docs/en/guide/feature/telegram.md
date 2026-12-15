@@ -78,6 +78,21 @@ Telegram Bot supports **per-user push notifications**. After a user binds an add
 > [!TIP]
 > Each user can bind up to `TG_MAX_ADDRESS` (default 5) addresses
 
+### Link a Site Account (`/login`, `/logout`)
+
+You can link the Telegram chat to a site user account so the bot operates on the mailboxes already bound to that account:
+
+- `/login <user_token>` — link this Telegram chat with a site account **User JWT** (the `jwt` from `POST /user_api/login` or the frontend User Center). The token must be an unexpired User JWT; an Address JWT is rejected. On success the bot replies with the linked account email.
+- `/logout` — unlink the current site account from this Telegram chat and clear push ownership for its bound addresses.
+
+When linked, `/new`, `/address`, `/bind`, `/unbind`, `/delete`, `/mails`, and the Mini App use the site account's bound mailboxes (`users_address`):
+
+- `/new` creates a mailbox through the same user mailbox flow: it requires `ENABLE_USER_CREATE_EMAIL`, uses the site user's role domains/prefix, enforces the role/global address limit, auto-binds the new mailbox to the site user, and syncs Telegram push.
+- `/bind <credential>` binds an existing address to the site user (address quota is checked); `/unbind <address>` removes the binding from the site user; `/delete <address>` deletes the mailbox.
+- Telegram push is synced through the linked account's `users.telegram_id`; a Telegram chat can be linked to only one site user at a time, and a site user stores a single `telegram_id`.
+
+When not linked, the bot keeps the legacy KV binding behavior described above (up to `TG_MAX_ADDRESS`, default 5, bindings stored in KV).
+
 ### Global Push
 
 Admins can enable **global mail push** in the admin panel under `Settings` -> `Telegram`, pushing all emails to a specified list of Telegram user IDs.

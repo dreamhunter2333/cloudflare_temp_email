@@ -52,7 +52,7 @@
 - **High Performance** - Rust WASM email parsing for extremely fast response
 - **Modern UI** - Responsive design with multi-language support and easy operation
 - **Address Password** - Support setting individual passwords for email addresses to enhance security
-- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
+- **Agent-friendly** - Built-in [`skills`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents: single-mailbox [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) and site-user [`cf-temp-mail-user-mail`](skills/cf-temp-mail-user-mail/SKILL.md)
 - **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
 
 <details>

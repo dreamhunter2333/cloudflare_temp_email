@@ -76,6 +76,7 @@ app.use('/*', async (c, next) => {
 		|| c.req.path.startsWith("/api/send_mail")
 		|| c.req.path.startsWith("/external/api/send_mail")
 		|| (c.req.path.startsWith("/user_api/address/") && c.req.path.endsWith("/send_mail"))
+		|| c.req.path.startsWith("/user_api/mailboxes")
 		|| c.req.path.startsWith("/user_api/register")
 		|| c.req.path.startsWith("/user_api/verify_code")
 		|| c.req.path.startsWith("/redeem_api/")

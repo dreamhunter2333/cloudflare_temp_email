@@ -25,6 +25,8 @@
 - feat: |i18n| 為前端、Worker、Telegram 和文件加入繁體中文、法文、俄文及義大利文。
 - feat: |i18n| 補齊 Worker 錯誤提示、Telegram 語言選擇和阿拉伯語文件
 - feat: |前端| 新增阿拉伯語（`ar`）介面語言，支援從右到左的佈局、阿拉伯文字型和完整翻譯；阿拉伯語也可作為郵件翻譯的目標語言
+- feat: |使用者系統| 新增 `POST /user_api/mailboxes`，為目前使用者建立信箱並自動繫結；建立時遵循 `ENABLE_USER_CREATE_EMAIL`、角色網域/前綴及角色與全域地址數量限制，略過 Turnstile，並在使用者已繫結 Telegram 時同步推送對應
+- feat: |Telegram| 透過 `users.telegram_id` 將 Telegram 帳號關聯到站點使用者，新增機器人 `/login` 和 `/logout` 指令；已關聯的 Telegram 操作（建立信箱、繫結、解綁、刪除及小程式）依站點使用者的已繫結地址和角色配額執行，未關聯時維持原有行為；資料庫 Schema 升級至 `v0.0.13`（`db/2026-12-15-user-telegram-id.sql`）
 
 ### 問題修復
 

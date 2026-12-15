@@ -1,7 +1,15 @@
 import { Context } from "hono";
 import { createAddressToken } from '../address_auth';
 import { CONSTANTS } from "../constants";
-import { bindTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, verifyTelegramBindingToken } from "./common";
+import {
+    bindTelegramAddress,
+    getTelegramBoundAddressesByUserId,
+    getTelegramLinkedUser,
+    jwtListToAddressData,
+    tgUserNewAddress,
+    unbindTelegramAddress,
+    verifyTelegramBindingToken,
+} from "./common";
 import { checkCfTurnstile, checkIsAdmin, getBooleanValue } from "../utils";
 import { resolveRawEmailRow } from "../gzip";
 import { TelegramSettings } from "./settings";
@@ -64,6 +72,18 @@ async function getTelegramBindAddress(c: Context<HonoCustomType>): Promise<Respo
     const { initData } = await c.req.json();
     try {
         const userId = await checkTelegramAuth(c, initData);
+        const linked = await getTelegramLinkedUser(c, userId);
+        if (linked) {
+            const rows = await getTelegramBoundAddressesByUserId(c, linked.user_id);
+            const res = [];
+            for (const row of rows) {
+                res.push({
+                    address: row.address,
+                    jwt: await createAddressToken(c, row.address, row.address_id),
+                });
+            }
+            return c.json(res);
+        }
         // get the address list from the KV
         const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
         const res = [];
@@ -148,8 +168,6 @@ async function getMail(c: Context<HonoCustomType>): Promise<Response> {
             return c.json(await resolveRawEmailRow(c.env.DB, result));
         }
         const userId = await checkTelegramAuth(c, initData);
-        const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
-        const { addressList, addressIdMap } = await jwtListToAddressData(c, jwtList, msgs);
         const result = await c.env.DB.prepare(
             `SELECT * FROM raw_mails where id = ?`
         ).bind(mailId).first();
@@ -157,15 +175,29 @@ async function getMail(c: Context<HonoCustomType>): Promise<Response> {
         const settings = await c.env.KV.get<TelegramSettings>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
         const superUser = settings?.enableGlobalMailPush && settings?.globalMailPushList.includes(userId);
         if (!superUser) {
-            if (!(result.address as string in addressIdMap)) {
-                return c.text(msgs.TgNoPermissionViewMailMsg, 403);
-            }
-            const address_id = addressIdMap[result.address as string];
-            const db_address_id = await c.env.DB.prepare(
-                `SELECT id FROM address where id = ? `
-            ).bind(address_id).first("id");
-            if (!db_address_id) {
-                return c.text(msgs.TgNoPermissionViewMailMsg, 403);
+            const linked = await getTelegramLinkedUser(c, userId);
+            if (linked) {
+                const owned = await c.env.DB.prepare(
+                    `SELECT 1 FROM users_address ua`
+                    + ` JOIN address a ON a.id = ua.address_id`
+                    + ` WHERE ua.user_id = ? AND a.name = ?`
+                ).bind(linked.user_id, result.address).first();
+                if (!owned) {
+                    return c.text(msgs.TgNoPermissionViewMailMsg, 403);
+                }
+            } else {
+                const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
+                const { addressIdMap } = await jwtListToAddressData(c, jwtList, msgs);
+                if (!(result.address as string in addressIdMap)) {
+                    return c.text(msgs.TgNoPermissionViewMailMsg, 403);
+                }
+                const address_id = addressIdMap[result.address as string];
+                const db_address_id = await c.env.DB.prepare(
+                    `SELECT id FROM address where id = ? `
+                ).bind(address_id).first("id");
+                if (!db_address_id) {
+                    return c.text(msgs.TgNoPermissionViewMailMsg, 403);
+                }
             }
         }
         return c.json(await resolveRawEmailRow(c.env.DB, result));

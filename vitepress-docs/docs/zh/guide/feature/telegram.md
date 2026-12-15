@@ -78,6 +78,21 @@ Telegram Bot 支持 **每用户独立推送**，用户绑定地址后，该地�
 > [!TIP]
 > 每个用户最多可绑定 `TG_MAX_ADDRESS`（默认 5）个地址
 
+### 绑定站点账号（`/login`、`/logout`）
+
+可以将当前 Telegram 会话绑定到站点用户账号，让 Bot 直接操作该账号已绑定的邮箱：
+
+- `/login <user_token>` — 使用站点账号的 **User JWT**（`POST /user_api/login` 返回的 `jwt`，或前端用户中心中显示的 token）绑定当前 Telegram 会话。必须是未过期的 User JWT，Address JWT 会被拒绝。绑定成功后 Bot 会回复账号邮箱。
+- `/logout` — 解除当前 Telegram 会话与站点账号的绑定，并清理其已绑定邮箱的推送归属。
+
+绑定后，`/new`、`/address`、`/bind`、`/unbind`、`/delete`、`/mails` 以及 Mini App 都使用站点账号绑定的邮箱（`users_address`）：
+
+- `/new` 通过与用户端相同的邮箱创建流程创建邮箱：需要启用 `ENABLE_USER_CREATE_EMAIL`，使用站点用户的角色域名/前缀，执行角色/全局邮箱数量限制，自动绑定到站点用户，并同步 Telegram 推送。
+- `/bind <credential>` 将已有邮箱绑定到站点用户（会检查邮箱数量限制）；`/unbind <address>` 解除站点用户与邮箱的绑定；`/delete <address>` 删除该邮箱。
+- Telegram 推送通过绑定账号的 `users.telegram_id` 同步；一个 Telegram 会话同一时间只能绑定一个站点用户，一个站点用户只保存一个 `telegram_id`。
+
+未绑定时，Bot 保持上面描述的旧版 KV 绑定行为（最多 `TG_MAX_ADDRESS` 个地址，默认 5，绑定信息保存在 KV 中）。
+
 ### 全局推送
 
 管理员可以在后台 `设置` -> `Telegram` 页面开启 **全局邮件推送**，将所有邮件推送给指定的 Telegram 用户 ID 列表。

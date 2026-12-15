@@ -3,6 +3,7 @@ import { createAddressToken } from '../address_auth';
 
 import { isAddressCountLimitReached } from "../utils"
 import { unbindTelegramByAddress } from '../telegram_api/common';
+import { clearTelegramPushForUserAddress, syncTelegramPushForUserAddress } from '../telegram_api/push';
 import i18n from '../i18n';
 import { updateAddressUpdatedAt, commonGetUserRole, handleListQuery, hideObjectFields } from '../common';
 import { isAddressExpired } from '../utils/address_expiry';
@@ -42,7 +43,7 @@ const UserBindAddressModule = {
         // check if address exists
         const addressRow = await c.env.DB.prepare(
             `SELECT * FROM address where id = ?`
-        ).bind(address_id).first<{ id: number; expires_at?: string | null }>();
+        ).bind(address_id).first<{ id: number; name?: string; expires_at?: string | null }>();
         if (!addressRow) {
             return c.text(msgs.AddressNotFoundMsg, 400)
         }
@@ -60,7 +61,12 @@ const UserBindAddressModule = {
         const db_user_address_id = await c.env.DB.prepare(
             `SELECT user_id FROM users_address where user_id = ? and address_id = ?`
         ).bind(user_id, address_id).first("user_id");
-        if (db_user_address_id) return c.json({ success: true })
+        if (db_user_address_id) {
+            if (addressRow.name) {
+                await syncTelegramPushForUserAddress(c, Number(user_id), addressRow.name);
+            }
+            return c.json({ success: true })
+        }
         // check if binded address count
         const userRole = c.get("userRolePayload");
         if (await isAddressCountLimitReached(c, user_id, userRole)) {
@@ -81,6 +87,9 @@ const UserBindAddressModule = {
             }
             return c.text(msgs.OperationFailedMsg, 500)
         }
+        if (addressRow.name) {
+            await syncTelegramPushForUserAddress(c, Number(user_id), addressRow.name);
+        }
         return c.json({ success: true })
     },
     unbind: async (c: Context<HonoCustomType>) => {
@@ -91,10 +100,10 @@ const UserBindAddressModule = {
             return c.text(msgs.InvalidAddressOrUserTokenMsg, 400)
         }
         // check if address exists
-        const db_address_id = await c.env.DB.prepare(
-            `SELECT id FROM address where id = ?`
-        ).bind(address_id).first("id");
-        if (!db_address_id) {
+        const addressRow = await c.env.DB.prepare(
+            `SELECT id, name FROM address where id = ?`
+        ).bind(address_id).first<{ id: number; name: string }>();
+        if (!addressRow) {
             return c.text(msgs.AddressNotFoundMsg, 400)
         }
         // check if user exists
@@ -114,6 +123,9 @@ const UserBindAddressModule = {
             }
         } catch (e) {
             return c.text(msgs.OperationFailedMsg, 500)
+        }
+        if (addressRow.name) {
+            await clearTelegramPushForUserAddress(c, Number(user_id), addressRow.name);
         }
         return c.json({ success: true })
     },
@@ -284,6 +296,9 @@ const UserBindAddressModule = {
                 return c.text(msgs.AddressAlreadyBindedMsg, 400)
             }
             return c.text(msgs.OperationFailedMsg, 500)
+        }
+        if (address) {
+            await syncTelegramPushForUserAddress(c, Number(target_user_id), address);
         }
         return c.json({ success: true })
     }

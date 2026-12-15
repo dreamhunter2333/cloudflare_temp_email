@@ -7,7 +7,7 @@ import { CONSTANTS } from "../constants";
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
 import { TelegramSettings } from "./settings";
 import { sendTelegramAttachments } from "./tg_file_upload";
-import { bindTelegramAddress, deleteTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress } from "./common";
+import { bindTelegramAddress, deleteTelegramAddress, getTelegramAddressData, getTelegramLinkedUser, jwtListToAddressData, linkTelegramUser, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress, unlinkTelegramUser } from "./common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { UserFromGetMe } from "telegraf/types";
@@ -40,6 +40,14 @@ const COMMANDS = [
     {
         command: "start",
         description: "开始使用 | Get started"
+    },
+    {
+        command: "login",
+        description: "绑定站点账号, /login <user_token> | Link site account, /login <user_token>"
+    },
+    {
+        command: "logout",
+        description: "解除站点账号绑定 | Unlink site account"
     },
     {
         command: "new",
@@ -179,6 +187,39 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
         );
     });
 
+    bot.command("login", async (ctx: TgContext) => {
+        const msgs = await getTgMessages(c, ctx);
+        const userId = ctx?.message?.from?.id;
+        if (!userId) {
+            return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
+        }
+        try {
+            // @ts-ignore
+            const token = ctx?.message?.text.slice("/login".length).trim();
+            if (!token) {
+                return await ctx.reply(msgs.TgLoginRequiredMsg);
+            }
+            const user = await linkTelegramUser(c, userId.toString(), token);
+            return await ctx.reply(`${msgs.TgLoginSuccessMsg} ${user.user_email}`);
+        } catch (e) {
+            return await ctx.reply(`${msgs.TgLoginFailedMsg} ${(e as Error).message}`);
+        }
+    });
+
+    bot.command("logout", async (ctx: TgContext) => {
+        const msgs = await getTgMessages(c, ctx);
+        const userId = ctx?.message?.from?.id;
+        if (!userId) {
+            return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
+        }
+        try {
+            await unlinkTelegramUser(c, userId.toString());
+            return await ctx.reply(msgs.TgLogoutSuccessMsg);
+        } catch (e) {
+            return await ctx.reply(`${msgs.TgLogoutFailedMsg} ${(e as Error).message}`);
+        }
+    });
+
     bot.command("new", async (ctx: TgContext) => {
         const msgs = await getTgMessages(c, ctx);
         const userId = ctx?.message?.from?.id;
@@ -271,8 +312,7 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
             return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
         }
         try {
-            const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
-            const { addressList } = await jwtListToAddressData(c, jwtList, msgs);
+            const { addressList } = await getTelegramAddressData(c, userId.toString(), msgs);
             return await ctx.reply(`${msgs.TgAddressListMsg}\n\n`
                 + addressList.map(a => `${msgs.TgAddressMsg} ${a}`).join("\n")
             );
@@ -288,6 +328,14 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
             return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
         }
         try {
+            const linked = await getTelegramLinkedUser(c, userId.toString());
+            if (linked) {
+                const { addressList } = await getTelegramAddressData(c, userId.toString(), msgs);
+                return await ctx.reply(`${msgs.TgCleanSuccessMsg}\n\n`
+                    + `${msgs.TgCurrentAddressListMsg}\n\n`
+                    + addressList.map(a => `${msgs.TgAddressMsg} ${a}`).join("\n")
+                );
+            }
             const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
             const { invalidJwtList } = await jwtListToAddressData(c, jwtList, msgs);
             const newJwtList = jwtList.filter(jwt => !invalidJwtList.includes(jwt));
@@ -337,8 +385,7 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
         if (!userId) {
             return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
         }
-        const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
-        const { addressList, addressIdMap } = await jwtListToAddressData(c, jwtList, msgs);
+        const { addressList, addressIdMap } = await getTelegramAddressData(c, userId.toString(), msgs);
         if (!queryAddress && addressList.length > 0) {
             queryAddress = addressList[0];
         }

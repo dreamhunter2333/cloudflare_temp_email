@@ -25,6 +25,8 @@
 - feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
 - feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe
 - feat: |Frontière| Ajouter une langue d'interface arabe ( `ar` ) avec une mise en page de droite à gauche, des polices compatibles avec l'arabe et une traduction complète; l'arabe est également disponible comme cible de traduction par courrier
+- feat: |Utilisateur| Ajouter `POST /user_api/mailboxes` pour créer une boîte aux lettres pour l'utilisateur actuel et la lier automatiquement, en respectant `ENABLE_USER_CREATE_EMAIL`, les domaines et préfixes du rôle ainsi que les limites d'adresses du rôle et globales, sans Turnstile, et en synchronisant le mappage des notifications Telegram lorsque l'utilisateur a lié Telegram
+- feat: |Telegram| Lier les comptes Telegram aux utilisateurs du site via `users.telegram_id` et ajouter les commandes `/login` et `/logout` du bot ; les opérations Telegram liées (création de boîtes aux lettres, liaison, dissociation, suppression et mini-application) agissent sur les adresses liées de l'utilisateur du site avec les quotas du rôle, tandis que Telegram non lié conserve le comportement précédent ; le schéma de base de données passe à `v0.0.13` (`db/2026-12-15-user-telegram-id.sql`)
 
 ### Corrections des bugs
 

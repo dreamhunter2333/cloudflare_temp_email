@@ -25,6 +25,8 @@
 - feat: |i18n| Traditionelles Chinesisch, Französisch, Russisch und Italienisch für Oberfläche, Worker, Telegram und Dokumentation hinzufügen.
 - feat: |i18n| Worker-Fehlermeldungen und Telegram-Sprachauswahl übersetzen und die arabische Dokumentation ergänzen
 - feat: |Frontend| Fügen Sie eine arabische (`ar`) Oberflächensprache mit einem Layout von rechts nach links, arabisch-tauglichen Schriftarten und einer vollständigen Übersetzung hinzu; Arabisch steht auch als Zielsprache für die Mailübersetzung zur Verfügung.
+- feat: |Benutzer| `POST /user_api/mailboxes` hinzufügen, um für den aktuellen Benutzer ein Postfach zu erstellen und automatisch zu binden; dabei gelten `ENABLE_USER_CREATE_EMAIL`, Domains und Präfixe der Rolle sowie die Adresslimits der Rolle und global, Turnstile wird übersprungen und Telegram-Push-Zuordnungen werden synchronisiert, wenn der Benutzer Telegram verknüpft hat
+- feat: |Telegram| Telegram-Konten über `users.telegram_id` mit Website-Benutzern verknüpfen und die Bot-Befehle `/login` und `/logout` hinzufügen; verknüpfte Telegram-Aktionen (Postfach erstellen, binden, entbinden, löschen und Mini-App) arbeiten auf den gebundenen Adressen des Website-Benutzers mit Rollen-Kontingenten, während nicht verknüpftes Telegram das bisherige Verhalten behält; das Datenbankschema wird auf `v0.0.13` aktualisiert (`db/2026-12-15-user-telegram-id.sql`)
 
 ### Fehlerbehebungen
 

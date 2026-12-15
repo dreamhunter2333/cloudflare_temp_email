@@ -25,6 +25,8 @@
 - feat: |i18n| 为前端、Worker、Telegram 和文档加入繁体中文、法语、俄语和意大利语。
 - feat: |i18n| 补齐 Worker 错误提示、Telegram 语言选择和阿拉伯语文档
 - feat: |前端| 新增阿拉伯语（`ar`）界面语言，支持从右到左的布局、阿拉伯文字体和完整翻译；阿拉伯语也可作为邮件翻译的目标语言
+- feat: |用户系统| 新增 `POST /user_api/mailboxes`，为当前用户创建邮箱并自动绑定；创建时遵循 `ENABLE_USER_CREATE_EMAIL`、角色域名/前缀及角色和全局地址数量限制，跳过 Turnstile，并在用户已绑定 Telegram 时同步推送映射
+- feat: |Telegram| 通过 `users.telegram_id` 将 Telegram 账号关联到站点用户，新增机器人 `/login` 和 `/logout` 命令；已关联的 Telegram 操作（创建邮箱、绑定、解绑、删除及小程序）按站点用户的已绑定地址和角色配额执行，未关联时保持原有行为；数据库 Schema 升级至 `v0.0.13`（`db/2026-12-15-user-telegram-id.sql`）
 
 ### 问题修复
 

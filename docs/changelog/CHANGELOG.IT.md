@@ -25,6 +25,8 @@
 - feat: |i18n| Aggiungere cinese tradizionale, francese, russo e italiano all’interfaccia, al Worker, a Telegram e alla documentazione.
 - feat: |i18n| Aggiungi errori Worker localizzati, selezione della lingua Telegram e documentazione araba
 - feat: |Fronte| Aggiungi un linguaggio di interfaccia arabo ( `ar` ) con un layout di destra a sinistra, caratteri arabi-capable e una traduzione completa; l'arabo è disponibile anche come destinazione di traduzione per posta
+- feat: |Utente| Aggiungere `POST /user_api/mailboxes` per creare una casella di posta per l'utente corrente e associarla automaticamente, rispettando `ENABLE_USER_CREATE_EMAIL`, i domini e i prefissi del ruolo e i limiti di indirizzi del ruolo e globali, senza Turnstile, e sincronizzando la mappatura delle notifiche Telegram se l'utente ha associato Telegram
+- feat: |Telegram| Associare gli account Telegram agli utenti del sito tramite `users.telegram_id` e aggiungere i comandi del bot `/login` e `/logout`; le operazioni Telegram associate (creazione di caselle, associazione, dissociazione, eliminazione e mini-app) agiscono sugli indirizzi associati dell'utente del sito con le quote del ruolo, mentre Telegram non associato mantiene il comportamento precedente; lo schema del database passa a `v0.0.13` (`db/2026-12-15-user-telegram-id.sql`)
 
 ### Correzioni di bug
 

@@ -227,6 +227,28 @@ cp -R "$SKILL_SOURCE_DIR/skills/cf-temp-mail-agent-mail" "$SKILL_INSTALL_DIR/"
 
 详情见 [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md)。
 
+## 用户级 Skill 与接口
+
+如果用户提供的是站点账号的 **User JWT** 而不是单个 Address JWT，Agent 可以管理该账号绑定的所有邮箱。访问 `/user_api/*` 使用 `x-user-token`（不要放进 `Authorization: Bearer`），可选 `x-custom-auth`，以及从 `GET /user_api/settings` 获取的 `x-user-access-token`（有效期 1 小时的角色令牌，`NO_LIMIT_SEND_ROLE` 无限发信时需要）。该流程不需要 API Key。
+
+| 任务 | 方法 | 路径 |
+| --- | --- | --- |
+| 列出已绑定邮箱 | GET | `/user_api/bind_address` |
+| 创建并自动绑定邮箱 | POST | `/user_api/mailboxes` |
+| 获取 Address JWT | GET | `/user_api/bind_address_jwt/:address_id` |
+| 发送邮件 | POST | `/user_api/address/:address_id/send_mail` |
+| 解绑 / 转让 | POST | `/user_api/unbind_address`, `/user_api/transfer_address` |
+
+`POST /user_api/mailboxes` 接受可选请求体 `{name, domain, enableRandomSubdomain, expiresAt}`，返回 `{address, address_id, jwt, password?}`，会自动绑定到当前用户，要求启用 `ENABLE_USER_CREATE_EMAIL`，执行角色/全局邮箱数量限制，并且因为使用 `x-user-token` 鉴权而跳过 Turnstile。发信前先查 `GET /user_api/address/:address_id/settings`，调用 `POST /user_api/address/:address_id/request_send_mail_access` 申请权限，再 `POST /user_api/address/:address_id/send_mail` 发送。`GET /user_api/settings` 在 User JWT 7 天内过期时返回 `new_user_token`，请用它更新保存的 token。
+
+仓库内置 `skills/cf-temp-mail-user-mail/`（凭证保存在 `~/.cf-temp-mail/user.json`，或使用环境变量 `CF_TEMP_MAIL_BASE` / `CF_TEMP_MAIL_USER_TOKEN` / `CF_TEMP_MAIL_SITE_PASSWORD`）：
+
+```bash
+npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-user-mail
+```
+
+详情见 [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-user-mail/SKILL.md)。
+
 ## 常见错误
 
 - `401 InvalidAddressCredentialMsg` — JWT 错/过期/header 填错，让用户重新提供
