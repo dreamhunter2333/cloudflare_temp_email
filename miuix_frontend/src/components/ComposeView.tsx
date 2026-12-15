@@ -13,7 +13,10 @@ export function ComposeView({
   sendBalance,
   draft,
   draftVersion,
+  sending,
   onChangeDraft,
+  onSendStart,
+  onSendEnd,
   onSent,
   onToast,
 }: {
@@ -23,11 +26,13 @@ export function ComposeView({
   sendBalance: number;
   draft: ComposeDraft;
   draftVersion: number;
+  sending: boolean;
   onChangeDraft: (next: ComposeDraft) => void;
+  onSendStart: (submittedVersion: number) => boolean;
+  onSendEnd: (submittedVersion: number) => void;
   onSent: (submittedVersion: number, sentContext: { address: string; apiBase: string; jwt: string }) => void;
   onToast: (msg: string) => void;
 }) {
-  const [sending, setSending] = useState(false);
   const [preview, setPreview] = useState(false);
   const latestVersionRef = useRef(draftVersion);
   latestVersionRef.current = draftVersion;
@@ -40,6 +45,7 @@ export function ComposeView({
       return;
     }
     const submittedVersion = draftVersion;
+    if (!onSendStart(submittedVersion)) return;
     const sendCfg = apiCfg;
     const sentContext = {
       address,
@@ -56,7 +62,6 @@ export function ComposeView({
       ...(draft.inReplyTo ? { in_reply_to: draft.inReplyTo } : {}),
       ...(draft.references ? { references: draft.references } : {}),
     };
-    setSending(true);
     try {
       await tempMailApi.sendMail(sendCfg, payload);
       onToast(lang === 'zh' ? '邮件发送成功' : 'Email sent');
@@ -67,7 +72,7 @@ export function ComposeView({
     } catch (err: unknown) {
       onToast(err instanceof Error ? err.message : 'Send failed');
     } finally {
-      setSending(false);
+      onSendEnd(submittedVersion);
     }
   };
 

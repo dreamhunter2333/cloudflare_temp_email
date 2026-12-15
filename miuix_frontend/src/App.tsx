@@ -209,12 +209,38 @@ export default function App() {
   const [draftVersion, setDraftVersion] = useState(0);
   const draftVersionRef = useRef(0);
   const composeOpRef = useRef(0);
+  const [sendingDraftVersions, setSendingDraftVersions] = useState<number[]>([]);
+  const sendingDraftVersionsRef = useRef<Set<number>>(new Set());
+  const sendingComposeOpRef = useRef<Map<number, number>>(new Map());
 
   const updateDraft = useCallback((next: ComposeDraft) => {
     composeOpRef.current += 1;
     draftVersionRef.current += 1;
     setDraftVersion(draftVersionRef.current);
     setDraft(next);
+  }, []);
+
+  const clearSentDraftIfUnchanged = useCallback((submittedVersion: number): boolean => {
+    if (draftVersionRef.current !== submittedVersion) return false;
+    // Do not bump composeOpRef so a newer in-flight compose/reply/forward intent is preserved
+    draftVersionRef.current += 1;
+    setDraftVersion(draftVersionRef.current);
+    setDraft(EMPTY_DRAFT);
+    return true;
+  }, []);
+
+  const handleComposeSendStart = useCallback((submittedVersion: number): boolean => {
+    if (sendingDraftVersionsRef.current.has(submittedVersion)) return false;
+    sendingDraftVersionsRef.current.add(submittedVersion);
+    sendingComposeOpRef.current.set(submittedVersion, composeOpRef.current);
+    setSendingDraftVersions(Array.from(sendingDraftVersionsRef.current));
+    return true;
+  }, []);
+
+  const handleComposeSendEnd = useCallback((submittedVersion: number) => {
+    sendingDraftVersionsRef.current.delete(submittedVersion);
+    sendingComposeOpRef.current.delete(submittedVersion);
+    setSendingDraftVersions(Array.from(sendingDraftVersionsRef.current));
   }, []);
 
   // Popover & Modals
@@ -251,6 +277,9 @@ export default function App() {
   const mailListVersionRef = useRef(0);
   const mailsExhaustedRef = useRef(false);
   const mailboxSilentRefreshPromiseRef = useRef<Promise<void> | null>(null);
+  const mailboxRefreshInFlightRef = useRef<Promise<void> | null>(null);
+  const tailMailIdRef = useRef<number | null>(null);
+  const selectedMailSnapshotRef = useRef<ParsedMail | null>(null);
   const mailOffsetRef = useRef(0);
   const sendboxOffsetRef = useRef(0);
   const rotatedJwtRef = useRef<string | null>(null);
@@ -395,6 +424,9 @@ export default function App() {
       mailListVersionRef.current += 1;
       mailsExhaustedRef.current = false;
       mailboxSilentRefreshPromiseRef.current = null;
+      mailboxRefreshInFlightRef.current = null;
+      tailMailIdRef.current = null;
+      selectedMailSnapshotRef.current = null;
       mailOffsetRef.current = 0;
       sendboxOffsetRef.current = 0;
     }
@@ -406,6 +438,7 @@ export default function App() {
     mailboxMoreOpRef.current += 1;
     mailListVersionRef.current += 1;
     mailboxSilentRefreshPromiseRef.current = null;
+    mailboxRefreshInFlightRef.current = null;
     setLoadingMails(false);
     setLoadingMoreMails(false);
   }, []);
@@ -429,6 +462,9 @@ export default function App() {
     mailListVersionRef.current += 1;
     mailsExhaustedRef.current = false;
     mailboxSilentRefreshPromiseRef.current = null;
+    mailboxRefreshInFlightRef.current = null;
+    tailMailIdRef.current = null;
+    selectedMailSnapshotRef.current = null;
     mailOffsetRef.current = 0;
     sendboxOffsetRef.current = 0;
     setMails([]);
@@ -494,32 +530,34 @@ export default function App() {
     }
   }, [apiBase, siteAuth, lang, showToast]);
 
-  // Load User Settings & Bound Addresses (generation-guarded against logout/account switch; no access_token dep)
+  // Load User Settings & Bound Addresses (reads live session context so stale callbacks never load a logged-out account)
   const loadUser = useCallback(async () => {
     const gen = ++userReqGenRef.current;
-    if (!userJwt) {
+    const ctx = loaderContextRef.current;
+    const activeUserJwt = ctx.userJwt;
+    if (!activeUserJwt) {
       userAccessTokenRef.current = '';
       setUserSettings(null);
       setBoundAddresses([]);
       return;
     }
     const baseCfg = {
-      apiBase,
+      apiBase: ctx.apiBase,
       jwt: '',
-      siteAuth,
-      userJwt,
+      siteAuth: ctx.siteAuth,
+      userJwt: activeUserJwt,
       userAccessToken: userAccessTokenRef.current,
       adminAuth: '',
-      lang,
+      lang: ctx.lang,
     };
     try {
       const u = await tempMailApi.getUserSettings(baseCfg);
-      if (gen !== userReqGenRef.current) return;
-      const nextToken = u.new_user_token || userJwt;
+      if (gen !== userReqGenRef.current || activeUserJwt !== loaderContextRef.current.userJwt) return;
+      const nextToken = u.new_user_token || activeUserJwt;
       const nextAccess = u.access_token || userAccessTokenRef.current;
       userAccessTokenRef.current = nextAccess;
       setUserSettings(u);
-      if (u.new_user_token && u.new_user_token !== userJwt) {
+      if (u.new_user_token && u.new_user_token !== activeUserJwt) {
         setUserJwt(u.new_user_token);
         localStorage.setItem(STORAGE.USER_JWT, u.new_user_token);
       }
@@ -538,10 +576,81 @@ export default function App() {
     }
   }, [apiBase, siteAuth, userJwt, lang]);
 
-  // Load Active Mailbox & Mails (unified context snapshot, contiguous page revalidation on silent refresh, coordinated pagination)
+  // Shared ID-cursor-anchored pagination helper (prevents concurrent deletes from skipping mails on offset-based APIs)
+  const fetchMailsPageBelowCursor = async (
+    fetchPage: (offset: number) => Promise<{ results: RawMailRow[]; count: number }>,
+    anchorId: number | null,
+    estimatedOffset: number,
+    isCurrent: () => boolean,
+  ): Promise<{ rows: RawMailRow[]; count: number; nextOffset: number; exhausted: boolean } | null> => {
+    if (anchorId === null || !Number.isFinite(anchorId)) {
+      const res = await fetchPage(estimatedOffset);
+      if (!isCurrent()) return null;
+      const rows = res.results || [];
+      return {
+        rows,
+        count: res.count,
+        nextOffset: estimatedOffset + rows.length,
+        exhausted: rows.length < PAGE_SIZE,
+      };
+    }
+
+    // Start with a 1-row overlap so normal pagination anchors immediately on `anchorId`
+    let probeOffset = Math.max(0, estimatedOffset - 1);
+    const MAX_PROBES = 8;
+
+    for (let attempt = 0; attempt < MAX_PROBES; attempt += 1) {
+      const res = await fetchPage(probeOffset);
+      if (!isCurrent()) return null;
+      const rows = res.results || [];
+      if (rows.length === 0) {
+        if (probeOffset === 0) {
+          return { rows: [], count: res.count, nextOffset: 0, exhausted: true };
+        }
+        probeOffset = Math.max(0, probeOffset - Math.max(1, Math.floor(PAGE_SIZE / 2)));
+        continue;
+      }
+
+      const firstId = Number(rows[0].id);
+      const lastId = Number(rows[rows.length - 1].id);
+
+      // Concurrent deletions shifted rows upward past `probeOffset`: step backward until anchored at >= anchorId or offset 0
+      if (Number.isFinite(firstId) && firstId < anchorId && probeOffset > 0) {
+        probeOffset = Math.max(0, probeOffset - Math.max(1, Math.floor(PAGE_SIZE / 2)));
+        continue;
+      }
+
+      // Concurrent arrivals pushed `anchorId` deeper than this page: advance forward with 1-row overlap
+      if (Number.isFinite(lastId) && lastId >= anchorId && rows.length === PAGE_SIZE) {
+        probeOffset += PAGE_SIZE - 1;
+        continue;
+      }
+
+      const olderRows = rows.filter((r) => {
+        const numericId = Number(r.id);
+        return !Number.isFinite(numericId) || numericId < anchorId;
+      });
+      return {
+        rows: olderRows,
+        count: res.count,
+        nextOffset: probeOffset + rows.length,
+        exhausted: rows.length < PAGE_SIZE,
+      };
+    }
+
+    // Fallback: return an empty non-exhausted result without advancing offset if the stream shifted too rapidly
+    return { rows: [], count: 0, nextOffset: estimatedOffset, exhausted: false };
+  };
+
+  // Load Active Mailbox & Mails (single atomic page-0 snapshot on refresh; reuses in-flight silent refresh instead of aborting it)
   const loadMailbox = useCallback(
     async (opts?: { silent?: boolean }) => {
       const silent = Boolean(opts?.silent);
+      // Do not abort an already-running refresh when a periodic silent refresh fires for the same scope
+      if (silent && mailboxRefreshInFlightRef.current) {
+        return mailboxRefreshInFlightRef.current;
+      }
+
       const ctx = loaderContextRef.current;
       const reqScope = ctx.scopeKey;
       const cfg = buildLoaderCfgFromContext(ctx);
@@ -550,62 +659,20 @@ export default function App() {
       mailboxMoreOpRef.current += 1;
       setLoadingMoreMails(false);
       const loadOp = ++mailboxLoadOpRef.current;
-      const pagesToRevalidate = silent && mailOffsetRef.current > PAGE_SIZE ? Math.ceil(mailOffsetRef.current / PAGE_SIZE) : 1;
 
       const isCurrent = () => reqGen === mailboxReqGenRef.current && reqScope === mailboxScopeKeyRef.current;
 
-      const fetchRevalidatedContiguousPages = async (
-        firstPageRaw: RawMailRow[],
-        firstPageCount?: number,
-        fetchPage?: (offset: number) => Promise<{ results: RawMailRow[]; count: number }>,
-      ) => {
-        let rawCount = firstPageRaw.length;
-        let lastPageLen = firstPageRaw.length;
-        const parsedFirst = await Promise.all(firstPageRaw.map(parseRawMail));
-        if (!isCurrent()) return null;
-
-        const seen = new Set<string>();
-        const combined: ParsedMail[] = [];
-        for (const item of parsedFirst) {
-          const key = String(item.id);
-          if (!seen.has(key)) {
-            seen.add(key);
-            combined.push(item);
-          }
-        }
-
-        if (silent && pagesToRevalidate > 1 && lastPageLen === PAGE_SIZE && fetchPage) {
-          for (let pageIdx = 1; pageIdx < pagesToRevalidate; pageIdx += 1) {
-            const pageRes = await fetchPage(pageIdx * PAGE_SIZE);
-            if (!isCurrent()) return null;
-            const pageRaw = pageRes.results || [];
-            rawCount += pageRaw.length;
-            lastPageLen = pageRaw.length;
-            const parsedPage = await Promise.all(pageRaw.map(parseRawMail));
-            if (!isCurrent()) return null;
-            for (const item of parsedPage) {
-              const key = String(item.id);
-              if (!seen.has(key)) {
-                seen.add(key);
-                combined.push(item);
-              }
-            }
-            if (pageRaw.length < PAGE_SIZE) break;
-          }
-        }
-
-        const total = typeof firstPageCount === 'number' && firstPageCount > 0 ? firstPageCount : combined.length;
-        return { combined, rawCount, lastPageLen, total };
-      };
-
-      const commitRevalidatedList = (result: { combined: ParsedMail[]; rawCount: number; lastPageLen: number; total: number }) => {
-        const exhausted = result.lastPageLen < PAGE_SIZE;
-        mailOffsetRef.current = result.rawCount;
+      const commitFirstPageSnapshot = (parsedList: ParsedMail[], rawLen: number, rawCount?: number) => {
+        const exhausted = rawLen < PAGE_SIZE;
+        const total = typeof rawCount === 'number' && rawCount > 0 ? rawCount : parsedList.length;
+        const lastNumericId = parsedList.length > 0 ? Number(parsedList[parsedList.length - 1].id) : NaN;
+        tailMailIdRef.current = Number.isFinite(lastNumericId) ? lastNumericId : null;
+        mailOffsetRef.current = rawLen;
         mailListVersionRef.current += 1;
         mailsExhaustedRef.current = exhausted;
-        setMailTotalCount(result.total);
+        setMailTotalCount(total);
         setMailsExhausted(exhausted);
-        setMails(result.combined);
+        setMails(parsedList);
         setRefreshCountdown(AUTO_REFRESH_SECONDS);
       };
 
@@ -615,13 +682,10 @@ export default function App() {
           try {
             const mailsRes = await tempMailApi.listUserMails(cfg, PAGE_SIZE, 0);
             if (!isCurrent()) return;
-            const revalidated = await fetchRevalidatedContiguousPages(
-              mailsRes.results || [],
-              mailsRes.count,
-              (offset) => tempMailApi.listUserMails(cfg, PAGE_SIZE, offset),
-            );
-            if (!revalidated || !isCurrent()) return;
-            commitRevalidatedList(revalidated);
+            const firstRaw = mailsRes.results || [];
+            const parsedList = await Promise.all(firstRaw.map(parseRawMail));
+            if (!isCurrent()) return;
+            commitFirstPageSnapshot(parsedList, firstRaw.length, mailsRes.count);
           } catch (e: unknown) {
             if (!isCurrent()) return;
             if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load aggregated inbox');
@@ -632,6 +696,7 @@ export default function App() {
         }
 
         if (!ctx.jwt) {
+          tailMailIdRef.current = null;
           mailOffsetRef.current = 0;
           mailListVersionRef.current += 1;
           mailsExhaustedRef.current = true;
@@ -650,19 +715,16 @@ export default function App() {
             tempMailApi.listMails(cfg, PAGE_SIZE, 0),
           ]);
           if (!isCurrent()) return;
-          const revalidated = await fetchRevalidatedContiguousPages(
-            mailsRes.results || [],
-            mailsRes.count,
-            (offset) => tempMailApi.listMails(cfg, PAGE_SIZE, offset),
-          );
-          if (!revalidated || !isCurrent()) return;
+          const firstRaw = mailsRes.results || [];
+          const parsedList = await Promise.all(firstRaw.map(parseRawMail));
+          if (!isCurrent()) return;
           setMailboxSettings(settingsRes);
           if (settingsRes.new_address_token && settingsRes.new_address_token !== ctx.jwt) {
             rotatedJwtRef.current = settingsRes.new_address_token;
             setJwt(settingsRes.new_address_token);
             localStorage.setItem(STORAGE.JWT, settingsRes.new_address_token);
           }
-          commitRevalidatedList(revalidated);
+          commitFirstPageSnapshot(parsedList, firstRaw.length, mailsRes.count);
         } catch (e: unknown) {
           if (!isCurrent()) return;
           if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load mailbox');
@@ -671,18 +733,21 @@ export default function App() {
         }
       })();
 
+      mailboxRefreshInFlightRef.current = run;
       if (silent) {
         mailboxSilentRefreshPromiseRef.current = run;
-        try {
-          await run;
-        } finally {
-          if (mailboxSilentRefreshPromiseRef.current === run) {
-            mailboxSilentRefreshPromiseRef.current = null;
-          }
-        }
       } else {
         mailboxSilentRefreshPromiseRef.current = null;
+      }
+      try {
         await run;
+      } finally {
+        if (mailboxRefreshInFlightRef.current === run) {
+          mailboxRefreshInFlightRef.current = null;
+        }
+        if (mailboxSilentRefreshPromiseRef.current === run) {
+          mailboxSilentRefreshPromiseRef.current = null;
+        }
       }
     },
     [apiBase, siteAuth, userJwt, adminAuth, lang, jwt, isAggregatedMode, showToast],
@@ -694,7 +759,7 @@ export default function App() {
     const moreOp = ++mailboxMoreOpRef.current;
     setLoadingMoreMails(true);
     try {
-      // Wait for any in-flight silent refresh to commit before reading offset and list version
+      // Wait for any in-flight silent refresh to commit before reading ID cursor and list version
       if (mailboxSilentRefreshPromiseRef.current) {
         await mailboxSilentRefreshPromiseRef.current;
       }
@@ -707,6 +772,7 @@ export default function App() {
       const reqGen = mailboxReqGenRef.current;
       const baseListVersion = mailListVersionRef.current;
       const offset = mailOffsetRef.current;
+      const anchorId = tailMailIdRef.current;
 
       const isCurrent = () =>
         moreOp === mailboxMoreOpRef.current &&
@@ -714,19 +780,27 @@ export default function App() {
         reqScope === mailboxScopeKeyRef.current &&
         baseListVersion === mailListVersionRef.current;
 
-      const mailsRes = ctx.isAggregatedMode
-        ? await tempMailApi.listUserMails(cfg, PAGE_SIZE, offset)
-        : await tempMailApi.listMails(cfg, PAGE_SIZE, offset);
-      if (!isCurrent()) return;
-      const rawMore = mailsRes.results || [];
-      const parsedMore = await Promise.all(rawMore.map(parseRawMail));
+      const fetchPage = (pageOffset: number) =>
+        ctx.isAggregatedMode
+          ? tempMailApi.listUserMails(cfg, PAGE_SIZE, pageOffset)
+          : tempMailApi.listMails(cfg, PAGE_SIZE, pageOffset);
+
+      const page = await fetchMailsPageBelowCursor(fetchPage, anchorId, offset, isCurrent);
+      if (!page || !isCurrent()) return;
+      const parsedMore = await Promise.all(page.rows.map(parseRawMail));
       if (!isCurrent()) return;
       // Backend returns count: 0 when offset > 0 to avoid extra COUNT(*) queries; never overwrite total with 0
-      if (typeof mailsRes.count === 'number' && mailsRes.count > 0) {
-        setMailTotalCount(mailsRes.count);
+      if (typeof page.count === 'number' && page.count > 0) {
+        setMailTotalCount(page.count);
       }
-      mailOffsetRef.current = offset + rawMore.length;
-      if (rawMore.length < PAGE_SIZE) {
+      mailOffsetRef.current = page.nextOffset;
+      if (parsedMore.length > 0) {
+        const nextTail = Number(parsedMore[parsedMore.length - 1].id);
+        if (Number.isFinite(nextTail)) {
+          tailMailIdRef.current = nextTail;
+        }
+      }
+      if (page.exhausted) {
         mailsExhaustedRef.current = true;
         setMailsExhausted(true);
       }
@@ -848,22 +922,35 @@ export default function App() {
     if (tab === 'sendbox') loadSendbox();
   }, [tab, loadSendbox]);
 
-  // 30s Auto-refresh countdown (matching upstream MailBox.vue)
+  // 30s Auto-refresh countdown (pauses while a refresh is running so timers never abort in-flight loads)
   useEffect(() => {
     if (route !== 'main' || tab !== 'inbox' || (!jwt && !isAggregatedMode) || !autoRefresh) {
       setRefreshCountdown(AUTO_REFRESH_SECONDS);
       return;
     }
+    let cancelled = false;
+    let remaining = AUTO_REFRESH_SECONDS;
+    setRefreshCountdown(remaining);
+
     const id = setInterval(() => {
-      setRefreshCountdown((prev) => {
-        if (prev <= 1) {
-          void loadMailbox({ silent: true });
-          return AUTO_REFRESH_SECONDS;
-        }
-        return prev - 1;
-      });
+      if (cancelled || mailboxRefreshInFlightRef.current) return;
+      remaining -= 1;
+      if (remaining <= 0) {
+        setRefreshCountdown(0);
+        void loadMailbox({ silent: true }).finally(() => {
+          if (!cancelled) {
+            remaining = AUTO_REFRESH_SECONDS;
+            setRefreshCountdown(AUTO_REFRESH_SECONDS);
+          }
+        });
+      } else {
+        setRefreshCountdown(remaining);
+      }
     }, 1000);
-    return () => clearInterval(id);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
   }, [route, tab, jwt, isAggregatedMode, autoRefresh, loadMailbox]);
 
   const filteredSendbox = useMemo(() => {
@@ -900,10 +987,17 @@ export default function App() {
     });
   }, [mails, searchQuery, mailFilter]);
 
-  const selectedMail = useMemo(
-    () => mails.find((m) => m.id === selectedMailId) || null,
-    [mails, selectedMailId],
-  );
+  const selectedMail = useMemo(() => {
+    const found = mails.find((m) => m.id === selectedMailId);
+    if (found) {
+      selectedMailSnapshotRef.current = found;
+      return found;
+    }
+    if (selectedMailId !== null && selectedMailSnapshotRef.current?.id === selectedMailId) {
+      return selectedMailSnapshotRef.current;
+    }
+    return null;
+  }, [mails, selectedMailId]);
 
   const unreadCount = useMemo(() => mails.filter((m) => m.isUnread).length, [mails]);
 
@@ -1093,6 +1187,8 @@ export default function App() {
       return;
     }
     const connGen = connectionGenRef.current;
+    const reqUserJwt = loaderContextRef.current.userJwt;
+    const reqUserGen = userReqGenRef.current;
     const cfg = getLoaderCfg();
     setCreating(true);
     try {
@@ -1112,7 +1208,9 @@ export default function App() {
         setCreateOpen(false);
         showToast(res.address);
       }
-      if (loaderContextRef.current.userJwt) loadUser();
+      if (reqUserJwt && reqUserJwt === loaderContextRef.current.userJwt && reqUserGen === userReqGenRef.current) {
+        void loadUser();
+      }
     } catch (err: unknown) {
       if (connGen !== connectionGenRef.current) return;
       setCreateCfToken('');
@@ -1188,6 +1286,7 @@ export default function App() {
       setMails((prev) => prev.filter((m) => m.id !== mail.id));
       setMailTotalCount((c) => Math.max(0, c - 1));
       mailOffsetRef.current = Math.max(0, mailOffsetRef.current - 1);
+      if (selectedMailSnapshotRef.current?.id === mail.id) selectedMailSnapshotRef.current = null;
       if (selectedMailId === mail.id) setSelectedMailId(null);
     } catch (e: unknown) {
       if (reqScope !== mailboxScopeKeyRef.current) return;
@@ -2055,17 +2154,27 @@ export default function App() {
             sendBalance={mailboxSettings.send_balance}
             draft={draft}
             draftVersion={draftVersion}
+            sending={sendingDraftVersions.includes(draftVersion)}
             onChangeDraft={updateDraft}
+            onSendStart={handleComposeSendStart}
+            onSendEnd={handleComposeSendEnd}
             onSent={(submittedVersion, sentContext) => {
+              // 1. Always clear the sent draft if unmodified since submission, even after switching mailbox/backend
+              const clearedDraft = clearSentDraftIfUnchanged(submittedVersion);
+
+              // 2. Refresh sendbox only when the current context still matches the sending backend & mailbox
               const ctx = loaderContextRef.current;
               const sameBackend = normalizeApiBaseKey(ctx.apiBase) === normalizeApiBaseKey(sentContext.apiBase);
               const sameMailbox =
                 ctx.jwt === sentContext.jwt ||
                 (Boolean(ctx.address) && ctx.address.toLowerCase() === sentContext.address.toLowerCase());
               if (!sameBackend || !sameMailbox) return;
+
               void loadSendbox();
-              if (draftVersionRef.current === submittedVersion) {
-                updateDraft(EMPTY_DRAFT);
+
+              // 3. Switch to sendbox only if draft was cleared and no newer compose intent has started
+              const sentComposeOp = sendingComposeOpRef.current.get(submittedVersion);
+              if (clearedDraft && (sentComposeOp === undefined || sentComposeOp === composeOpRef.current)) {
                 setTab('sendbox');
               }
             }}
