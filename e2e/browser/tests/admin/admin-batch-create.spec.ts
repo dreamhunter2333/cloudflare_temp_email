@@ -204,6 +204,7 @@ test('batch address preview shows the selected length and prefix as matching lab
   await expect(length).toHaveValue('5');
   await expect(countInput(page)).toHaveValue('5');
   await expect(group.getByRole('textbox', { name: 'Email Address', exact: true })).toHaveCount(0);
+  await expect(form(page).getByText('Email Address', { exact: true })).toBeVisible();
   await expect(labels).toHaveText(['tmp', 'XXXXX', '@']);
 
   await prefixSwitch.click();

@@ -209,7 +209,7 @@ onMounted(async () => {
                     {{ t('generateName') }}
                 </n-button>
             </n-form-item-row>
-            <n-form-item-row :label="t('domain')" :show-label="creationMode === 'batch'"
+            <n-form-item-row :label="t('address')" :show-label="creationMode === 'batch'"
                 :validation-status="invalidCombinedName ? 'error' : undefined"
                 :feedback="invalidCombinedName ? t('invalidCombinedName') : undefined">
                 <n-input-group :class="{ 'batch-address-group': creationMode === 'batch' }">
