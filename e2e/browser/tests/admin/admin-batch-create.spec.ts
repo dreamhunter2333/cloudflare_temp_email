@@ -142,10 +142,10 @@ test('single and batch share the custom prefix and random letter count', async (
   });
   await openCreate(page);
   const letters = page.getByRole('textbox', { name: 'Random address length' });
-  await expect(letters).toHaveValue('1');
+  await expect(letters).toHaveValue('5');
   await page.locator('.n-radio').getByText('Single creation', { exact: true }).click();
   await page.locator('.n-radio').getByText('Random address', { exact: true }).click();
-  await expect(letters).toHaveValue('1');
+  await expect(letters).toHaveValue('5');
   const prefix = page.getByRole('textbox', { name: 'Custom prefix' });
   const singleCreate = form(page).getByRole('button', { name: 'Create Email Address', exact: true });
   await letters.fill('31');
@@ -195,28 +195,35 @@ test('single and batch share the custom prefix and random letter count', async (
   ]);
 });
 
-test('batch address preview shows the selected length and prefix in separate controls', async ({ page }) => {
+test('batch address preview shows the selected length and prefix as matching labels', async ({ page }) => {
   await openCreate(page);
-  const preview = page.getByRole('textbox', { name: 'Email Address', exact: true });
-  const group = form(page).locator('.n-input-group').filter({ has: preview });
+  const group = form(page).locator('.n-input-group').filter({ has: page.getByText('@', { exact: true }) });
   const labels = group.locator('.n-input-group-label');
   const length = page.getByRole('textbox', { name: 'Random address length' });
   const prefixSwitch = form(page).getByRole('switch');
-  await expect(preview).toHaveAttribute('readonly', '');
-  await expect(preview).toHaveValue('X');
-  await expect(labels).toHaveText(['tmp', '@']);
+  await expect(length).toHaveValue('5');
+  await expect(countInput(page)).toHaveValue('5');
+  await expect(group.getByRole('textbox', { name: 'Email Address', exact: true })).toHaveCount(0);
+  await expect(labels).toHaveText(['tmp', 'XXXXX', '@']);
 
   await prefixSwitch.click();
   await length.fill('4');
-  await expect(preview).toHaveValue('XXXX');
-  await expect(labels).toHaveText(['@']);
+  await expect(labels).toHaveText(['XXXX', '@']);
 
   await length.fill('2');
-  await expect(preview).toHaveValue('XX');
+  await expect(labels).toHaveText(['XX', '@']);
   await prefixSwitch.click();
   await page.getByRole('textbox', { name: 'Custom prefix', exact: true }).fill('Team');
-  await expect(labels).toHaveText(['team', '@']);
-  await expect(preview).toHaveValue('XX');
+  await expect(labels).toHaveText(['team', 'XX', '@']);
+
+  await page.setViewportSize({ width: 390, height: 740 });
+  await prefixSwitch.click();
+  await length.fill('30');
+  await expect(labels).toHaveText(['X'.repeat(30), '@']);
+  await expect.poll(async () => {
+    const domain = await group.locator('.address-domain').boundingBox();
+    return domain ? domain.x + domain.width : Infinity;
+  }).toBeLessThanOrEqual(390);
 });
 
 test('requires a domain', async ({ page }) => {
@@ -303,7 +310,7 @@ test('switching modes retains shared settings, the single name and batch results
   await expect(countInput(page)).toHaveValue('1');
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z]$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z]{5}$/) },
     { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: 'singlemailbox' },
   ]);
   const { records } = await exportCsv(page, { mode: 'raw' });
@@ -336,9 +343,9 @@ test('sends selected domain, prefix and subdomain settings and retains CSV resul
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 3', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z]$/) },
-    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z]$/) },
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z]$/) },
+    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z]{5}$/) },
+    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z]{5}$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z]{5}$/) },
   ]);
   const { records } = await exportCsv(page);
   expect(decodeRows(records)).toEqual(pick([rows[0], rows[1], { ...rows[2], address: "'=1+1@team.other.example.com" }]));

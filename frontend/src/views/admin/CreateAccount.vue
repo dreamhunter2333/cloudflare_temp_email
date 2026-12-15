@@ -49,8 +49,7 @@ const creationMode = ref('single')
 const isSingleRandom = computed(() => creationMode.value === 'single' && nameMode.value === 'random')
 const usesRandomName = computed(() => creationMode.value === 'batch' || isSingleRandom.value)
 const selectedName = computed(() => isSingleRandom.value ? generatedName.value : emailName.value)
-const addressPreview = computed(() => {
-    if (creationMode.value !== 'batch') return generatedName.value
+const batchNamePreview = computed(() => {
     const length = randomNameLength.value
     return Number.isInteger(length) && length >= 1 && length <= MAX_ADMIN_NAME_LENGTH ? 'X'.repeat(length) : ''
 })
@@ -213,17 +212,20 @@ onMounted(async () => {
             <n-form-item-row :label="t('domain')" :show-label="creationMode === 'batch'"
                 :validation-status="invalidCombinedName ? 'error' : undefined"
                 :feedback="invalidCombinedName ? t('invalidCombinedName') : undefined">
-                <n-input-group>
-                    <n-input-group-label v-if="displayedPrefix">
+                <n-input-group :class="{ 'batch-address-group': creationMode === 'batch' }">
+                    <n-input-group-label v-if="displayedPrefix" class="address-prefix" :title="displayedPrefix">
                         {{ displayedPrefix }}
                     </n-input-group-label>
-                    <n-input v-if="creationMode === 'single' && !isSingleRandom"
-                        v-model:value="emailName" :disabled="busy" :input-props="{ 'aria-label': t('address') }" />
-                    <n-input v-else :value="addressPreview" :disabled="busy"
+                    <n-input-group-label v-if="creationMode === 'batch'" class="batch-name-preview" :title="batchNamePreview">
+                        {{ batchNamePreview }}
+                    </n-input-group-label>
+                    <n-input v-else-if="!isSingleRandom" v-model:value="emailName" :disabled="busy"
+                        :input-props="{ 'aria-label': t('address') }" />
+                    <n-input v-else :value="generatedName" :disabled="busy"
                         readonly placeholder="" :input-props="{ 'aria-label': t('address') }" />
                     <n-input-group-label>@</n-input-group-label>
-                    <n-select :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
-                        :options="openSettings.domains" />
+                    <n-select class="address-domain" :disabled="busy" v-model:value="emailDomain"
+                        :consistent-menu-width="false" :options="openSettings.domains" />
                 </n-input-group>
             </n-form-item-row>
             <n-form-item-row v-if="canUseRandomSubdomain">
@@ -271,5 +273,17 @@ onMounted(async () => {
     place-items: center;
     justify-content: center;
     margin: 20px;
+}
+
+.batch-address-group .address-domain {
+    flex: 1;
+}
+
+.batch-address-group .address-prefix,
+.batch-name-preview {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 </style>

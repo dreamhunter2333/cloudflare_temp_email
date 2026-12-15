@@ -1,5 +1,5 @@
 export const DEFAULT_ADDRESS_REGEX = /[^a-z0-9]/g
-export const DEFAULT_RANDOM_NAME_LENGTH = 1
+export const DEFAULT_RANDOM_NAME_LENGTH = 5
 export const MAX_ADMIN_NAME_LENGTH = 30
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'
