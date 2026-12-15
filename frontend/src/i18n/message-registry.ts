@@ -2512,10 +2512,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.BatchCreate": {
+    "oneLetterLimit": {
+      "en": "For one-letter names on the same domain, request at most 26 mailboxes.",
+      "zh": "同一域名下，使用 1 位随机字母时最多可创建 26 个邮箱。"
+    },
     "randomNameTip": { "en": "Mailbox names are generated randomly.", "zh": "邮箱名称将随机生成。" },
     "batchCount": {
-      "en": "Batch count (1–100)",
-      "zh": "批量数量（1–100）"
+      "en": "Number to create (1–100)",
+      "zh": "创建数量（1-100）"
     },
     "createBatch": {
       "en": "Create batch",
@@ -2524,10 +2528,6 @@ export const MESSAGE_REGISTRY = {
     "batchValidation": {
       "en": "Choose a domain and an integer count from 1 to 100. Custom subdomains cannot be empty.",
       "zh": "请选择域名并输入 1–100 的整数数量，自定义子域名不能为空。"
-    },
-    "batchNameError": {
-      "en": "The configured address normalization cannot produce a valid random name.",
-      "zh": "配置的地址规范化规则无法生成有效的随机名称。"
     },
     "batchProgress": {
       "en": "Completed: {completed} / {requested}",
@@ -2555,6 +2555,38 @@ export const MESSAGE_REGISTRY = {
     },
   },
   "views.admin.CreateAccount": {
+    "customPrefix": {
+      "en": "Custom prefix",
+      "zh": "自定义前缀"
+    },
+    "customPrefixTip": {
+      "en": "Leave blank to use the site prefix. The prefix and name together follow the site’s character rules and can be up to 30 characters.",
+      "zh": "留空时使用站点前缀。自定义前缀与名称合计最多 30 位，字符须符合站点规则。"
+    },
+    "nameMode": {
+      "en": "Email address",
+      "zh": "邮箱地址"
+    },
+    "manualName": {
+      "en": "Manual name",
+      "zh": "手动填写"
+    },
+    "randomName": {
+      "en": "Random address",
+      "zh": "随机地址"
+    },
+    "randomNameUnavailable": {
+      "en": "Could not generate a valid random address. Try again or change the prefix or length.",
+      "zh": "本次未能生成有效的随机地址。请重试，或修改前缀或位数。"
+    },
+    "invalidCombinedName": {
+      "en": "The prefix and name together must follow the site’s character rules and fit within 30 characters.",
+      "zh": "自定义前缀和名称合计最多 30 位，字符须符合站点规则。"
+    },
+    "randomNameLength": {
+      "en": "Random address length (1–30)",
+      "zh": "生成邮箱地址的位数（1–30）："
+    },
     "expiresAt": {
       "en": "Expiration (Optional)",
       "zh": "过期时间（可选）"
@@ -2636,8 +2668,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "请填写完整信息"
     },
     "generateName": {
-      "en": "Generate Fake Name",
-      "zh": "生成随机名字"
+      "en": "Generate random address",
+      "zh": "生成随机地址"
     },
     "linkWithAddressCredential": {
       "en": "Open to auto login email link",

@@ -56,7 +56,7 @@ test.describe('Address Expiration UI', () => {
 
     // Switch to batch creation and verify the preset sends an absolute UTC timestamp.
     await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
-    await page.getByRole('textbox', { name: 'Batch count' }).fill('1');
+    await page.getByRole('textbox', { name: 'Number to create' }).fill('1');
 
     const expirySelect = card.locator('.n-form-item', { hasText: 'Expiration (Optional)' }).locator('.n-select');
     await expirySelect.click();
