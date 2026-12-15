@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRightLeft,
   Copy,
@@ -14,15 +14,19 @@ import {
 } from 'lucide-react';
 import type { ApiClientConfig } from '../lib/api';
 import { tempMailApi } from '../lib/api';
-import type { BoundAddress, Lang, UserOpenSettings, UserSettings } from '../lib/types';
+import type { BoundAddress, Lang, OpenSettings, UserOpenSettings, UserSettings } from '../lib/types';
 import { MiuixCard, MiuixDialog } from './MiuixUI';
+import { TurnstileWidget } from './TurnstileWidget';
 
 export function UserCenterView({
   lang,
   apiCfg,
+  openSettings,
   userSettings,
   userOpenSettings,
   currentAddress,
+  accountSessionKey,
+  isDark = false,
   onLoggedIn,
   onLogout,
   onSwitchToMailbox,
@@ -32,9 +36,12 @@ export function UserCenterView({
 }: {
   lang: Lang;
   apiCfg: ApiClientConfig;
+  openSettings: OpenSettings | null;
   userSettings: UserSettings | null;
   userOpenSettings: UserOpenSettings | null;
   currentAddress: string;
+  accountSessionKey: string;
+  isDark?: boolean;
   onLoggedIn: (userJwt: string) => void;
   onLogout: () => void;
   onSwitchToMailbox: (jwt: string, address: string) => void;
@@ -47,6 +54,8 @@ export function UserCenterView({
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cfToken, setCfToken] = useState('');
+  const [cfResetKey, setCfResetKey] = useState(0);
 
   const [boundAddresses, setBoundAddresses] = useState<BoundAddress[]>([]);
   const [loadingBound, setLoadingBound] = useState(false);
@@ -57,51 +66,110 @@ export function UserCenterView({
   const [credentialInfo, setCredentialInfo] = useState<{ address: string; jwt: string } | null>(null);
   const [loadingCredId, setLoadingCredId] = useState<number | null>(null);
 
+  const apiCfgRef = useRef(apiCfg);
+  apiCfgRef.current = apiCfg;
+  const accountGenRef = useRef(0);
+
+  // Invalidate all in-flight account/credential requests and clear sensitive state on account change
+  useEffect(() => {
+    accountGenRef.current += 1;
+    setCredentialInfo(null);
+    setLoadingCredId(null);
+    setTransferTarget(null);
+    setTransferEmail('');
+    setBoundAddresses([]);
+  }, [accountSessionKey]);
+
   const handleShowCredential = async (row: BoundAddress) => {
+    const gen = accountGenRef.current;
     setLoadingCredId(row.id);
     try {
-      const res = await tempMailApi.getBoundAddressJwt(apiCfg, row.id);
+      const res = await tempMailApi.getBoundAddressJwt(apiCfgRef.current, row.id);
+      if (gen !== accountGenRef.current) return;
       setCredentialInfo({ address: row.name, jwt: res.jwt });
     } catch (err: unknown) {
+      if (gen !== accountGenRef.current) return;
       onToast(err instanceof Error ? err.message : 'Failed to fetch credential');
     } finally {
-      setLoadingCredId(null);
+      if (gen === accountGenRef.current) setLoadingCredId(null);
     }
   };
 
   const loadBound = useCallback(async () => {
-    if (!apiCfg.userJwt) return;
+    if (!apiCfgRef.current.userJwt) return;
+    const gen = accountGenRef.current;
     setLoadingBound(true);
     try {
-      const res = await tempMailApi.listBoundAddresses(apiCfg, 50, 0, search.trim());
+      const res = await tempMailApi.listBoundAddresses(apiCfgRef.current, 50, 0, search.trim());
+      if (gen !== accountGenRef.current) return;
       setBoundAddresses(res.results || []);
     } catch (e: unknown) {
+      if (gen !== accountGenRef.current) return;
       onToast(e instanceof Error ? e.message : 'Load failed');
     } finally {
-      setLoadingBound(false);
+      if (gen === accountGenRef.current) setLoadingBound(false);
     }
-  }, [apiCfg, search, onToast]);
+  }, [accountSessionKey, search, onToast]);
 
   useEffect(() => {
     if (userSettings?.user_email) loadBound();
   }, [userSettings?.user_email, loadBound]);
 
+  const loginNeedsTurnstile = Boolean(
+    openSettings?.enableGlobalTurnstileCheck && openSettings?.cfTurnstileSiteKey,
+  );
+  const verifyCodeNeedsTurnstile = Boolean(openSettings?.cfTurnstileSiteKey);
+  const registerNeedsTurnstile = Boolean(
+    openSettings?.cfTurnstileSiteKey && !userOpenSettings?.enableMailVerify,
+  );
+  const showAuthTurnstile =
+    authMode === 'login'
+      ? loginNeedsTurnstile
+      : userOpenSettings?.enableMailVerify
+      ? verifyCodeNeedsTurnstile
+      : registerNeedsTurnstile;
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    if (authMode === 'login' && loginNeedsTurnstile && !cfToken) {
+      onToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
+      return;
+    }
+    if (authMode === 'register' && registerNeedsTurnstile && !cfToken) {
+      onToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
+      return;
+    }
     setBusy(true);
     try {
       if (authMode === 'login') {
-        const res = await tempMailApi.loginUser(apiCfg, email.trim(), password);
+        const res = await tempMailApi.loginUser(
+          apiCfgRef.current,
+          email.trim(),
+          password,
+          loginNeedsTurnstile ? cfToken : undefined,
+        );
         onLoggedIn(res.jwt);
         setPassword('');
+        setCfToken('');
+        setCfResetKey((k) => k + 1);
         onToast(lang === 'zh' ? '用户登录成功' : 'Signed in');
       } else {
-        await tempMailApi.registerUser(apiCfg, email.trim(), password, code.trim() || undefined);
+        await tempMailApi.registerUser(
+          apiCfgRef.current,
+          email.trim(),
+          password,
+          code.trim() || undefined,
+          registerNeedsTurnstile ? cfToken : undefined,
+        );
         onToast(lang === 'zh' ? '注册成功，请登录' : 'Registered, please sign in');
+        setCfToken('');
+        setCfResetKey((k) => k + 1);
         setAuthMode('login');
       }
     } catch (err: unknown) {
+      setCfToken('');
+      setCfResetKey((k) => k + 1);
       onToast(err instanceof Error ? err.message : 'Auth failed');
     } finally {
       setBusy(false);
@@ -113,10 +181,22 @@ export function UserCenterView({
       onToast(lang === 'zh' ? '请先填写邮箱' : 'Enter email first');
       return;
     }
+    if (verifyCodeNeedsTurnstile && !cfToken) {
+      onToast(lang === 'zh' ? '请先完成人机验证再发送验证码' : 'Complete Turnstile before sending code');
+      return;
+    }
     try {
-      await tempMailApi.sendUserVerifyCode(apiCfg, email.trim());
+      await tempMailApi.sendUserVerifyCode(
+        apiCfgRef.current,
+        email.trim(),
+        verifyCodeNeedsTurnstile ? cfToken : undefined,
+      );
+      setCfToken('');
+      setCfResetKey((k) => k + 1);
       onToast(lang === 'zh' ? '验证码已发送' : 'Verification code sent');
     } catch (err: unknown) {
+      setCfToken('');
+      setCfResetKey((k) => k + 1);
       onToast(err instanceof Error ? err.message : 'Failed to send code');
     }
   };
@@ -192,14 +272,22 @@ export function UserCenterView({
                 <button
                   type="button"
                   className={`miuix-segmented-btn ${authMode === 'login' ? 'active' : ''}`}
-                  onClick={() => setAuthMode('login')}
+                  onClick={() => {
+                    setAuthMode('login');
+                    setCfToken('');
+                    setCfResetKey((k) => k + 1);
+                  }}
                 >
                   {lang === 'zh' ? '登录' : 'Login'}
                 </button>
                 <button
                   type="button"
                   className={`miuix-segmented-btn ${authMode === 'register' ? 'active' : ''}`}
-                  onClick={() => setAuthMode('register')}
+                  onClick={() => {
+                    setAuthMode('register');
+                    setCfToken('');
+                    setCfResetKey((k) => k + 1);
+                  }}
                   disabled={userOpenSettings?.enable === false}
                 >
                   {lang === 'zh' ? '注册' : 'Register'}
@@ -225,6 +313,7 @@ export function UserCenterView({
                 <input
                   className="miuix-input"
                   type="password"
+                  autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
                   required
                   placeholder="••••••••"
                   value={password}
@@ -243,14 +332,37 @@ export function UserCenterView({
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
                     />
-                    <button type="button" className="miuix-btn miuix-btn-outline" onClick={handleSendCode}>
+                    <button
+                      type="button"
+                      className="miuix-btn miuix-btn-outline"
+                      disabled={verifyCodeNeedsTurnstile && !cfToken}
+                      onClick={handleSendCode}
+                    >
                       {lang === 'zh' ? '发送验证码' : 'Send Code'}
                     </button>
                   </div>
                 </div>
               )}
 
-              <button type="submit" className="miuix-btn miuix-btn-dark" disabled={busy} style={{ marginTop: 4 }}>
+              {showAuthTurnstile && (
+                <TurnstileWidget
+                  siteKey={openSettings?.cfTurnstileSiteKey}
+                  theme={isDark ? 'dark' : 'light'}
+                  resetKey={cfResetKey}
+                  onToken={setCfToken}
+                />
+              )}
+
+              <button
+                type="submit"
+                className="miuix-btn miuix-btn-dark"
+                disabled={
+                  busy ||
+                  (authMode === 'login' && loginNeedsTurnstile && !cfToken) ||
+                  (authMode === 'register' && registerNeedsTurnstile && !cfToken)
+                }
+                style={{ marginTop: 4 }}
+              >
                 {authMode === 'login' ? <UserCheck size={15} /> : <UserPlus size={15} />}
                 {busy
                   ? lang === 'zh' ? '处理中...' : 'Working...'

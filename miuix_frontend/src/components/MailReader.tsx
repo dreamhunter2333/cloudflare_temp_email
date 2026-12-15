@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Copy,
@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import type { ApiClientConfig } from '../lib/api';
 import { tempMailApi } from '../lib/api';
-import { formatBytes, sanitizeEmailHtml } from '../lib/mail';
+import { downloadBlob, formatBytes, htmlToReadableText, sanitizeEmailHtml } from '../lib/mail';
 import type { Lang, ParsedMail } from '../lib/types';
 
 function senderInitial(source: string): string {
@@ -70,8 +70,10 @@ export function MailReader({
   const [summary, setSummary] = useState('');
   const [translated, setTranslated] = useState('');
   const [showTranslated, setShowTranslated] = useState(false);
+  const activeMailIdRef = useRef(mail.id);
 
   useEffect(() => {
+    activeMailIdRef.current = mail.id;
     setViewMode(mail.html ? 'html' : 'text');
     setZoom(100);
     setSummary('');
@@ -83,24 +85,29 @@ export function MailReader({
 
   const downloadEml = () => {
     const blob = new Blob([mail.raw], { type: 'message/rfc822' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(mail.subject || 'mail').replace(/[\\/:*?"<>|]/g, '_').slice(0, 48)}.eml`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(
+      blob,
+      `${(mail.subject || 'mail').replace(/[\\/:*?"<>|]/g, '_').slice(0, 48)}.eml`,
+    );
   };
 
   const handleSummarize = async () => {
     if (aiBusy) return;
+    const reqMailId = mail.id;
+    const textContent = (mail.text || '').trim() || (mail.html ? htmlToReadableText(mail.html) : '');
     setAiBusy(true);
     try {
-      const res = await tempMailApi.summarizeMail(apiCfg, mail.id, lang);
+      const res = await tempMailApi.summarizeMail(apiCfg, mail.id, {
+        subject: mail.subject || '',
+        text: textContent,
+      });
+      if (activeMailIdRef.current !== reqMailId) return;
       setSummary(res.summary || res.text || res.result || '');
     } catch (e: unknown) {
+      if (activeMailIdRef.current !== reqMailId) return;
       onToast(e instanceof Error ? e.message : 'AI summary failed');
     } finally {
-      setAiBusy(false);
+      if (activeMailIdRef.current === reqMailId) setAiBusy(false);
     }
   };
 
@@ -110,18 +117,27 @@ export function MailReader({
       setShowTranslated((v) => !v);
       return;
     }
+    const reqMailId = mail.id;
+    const targetLanguage = lang === 'zh' ? 'zh' : 'en';
+    const useHtml = viewMode === 'html' && Boolean(mail.html);
     setAiBusy(true);
     try {
-      const res = await tempMailApi.translateMail(apiCfg, mail.id, lang === 'zh' ? 'zh-CN' : 'en');
+      const res = await tempMailApi.translateMail(apiCfg, mail.id, {
+        subject: mail.subject || '',
+        targetLanguage,
+        ...(useHtml ? { html: mail.html } : { text: mail.text || mail.raw }),
+      });
+      if (activeMailIdRef.current !== reqMailId) return;
       const out = res.html || res.translation || res.text || res.result || '';
       if (out) {
         setTranslated(out);
         setShowTranslated(true);
       }
     } catch (e: unknown) {
+      if (activeMailIdRef.current !== reqMailId) return;
       onToast(e instanceof Error ? e.message : 'AI translate failed');
     } finally {
-      setAiBusy(false);
+      if (activeMailIdRef.current === reqMailId) setAiBusy(false);
     }
   };
 
@@ -375,15 +391,15 @@ export function MailReader({
         {mail.attachments.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {mail.attachments.map((att) => (
-              <a
+              <button
                 key={att.id}
-                href={att.url}
-                download={att.filename}
+                type="button"
                 className="miuix-btn miuix-btn-outline miuix-btn-sm"
+                onClick={() => downloadBlob(att.blob, att.filename)}
               >
                 <Paperclip size={13} />
                 {att.filename} ({formatBytes(att.size)})
-              </a>
+              </button>
             ))}
           </div>
         )}

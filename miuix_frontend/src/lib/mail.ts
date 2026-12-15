@@ -1,6 +1,117 @@
 import PostalMime from 'postal-mime';
 import DOMPurify from 'dompurify';
-import type { ComposeDraft, ParsedMail, RawMailRow } from './types';
+import type { ComposeDraft, ParsedMail, RawMailRow, SendboxItem } from './types';
+
+function parseAddressString(rawAddr: string): { name: string; address: string } {
+  const trimmed = (rawAddr || '').trim();
+  if (!trimmed) return { name: '', address: '' };
+  const angleMatch = /^(.*?)\s*<([^<>\s]+@[^<>\s]+)>$/.exec(trimmed);
+  if (angleMatch) {
+    return {
+      name: angleMatch[1].replace(/^["']|["']$/g, '').trim(),
+      address: angleMatch[2].trim(),
+    };
+  }
+  const bareMatch = /([^\s<>,;]+@[^\s<>,;]+)/.exec(trimmed);
+  if (bareMatch) {
+    return { name: '', address: bareMatch[1].trim() };
+  }
+  return { name: '', address: trimmed };
+}
+
+export function htmlToReadableText(html: string): string {
+  if (!html) return '';
+  const clean = sanitizeEmailHtml(html);
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const doc = new DOMParser().parseFromString(clean, 'text/html');
+      doc.querySelectorAll('style, script, noscript').forEach((el) => el.remove());
+      doc.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+      doc.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, blockquote').forEach((el) => {
+        el.append('\n');
+      });
+      const text = (doc.body?.textContent || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (text) return text;
+    } catch {
+      /* fallback below */
+    }
+  }
+  return clean
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function normalizeSendboxItem(row: SendboxItem): SendboxItem {
+  try {
+    const data = JSON.parse(row.raw) as Record<string, unknown>;
+    if (!data || typeof data !== 'object') return row;
+
+    let content = '';
+    let isHtml = Boolean(data.is_html);
+    if (typeof data.content === 'string') {
+      content = data.content;
+    } else if (Array.isArray(data.content) && data.content.length > 0) {
+      // Legacy MailChannels / v1 sendbox payload: content: [{ type, value }]
+      const entries = data.content as Array<{ type?: unknown; value?: unknown }>;
+      const htmlEntry = entries.find((e) => typeof e?.type === 'string' && e.type.toLowerCase().includes('html') && typeof e?.value === 'string');
+      const firstEntry = htmlEntry || entries.find((e) => typeof e?.value === 'string') || entries[0];
+      if (firstEntry && typeof firstEntry.value === 'string') {
+        content = firstEntry.value;
+      }
+      if (firstEntry && typeof firstEntry.type === 'string' && firstEntry.type.toLowerCase().includes('html')) {
+        isHtml = true;
+      }
+    } else if (data.content != null) {
+      content = String(data.content);
+    }
+
+    let toMail = typeof data.to_mail === 'string' ? data.to_mail : '';
+    let toName = typeof data.to_name === 'string' ? data.to_name : '';
+    if (!toMail && Array.isArray(data.personalizations)) {
+      const firstP = data.personalizations[0] as { to?: Array<{ email?: unknown; name?: unknown }> } | undefined;
+      const firstTo = Array.isArray(firstP?.to) ? firstP.to[0] : undefined;
+      if (firstTo) {
+        if (typeof firstTo.email === 'string') toMail = firstTo.email;
+        if (!toName && typeof firstTo.name === 'string') toName = firstTo.name;
+      }
+    }
+
+    let fromName = typeof data.from_name === 'string' ? data.from_name : '';
+    if (!fromName && data.from && typeof data.from === 'object') {
+      const fromObj = data.from as { name?: unknown };
+      if (typeof fromObj.name === 'string') fromName = fromObj.name;
+    }
+
+    return {
+      ...row,
+      parsed: {
+        to_mail: toMail || undefined,
+        to_name: toName || undefined,
+        from_name: fromName || undefined,
+        subject: typeof data.subject === 'string' ? data.subject : undefined,
+        content,
+        is_html: isHtml,
+        in_reply_to: typeof data.in_reply_to === 'string' ? data.in_reply_to : undefined,
+        references: typeof data.references === 'string' ? data.references : undefined,
+      },
+    };
+  } catch {
+    return row;
+  }
+}
 
 function extractHeaderFromRaw(raw: string, headerName: string): string {
   if (!raw) return '';
@@ -120,10 +231,21 @@ export async function parseRawMail(row: RawMailRow): Promise<ParsedMail> {
 
   try {
     const parsed = await PostalMime.parse(raw);
-    const fromAddr = parsed.from?.address || row.source;
-    const displaySource = parsed.from?.name && parsed.from?.address
-      ? `${parsed.from.name} <${parsed.from.address}>`
-      : fromAddr;
+    const fromAddress = parsed.from?.address?.trim() || '';
+    const fromName = parsed.from?.name?.trim() || '';
+    const displayAddr = fromAddress || row.source;
+    const displaySource = fromName && fromAddress
+      ? `${fromName} <${fromAddress}>`
+      : displayAddr;
+
+    // Resolve explicit reply target: Reply-To -> From -> stored envelope source
+    const firstReplyTo = (parsed.replyTo || []).find((entry) => entry?.address?.trim());
+    const replyToAddress = firstReplyTo?.address?.trim() || fromAddress || row.source;
+    const replyToName = firstReplyTo?.address?.trim()
+      ? (firstReplyTo.name?.trim() || '')
+      : fromAddress
+      ? fromName
+      : '';
 
     let html = parsed.html || '';
     const cidMap = new Map<string, string>();
@@ -131,7 +253,6 @@ export async function parseRawMail(row: RawMailRow): Promise<ParsedMail> {
       const contentBytes = toUint8Array(att.content, att.encoding);
       const resolvedMime = inferMimeType(att.mimeType, att.filename);
       const blob = new Blob([contentBytes], { type: resolvedMime });
-      const url = URL.createObjectURL(blob);
 
       // Build inline data: URI map so cid: images render reliably inside sandboxed iframe srcDoc
       if (att.contentId || att.disposition === 'inline' || att.related) {
@@ -160,7 +281,7 @@ export async function parseRawMail(row: RawMailRow): Promise<ParsedMail> {
         filename: att.filename || `attachment-${idx + 1}`,
         mimeType: resolvedMime,
         size: contentBytes.byteLength,
-        url,
+        blob,
       };
     });
 
@@ -186,6 +307,8 @@ export async function parseRawMail(row: RawMailRow): Promise<ParsedMail> {
       id: row.id,
       source: displaySource,
       originalSource: row.source,
+      replyToAddress,
+      replyToName,
       address: row.address,
       subject: parsed.subject || '(No Subject)',
       text: parsed.text || '',
@@ -200,10 +323,15 @@ export async function parseRawMail(row: RawMailRow): Promise<ParsedMail> {
       aiExtract,
     };
   } catch {
+    const rawReplyTo = parseAddressString(extractHeaderFromRaw(raw, 'reply-to'));
+    const rawFrom = parseAddressString(extractHeaderFromRaw(raw, 'from'));
+    const replyTarget = rawReplyTo.address ? rawReplyTo : rawFrom.address ? rawFrom : parseAddressString(row.source);
     return {
       id: row.id,
-      source: row.source,
+      source: rawFrom.address ? (rawFrom.name ? `${rawFrom.name} <${rawFrom.address}>` : rawFrom.address) : row.source,
       originalSource: row.source,
+      replyToAddress: replyTarget.address || row.source,
+      replyToName: replyTarget.name,
       address: row.address,
       subject: extractHeaderFromRaw(raw, 'subject') || '(No Subject)',
       text: raw,
@@ -229,13 +357,11 @@ export function sanitizeEmailHtml(html: string): string {
 }
 
 export function buildReplyDraft(mail: ParsedMail): ComposeDraft {
-  let toName = '';
-  let toMail = mail.originalSource;
-  const match = /^(.+?)\s*<([^>]+)>$/.exec(mail.source);
-  if (match) {
-    toName = match[1].replace(/^"|"$/g, '').trim();
-    toMail = match[2].trim();
-  }
+  const fallbackParsed = parseAddressString(mail.source);
+  const toMail = (mail.replyToAddress || fallbackParsed.address || mail.originalSource).trim();
+  const toName = mail.replyToAddress
+    ? (mail.replyToName || '').trim()
+    : fallbackParsed.name;
 
   const rawSubject = (mail.subject || '').trim();
   const hasPrefix = /^(re|回复|回覆)\s*[:：]/i.test(rawSubject);
@@ -245,7 +371,7 @@ export function buildReplyDraft(mail: ParsedMail): ComposeDraft {
   const existingRefs = splitMessageIds(mail.references || extractHeaderFromRaw(mail.raw, 'references'));
   const refChain = [...new Set([...existingRefs, ...(originalMessageId ? [originalMessageId] : [])])].join(' ');
 
-  const quotedText = (mail.text || '').trim();
+  const quotedText = (mail.text || '').trim() || (mail.html ? htmlToReadableText(mail.html) : '');
   const quoteBlock = quotedText
     ? `\n\n--- On ${mail.createdAt}, ${mail.source} wrote ---\n` +
       quotedText.split(/\r?\n/).map((l) => `> ${l}`).join('\n')
@@ -267,12 +393,14 @@ export function buildForwardDraft(mail: ParsedMail): ComposeDraft {
   const rawSubject = (mail.subject || '').trim();
   const subject = /^(fwd|fw|转发)\s*[:：]/i.test(rawSubject) ? rawSubject : `Fwd: ${rawSubject}`;
   const headerInfo = `---------- Forwarded message ----------\nFrom: ${mail.source}\nDate: ${mail.createdAt}\nSubject: ${mail.subject}\n\n`;
+  const plainBody = (mail.text || '').trim();
+  const body = plainBody || (mail.html ? htmlToReadableText(mail.html) : '');
   return {
     fromName: '',
     toName: '',
     toMail: '',
     subject,
-    content: `${headerInfo}${mail.text || ''}`,
+    content: `${headerInfo}${body}`,
     isHtml: false,
     inReplyTo: '',
     references: '',

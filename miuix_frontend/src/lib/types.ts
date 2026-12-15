@@ -23,6 +23,8 @@ export interface OpenSettings {
   enableAddressExpiry?: boolean;
   enableSendMail?: boolean;
   disableAdminPasswordCheck?: boolean;
+  cfTurnstileSiteKey?: string;
+  enableGlobalTurnstileCheck?: boolean;
   announcement?: string;
   version?: string;
 }
@@ -82,13 +84,15 @@ export interface ParsedAttachment {
   filename: string;
   mimeType: string;
   size: number;
-  url: string;
+  blob: Blob;
 }
 
 export interface ParsedMail {
   id: number | string;
   source: string;
   originalSource: string;
+  replyToAddress: string;
+  replyToName: string;
   address: string;
   subject: string;
   text: string;

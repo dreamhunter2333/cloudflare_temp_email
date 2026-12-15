@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Eye, Link2, Send, X } from 'lucide-react';
 import type { ApiClientConfig } from '../lib/api';
 import { tempMailApi } from '../lib/api';
@@ -12,6 +12,7 @@ export function ComposeView({
   address,
   sendBalance,
   draft,
+  draftVersion,
   onChangeDraft,
   onSent,
   onToast,
@@ -21,12 +22,15 @@ export function ComposeView({
   address: string;
   sendBalance: number;
   draft: ComposeDraft;
+  draftVersion: number;
   onChangeDraft: (next: ComposeDraft) => void;
-  onSent: () => void;
+  onSent: (submittedVersion: number) => void;
   onToast: (msg: string) => void;
 }) {
   const [sending, setSending] = useState(false);
   const [preview, setPreview] = useState(false);
+  const latestVersionRef = useRef(draftVersion);
+  latestVersionRef.current = draftVersion;
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,31 +39,25 @@ export function ComposeView({
       onToast(lang === 'zh' ? '请填写收件人、主题和正文' : 'Recipient, subject, and body are required');
       return;
     }
+    const submittedVersion = draftVersion;
+    const payload = {
+      from_name: draft.fromName.trim(),
+      to_name: draft.toName.trim(),
+      to_mail: draft.toMail.trim(),
+      subject: draft.subject.trim(),
+      content: draft.content,
+      is_html: draft.isHtml,
+      ...(draft.inReplyTo ? { in_reply_to: draft.inReplyTo } : {}),
+      ...(draft.references ? { references: draft.references } : {}),
+    };
     setSending(true);
     try {
-      await tempMailApi.sendMail(apiCfg, {
-        from_name: draft.fromName.trim(),
-        to_name: draft.toName.trim(),
-        to_mail: draft.toMail.trim(),
-        subject: draft.subject.trim(),
-        content: draft.content,
-        is_html: draft.isHtml,
-        ...(draft.inReplyTo ? { in_reply_to: draft.inReplyTo } : {}),
-        ...(draft.references ? { references: draft.references } : {}),
-      });
+      await tempMailApi.sendMail(apiCfg, payload);
       onToast(lang === 'zh' ? '邮件发送成功' : 'Email sent');
-      onChangeDraft({
-        fromName: '',
-        toName: '',
-        toMail: '',
-        subject: '',
-        content: '',
-        isHtml: false,
-        inReplyTo: '',
-        references: '',
-      });
-      setPreview(false);
-      onSent();
+      if (latestVersionRef.current === submittedVersion) {
+        setPreview(false);
+      }
+      onSent(submittedVersion);
     } catch (err: unknown) {
       onToast(err instanceof Error ? err.message : 'Send failed');
     } finally {

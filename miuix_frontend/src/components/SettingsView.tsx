@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Copy, KeyRound, Save, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Copy, KeyRound, RefreshCw, Save, Trash2 } from 'lucide-react';
 import type { ApiClientConfig } from '../lib/api';
 import { tempMailApi } from '../lib/api';
 import type { AutoReplyConfig, Lang, OpenSettings, ThemeMode, WebhookConfig } from '../lib/types';
@@ -49,6 +49,9 @@ export function SettingsView({
     message: '',
     source_prefix: '',
   });
+  const [autoReplyStatus, setAutoReplyStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [autoReplyError, setAutoReplyError] = useState('');
+
   const [webhook, setWebhook] = useState<WebhookConfig>({
     enabled: false,
     url: '',
@@ -56,25 +59,80 @@ export function SettingsView({
     headers: '{}',
     body: '{}',
   });
+  const [webhookStatus, setWebhookStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [webhookError, setWebhookError] = useState('');
+
+  const apiCfgRef = useRef(apiCfg);
+  apiCfgRef.current = apiCfg;
+  const autoReplyGenRef = useRef(0);
+  const webhookGenRef = useRef(0);
 
   useEffect(() => {
     setBaseInput(apiBase);
     setAuthInput(siteAuth);
   }, [apiBase, siteAuth]);
 
+  const loadAutoReply = useCallback(async () => {
+    const gen = ++autoReplyGenRef.current;
+    if (!jwt || !openSettings?.enableAutoReply) {
+      setAutoReplyStatus('idle');
+      setAutoReplyError('');
+      return;
+    }
+    setAutoReplyStatus('loading');
+    setAutoReplyError('');
+    try {
+      const res = await tempMailApi.getAutoReply(apiCfgRef.current);
+      if (gen !== autoReplyGenRef.current) return;
+      setAutoReply({
+        enabled: Boolean(res?.enabled),
+        name: res?.name || '',
+        subject: res?.subject || '',
+        message: res?.message || '',
+        source_prefix: res?.source_prefix || '',
+      });
+      setAutoReplyStatus('loaded');
+    } catch (e: unknown) {
+      if (gen !== autoReplyGenRef.current) return;
+      setAutoReplyStatus('error');
+      setAutoReplyError(e instanceof Error ? e.message : 'Failed to load auto-reply settings');
+    }
+  }, [jwt, apiBase, openSettings?.enableAutoReply]);
+
+  const loadWebhook = useCallback(async () => {
+    const gen = ++webhookGenRef.current;
+    if (!jwt || !openSettings?.enableWebhook) {
+      setWebhookStatus('idle');
+      setWebhookError('');
+      return;
+    }
+    setWebhookStatus('loading');
+    setWebhookError('');
+    try {
+      const res = await tempMailApi.getWebhook(apiCfgRef.current);
+      if (gen !== webhookGenRef.current) return;
+      setWebhook({
+        enabled: Boolean(res?.enabled),
+        url: res?.url || '',
+        method: res?.method || 'POST',
+        headers: res?.headers || '{}',
+        body: res?.body || '{}',
+      });
+      setWebhookStatus('loaded');
+    } catch (e: unknown) {
+      if (gen !== webhookGenRef.current) return;
+      setWebhookStatus('error');
+      setWebhookError(e instanceof Error ? e.message : 'Failed to load webhook settings');
+    }
+  }, [jwt, apiBase, openSettings?.enableWebhook]);
+
   useEffect(() => {
-    if (!jwt) return;
-    if (openSettings?.enableAutoReply) {
-      tempMailApi.getAutoReply(apiCfg).then((res) => {
-        if (res) setAutoReply((prev) => ({ ...prev, ...res }));
-      }).catch(() => {});
-    }
-    if (openSettings?.enableWebhook) {
-      tempMailApi.getWebhook(apiCfg).then((res) => {
-        if (res) setWebhook((prev) => ({ ...prev, ...res }));
-      }).catch(() => {});
-    }
-  }, [jwt, openSettings?.enableAutoReply, openSettings?.enableWebhook]);
+    loadAutoReply();
+  }, [loadAutoReply]);
+
+  useEffect(() => {
+    loadWebhook();
+  }, [loadWebhook]);
 
   const handleChangePassword = async () => {
     if (!newPassword.trim()) return;
@@ -177,6 +235,7 @@ export function SettingsView({
                   <input
                     className="miuix-input"
                     type="password"
+                    autoComplete="new-password"
                     style={{ width: 210, height: 36, minHeight: 36, padding: '0 12px' }}
                     placeholder={lang === 'zh' ? '输入新密码' : 'New password'}
                     value={newPassword}
@@ -215,46 +274,68 @@ export function SettingsView({
           <MiuixCard padded>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>{lang === 'zh' ? '自动回复' : 'Auto Reply'}</span>
-              <MiuixSwitch checked={autoReply.enabled} onChange={(enabled) => setAutoReply({ ...autoReply, enabled })} />
+              {autoReplyStatus === 'loaded' && (
+                <MiuixSwitch checked={autoReply.enabled} onChange={(enabled) => setAutoReply({ ...autoReply, enabled })} />
+              )}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input
-                className="miuix-input"
-                placeholder={lang === 'zh' ? '发件人过滤（留空匹配全部，支持 /regex/）' : 'Source filter (blank = all)'}
-                value={autoReply.source_prefix}
-                onChange={(e) => setAutoReply({ ...autoReply, source_prefix: e.target.value })}
-              />
-              <input
-                className="miuix-input"
-                placeholder={lang === 'zh' ? '回复主题' : 'Reply subject'}
-                value={autoReply.subject}
-                onChange={(e) => setAutoReply({ ...autoReply, subject: e.target.value })}
-              />
-              <textarea
-                className="miuix-textarea"
-                style={{ minHeight: 88 }}
-                placeholder={lang === 'zh' ? '自动回复内容' : 'Auto-reply message'}
-                value={autoReply.message}
-                onChange={(e) => setAutoReply({ ...autoReply, message: e.target.value })}
-              />
-              <div>
-                <button
-                  type="button"
-                  className="miuix-btn miuix-btn-primary miuix-btn-sm"
-                  onClick={async () => {
-                    try {
-                      await tempMailApi.saveAutoReply(apiCfg, autoReply);
-                      onToast(lang === 'zh' ? '已保存自动回复' : 'Saved');
-                    } catch (e: unknown) {
-                      onToast(e instanceof Error ? e.message : 'Save failed');
-                    }
-                  }}
-                >
-                  <Save size={13} />
-                  {lang === 'zh' ? '保存' : 'Save'}
+            {autoReplyStatus === 'loading' ? (
+              <div style={{ fontSize: 13.5, color: 'var(--miuix-on-surface-summary)' }}>
+                {lang === 'zh' ? '正在加载自动回复配置...' : 'Loading auto-reply settings...'}
+              </div>
+            ) : autoReplyStatus === 'error' ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: 13.5, color: 'var(--miuix-error)' }}>
+                  {lang === 'zh' ? `加载失败：${autoReplyError}` : `Failed to load: ${autoReplyError}`}
+                </div>
+                <button type="button" className="miuix-btn miuix-btn-outline miuix-btn-sm" onClick={loadAutoReply}>
+                  <RefreshCw size={13} />
+                  {lang === 'zh' ? '重试加载' : 'Retry'}
                 </button>
               </div>
-            </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <input
+                  className="miuix-input"
+                  disabled={autoReplyStatus !== 'loaded'}
+                  placeholder={lang === 'zh' ? '发件人过滤（留空匹配全部，支持 /regex/）' : 'Source filter (blank = all)'}
+                  value={autoReply.source_prefix}
+                  onChange={(e) => setAutoReply({ ...autoReply, source_prefix: e.target.value })}
+                />
+                <input
+                  className="miuix-input"
+                  disabled={autoReplyStatus !== 'loaded'}
+                  placeholder={lang === 'zh' ? '回复主题' : 'Reply subject'}
+                  value={autoReply.subject}
+                  onChange={(e) => setAutoReply({ ...autoReply, subject: e.target.value })}
+                />
+                <textarea
+                  className="miuix-textarea"
+                  disabled={autoReplyStatus !== 'loaded'}
+                  style={{ minHeight: 88 }}
+                  placeholder={lang === 'zh' ? '自动回复内容' : 'Auto-reply message'}
+                  value={autoReply.message}
+                  onChange={(e) => setAutoReply({ ...autoReply, message: e.target.value })}
+                />
+                <div>
+                  <button
+                    type="button"
+                    className="miuix-btn miuix-btn-primary miuix-btn-sm"
+                    disabled={autoReplyStatus !== 'loaded'}
+                    onClick={async () => {
+                      try {
+                        await tempMailApi.saveAutoReply(apiCfg, autoReply);
+                        onToast(lang === 'zh' ? '已保存自动回复' : 'Saved');
+                      } catch (e: unknown) {
+                        onToast(e instanceof Error ? e.message : 'Save failed');
+                      }
+                    }}
+                  >
+                    <Save size={13} />
+                    {lang === 'zh' ? '保存' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            )}
           </MiuixCard>
         )}
 
@@ -263,33 +344,53 @@ export function SettingsView({
           <MiuixCard padded>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>Webhook</span>
-              <MiuixSwitch checked={webhook.enabled} onChange={(enabled) => setWebhook({ ...webhook, enabled })} />
+              {webhookStatus === 'loaded' && (
+                <MiuixSwitch checked={webhook.enabled} onChange={(enabled) => setWebhook({ ...webhook, enabled })} />
+              )}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input
-                className="miuix-input"
-                placeholder="https://example.com/webhook"
-                value={webhook.url}
-                onChange={(e) => setWebhook({ ...webhook, url: e.target.value })}
-              />
-              <div>
-                <button
-                  type="button"
-                  className="miuix-btn miuix-btn-primary miuix-btn-sm"
-                  onClick={async () => {
-                    try {
-                      await tempMailApi.saveWebhook(apiCfg, webhook);
-                      onToast(lang === 'zh' ? '已保存 Webhook' : 'Saved');
-                    } catch (e: unknown) {
-                      onToast(e instanceof Error ? e.message : 'Save failed');
-                    }
-                  }}
-                >
-                  <Save size={13} />
-                  {lang === 'zh' ? '保存' : 'Save'}
+            {webhookStatus === 'loading' ? (
+              <div style={{ fontSize: 13.5, color: 'var(--miuix-on-surface-summary)' }}>
+                {lang === 'zh' ? '正在加载 Webhook 配置...' : 'Loading webhook settings...'}
+              </div>
+            ) : webhookStatus === 'error' ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: 13.5, color: 'var(--miuix-error)' }}>
+                  {lang === 'zh' ? `加载失败：${webhookError}` : `Failed to load: ${webhookError}`}
+                </div>
+                <button type="button" className="miuix-btn miuix-btn-outline miuix-btn-sm" onClick={loadWebhook}>
+                  <RefreshCw size={13} />
+                  {lang === 'zh' ? '重试加载' : 'Retry'}
                 </button>
               </div>
-            </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <input
+                  className="miuix-input"
+                  disabled={webhookStatus !== 'loaded'}
+                  placeholder="https://example.com/webhook"
+                  value={webhook.url}
+                  onChange={(e) => setWebhook({ ...webhook, url: e.target.value })}
+                />
+                <div>
+                  <button
+                    type="button"
+                    className="miuix-btn miuix-btn-primary miuix-btn-sm"
+                    disabled={webhookStatus !== 'loaded'}
+                    onClick={async () => {
+                      try {
+                        await tempMailApi.saveWebhook(apiCfg, webhook);
+                        onToast(lang === 'zh' ? '已保存 Webhook' : 'Saved');
+                      } catch (e: unknown) {
+                        onToast(e instanceof Error ? e.message : 'Save failed');
+                      }
+                    }}
+                  >
+                    <Save size={13} />
+                    {lang === 'zh' ? '保存' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            )}
           </MiuixCard>
         )}
 
@@ -305,7 +406,19 @@ export function SettingsView({
                 className="miuix-input"
                 placeholder={lang === 'zh' ? '留空默认使用当前域名同源代理（推荐）' : 'Leave blank for same-origin proxy (recommended)'}
                 value={baseInput}
-                onChange={(e) => setBaseInput(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  const prevNorm = baseInput.trim().replace(/\/+$/, '');
+                  const nextNorm = next.trim().replace(/\/+$/, '');
+                  const currentNorm = apiBase.trim().replace(/\/+$/, '');
+                  setBaseInput(next);
+                  // Clear stale site password when switching to a different backend host
+                  if (nextNorm !== currentNorm && prevNorm === currentNorm) {
+                    setAuthInput('');
+                  } else if (nextNorm === currentNorm) {
+                    setAuthInput(siteAuth);
+                  }
+                }}
               />
             </div>
             <div>

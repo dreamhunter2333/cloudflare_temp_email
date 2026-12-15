@@ -55,7 +55,7 @@ npm run build
 
 ### 方式一：Vercel 部署（推荐，同源反向代理无跨域）
 
-1. 编辑根目录下的 `vercel.json`，将全部 `https://your-backend.example.com` 替换为你的 `cloudflare_temp_email` 后端地址：
+1. 编辑 `miuix_frontend/vercel.json`，将全部 `https://your-backend.example.com` 替换为你的 `cloudflare_temp_email` 后端地址：
    - `/open_api/:path*`
    - `/api/:path*`
    - `/user_api/:path*`
@@ -64,9 +64,10 @@ npm run build
    - `/redeem_api/:path*`
    - `/health_check`
 2. 保持环境变量 `VITE_API_BASE` 为空，这样浏览器只会请求当前 Vercel 域名，由 Vercel 服务端透传回源。
-3. 在 Vercel 控制台导入本仓库，或使用 CLI 一键部署：
+3. 在 Vercel 控制台导入本仓库时，将 **Root Directory** 设置为 `miuix_frontend`；或进入 `miuix_frontend` 目录使用 CLI 一键部署：
 
 ```bash
+cd miuix_frontend
 npm i -g vercel
 vercel --prod
 ```

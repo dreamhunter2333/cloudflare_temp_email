@@ -22,7 +22,12 @@ import {
   User,
 } from 'lucide-react';
 import { tempMailApi } from './lib/api';
-import { buildForwardDraft, buildReplyDraft, parseRawMail } from './lib/mail';
+import {
+  buildForwardDraft,
+  buildReplyDraft,
+  normalizeSendboxItem,
+  parseRawMail,
+} from './lib/mail';
 import type {
   AppRoute,
   BoundAddress,
@@ -44,6 +49,7 @@ import { MailReader } from './components/MailReader';
 import { MiuixCard, MiuixDialog } from './components/MiuixUI';
 import { SendboxView } from './components/SendboxView';
 import { SettingsView } from './components/SettingsView';
+import { TurnstileWidget } from './components/TurnstileWidget';
 import { UserCenterView } from './components/UserCenterView';
 
 const STORAGE = {
@@ -55,12 +61,58 @@ const STORAGE = {
   MAILBOXES: 'miuix_mail_saved_list',
   INBOX_SCOPE: 'miuix_mail_inbox_scope',
   AUTO_REFRESH: 'miuix_mail_auto_refresh',
+  BACKEND_SESSIONS: 'miuix_mail_backend_sessions',
   THEME: 'miuix_mail_theme',
   LANG: 'miuix_mail_lang',
 };
 
 const PAGE_SIZE = 50;
 const AUTO_REFRESH_SECONDS = 30;
+
+interface BackendSessionSnapshot {
+  siteAuth: string;
+  jwt: string;
+  userJwt: string;
+  adminAuth: string;
+  savedMailboxes: SavedMailbox[];
+  inboxScope: 'single' | 'aggregated';
+}
+
+function normalizeApiBaseKey(base: string): string {
+  return (base || '').trim().replace(/\/+$/, '');
+}
+
+function readBackendSessions(): Record<string, BackendSessionSnapshot> {
+  try {
+    const raw = localStorage.getItem(STORAGE.BACKEND_SESSIONS);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, BackendSessionSnapshot>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeBackendSession(base: string, snapshot: BackendSessionSnapshot): void {
+  try {
+    const all = readBackendSessions();
+    all[normalizeApiBaseKey(base)] = snapshot;
+    localStorage.setItem(STORAGE.BACKEND_SESSIONS, JSON.stringify(all));
+  } catch {
+    /* ignore storage quota errors */
+  }
+}
+
+const EMPTY_DRAFT: ComposeDraft = {
+  fromName: '',
+  toName: '',
+  toMail: '',
+  subject: '',
+  content: '',
+  isHtml: false,
+  inReplyTo: '',
+  references: '',
+};
 
 function readStorage(key: string, fallback = ''): string {
   try {
@@ -152,16 +204,15 @@ export default function App() {
   const [loadingMoreSendbox, setLoadingMoreSendbox] = useState(false);
   const [sendboxSearch, setSendboxSearch] = useState('');
 
-  const [draft, setDraft] = useState<ComposeDraft>({
-    fromName: '',
-    toName: '',
-    toMail: '',
-    subject: '',
-    content: '',
-    isHtml: false,
-    inReplyTo: '',
-    references: '',
-  });
+  const [draft, setDraft] = useState<ComposeDraft>(EMPTY_DRAFT);
+  const [draftVersion, setDraftVersion] = useState(0);
+  const draftVersionRef = useRef(0);
+
+  const updateDraft = useCallback((next: ComposeDraft) => {
+    draftVersionRef.current += 1;
+    setDraftVersion(draftVersionRef.current);
+    setDraft(next);
+  }, []);
 
   // Popover & Modals
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -172,12 +223,25 @@ export default function App() {
   const [newDomain, setNewDomain] = useState('');
   const [creating, setCreating] = useState(false);
   const [createdInfo, setCreatedInfo] = useState<{ address: string; password?: string } | null>(null);
+  const [createCfToken, setCreateCfToken] = useState('');
+  const [createCfResetKey, setCreateCfResetKey] = useState(0);
 
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginMode, setLoginMode] = useState<'password' | 'jwt'>('password');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginJwt, setLoginJwt] = useState('');
+  const [loginCfToken, setLoginCfToken] = useState('');
+  const [loginCfResetKey, setLoginCfResetKey] = useState(0);
+
+  // Refs for request generation guards, token stability & contiguous pagination offsets
+  const userAccessTokenRef = useRef<string>('');
+  const openSettingsGenRef = useRef(0);
+  const userReqGenRef = useRef(0);
+  const mailboxReqGenRef = useRef(0);
+  const sendboxReqGenRef = useRef(0);
+  const mailOffsetRef = useRef(0);
+  const sendboxOffsetRef = useRef(0);
 
   const [copiedFlag, setCopiedFlag] = useState(false);
   const [toast, setToast] = useState('');
@@ -229,6 +293,9 @@ export default function App() {
     return () => mq.removeEventListener('change', apply);
   }, [themeMode]);
 
+  // Keep access_token in a ref so rotating tokens with fresh `iat` never trigger reload loops
+  userAccessTokenRef.current = userSettings?.access_token || '';
+
   const apiCfg = useMemo(
     () => ({
       apiBase,
@@ -242,6 +309,43 @@ export default function App() {
     [apiBase, jwt, siteAuth, userJwt, userSettings?.access_token, adminAuth, lang],
   );
 
+  // Stable config factory for async loaders (excludes rotating userAccessToken from effect deps)
+  const getLoaderCfg = useCallback(
+    (overrides?: Partial<typeof apiCfg>) => ({
+      apiBase,
+      jwt,
+      siteAuth,
+      userJwt,
+      userAccessToken: userAccessTokenRef.current,
+      adminAuth,
+      lang,
+      ...overrides,
+    }),
+    [apiBase, jwt, siteAuth, userJwt, adminAuth, lang],
+  );
+
+  const invalidateMailboxScope = useCallback((clearMailboxSettings = false) => {
+    mailboxReqGenRef.current += 1;
+    sendboxReqGenRef.current += 1;
+    mailOffsetRef.current = 0;
+    sendboxOffsetRef.current = 0;
+    setMails([]);
+    setMailTotalCount(0);
+    setMailsExhausted(false);
+    setSelectedMailId(null);
+    setLoadingMails(false);
+    setLoadingMoreMails(false);
+    setSendbox([]);
+    setSendboxTotalCount(0);
+    setSendboxExhausted(false);
+    setSelectedSendboxId(null);
+    setLoadingSendbox(false);
+    setLoadingMoreSendbox(false);
+    if (clearMailboxSettings) {
+      setMailboxSettings(null);
+    }
+  }, []);
+
   const persistMailbox = useCallback((entry: SavedMailbox) => {
     setSavedMailboxes((prev) => {
       const filtered = prev.filter((item) => item.address !== entry.address);
@@ -251,10 +355,21 @@ export default function App() {
     });
   }, []);
 
-  // Load Open Settings + User Open Settings
+  // Load Open Settings + User Open Settings (depends only on backend/auth/lang, never access_token)
   const loadOpenSettings = useCallback(async () => {
+    const gen = ++openSettingsGenRef.current;
+    const cfg = {
+      apiBase,
+      jwt: '',
+      siteAuth,
+      userJwt: '',
+      userAccessToken: '',
+      adminAuth: '',
+      lang,
+    };
     try {
-      const data = await tempMailApi.getOpenSettings(apiCfg);
+      const data = await tempMailApi.getOpenSettings(cfg);
+      if (gen !== openSettingsGenRef.current) return;
       setOpenSettings(data);
       const domains = data.defaultDomains?.length ? data.defaultDomains : data.domains;
       if (domains?.length) {
@@ -262,66 +377,109 @@ export default function App() {
       }
       document.title = (import.meta.env.VITE_APP_TITLE as string | undefined) || data.title || 'Miuix Mail';
       if (!data.disableUserSystem) {
-        tempMailApi.getUserOpenSettings(apiCfg).then(setUserOpenSettings).catch(() => {});
+        tempMailApi
+          .getUserOpenSettings(cfg)
+          .then((uOpen) => {
+            if (gen === openSettingsGenRef.current) setUserOpenSettings(uOpen);
+          })
+          .catch(() => {});
+      } else {
+        setUserOpenSettings(null);
       }
     } catch (e: unknown) {
+      if (gen !== openSettingsGenRef.current) return;
       showToast(e instanceof Error ? e.message : 'Failed to load server settings');
     }
-  }, [apiCfg, showToast]);
+  }, [apiBase, siteAuth, lang, showToast]);
 
   const isAggregatedMode = Boolean(userSettings?.user_email && inboxScope === 'aggregated');
   const hasInboxContext = isAggregatedMode || Boolean(mailboxSettings?.address);
 
-  // Load User Settings & Bound Addresses
+  // Load User Settings & Bound Addresses (generation-guarded against logout/account switch; no access_token dep)
   const loadUser = useCallback(async () => {
+    const gen = ++userReqGenRef.current;
     if (!userJwt) {
+      userAccessTokenRef.current = '';
       setUserSettings(null);
       setBoundAddresses([]);
       return;
     }
+    const baseCfg = {
+      apiBase,
+      jwt: '',
+      siteAuth,
+      userJwt,
+      userAccessToken: userAccessTokenRef.current,
+      adminAuth: '',
+      lang,
+    };
     try {
-      const u = await tempMailApi.getUserSettings(apiCfg);
-      setUserSettings(u);
+      const u = await tempMailApi.getUserSettings(baseCfg);
+      if (gen !== userReqGenRef.current) return;
       const nextToken = u.new_user_token || userJwt;
-      const nextAccess = u.access_token || apiCfg.userAccessToken;
-      if (u.new_user_token) {
+      const nextAccess = u.access_token || userAccessTokenRef.current;
+      userAccessTokenRef.current = nextAccess;
+      setUserSettings(u);
+      if (u.new_user_token && u.new_user_token !== userJwt) {
         setUserJwt(u.new_user_token);
         localStorage.setItem(STORAGE.USER_JWT, u.new_user_token);
       }
       const bound = await tempMailApi.listBoundAddresses(
-        { ...apiCfg, userJwt: nextToken, userAccessToken: nextAccess },
+        { ...baseCfg, userJwt: nextToken, userAccessToken: nextAccess },
         100,
         0,
       );
+      if (gen !== userReqGenRef.current) return;
       setBoundAddresses(bound.results || []);
     } catch {
+      if (gen !== userReqGenRef.current) return;
+      userAccessTokenRef.current = '';
       setUserSettings(null);
       setBoundAddresses([]);
     }
-  }, [apiCfg, userJwt]);
+  }, [apiBase, siteAuth, userJwt, lang]);
 
-  // Load Active Mailbox & Mails (page 1 = 50 items; silent mode merges top page preserving loaded older pages)
+  // Load Active Mailbox & Mails (generation-guarded + contiguous silent-refresh merge)
   const loadMailbox = useCallback(
     async (opts?: { silent?: boolean }) => {
       const silent = Boolean(opts?.silent);
+      const reqGen = ++mailboxReqGenRef.current;
+      const cfg = getLoaderCfg();
+
       if (isAggregatedMode) {
         if (!silent) setLoadingMails(true);
         try {
-          const mailsRes = await tempMailApi.listUserMails(apiCfg, PAGE_SIZE, 0);
+          const mailsRes = await tempMailApi.listUserMails(cfg, PAGE_SIZE, 0);
+          if (reqGen !== mailboxReqGenRef.current) return;
           const parsedList = await Promise.all((mailsRes.results || []).map(parseRawMail));
+          if (reqGen !== mailboxReqGenRef.current) return;
           const total = typeof mailsRes.count === 'number' && mailsRes.count > 0 ? mailsRes.count : parsedList.length;
           setMailTotalCount(total);
-          if (!silent) setMailsExhausted(parsedList.length < PAGE_SIZE);
           setMails((prev) => {
-            if (!silent || prev.length <= PAGE_SIZE) return parsedList;
+            if (!silent || prev.length <= PAGE_SIZE) {
+              mailOffsetRef.current = parsedList.length;
+              setMailsExhausted(parsedList.length < PAGE_SIZE);
+              return parsedList;
+            }
+            // Only merge when refreshed page overlaps existing list; otherwise reset to contiguous page 1
+            const prevIds = new Set(prev.map((m) => String(m.id)));
+            const hasOverlap = parsedList.some((m) => prevIds.has(String(m.id)));
+            if (!hasOverlap) {
+              mailOffsetRef.current = parsedList.length;
+              setMailsExhausted(parsedList.length < PAGE_SIZE);
+              return parsedList;
+            }
             const seen = new Set(parsedList.map((m) => String(m.id)));
-            return [...parsedList, ...prev.filter((m) => !seen.has(String(m.id)))];
+            const merged = [...parsedList, ...prev.filter((m) => !seen.has(String(m.id)))];
+            mailOffsetRef.current = merged.length;
+            return merged;
           });
           setRefreshCountdown(AUTO_REFRESH_SECONDS);
         } catch (e: unknown) {
+          if (reqGen !== mailboxReqGenRef.current) return;
           if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load aggregated inbox');
         } finally {
-          if (!silent) setLoadingMails(false);
+          if (reqGen === mailboxReqGenRef.current && !silent) setLoadingMails(false);
         }
         return;
       }
@@ -331,89 +489,106 @@ export default function App() {
         setMails([]);
         setMailTotalCount(0);
         setMailsExhausted(true);
+        mailOffsetRef.current = 0;
         return;
       }
       if (!silent) setLoadingMails(true);
       try {
         const [settingsRes, mailsRes] = await Promise.all([
-          tempMailApi.getMailboxSettings(apiCfg),
-          tempMailApi.listMails(apiCfg, PAGE_SIZE, 0),
+          tempMailApi.getMailboxSettings(cfg),
+          tempMailApi.listMails(cfg, PAGE_SIZE, 0),
         ]);
+        if (reqGen !== mailboxReqGenRef.current) return;
         setMailboxSettings(settingsRes);
-        if (settingsRes.new_address_token) {
+        if (settingsRes.new_address_token && settingsRes.new_address_token !== jwt) {
           setJwt(settingsRes.new_address_token);
           localStorage.setItem(STORAGE.JWT, settingsRes.new_address_token);
         }
         const parsedList = await Promise.all((mailsRes.results || []).map(parseRawMail));
+        if (reqGen !== mailboxReqGenRef.current) return;
         const total = typeof mailsRes.count === 'number' && mailsRes.count > 0 ? mailsRes.count : parsedList.length;
         setMailTotalCount(total);
-        if (!silent) setMailsExhausted(parsedList.length < PAGE_SIZE);
         setMails((prev) => {
-          if (!silent || prev.length <= PAGE_SIZE) return parsedList;
+          if (!silent || prev.length <= PAGE_SIZE) {
+            mailOffsetRef.current = parsedList.length;
+            setMailsExhausted(parsedList.length < PAGE_SIZE);
+            return parsedList;
+          }
+          const prevIds = new Set(prev.map((m) => String(m.id)));
+          const hasOverlap = parsedList.some((m) => prevIds.has(String(m.id)));
+          if (!hasOverlap) {
+            mailOffsetRef.current = parsedList.length;
+            setMailsExhausted(parsedList.length < PAGE_SIZE);
+            return parsedList;
+          }
           const seen = new Set(parsedList.map((m) => String(m.id)));
-          return [...parsedList, ...prev.filter((m) => !seen.has(String(m.id)))];
+          const merged = [...parsedList, ...prev.filter((m) => !seen.has(String(m.id)))];
+          mailOffsetRef.current = merged.length;
+          return merged;
         });
         setRefreshCountdown(AUTO_REFRESH_SECONDS);
       } catch (e: unknown) {
+        if (reqGen !== mailboxReqGenRef.current) return;
         if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load mailbox');
       } finally {
-        if (!silent) setLoadingMails(false);
+        if (reqGen === mailboxReqGenRef.current && !silent) setLoadingMails(false);
       }
     },
-    [apiCfg, jwt, isAggregatedMode, showToast],
+    [getLoaderCfg, jwt, isAggregatedMode, showToast],
   );
 
   const loadMoreMails = useCallback(async () => {
     if (loadingMoreMails || loadingMails) return;
+    const reqGen = mailboxReqGenRef.current;
+    const cfg = getLoaderCfg();
+    const offset = mailOffsetRef.current;
     setLoadingMoreMails(true);
     try {
-      const offset = mails.length;
       const mailsRes = isAggregatedMode
-        ? await tempMailApi.listUserMails(apiCfg, PAGE_SIZE, offset)
-        : await tempMailApi.listMails(apiCfg, PAGE_SIZE, offset);
+        ? await tempMailApi.listUserMails(cfg, PAGE_SIZE, offset)
+        : await tempMailApi.listMails(cfg, PAGE_SIZE, offset);
+      if (reqGen !== mailboxReqGenRef.current) return;
       const parsedMore = await Promise.all((mailsRes.results || []).map(parseRawMail));
+      if (reqGen !== mailboxReqGenRef.current) return;
       // Backend returns count: 0 when offset > 0 to avoid extra COUNT(*) queries; never overwrite total with 0
       if (typeof mailsRes.count === 'number' && mailsRes.count > 0) {
         setMailTotalCount(mailsRes.count);
       }
+      mailOffsetRef.current = offset + parsedMore.length;
       if (parsedMore.length < PAGE_SIZE) {
         setMailsExhausted(true);
       }
       setMails((prev) => {
         const seen = new Set(prev.map((m) => String(m.id)));
         const appended = parsedMore.filter((m) => !seen.has(String(m.id)));
-        if (appended.length === 0) setMailsExhausted(true);
         return [...prev, ...appended];
       });
     } catch (e: unknown) {
+      if (reqGen !== mailboxReqGenRef.current) return;
       showToast(e instanceof Error ? e.message : 'Failed to load more mails');
     } finally {
-      setLoadingMoreMails(false);
+      if (reqGen === mailboxReqGenRef.current) setLoadingMoreMails(false);
     }
-  }, [apiCfg, isAggregatedMode, loadingMails, loadingMoreMails, mails.length, showToast]);
-
-  const parseSendboxRows = (rows: SendboxItem[]): SendboxItem[] =>
-    rows.map((row) => {
-      try {
-        return { ...row, parsed: JSON.parse(row.raw) };
-      } catch {
-        return row;
-      }
-    });
+  }, [getLoaderCfg, isAggregatedMode, loadingMails, loadingMoreMails, showToast]);
 
   const loadSendbox = useCallback(async () => {
+    const reqGen = ++sendboxReqGenRef.current;
+    const cfg = getLoaderCfg();
     if (isAggregatedMode) {
       setLoadingSendbox(true);
       try {
-        const res = await tempMailApi.listUserSendbox(apiCfg, PAGE_SIZE, 0);
-        const list = parseSendboxRows(res.results || []);
+        const res = await tempMailApi.listUserSendbox(cfg, PAGE_SIZE, 0);
+        if (reqGen !== sendboxReqGenRef.current) return;
+        const list = (res.results || []).map(normalizeSendboxItem);
+        sendboxOffsetRef.current = list.length;
         setSendbox(list);
         setSendboxTotalCount(typeof res.count === 'number' && res.count > 0 ? res.count : list.length);
         setSendboxExhausted(list.length < PAGE_SIZE);
       } catch (e: unknown) {
+        if (reqGen !== sendboxReqGenRef.current) return;
         showToast(e instanceof Error ? e.message : 'Failed to load sendbox');
       } finally {
-        setLoadingSendbox(false);
+        if (reqGen === sendboxReqGenRef.current) setLoadingSendbox(false);
       }
       return;
     }
@@ -422,49 +597,57 @@ export default function App() {
       setSendbox([]);
       setSendboxTotalCount(0);
       setSendboxExhausted(true);
+      sendboxOffsetRef.current = 0;
       return;
     }
     setLoadingSendbox(true);
     try {
-      const res = await tempMailApi.listSendbox(apiCfg, PAGE_SIZE, 0);
-      const list = parseSendboxRows(res.results || []);
+      const res = await tempMailApi.listSendbox(cfg, PAGE_SIZE, 0);
+      if (reqGen !== sendboxReqGenRef.current) return;
+      const list = (res.results || []).map(normalizeSendboxItem);
+      sendboxOffsetRef.current = list.length;
       setSendbox(list);
       setSendboxTotalCount(typeof res.count === 'number' && res.count > 0 ? res.count : list.length);
       setSendboxExhausted(list.length < PAGE_SIZE);
     } catch (e: unknown) {
+      if (reqGen !== sendboxReqGenRef.current) return;
       showToast(e instanceof Error ? e.message : 'Failed to load sendbox');
     } finally {
-      setLoadingSendbox(false);
+      if (reqGen === sendboxReqGenRef.current) setLoadingSendbox(false);
     }
-  }, [apiCfg, jwt, isAggregatedMode, showToast]);
+  }, [getLoaderCfg, jwt, isAggregatedMode, showToast]);
 
   const loadMoreSendbox = useCallback(async () => {
     if (loadingMoreSendbox || loadingSendbox) return;
+    const reqGen = sendboxReqGenRef.current;
+    const cfg = getLoaderCfg();
+    const offset = sendboxOffsetRef.current;
     setLoadingMoreSendbox(true);
     try {
-      const offset = sendbox.length;
       const res = isAggregatedMode
-        ? await tempMailApi.listUserSendbox(apiCfg, PAGE_SIZE, offset)
-        : await tempMailApi.listSendbox(apiCfg, PAGE_SIZE, offset);
-      const more = parseSendboxRows(res.results || []);
+        ? await tempMailApi.listUserSendbox(cfg, PAGE_SIZE, offset)
+        : await tempMailApi.listSendbox(cfg, PAGE_SIZE, offset);
+      if (reqGen !== sendboxReqGenRef.current) return;
+      const more = (res.results || []).map(normalizeSendboxItem);
       if (typeof res.count === 'number' && res.count > 0) {
         setSendboxTotalCount(res.count);
       }
+      sendboxOffsetRef.current = offset + more.length;
       if (more.length < PAGE_SIZE) {
         setSendboxExhausted(true);
       }
       setSendbox((prev) => {
         const seen = new Set(prev.map((x) => String(x.id)));
         const appended = more.filter((x) => !seen.has(String(x.id)));
-        if (appended.length === 0) setSendboxExhausted(true);
         return [...prev, ...appended];
       });
     } catch (e: unknown) {
+      if (reqGen !== sendboxReqGenRef.current) return;
       showToast(e instanceof Error ? e.message : 'Failed to load more sent items');
     } finally {
-      setLoadingMoreSendbox(false);
+      if (reqGen === sendboxReqGenRef.current) setLoadingMoreSendbox(false);
     }
-  }, [apiCfg, isAggregatedMode, loadingMoreSendbox, loadingSendbox, sendbox.length, showToast]);
+  }, [getLoaderCfg, isAggregatedMode, loadingMoreSendbox, loadingSendbox, showToast]);
 
   useEffect(() => {
     loadOpenSettings();
@@ -548,6 +731,7 @@ export default function App() {
 
   const switchToMailbox = useCallback(
     (nextJwt: string, address: string, password?: string) => {
+      invalidateMailboxScope(true);
       setInboxScope('single');
       localStorage.setItem(STORAGE.INBOX_SCOPE, 'single');
       setJwt(nextJwt);
@@ -558,55 +742,78 @@ export default function App() {
         password,
         createdAt: new Date().toISOString(),
       });
-      setSelectedMailId(null);
       setSwitcherOpen(false);
       navigateRoute('main');
       setTab('inbox');
     },
-    [persistMailbox, navigateRoute],
+    [invalidateMailboxScope, persistMailbox, navigateRoute],
   );
 
   const enterAggregatedInbox = useCallback(() => {
     if (!userSettings?.user_email) return;
+    invalidateMailboxScope(false);
     setInboxScope('aggregated');
     localStorage.setItem(STORAGE.INBOX_SCOPE, 'aggregated');
-    setSelectedMailId(null);
     setSwitcherOpen(false);
     navigateRoute('main');
     setTab('inbox');
-  }, [userSettings?.user_email, navigateRoute]);
+  }, [userSettings?.user_email, invalidateMailboxScope, navigateRoute]);
 
   const ensureMailboxForCompose = useCallback(
     async (preferredAddress?: string): Promise<boolean> => {
-      if (
-        !preferredAddress &&
-        mailboxSettings?.address &&
-        jwt &&
-        !isAggregatedMode
-      ) {
+      const cfg = getLoaderCfg();
+      const targetLower = preferredAddress?.trim().toLowerCase();
+
+      if (!targetLower) {
+        if (mailboxSettings?.address && jwt && !isAggregatedMode) return true;
+        const firstBound = boundAddresses[0];
+        if (firstBound) {
+          try {
+            const res = await tempMailApi.getBoundAddressJwt(cfg, firstBound.id);
+            const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
+            setJwt(res.jwt);
+            localStorage.setItem(STORAGE.JWT, res.jwt);
+            setMailboxSettings(settingsRes);
+            persistMailbox({
+              address: firstBound.name,
+              jwt: res.jwt,
+              createdAt: new Date().toISOString(),
+            });
+            return true;
+          } catch (err: unknown) {
+            showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
+            return false;
+          }
+        }
+        if (mailboxSettings?.address && jwt) return true;
+        showToast(lang === 'zh' ? '请先选择一个可用邮箱再发信' : 'Select a mailbox before composing');
+        return false;
+      }
+
+      // When preferredAddress is explicitly specified (reply/forward), strictly match that address
+      if (mailboxSettings?.address?.toLowerCase() === targetLower && jwt) {
         return true;
       }
-      if (
-        preferredAddress &&
-        mailboxSettings?.address?.toLowerCase() === preferredAddress.toLowerCase() &&
-        jwt
-      ) {
-        return true;
-      }
-      const targetBound =
-        (preferredAddress
-          ? boundAddresses.find((b) => b.name.toLowerCase() === preferredAddress.toLowerCase())
-          : undefined) || boundAddresses[0];
-      if (targetBound) {
+
+      let matchedBound = boundAddresses.find((b) => b.name.toLowerCase() === targetLower);
+      if (!matchedBound && userJwt) {
         try {
-          const res = await tempMailApi.getBoundAddressJwt(apiCfg, targetBound.id);
-          const nextCfg = { ...apiCfg, jwt: res.jwt };
-          const settingsRes = await tempMailApi.getMailboxSettings(nextCfg);
+          const queried = await tempMailApi.listBoundAddresses(cfg, 50, 0, preferredAddress);
+          matchedBound = (queried.results || []).find((b) => b.name.toLowerCase() === targetLower);
+        } catch {
+          /* fall through to savedMailboxes / error */
+        }
+      }
+
+      if (matchedBound) {
+        try {
+          const res = await tempMailApi.getBoundAddressJwt(cfg, matchedBound.id);
+          const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
           setJwt(res.jwt);
           localStorage.setItem(STORAGE.JWT, res.jwt);
           setMailboxSettings(settingsRes);
           persistMailbox({
-            address: targetBound.name,
+            address: matchedBound.name,
             jwt: res.jwt,
             createdAt: new Date().toISOString(),
           });
@@ -616,24 +823,65 @@ export default function App() {
           return false;
         }
       }
-      if (mailboxSettings?.address && jwt) return true;
-      showToast(lang === 'zh' ? '请先选择一个可用邮箱再发信' : 'Select a mailbox before composing');
+
+      const matchedLocal = savedMailboxes.find((m) => m.address.toLowerCase() === targetLower);
+      if (matchedLocal) {
+        try {
+          const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: matchedLocal.jwt });
+          setJwt(matchedLocal.jwt);
+          localStorage.setItem(STORAGE.JWT, matchedLocal.jwt);
+          setMailboxSettings(settingsRes);
+          return true;
+        } catch (err: unknown) {
+          showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
+          return false;
+        }
+      }
+
+      showToast(
+        lang === 'zh'
+          ? `无法切换到原收件邮箱 ${preferredAddress}，请先绑定或登录该邮箱`
+          : `Cannot compose from ${preferredAddress}; mailbox is not bound or available`,
+      );
       return false;
     },
-    [mailboxSettings?.address, jwt, isAggregatedMode, boundAddresses, apiCfg, persistMailbox, showToast, lang],
+    [
+      getLoaderCfg,
+      mailboxSettings?.address,
+      jwt,
+      userJwt,
+      isAggregatedMode,
+      boundAddresses,
+      savedMailboxes,
+      persistMailbox,
+      showToast,
+      lang,
+    ],
+  );
+
+  const createNeedsTurnstile = Boolean(openSettings?.cfTurnstileSiteKey);
+  const passwordLoginNeedsTurnstile = Boolean(
+    openSettings?.enableGlobalTurnstileCheck && openSettings?.cfTurnstileSiteKey,
   );
 
   const handleCreateAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (creating || !newDomain) return;
+    if (createNeedsTurnstile && !createCfToken) {
+      showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
+      return;
+    }
     setCreating(true);
     try {
-      const res = await tempMailApi.createAddress(apiCfg, {
+      const res = await tempMailApi.createAddress(getLoaderCfg(), {
         name: newPrefix.trim() || undefined,
         domain: newDomain,
+        cfToken: createNeedsTurnstile ? createCfToken : undefined,
       });
       switchToMailbox(res.jwt, res.address, res.password);
       setNewPrefix('');
+      setCreateCfToken('');
+      setCreateCfResetKey((k) => k + 1);
       if (res.password) {
         setCreatedInfo({ address: res.address, password: res.password });
       } else {
@@ -642,6 +890,8 @@ export default function App() {
       }
       if (userJwt) loadUser();
     } catch (err: unknown) {
+      setCreateCfToken('');
+      setCreateCfResetKey((k) => k + 1);
       showToast(err instanceof Error ? err.message : 'Create failed');
     } finally {
       setCreating(false);
@@ -654,21 +904,36 @@ export default function App() {
       if (loginMode === 'jwt') {
         const clean = loginJwt.trim();
         if (!clean) return;
+        invalidateMailboxScope(true);
+        setInboxScope('single');
+        localStorage.setItem(STORAGE.INBOX_SCOPE, 'single');
         setJwt(clean);
         localStorage.setItem(STORAGE.JWT, clean);
         setLoginOpen(false);
         setLoginJwt('');
-        setSelectedMailId(null);
         setTab('inbox');
         return;
       }
-      const res = await tempMailApi.loginAddress(apiCfg, loginEmail.trim(), loginPassword);
+      if (passwordLoginNeedsTurnstile && !loginCfToken) {
+        showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
+        return;
+      }
+      const res = await tempMailApi.loginAddress(
+        getLoaderCfg(),
+        loginEmail.trim(),
+        loginPassword,
+        passwordLoginNeedsTurnstile ? loginCfToken : undefined,
+      );
       switchToMailbox(res.jwt, res.address, loginPassword);
       setLoginOpen(false);
       setLoginEmail('');
       setLoginPassword('');
+      setLoginCfToken('');
+      setLoginCfResetKey((k) => k + 1);
       showToast(res.address);
     } catch (err: unknown) {
+      setLoginCfToken('');
+      setLoginCfResetKey((k) => k + 1);
       showToast(err instanceof Error ? err.message : 'Login failed');
     }
   };
@@ -690,6 +955,7 @@ export default function App() {
       }
       setMails((prev) => prev.filter((m) => m.id !== mail.id));
       setMailTotalCount((c) => Math.max(0, c - 1));
+      mailOffsetRef.current = Math.max(0, mailOffsetRef.current - 1);
       if (selectedMailId === mail.id) setSelectedMailId(null);
     } catch (e: unknown) {
       showToast(e instanceof Error ? e.message : 'Delete failed');
@@ -1394,7 +1660,25 @@ export default function App() {
               <div style={{ padding: '48px 18px', textAlign: 'center', color: 'var(--miuix-on-surface-summary)', fontSize: 13.5 }}>
                 {loadingSendbox
                   ? lang === 'zh' ? '正在加载发件记录...' : 'Loading sent messages...'
+                  : sendboxSearch.trim()
+                  ? lang === 'zh' ? '已加载记录中无匹配项' : 'No matching messages in loaded pages'
                   : lang === 'zh' ? '暂无发件记录' : 'No sent messages yet'}
+                {!sendboxExhausted && sendboxTotalCount > sendbox.length && (
+                  <div style={{ marginTop: 14 }}>
+                    <button
+                      type="button"
+                      className="miuix-btn miuix-btn-outline miuix-btn-sm"
+                      disabled={loadingMoreSendbox}
+                      onClick={loadMoreSendbox}
+                    >
+                      {loadingMoreSendbox
+                        ? lang === 'zh' ? '正在加载更多...' : 'Loading more...'
+                        : lang === 'zh'
+                        ? `加载更多发件 (${sendbox.length} / ${sendboxTotalCount})`
+                        : `Load more (${sendbox.length} / ${sendboxTotalCount})`}
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <>
@@ -1425,10 +1709,11 @@ export default function App() {
                           <span
                             className="miuix-badge miuix-badge-primary"
                             style={{
+                              display: 'inline-block',
                               padding: '1px 7px',
                               fontSize: 11.5,
                               fontWeight: 500,
-                              maxWidth: 145,
+                              maxWidth: 196,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -1495,13 +1780,13 @@ export default function App() {
               onClose={() => setSelectedMailId(null)}
               onReply={async (mail) => {
                 if (await ensureMailboxForCompose(mail.address)) {
-                  setDraft(buildReplyDraft(mail));
+                  updateDraft(buildReplyDraft(mail));
                   setTab('compose');
                 }
               }}
               onForward={async (mail) => {
                 if (await ensureMailboxForCompose(mail.address)) {
-                  setDraft(buildForwardDraft(mail));
+                  updateDraft(buildForwardDraft(mail));
                   setTab('compose');
                 }
               }}
@@ -1526,10 +1811,14 @@ export default function App() {
             address={mailboxSettings.address}
             sendBalance={mailboxSettings.send_balance}
             draft={draft}
-            onChangeDraft={setDraft}
-            onSent={() => {
-              setTab('sendbox');
+            draftVersion={draftVersion}
+            onChangeDraft={updateDraft}
+            onSent={(submittedVersion) => {
               loadSendbox();
+              if (draftVersionRef.current === submittedVersion) {
+                updateDraft(EMPTY_DRAFT);
+                setTab('sendbox');
+              }
             }}
             onToast={showToast}
           />
@@ -1547,6 +1836,7 @@ export default function App() {
                   await tempMailApi.deleteSendboxItem(apiCfg, id);
                   setSendbox((prev) => prev.filter((item) => item.id !== id));
                   setSendboxTotalCount((c) => Math.max(0, c - 1));
+                  sendboxOffsetRef.current = Math.max(0, sendboxOffsetRef.current - 1);
                   if (selectedSendboxId === id) setSelectedSendboxId(null);
                 } catch (e: unknown) {
                   showToast(e instanceof Error ? e.message : 'Delete failed');
@@ -1568,14 +1858,24 @@ export default function App() {
           <UserCenterView
             lang={lang}
             apiCfg={apiCfg}
+            openSettings={openSettings}
             userSettings={userSettings}
             userOpenSettings={userOpenSettings}
             currentAddress={mailboxSettings?.address || ''}
+            accountSessionKey={`${normalizeApiBaseKey(apiBase)}|${userJwt}`}
+            isDark={isDarkNow}
             onLoggedIn={(nextUserJwt) => {
+              userReqGenRef.current += 1;
+              userAccessTokenRef.current = '';
               setUserJwt(nextUserJwt);
               localStorage.setItem(STORAGE.USER_JWT, nextUserJwt);
             }}
             onLogout={() => {
+              userReqGenRef.current += 1;
+              userAccessTokenRef.current = '';
+              if (inboxScope === 'aggregated') {
+                invalidateMailboxScope(false);
+              }
               setUserJwt('');
               localStorage.removeItem(STORAGE.USER_JWT);
               setInboxScope('single');
@@ -1609,11 +1909,66 @@ export default function App() {
               setThemeMode(next);
               localStorage.setItem(STORAGE.THEME, next);
             }}
-            onSaveConnection={(base, auth) => {
-              setApiBase(base);
-              setSiteAuth(auth);
-              localStorage.setItem(STORAGE.API_BASE, base);
-              localStorage.setItem(STORAGE.SITE_AUTH, auth);
+            onSaveConnection={(rawNextBase, nextAuth) => {
+              const prevKey = normalizeApiBaseKey(apiBase);
+              const nextKey = normalizeApiBaseKey(rawNextBase);
+              const trimmedBase = rawNextBase.trim();
+
+              if (prevKey !== nextKey) {
+                // Persist current backend's isolated session before switching
+                writeBackendSession(apiBase, {
+                  siteAuth,
+                  jwt,
+                  userJwt,
+                  adminAuth,
+                  savedMailboxes,
+                  inboxScope,
+                });
+
+                // Invalidate all in-flight requests immediately before any request hits the new host
+                openSettingsGenRef.current += 1;
+                userReqGenRef.current += 1;
+                userAccessTokenRef.current = '';
+                invalidateMailboxScope(true);
+                setOpenSettings(null);
+                setUserOpenSettings(null);
+                setUserSettings(null);
+                setBoundAddresses([]);
+
+                // Restore target backend's own session (never carry old host credentials to new host)
+                const restored = readBackendSessions()[nextKey];
+                const nextJwt = restored?.jwt || '';
+                const nextUserJwt = restored?.userJwt || '';
+                const nextAdminAuth = restored?.adminAuth || '';
+                const nextSaved = Array.isArray(restored?.savedMailboxes) ? restored.savedMailboxes : [];
+                const nextScope: 'single' | 'aggregated' =
+                  restored?.inboxScope === 'aggregated' && nextUserJwt ? 'aggregated' : 'single';
+                const effectiveSiteAuth = nextAuth || restored?.siteAuth || '';
+
+                setJwt(nextJwt);
+                setUserJwt(nextUserJwt);
+                setAdminAuth(nextAdminAuth);
+                setSavedMailboxes(nextSaved);
+                setInboxScope(nextScope);
+                setSiteAuth(effectiveSiteAuth);
+                setApiBase(trimmedBase);
+
+                localStorage.setItem(STORAGE.API_BASE, trimmedBase);
+                localStorage.setItem(STORAGE.SITE_AUTH, effectiveSiteAuth);
+                if (nextJwt) localStorage.setItem(STORAGE.JWT, nextJwt);
+                else localStorage.removeItem(STORAGE.JWT);
+                if (nextUserJwt) localStorage.setItem(STORAGE.USER_JWT, nextUserJwt);
+                else localStorage.removeItem(STORAGE.USER_JWT);
+                if (nextAdminAuth) localStorage.setItem(STORAGE.ADMIN_AUTH, nextAdminAuth);
+                else localStorage.removeItem(STORAGE.ADMIN_AUTH);
+                localStorage.setItem(STORAGE.MAILBOXES, JSON.stringify(nextSaved));
+                localStorage.setItem(STORAGE.INBOX_SCOPE, nextScope);
+              } else {
+                setApiBase(trimmedBase);
+                setSiteAuth(nextAuth);
+                localStorage.setItem(STORAGE.API_BASE, trimmedBase);
+                localStorage.setItem(STORAGE.SITE_AUTH, nextAuth);
+              }
               showToast(lang === 'zh' ? '连接设置已保存' : 'Saved');
             }}
             onClearInbox={async () => {
@@ -1633,6 +1988,7 @@ export default function App() {
               if (!window.confirm(lang === 'zh' ? '确定永久删除当前邮箱？' : 'Permanently delete mailbox?')) return;
               await tempMailApi.deleteAddress(apiCfg);
               const current = mailboxSettings?.address;
+              invalidateMailboxScope(true);
               setJwt('');
               localStorage.removeItem(STORAGE.JWT);
               if (current) {
@@ -1642,8 +1998,6 @@ export default function App() {
                   return next;
                 });
               }
-              setMailboxSettings(null);
-              setMails([]);
               setTab('inbox');
             }}
             onToast={showToast}
@@ -1701,11 +2055,23 @@ export default function App() {
                 ))}
               </select>
             </div>
+            {createNeedsTurnstile && (
+              <TurnstileWidget
+                siteKey={openSettings?.cfTurnstileSiteKey}
+                theme={isDarkNow ? 'dark' : 'light'}
+                resetKey={createCfResetKey}
+                onToken={setCreateCfToken}
+              />
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
               <button type="button" className="miuix-btn miuix-btn-outline" onClick={() => setCreateOpen(false)}>
                 {lang === 'zh' ? '取消' : 'Cancel'}
               </button>
-              <button type="submit" className="miuix-btn miuix-btn-dark" disabled={creating}>
+              <button
+                type="submit"
+                className="miuix-btn miuix-btn-dark"
+                disabled={creating || (createNeedsTurnstile && !createCfToken)}
+              >
                 {creating ? '...' : lang === 'zh' ? '创建邮箱' : 'Create'}
               </button>
             </div>
@@ -1728,6 +2094,14 @@ export default function App() {
             <>
               <input className="miuix-input" type="email" required placeholder="address@domain.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
               <input className="miuix-input" type="password" required placeholder={lang === 'zh' ? '邮箱密码' : 'Password'} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+              {passwordLoginNeedsTurnstile && (
+                <TurnstileWidget
+                  siteKey={openSettings?.cfTurnstileSiteKey}
+                  theme={isDarkNow ? 'dark' : 'light'}
+                  resetKey={loginCfResetKey}
+                  onToken={setLoginCfToken}
+                />
+              )}
             </>
           ) : (
             <textarea className="miuix-textarea" style={{ minHeight: 90 }} required placeholder="JWT Token" value={loginJwt} onChange={(e) => setLoginJwt(e.target.value)} />
@@ -1736,7 +2110,11 @@ export default function App() {
             <button type="button" className="miuix-btn miuix-btn-outline" onClick={() => setLoginOpen(false)}>
               {lang === 'zh' ? '取消' : 'Cancel'}
             </button>
-            <button type="submit" className="miuix-btn miuix-btn-dark">
+            <button
+              type="submit"
+              className="miuix-btn miuix-btn-dark"
+              disabled={loginMode === 'password' && passwordLoginNeedsTurnstile && !loginCfToken}
+            >
               {lang === 'zh' ? '登录' : 'Sign In'}
             </button>
           </div>

@@ -1023,8 +1023,15 @@ body,
   }
   .mail-list-pane {
     width: 100%;
+    height: auto;
     flex: 1;
+    min-height: 0;
     border-right: none;
+  }
+  .mail-stage {
+    height: auto;
+    flex: 1;
+    min-height: 0;
   }
   .mail-shell[data-mobile-detail="true"] .mail-list-pane {
     display: none;

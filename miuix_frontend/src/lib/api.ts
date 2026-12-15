@@ -76,17 +76,20 @@ export const tempMailApi = {
     return request<OpenSettings>(cfg, '/open_api/settings');
   },
 
-  async verifyAdminLogin(cfg: ApiClientConfig, rawPassword: string) {
+  async verifyAdminLogin(cfg: ApiClientConfig, rawPassword: string, cfToken?: string) {
     return request<{ status?: string }>(cfg, '/open_api/admin_login', {
       method: 'POST',
-      body: JSON.stringify({ password: await hashPassword(rawPassword) }),
+      body: JSON.stringify({
+        password: await hashPassword(rawPassword),
+        ...(cfToken ? { cf_token: cfToken } : {}),
+      }),
     });
   },
 
   // ---- Mailbox API (/api/*) ----
   createAddress(
     cfg: ApiClientConfig,
-    params: { name?: string; domain: string; expiresAt?: string },
+    params: { name?: string; domain: string; expiresAt?: string; cfToken?: string },
   ) {
     return request<{ jwt: string; address: string; password?: string }>(cfg, '/api/new_address', {
       method: 'POST',
@@ -94,16 +97,18 @@ export const tempMailApi = {
         name: params.name || '',
         domain: params.domain,
         ...(params.expiresAt ? { expiresAt: params.expiresAt } : {}),
+        ...(params.cfToken ? { cf_token: params.cfToken } : {}),
       }),
     });
   },
 
-  async loginAddress(cfg: ApiClientConfig, email: string, rawPassword: string) {
+  async loginAddress(cfg: ApiClientConfig, email: string, rawPassword: string, cfToken?: string) {
     return request<{ jwt: string; address: string }>(cfg, '/api/address_login', {
       method: 'POST',
       body: JSON.stringify({
         email,
         password: await hashPassword(rawPassword),
+        ...(cfToken ? { cf_token: cfToken } : {}),
       }),
     });
   },
@@ -179,24 +184,51 @@ export const tempMailApi = {
     return request<{ success: boolean }>(cfg, `/api/sendbox/${id}`, { method: 'DELETE' });
   },
 
-  summarizeMail(cfg: ApiClientConfig, mailId: number | string, language: string) {
+  summarizeMail(
+    cfg: ApiClientConfig,
+    mailId: number | string,
+    payload: { subject: string; text: string },
+  ) {
     return request<{ summary?: string; result?: string; text?: string }>(
       cfg,
       `/api/mails/${mailId}/summarize`,
       {
         method: 'POST',
-        body: JSON.stringify({ language }),
+        body: JSON.stringify({
+          subject: payload.subject,
+          text: payload.text,
+        }),
       },
     );
   },
 
-  translateMail(cfg: ApiClientConfig, mailId: number | string, targetLanguage: string) {
+  translateMail(
+    cfg: ApiClientConfig,
+    mailId: number | string,
+    payload: {
+      subject: string;
+      text?: string;
+      html?: string;
+      targetLanguage: string;
+    },
+  ) {
+    const body: Record<string, string> = {
+      subject: payload.subject,
+      targetLanguage: payload.targetLanguage,
+    };
+    if (payload.html !== undefined) {
+      body.html = payload.html;
+      body.format = 'html';
+    } else {
+      body.text = payload.text ?? '';
+      body.format = 'text';
+    }
     return request<{ translation?: string; html?: string; text?: string; result?: string }>(
       cfg,
       `/api/mails/${mailId}/translate`,
       {
         method: 'POST',
-        body: JSON.stringify({ targetLanguage }),
+        body: JSON.stringify(body),
       },
     );
   },
@@ -208,7 +240,7 @@ export const tempMailApi = {
   saveAutoReply(cfg: ApiClientConfig, data: AutoReplyConfig) {
     return request<unknown>(cfg, '/api/auto_reply', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ auto_reply: data }),
     });
   },
 
@@ -232,30 +264,41 @@ export const tempMailApi = {
     return request<UserSettings>(cfg, '/user_api/settings');
   },
 
-  sendUserVerifyCode(cfg: ApiClientConfig, email: string) {
+  sendUserVerifyCode(cfg: ApiClientConfig, email: string, cfToken?: string) {
     return request<{ success: boolean }>(cfg, '/user_api/verify_code', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({
+        email,
+        ...(cfToken ? { cf_token: cfToken } : {}),
+      }),
     });
   },
 
-  async registerUser(cfg: ApiClientConfig, email: string, rawPassword: string, code?: string) {
+  async registerUser(
+    cfg: ApiClientConfig,
+    email: string,
+    rawPassword: string,
+    code?: string,
+    cfToken?: string,
+  ) {
     return request<{ success: boolean }>(cfg, '/user_api/register', {
       method: 'POST',
       body: JSON.stringify({
         email,
         password: await hashPassword(rawPassword),
         ...(code ? { code } : {}),
+        ...(cfToken ? { cf_token: cfToken } : {}),
       }),
     });
   },
 
-  async loginUser(cfg: ApiClientConfig, email: string, rawPassword: string) {
+  async loginUser(cfg: ApiClientConfig, email: string, rawPassword: string, cfToken?: string) {
     return request<{ jwt: string }>(cfg, '/user_api/login', {
       method: 'POST',
       body: JSON.stringify({
         email,
         password: await hashPassword(rawPassword),
+        ...(cfToken ? { cf_token: cfToken } : {}),
       }),
     });
   },
