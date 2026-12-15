@@ -5,6 +5,9 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { resolveExpiryPayload } from '../../utils'
+import {
+    DEFAULT_ADDRESS_REGEX, MAX_ADMIN_NAME_LENGTH, generateRandomAddressName, isValidAdminAddressName,
+} from '../../utils/admin-address-name.js'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
 
@@ -18,7 +21,7 @@ const { t } = useScopedI18n('views.admin.CreateAccount')
 const enablePrefix = ref(true)
 const customPrefix = ref('')
 const nameMode = ref('manual')
-const randomNameLength = ref(30)
+const randomNameLength = ref(MAX_ADMIN_NAME_LENGTH)
 const generatedName = ref('')
 const subdomainMode = ref("normal")
 const customSubdomain = ref("")
@@ -45,16 +48,15 @@ const creationMode = ref('single')
 const isSingleRandom = computed(() => creationMode.value === 'single' && nameMode.value === 'random')
 const usesRandomName = computed(() => creationMode.value === 'batch' || isSingleRandom.value)
 const selectedName = computed(() => isSingleRandom.value ? generatedName.value : emailName.value)
-watch(randomNameLength, () => { generatedName.value = '' })
-const invalidRandomLength = computed(() => usesRandomName.value && (
-    !Number.isInteger(randomNameLength.value) || randomNameLength.value < 1 || randomNameLength.value > 30
-))
-const normalizedCustomPrefix = computed(() => customPrefix.value.trim().toLowerCase())
-const invalidPrefix = computed(() => enablePrefix.value && !!normalizedCustomPrefix.value
-    && !/^[a-z0-9_-]{1,34}$/.test(normalizedCustomPrefix.value))
+const activeCustomPrefix = computed(() => enablePrefix.value ? customPrefix.value.trim().toLowerCase() : '')
 const displayedPrefix = computed(() => enablePrefix.value
-    ? normalizedCustomPrefix.value || openSettings.value.prefix?.trim().toLowerCase()
+    ? activeCustomPrefix.value || openSettings.value.prefix?.trim().toLowerCase() || ''
     : '')
+const combinedLengthTooLong = computed(() => usesRandomName.value
+    && activeCustomPrefix.value.length + randomNameLength.value > MAX_ADMIN_NAME_LENGTH)
+const invalidRandomLength = computed(() => usesRandomName.value && (
+    !Number.isInteger(randomNameLength.value) || randomNameLength.value < 1 || combinedLengthTooLong.value
+))
 
 const invalidDomain = computed(() => !emailDomain.value
     || (subdomainMode.value === "custom" && !customSubdomain.value.trim()))
@@ -65,8 +67,7 @@ const invalidExpiry = computed(() => {
     return Math.floor(expiresAt.value / 1000) <= Math.floor(Date.now() / 1000)
 })
 const addressOptions = computed(() => ({
-    enablePrefix: enablePrefix.value,
-    customPrefix: enablePrefix.value && normalizedCustomPrefix.value ? normalizedCustomPrefix.value : undefined,
+    enablePrefix: enablePrefix.value && !activeCustomPrefix.value,
     enableRandomSubdomain: subdomainMode.value === 'random',
     domain: subdomainMode.value === 'custom'
         ? `${customSubdomain.value.trim()}.${emailDomain.value}`
@@ -75,6 +76,7 @@ const addressOptions = computed(() => ({
 const batchOptions = computed(() => ({
     ...addressOptions.value,
     randomNameLength: randomNameLength.value,
+    customPrefix: activeCustomPrefix.value,
     expiryMode: openSettings.value.enableAddressExpiry ? expiryMode.value : 'never',
     customExpiresAt: expiresAt.value,
 }))
@@ -88,26 +90,26 @@ const addressRegex = computed(() => {
         console.error(error);
         message.error(`Invalid addressRegex: ${openSettings.value.addressRegex}`);
     }
-    return /[^a-z0-9]/g;
+    return DEFAULT_ADDRESS_REGEX;
 });
 
+const invalidPrefix = computed(() => activeCustomPrefix.value.length >= MAX_ADMIN_NAME_LENGTH
+    || (addressRegex.value === DEFAULT_ADDRESS_REGEX
+        && activeCustomPrefix.value.replace(addressRegex.value, '') !== activeCustomPrefix.value))
+const nameForRequest = computed(() => {
+    if (!activeCustomPrefix.value) return selectedName.value
+    const name = selectedName.value.trim()
+    return activeCustomPrefix.value + (addressRegex.value === DEFAULT_ADDRESS_REGEX ? name.toLowerCase() : name)
+})
+const invalidCombinedName = computed(() => creationMode.value === 'single' && !!activeCustomPrefix.value
+    && !!selectedName.value.trim() && !isValidAdminAddressName(nameForRequest.value, addressRegex.value))
+
+watch([randomNameLength, activeCustomPrefix, addressRegex], () => { generatedName.value = '' })
+
 const generateName = () => {
-    if (busy.value || invalidRandomLength.value) return
-    const length = randomNameLength.value
-    const regex = addressRegex.value
-    const alphabet = Array.from('abcdefghijklmnopqrstuvwxyz')
-    const compatibleLetters = alphabet.filter(letter => letter.replace(regex, '') === letter)
-    const letters = compatibleLetters.length ? compatibleLetters : alphabet
-    for (let attempt = 0; attempt < 10; attempt++) {
-        const values = crypto.getRandomValues(new Uint32Array(length))
-        const candidate = Array.from(values, value => letters[Math.floor(value / 2 ** 32 * letters.length)]).join('')
-        if (candidate.replace(regex, '') === candidate) {
-            generatedName.value = candidate
-            return
-        }
-    }
-    generatedName.value = ''
-    message.error(t('randomNameUnavailable'))
+    if (busy.value || invalidRandomLength.value || invalidPrefix.value) return
+    generatedName.value = generateRandomAddressName(randomNameLength.value, addressRegex.value, activeCustomPrefix.value)
+    if (!generatedName.value) message.error(t('randomNameUnavailable'))
 }
 
 const canUseRandomSubdomain = computed(() => {
@@ -125,8 +127,8 @@ watch(canUseRandomSubdomain, (enabled) => {
 
 const newEmail = async () => {
     if (busy.value) return
-    if (invalidPrefix.value || invalidRandomLength.value) return
-    if (!selectedName.value || invalidDomain.value) {
+    if (invalidPrefix.value || invalidRandomLength.value || invalidCombinedName.value) return
+    if (!selectedName.value.trim() || invalidDomain.value) {
         message.error(t('fillInAllFields'))
         return
     }
@@ -142,7 +144,7 @@ const newEmail = async () => {
     try {
         const res = await api.fetch('/admin/new_address', {
             method: 'POST',
-            body: JSON.stringify({ ...addressOptions.value, name: selectedName.value, ...expiryPayload }),
+            body: JSON.stringify({ ...addressOptions.value, name: nameForRequest.value, ...expiryPayload }),
         })
         result.value = res["jwt"];
         addressPassword.value = res["password"] || '';
@@ -192,16 +194,19 @@ onMounted(async () => {
                 </n-radio-group>
             </n-form-item-row>
             <n-form-item-row v-if="usesRandomName" :label="t('randomNameLength')"
-                :validation-status="invalidRandomLength ? 'error' : undefined">
+                :validation-status="invalidRandomLength ? 'error' : undefined"
+                :feedback="combinedLengthTooLong ? t('invalidCombinedName') : undefined">
                 <n-input-number v-model:value="randomNameLength" :disabled="busy" :show-button="false"
                     :input-props="{ 'aria-label': t('randomNameLength') }" style="width: 100%;" />
             </n-form-item-row>
             <n-form-item-row v-if="isSingleRandom" :show-label="false">
-                <n-button :disabled="busy || invalidRandomLength" @click="generateName">
+                <n-button :disabled="busy || invalidRandomLength || invalidPrefix" @click="generateName">
                     {{ t('generateName') }}
                 </n-button>
             </n-form-item-row>
-            <n-form-item-row :label="t('domain')" :show-label="creationMode === 'batch'">
+            <n-form-item-row :label="t('domain')" :show-label="creationMode === 'batch'"
+                :validation-status="invalidCombinedName ? 'error' : undefined"
+                :feedback="invalidCombinedName ? t('invalidCombinedName') : undefined">
                 <n-input-group>
                     <n-input-group-label v-if="creationMode === 'single' && !isSingleRandom && displayedPrefix">
                         {{ displayedPrefix }}
@@ -244,10 +249,10 @@ onMounted(async () => {
                 </div>
             </n-form-item-row>
             <n-button v-if="creationMode === 'single'" @click="newEmail" type="primary" block :loading="loading"
-                :disabled="busy || invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || (isSingleRandom && !generatedName)">
+                :disabled="busy || invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || invalidCombinedName || (isSingleRandom && !generatedName)">
                 {{ t('createEmailAddress') }}
             </n-button>
-            <BatchCreate v-show="creationMode === 'batch'" :options="batchOptions"
+            <BatchCreate v-show="creationMode === 'batch'" :options="batchOptions" :address-regex="addressRegex"
                 :disabled="invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || creationMode !== 'batch'" @busy="busy = $event" />
         </n-card>
     </div>

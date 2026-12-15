@@ -73,9 +73,6 @@ export type LocaleMessages = {
     // Address related
     NameTooShortMsg: string
     NameTooLongMsg: string
-    InvalidCustomAddressPrefixMsg: string
-    InvalidRandomAddressLengthMsg: string
-    RandomAddressNameUnavailableMsg: string
     InvalidDomainMsg: string
     RandomSubdomainNotAllowedMsg: string
     AddressAlreadyExistsMsg: string

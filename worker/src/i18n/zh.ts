@@ -75,9 +75,6 @@ const messages: LocaleMessages = {
     // Address related
     NameTooShortMsg: "名称太短",
     NameTooLongMsg: "名称太长",
-    InvalidCustomAddressPrefixMsg: "自定义前缀限 1–34 位，可使用英文字母、数字、短横线和下划线。",
-    InvalidRandomAddressLengthMsg: "请输入有效的随机字母位数。",
-    RandomAddressNameUnavailableMsg: "站点的地址规范化规则无法生成指定位数的小写字母名称。",
     InvalidDomainMsg: "无效的域名",
     RandomSubdomainNotAllowedMsg: "当前域名未启用随机子域名",
     AddressAlreadyExistsMsg: "邮箱地址已存在",

@@ -3,10 +3,12 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { resolveExpiryPayload } from '../../utils'
+import { MAX_ADMIN_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name.js'
 import BatchExportModal from './BatchExportModal.vue'
 
 const props = defineProps({
     options: { type: Object, required: true },
+    addressRegex: { type: RegExp, required: true },
     disabled: Boolean,
 })
 const emit = defineEmits(['busy'])
@@ -36,7 +38,8 @@ const createBatch = async () => {
         return
     }
     const count = batchCount.value
-    const { expiryMode, customExpiresAt, ...options } = props.options
+    const { expiryMode, customExpiresAt, randomNameLength = MAX_ADMIN_NAME_LENGTH, customPrefix = '', ...options } = props.options
+    const usedNames = options.enableRandomSubdomain ? undefined : new Set()
     if (!resolveExpiryPayload(expiryMode, customExpiresAt)) {
         batchError.value = createAccountT('invalidExpiryDateTime')
         message.error(createAccountT('invalidExpiryDateTime'))
@@ -53,12 +56,15 @@ const createBatch = async () => {
             if (!expiry) {
                 throw new Error(createAccountT('invalidExpiryDateTime'))
             }
+            const name = generateRandomAddressName(randomNameLength, props.addressRegex, customPrefix, usedNames)
+            if (!name) throw new Error(createAccountT('randomNameUnavailable'))
             const res = await api.fetch('/admin/new_address', {
                 method: 'POST',
-                body: JSON.stringify({ ...options, ...expiry }),
+                body: JSON.stringify({ ...options, name: customPrefix + name, ...expiry }),
                 showLoading: false,
             })
             if (unmounted) break
+            usedNames?.add(name)
             batchRows.value.push({ address: res.address, jwt: res.jwt })
             batchCompleted.value++
         }

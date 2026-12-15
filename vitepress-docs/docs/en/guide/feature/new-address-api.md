@@ -43,11 +43,6 @@ res = requests.post(
 print(res.json())
 ```
 
-### Random names and custom prefixes
-
-- Send `randomNameLength` as an integer from 1 to 30 instead of sending `name`. The generated part contains exactly that many lowercase letters. The Worker retries if an address already exists.
-- Set `enablePrefix` to `true` and send `customPrefix` to override the site prefix for this request. It accepts 1–34 ASCII letters, digits, hyphens or underscores, trims outer whitespace and is converted to lowercase. The prefix is joined directly to the name.
-
 ### Optional Expiration Time (`expiresAt`)
 
 This feature is controlled by `ENABLE_ADDRESS_EXPIRY` (default `false`):

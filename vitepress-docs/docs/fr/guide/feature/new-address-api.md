@@ -43,11 +43,6 @@ res = requests.post(
 print(res.json())
 ```
 
-### Noms aléatoires et préfixes personnalisés
-
-- Envoyez `randomNameLength` sous forme d’entier de 1 à 30 à la place de `name`. La partie générée contient exactement ce nombre de lettres minuscules. Le Worker réessaie si l’adresse existe déjà.
-- Définissez `enablePrefix` à `true` et envoyez `customPrefix` pour remplacer le préfixe du site pour cette requête. Le préfixe accepte 1 à 34 lettres ASCII, chiffres, tirets ou tirets bas. Il est débarrassé des espaces extérieurs, converti en minuscules et accolé au nom.
-
 ### Temps d'expiration optionnel ( `expiresAt` ) {#optional-expiration-time-expiresat}
 
 Cette fonction est contrôlée par `ENABLE_ADDRESS_EXPIRY` (par défaut `false` ) :

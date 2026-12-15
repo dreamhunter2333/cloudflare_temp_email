@@ -43,11 +43,6 @@ res = requests.post(
 print(res.json())
 ```
 
-### ランダムな名前とカスタムプレフィックス
-
-- `name` の代わりに1～30の整数を `randomNameLength` に指定します。指定した文字数の小文字の英字で名前を生成し、アドレスが重複する場合は Worker が再試行します。
-- `enablePrefix` を `true` にして `customPrefix` を指定すると、このリクエストだけサイトのプレフィックスを上書きできます。1～34文字の英字、数字、ハイフン、アンダースコアを使用できます。前後の空白を除去して小文字に変換し、名前に直接連結します。
-
 ### オプション：有効期限 (`expiresAt`) {#optional-expiration-time-expiresat}
 
 この機能は`ENABLE_ADDRESS_EXPIRY`によって制御されます（デフォルトは`false`）：

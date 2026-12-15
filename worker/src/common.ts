@@ -18,11 +18,6 @@ import {
 } from './utils/address_creation';
 
 const MAX_RANDOM_SUBDOMAIN_ATTEMPTS = 5;
-const MAX_RANDOM_NAME_ATTEMPTS = 10;
-const RANDOM_NAME_ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
-
-const randomLetterIndex = (value: number, length: number): number =>
-    Math.floor(value / 2 ** 32 * length);
 
 const normalizeDomainValue = (domain: string): string => {
     return trimLower(domain);
@@ -200,7 +195,6 @@ export const newAddress = async (
         domain,
         enablePrefix,
         enableRandomSubdomain = false,
-        randomNameLength,
         checkLengthByConfig = true,
         addressPrefix = null,
         checkAllowDomains = true,
@@ -211,7 +205,6 @@ export const newAddress = async (
         name: string, domain: string | undefined | null,
         enablePrefix: boolean,
         enableRandomSubdomain?: boolean,
-        randomNameLength?: number,
         checkLengthByConfig?: boolean,
         addressPrefix?: string | undefined | null,
         checkAllowDomains?: boolean,
@@ -224,6 +217,20 @@ export const newAddress = async (
     if (shouldRejectExpiryInput(c, expiresAt)) {
         throw new Error(msgs.AddressExpiryDisabledMsg);
     }
+    // trim whitespace and remove special characters
+    const nameRegex = getNameRegex(c);
+    name = name.trim();
+    // the default filter only keeps [a-z0-9], so fold case instead of dropping uppercase letters;
+    // custom ADDRESS_REGEX rules keep their own case handling
+    if (nameRegex === DEFAULT_NAME_REGEX) {
+        name = name.toLowerCase();
+    }
+    name = name.replace(nameRegex, '')
+    // check name
+    if (enableCheckNameRegex) {
+        await checkNameBlockList(c, name);
+        checkNameRegex(c, name);
+    }
     // name min length min 1
     const minAddressLength = Math.max(
         checkLengthByConfig ? getIntValue(c.env.MIN_ADDRESS_LEN, 1) : 1,
@@ -234,42 +241,6 @@ export const newAddress = async (
         checkLengthByConfig ? getIntValue(c.env.MAX_ADDRESS_LEN, 30) : 30,
         1
     );
-    // The default filter folds case; custom filters keep their configured case handling.
-    const nameRegex = getNameRegex(c);
-    const normalizeName = (value: string) => (
-        nameRegex === DEFAULT_NAME_REGEX ? value.trim().toLowerCase() : value.trim()
-    ).replace(nameRegex, '');
-
-    let randomNames: (() => string) | undefined;
-    let randomNameAttempts = 1;
-    if (randomNameLength !== undefined) {
-        if (!Number.isInteger(randomNameLength)
-            || randomNameLength < minAddressLength || randomNameLength > maxAddressLength) {
-            throw new Error(msgs.InvalidRandomAddressLengthMsg);
-        }
-        const filteredLetters = Array.from(RANDOM_NAME_ALPHABET).filter(letter => normalizeName(letter) === letter);
-        if (randomNameLength === 1 && !filteredLetters.length) {
-            throw new Error(msgs.RandomAddressNameUnavailableMsg);
-        }
-        // A contextual filter can reject a standalone letter but accept the whole name.
-        const letters = filteredLetters.length ? filteredLetters : Array.from(RANDOM_NAME_ALPHABET);
-        randomNameAttempts = randomNameLength === 1 ? letters.length : MAX_RANDOM_NAME_ATTEMPTS;
-        randomNames = () => {
-            for (let attempt = 0; attempt < MAX_RANDOM_NAME_ATTEMPTS; attempt++) {
-                const values = crypto.getRandomValues(new Uint32Array(randomNameLength));
-                const candidate = randomNameLength === 1
-                    ? letters.splice(randomLetterIndex(values[0], letters.length), 1)[0]
-                    : Array.from(values, value => letters[randomLetterIndex(value, letters.length)]).join('');
-                if (normalizeName(candidate) === candidate) return candidate;
-            }
-            throw new Error(msgs.RandomAddressNameUnavailableMsg);
-        };
-    }
-    name = randomNames ? randomNames() : normalizeName(name);
-    if (enableCheckNameRegex) {
-        await checkNameBlockList(c, name);
-        checkNameRegex(c, name);
-    }
     // check name length
     if (name.length < minAddressLength) {
         throw new Error(`${msgs.NameTooShortMsg} (min ${minAddressLength})`);
@@ -277,9 +248,12 @@ export const newAddress = async (
     if (name.length > maxAddressLength) {
         throw new Error(`${msgs.NameTooLongMsg} (max ${maxAddressLength})`);
     }
-    const prefix = typeof addressPrefix === "string"
-        ? trimLower(addressPrefix)
-        : enablePrefix ? trimLower(c.env.PREFIX) : '';
+    // create address with prefix
+    if (typeof addressPrefix === "string") {
+        name = trimLower(addressPrefix) + name;
+    } else if (enablePrefix) {
+        name = trimLower(c.env.PREFIX) + name;
+    }
     // check domain
     const allowDomains = checkAllowDomains ? await getAllowDomains(c) : getDomains(c);
     // if domain is not set, select domain based on environment configuration
@@ -309,14 +283,12 @@ export const newAddress = async (
         throw new Error(msgs.RandomSubdomainNotAllowedMsg)
     }
 
-    const maxAttempts = Math.max(
-        randomNameAttempts, enableRandomSubdomain ? MAX_RANDOM_SUBDOMAIN_ATTEMPTS : 1
-    );
+    const maxAttempts = enableRandomSubdomain ? MAX_RANDOM_SUBDOMAIN_ATTEMPTS : 1;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         const addressDomain = enableRandomSubdomain
             ? `${generateRandomSubdomain(c)}.${domain}`
             : domain;
-        const address = `${prefix}${name}@${addressDomain}`;
+        const address = `${name}@${addressDomain}`;
 
         try {
             await insertAddressRecord(c, address, sourceMeta, expiresAt, msgs);
@@ -347,10 +319,7 @@ export const newAddress = async (
                 throw e;
             }
             if (message && message.includes("UNIQUE")) {
-                if (attempt < maxAttempts - 1) {
-                    if (randomNames && attempt + 1 < randomNameAttempts) {
-                        name = randomNames();
-                    }
+                if (enableRandomSubdomain && attempt < maxAttempts - 1) {
                     continue;
                 }
                 throw new Error(msgs.AddressAlreadyExistsMsg)

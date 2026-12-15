@@ -118,6 +118,7 @@ describe('BatchCreate expiry validation', () => {
     const app = createApp({
       render: () => h(BatchCreate, {
         options,
+        addressRegex: /[^a-z0-9]/g,
         disabled: false,
       }),
     })

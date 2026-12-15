@@ -80,12 +80,12 @@ test('admin exports a batch of mailbox login links', async ({ page, request, bro
     await openCreate(page);
     await page.getByRole('textbox', { name: 'Number to create' }).fill('3');
     await page.getByRole('textbox', { name: 'Random address length' }).fill('8');
-    await page.getByRole('textbox', { name: 'Custom prefix' }).fill('team-');
+    await page.getByRole('textbox', { name: 'Custom prefix' }).fill('team');
     await page.getByRole('button', { name: 'Create batch', exact: true }).click();
     await expect(page.getByText('Completed: 3 / 3', { exact: true })).toBeVisible();
     const { records } = await exportCsv(page, { mode: 'raw' });
     expect(created).toHaveLength(3);
-    for (const { address } of created) expect(address).toMatch(/^team-[a-z]{8}@test\.example\.com$/);
+    for (const { address } of created) expect(address).toMatch(/^team[a-z]{8}@test\.example\.com$/);
     expect(new Set(created.map(({ address }) => address)).size).toBe(3);
     expect(decodeRows(records)).toEqual(pick(created));
     const origin = new URL(FRONTEND_URL).origin;
@@ -149,29 +149,32 @@ test('single and batch share the custom prefix and random letter count', async (
   await letters.blur();
   await expect(singleCreate).toBeDisabled();
   await letters.fill('7');
-  await prefix.fill('bad@');
+  await prefix.fill('bad-');
+  await expect(form(page).getByRole('button', { name: 'Generate random address' })).toBeDisabled();
   await expect(singleCreate).toBeDisabled();
-  await prefix.fill('Ops_');
+  await prefix.fill('a'.repeat(24));
+  await expect(form(page).getByRole('button', { name: 'Generate random address' })).toBeDisabled();
+  await prefix.fill('Ops');
   const generate = form(page).getByRole('button', { name: 'Generate random address' });
   const preview = form(page).getByRole('textbox', { name: 'Email Address', exact: true });
   await expect(singleCreate).toBeDisabled();
   await generate.click();
-  await expect(preview).toHaveValue(/^ops_[a-z]{7}$/);
+  await expect(preview).toHaveValue(/^ops[a-z]{7}$/);
   await letters.fill('6');
   await letters.blur();
   await expect(preview).toHaveValue('');
   await expect(singleCreate).toBeDisabled();
   await letters.fill('7');
   await generate.click();
-  const generatedName = (await preview.inputValue()).slice('ops_'.length);
-  expect(generatedName).toMatch(/^[a-z]{7}$/);
+  const generatedName = await preview.inputValue();
+  expect(generatedName).toMatch(/^ops[a-z]{7}$/);
   await singleCreate.click();
   await expect(page.locator('.n-modal')).toBeVisible();
   await page.locator('.n-modal').getByRole('button', { name: 'close', exact: true }).click();
 
   await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
   await expect(letters).toHaveValue('7');
-  await expect(prefix).toHaveValue('Ops_');
+  await expect(prefix).toHaveValue('Ops');
   await letters.fill('1');
   await countInput(page).fill('27');
   await expect(createBatch(page)).toBeDisabled();
@@ -180,11 +183,11 @@ test('single and batch share the custom prefix and random letter count', async (
   await createBatch(page).click();
   await expect(page.getByText('Completed: 1 / 1', { exact: true })).toBeVisible();
   const options = {
-    enablePrefix: true, customPrefix: 'ops_', enableRandomSubdomain: false, domain: 'test.example.com',
+    enablePrefix: false, enableRandomSubdomain: false, domain: 'test.example.com',
   };
   expect(bodies).toEqual([
     { ...options, name: generatedName },
-    { ...options, randomNameLength: 7 },
+    { ...options, name: expect.stringMatching(/^ops[a-z]{7}$/) },
   ]);
 });
 
@@ -272,7 +275,7 @@ test('switching modes retains shared settings, the single name and batch results
   await expect(countInput(page)).toHaveValue('1');
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', randomNameLength: 30 },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
     { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: 'singlemailbox' },
   ]);
   const { records } = await exportCsv(page, { mode: 'raw' });
@@ -305,9 +308,9 @@ test('sends selected domain, prefix and subdomain settings and retains CSV resul
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 3', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', randomNameLength: 30 },
-    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', randomNameLength: 30 },
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', randomNameLength: 30 },
+    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
+    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
   ]);
   const { records } = await exportCsv(page);
   expect(decodeRows(records)).toEqual(pick([rows[0], rows[1], { ...rows[2], address: "'=1+1@team.other.example.com" }]));

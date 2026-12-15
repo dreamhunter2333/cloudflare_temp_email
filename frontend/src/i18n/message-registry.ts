@@ -2560,8 +2560,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "自定义前缀"
     },
     "customPrefixTip": {
-      "en": "Leave blank to use the site prefix. Use up to 34 letters, digits, hyphens or underscores.",
-      "zh": "留空时使用站点前缀。最多 34 位，可使用英文字母、数字、短横线和下划线。"
+      "en": "Leave blank to use the site prefix. The prefix and name together follow the site’s character rules and can be up to 30 characters.",
+      "zh": "留空时使用站点前缀。自定义前缀与名称合计最多 30 位，字符须符合站点规则。"
     },
     "nameMode": {
       "en": "Email address",
@@ -2576,8 +2576,12 @@ export const MESSAGE_REGISTRY = {
       "zh": "随机地址"
     },
     "randomNameUnavailable": {
-      "en": "The address rules cannot generate a random address of this length.",
-      "zh": "站点的地址规则无法生成此位数的随机地址。"
+      "en": "Could not generate a valid random address. Try again or change the prefix or length.",
+      "zh": "本次未能生成有效的随机地址。请重试，或修改前缀或位数。"
+    },
+    "invalidCombinedName": {
+      "en": "The prefix and name together must follow the site’s character rules and fit within 30 characters.",
+      "zh": "自定义前缀和名称合计最多 30 位，字符须符合站点规则。"
     },
     "randomNameLength": {
       "en": "Random address length (1–30)",
