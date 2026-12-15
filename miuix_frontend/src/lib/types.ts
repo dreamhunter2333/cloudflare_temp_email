@@ -152,6 +152,8 @@ export interface WebhookConfig {
   method: string;
   headers: string;
   body: string;
+  filter?: unknown;
+  [key: string]: unknown;
 }
 
 export interface AdminStatistics {

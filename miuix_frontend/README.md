@@ -64,7 +64,8 @@ npm run build
    - `/redeem_api/:path*`
    - `/health_check`
 2. 保持环境变量 `VITE_API_BASE` 为空，这样浏览器只会请求当前 Vercel 域名，由 Vercel 服务端透传回源。
-3. 在 Vercel 控制台导入本仓库时，将 **Root Directory** 设置为 `miuix_frontend`；或进入 `miuix_frontend` 目录使用 CLI 一键部署：
+3. **通过 Vercel 控制台导入部署**：请先将步骤 1 对 `miuix_frontend/vercel.json` 的修改提交并推送（`git commit && git push`）到你准备导入的远程仓库和分支（Vercel 控制台会基于远程提交构建），再在控制台导入该仓库并将 **Root Directory** 设置为 `miuix_frontend`。
+4. **或使用 Vercel CLI 部署**（CLI 会直接打包本地修改，无需先推送到远程）：
 
 ```bash
 cd miuix_frontend

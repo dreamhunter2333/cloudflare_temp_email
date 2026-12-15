@@ -68,46 +68,74 @@ export function UserCenterView({
 
   const apiCfgRef = useRef(apiCfg);
   apiCfgRef.current = apiCfg;
+  const sessionKeyRef = useRef(accountSessionKey);
   const accountGenRef = useRef(0);
+  const mountedRef = useRef(true);
 
-  // Invalidate all in-flight account/credential requests and clear sensitive state on account change
-  useEffect(() => {
+  // Synchronously invalidate in-flight requests as soon as accountSessionKey changes
+  if (sessionKeyRef.current !== accountSessionKey) {
+    sessionKeyRef.current = accountSessionKey;
     accountGenRef.current += 1;
+  }
+
+  const isSessionCurrent = (gen: number, sess: string) =>
+    mountedRef.current && gen === accountGenRef.current && sess === sessionKeyRef.current;
+
+  // Invalidate all in-flight requests when component unmounts
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      accountGenRef.current += 1;
+    };
+  }, []);
+
+  // Clear sensitive account-scoped state whenever account/backend changes
+  useEffect(() => {
     setCredentialInfo(null);
     setLoadingCredId(null);
     setTransferTarget(null);
     setTransferEmail('');
     setBoundAddresses([]);
+    setLoadingBound(false);
+    setBusy(false);
+    return () => {
+      accountGenRef.current += 1;
+    };
   }, [accountSessionKey]);
 
   const handleShowCredential = async (row: BoundAddress) => {
     const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     setLoadingCredId(row.id);
     try {
       const res = await tempMailApi.getBoundAddressJwt(apiCfgRef.current, row.id);
-      if (gen !== accountGenRef.current) return;
+      if (!isSessionCurrent(gen, sess)) return;
       setCredentialInfo({ address: row.name, jwt: res.jwt });
     } catch (err: unknown) {
-      if (gen !== accountGenRef.current) return;
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(err instanceof Error ? err.message : 'Failed to fetch credential');
     } finally {
-      if (gen === accountGenRef.current) setLoadingCredId(null);
+      if (isSessionCurrent(gen, sess)) setLoadingCredId(null);
     }
   };
 
   const loadBound = useCallback(async () => {
     if (!apiCfgRef.current.userJwt) return;
     const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     setLoadingBound(true);
     try {
       const res = await tempMailApi.listBoundAddresses(apiCfgRef.current, 50, 0, search.trim());
-      if (gen !== accountGenRef.current) return;
+      if (!mountedRef.current || gen !== accountGenRef.current || sess !== sessionKeyRef.current) return;
       setBoundAddresses(res.results || []);
     } catch (e: unknown) {
-      if (gen !== accountGenRef.current) return;
+      if (!mountedRef.current || gen !== accountGenRef.current || sess !== sessionKeyRef.current) return;
       onToast(e instanceof Error ? e.message : 'Load failed');
     } finally {
-      if (gen === accountGenRef.current) setLoadingBound(false);
+      if (mountedRef.current && gen === accountGenRef.current && sess === sessionKeyRef.current) {
+        setLoadingBound(false);
+      }
     }
   }, [accountSessionKey, search, onToast]);
 
@@ -140,6 +168,8 @@ export function UserCenterView({
       onToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
       return;
     }
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     setBusy(true);
     try {
       if (authMode === 'login') {
@@ -149,6 +179,7 @@ export function UserCenterView({
           password,
           loginNeedsTurnstile ? cfToken : undefined,
         );
+        if (!isSessionCurrent(gen, sess)) return;
         onLoggedIn(res.jwt);
         setPassword('');
         setCfToken('');
@@ -162,17 +193,19 @@ export function UserCenterView({
           code.trim() || undefined,
           registerNeedsTurnstile ? cfToken : undefined,
         );
+        if (!isSessionCurrent(gen, sess)) return;
         onToast(lang === 'zh' ? '注册成功，请登录' : 'Registered, please sign in');
         setCfToken('');
         setCfResetKey((k) => k + 1);
         setAuthMode('login');
       }
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       setCfToken('');
       setCfResetKey((k) => k + 1);
       onToast(err instanceof Error ? err.message : 'Auth failed');
     } finally {
-      setBusy(false);
+      if (isSessionCurrent(gen, sess)) setBusy(false);
     }
   };
 
@@ -185,16 +218,20 @@ export function UserCenterView({
       onToast(lang === 'zh' ? '请先完成人机验证再发送验证码' : 'Complete Turnstile before sending code');
       return;
     }
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     try {
       await tempMailApi.sendUserVerifyCode(
         apiCfgRef.current,
         email.trim(),
         verifyCodeNeedsTurnstile ? cfToken : undefined,
       );
+      if (!isSessionCurrent(gen, sess)) return;
       setCfToken('');
       setCfResetKey((k) => k + 1);
       onToast(lang === 'zh' ? '验证码已发送' : 'Verification code sent');
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       setCfToken('');
       setCfResetKey((k) => k + 1);
       onToast(err instanceof Error ? err.message : 'Failed to send code');
@@ -202,34 +239,46 @@ export function UserCenterView({
   };
 
   const handleBindCurrent = async () => {
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     try {
-      await tempMailApi.bindCurrentAddress(apiCfg);
+      await tempMailApi.bindCurrentAddress(apiCfgRef.current);
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(lang === 'zh' ? '已绑定当前邮箱到账户' : 'Mailbox bound to account');
       loadBound();
       onBoundAddressesChanged?.();
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(err instanceof Error ? err.message : 'Bind failed');
     }
   };
 
   const handleOpenBound = async (row: BoundAddress) => {
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     try {
-      const res = await tempMailApi.getBoundAddressJwt(apiCfg, row.id);
+      const res = await tempMailApi.getBoundAddressJwt(apiCfgRef.current, row.id);
+      if (!isSessionCurrent(gen, sess)) return;
       onSwitchToMailbox(res.jwt, row.name);
       onToast(`${lang === 'zh' ? '已切换至' : 'Switched to'} ${row.name}`);
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(err instanceof Error ? err.message : 'Switch failed');
     }
   };
 
   const handleUnbind = async (row: BoundAddress) => {
     if (!window.confirm(lang === 'zh' ? `解除绑定 ${row.name}？` : `Unbind ${row.name}?`)) return;
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     try {
-      await tempMailApi.unbindAddress(apiCfg, row.id);
+      await tempMailApi.unbindAddress(apiCfgRef.current, row.id);
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(lang === 'zh' ? '已解绑' : 'Unbound');
       loadBound();
       onBoundAddressesChanged?.();
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(err instanceof Error ? err.message : 'Unbind failed');
     }
   };
@@ -237,14 +286,18 @@ export function UserCenterView({
   const handleTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!transferTarget || !transferEmail.trim()) return;
+    const gen = accountGenRef.current;
+    const sess = sessionKeyRef.current;
     try {
-      await tempMailApi.transferAddress(apiCfg, transferTarget.id, transferEmail.trim());
+      await tempMailApi.transferAddress(apiCfgRef.current, transferTarget.id, transferEmail.trim());
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(lang === 'zh' ? '邮箱转移成功' : 'Address transferred');
       setTransferTarget(null);
       setTransferEmail('');
       loadBound();
       onBoundAddressesChanged?.();
     } catch (err: unknown) {
+      if (!isSessionCurrent(gen, sess)) return;
       onToast(err instanceof Error ? err.message : 'Transfer failed');
     }
   };

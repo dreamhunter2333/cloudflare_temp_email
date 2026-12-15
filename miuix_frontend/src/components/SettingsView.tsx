@@ -112,6 +112,7 @@ export function SettingsView({
       const res = await tempMailApi.getWebhook(apiCfgRef.current);
       if (gen !== webhookGenRef.current) return;
       setWebhook({
+        ...(res && typeof res === 'object' ? res : {}),
         enabled: Boolean(res?.enabled),
         url: res?.url || '',
         method: res?.method || 'POST',
@@ -345,7 +346,7 @@ export function SettingsView({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>Webhook</span>
               {webhookStatus === 'loaded' && (
-                <MiuixSwitch checked={webhook.enabled} onChange={(enabled) => setWebhook({ ...webhook, enabled })} />
+                <MiuixSwitch checked={webhook.enabled} onChange={(enabled) => setWebhook((prev) => ({ ...prev, enabled }))} />
               )}
             </div>
             {webhookStatus === 'loading' ? (
@@ -369,7 +370,7 @@ export function SettingsView({
                   disabled={webhookStatus !== 'loaded'}
                   placeholder="https://example.com/webhook"
                   value={webhook.url}
-                  onChange={(e) => setWebhook({ ...webhook, url: e.target.value })}
+                  onChange={(e) => setWebhook((prev) => ({ ...prev, url: e.target.value }))}
                 />
                 <div>
                   <button

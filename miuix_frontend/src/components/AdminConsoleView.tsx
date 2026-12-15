@@ -206,13 +206,17 @@ export function AdminConsoleView({
   // System
   const [workerConfig, setWorkerConfig] = useState<Record<string, unknown> | null>(null);
   const [cleanType, setCleanType] = useState('mails');
-  const [cleanDays, setCleanDays] = useState(30);
+  const [cleanDaysInput, setCleanDaysInput] = useState('30');
 
   const [loading, setLoading] = useState(false);
+  const [sendingAdminMail, setSendingAdminMail] = useState(false);
+  const [savingSenderQuota, setSavingSenderQuota] = useState(false);
 
   const apiCfgRef = useRef(apiCfg);
   apiCfgRef.current = apiCfg;
   const reqGenRef = useRef(0);
+  const mailsMoreOpRef = useRef(0);
+  const sendboxMoreOpRef = useRef(0);
   const mailOffsetRef = useRef(0);
   const sendboxOffsetRef = useRef(0);
   const adminSessionKey = `${apiCfg.apiBase}|${apiCfg.siteAuth}|${apiCfg.adminAuth}|${apiCfg.userJwt}|${apiCfg.lang}`;
@@ -284,6 +288,11 @@ export function AdminConsoleView({
   const loadTabData = useCallback(async () => {
     if (!hasAdminAccess) return;
     const gen = ++reqGenRef.current;
+    // Release any in-flight pagination busy flags superseded by this refresh/tab switch
+    mailsMoreOpRef.current += 1;
+    sendboxMoreOpRef.current += 1;
+    setLoadingMoreMails(false);
+    setLoadingMoreSendbox(false);
     const cfg = apiCfgRef.current;
     setLoading(true);
     try {
@@ -368,6 +377,7 @@ export function AdminConsoleView({
   const loadMoreAdminMails = useCallback(async () => {
     if (loadingMoreMails || loading) return;
     const gen = reqGenRef.current;
+    const moreOp = ++mailsMoreOpRef.current;
     const cfg = apiCfgRef.current;
     setLoadingMoreMails(true);
     try {
@@ -394,7 +404,7 @@ export function AdminConsoleView({
       if (gen !== reqGenRef.current) return;
       onToast(err instanceof Error ? err.message : 'Failed to load more mails');
     } finally {
-      if (gen === reqGenRef.current) {
+      if (moreOp === mailsMoreOpRef.current) {
         setLoadingMoreMails(false);
       }
     }
@@ -403,6 +413,7 @@ export function AdminConsoleView({
   const loadMoreAdminSendbox = useCallback(async () => {
     if (loadingMoreSendbox || loading) return;
     const gen = reqGenRef.current;
+    const moreOp = ++sendboxMoreOpRef.current;
     const cfg = apiCfgRef.current;
     setLoadingMoreSendbox(true);
     try {
@@ -423,7 +434,7 @@ export function AdminConsoleView({
       if (gen !== reqGenRef.current) return;
       onToast(err instanceof Error ? err.message : 'Failed to load more sent items');
     } finally {
-      if (gen === reqGenRef.current) {
+      if (moreOp === sendboxMoreOpRef.current) {
         setLoadingMoreSendbox(false);
       }
     }
@@ -1455,9 +1466,10 @@ export function AdminConsoleView({
                       className="miuix-input"
                       type="number"
                       min={1}
+                      step={1}
                       style={{ width: 110 }}
-                      value={cleanDays}
-                      onChange={(e) => setCleanDays(Number(e.target.value))}
+                      value={cleanDaysInput}
+                      onChange={(e) => setCleanDaysInput(e.target.value)}
                     />
                     <span style={{ fontSize: 13, color: 'var(--miuix-on-surface-summary)' }}>
                       {lang === 'zh' ? '天前数据' : 'days ago'}
@@ -1465,10 +1477,21 @@ export function AdminConsoleView({
                     <button
                       type="button"
                       className="miuix-btn miuix-btn-danger"
+                      disabled={!/^[1-9]\d*$/.test(cleanDaysInput.trim())}
                       onClick={async () => {
-                        if (!window.confirm(`Cleanup ${cleanType} older than ${cleanDays} days?`)) return;
+                        const trimmed = cleanDaysInput.trim();
+                        if (!/^[1-9]\d*$/.test(trimmed)) {
+                          onToast(lang === 'zh' ? '请输入大于等于 1 的正整数天数' : 'Enter a positive integer number of days (>= 1)');
+                          return;
+                        }
+                        const days = Number(trimmed);
+                        if (!Number.isSafeInteger(days) || days < 1) {
+                          onToast(lang === 'zh' ? '请输入大于等于 1 的正整数天数' : 'Enter a positive integer number of days (>= 1)');
+                          return;
+                        }
+                        if (!window.confirm(`Cleanup ${cleanType} older than ${days} days?`)) return;
                         try {
-                          await tempMailApi.adminCleanup(apiCfg, cleanType, cleanDays);
+                          await tempMailApi.adminCleanup(apiCfgRef.current, cleanType, days);
                           onToast(lang === 'zh' ? '清理完成' : 'Cleanup completed');
                         } catch (e: unknown) {
                           onToast(e instanceof Error ? e.message : 'Cleanup failed');
@@ -1647,17 +1670,21 @@ export function AdminConsoleView({
       </MiuixDialog>
 
       {/* Admin Send Mail Modal */}
-      <MiuixDialog open={adminComposeOpen} title={lang === 'zh' ? '管理员发信' : 'Admin Send Mail'} maxWidth={600} onClose={() => setAdminComposeOpen(false)}>
+      <MiuixDialog open={adminComposeOpen} title={lang === 'zh' ? '管理员发信' : 'Admin Send Mail'} maxWidth={600} onClose={() => { if (!sendingAdminMail) setAdminComposeOpen(false); }}>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+            if (sendingAdminMail) return;
+            setSendingAdminMail(true);
             try {
-              await tempMailApi.adminSendMail(apiCfg, adminSendForm);
+              await tempMailApi.adminSendMail(apiCfgRef.current, adminSendForm);
               onToast('Sent');
               setAdminComposeOpen(false);
               loadTabData();
             } catch (err: unknown) {
               onToast(err instanceof Error ? err.message : 'Failed');
+            } finally {
+              setSendingAdminMail(false);
             }
           }}
           style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
@@ -1668,14 +1695,16 @@ export function AdminConsoleView({
           <input className="miuix-input" required placeholder="Subject" value={adminSendForm.subject} onChange={(e) => setAdminSendForm({ ...adminSendForm, subject: e.target.value })} />
           <textarea className="miuix-textarea" required rows={7} placeholder="Content" value={adminSendForm.content} onChange={(e) => setAdminSendForm({ ...adminSendForm, content: e.target.value })} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="miuix-btn miuix-btn-outline" onClick={() => setAdminComposeOpen(false)}>Cancel</button>
-            <button type="submit" className="miuix-btn miuix-btn-dark">Send</button>
+            <button type="button" className="miuix-btn miuix-btn-outline" disabled={sendingAdminMail} onClick={() => setAdminComposeOpen(false)}>Cancel</button>
+            <button type="submit" className="miuix-btn miuix-btn-dark" disabled={sendingAdminMail}>
+              {sendingAdminMail ? (lang === 'zh' ? '发送中...' : 'Sending...') : 'Send'}
+            </button>
           </div>
         </form>
       </MiuixDialog>
 
       {/* Edit Sender Quota Modal */}
-      <MiuixDialog open={Boolean(editSender)} title={lang === 'zh' ? '编辑发件额度' : 'Edit Sender Quota'} subtitle={editSender?.address} onClose={() => setEditSender(null)}>
+      <MiuixDialog open={Boolean(editSender)} title={lang === 'zh' ? '编辑发件额度' : 'Edit Sender Quota'} subtitle={editSender?.address} onClose={() => { if (!savingSenderQuota) setEditSender(null); }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Enabled</span>
@@ -1686,24 +1715,32 @@ export function AdminConsoleView({
             <input className="miuix-input" type="number" value={editSenderBalance} onChange={(e) => setEditSenderBalance(Number(e.target.value))} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="miuix-btn miuix-btn-outline" onClick={() => setEditSender(null)}>Cancel</button>
+            <button type="button" className="miuix-btn miuix-btn-outline" disabled={savingSenderQuota} onClick={() => setEditSender(null)}>Cancel</button>
             <button
               type="button"
               className="miuix-btn miuix-btn-primary"
+              disabled={savingSenderQuota}
               onClick={async () => {
-                if (!editSender) return;
-                await tempMailApi.adminUpdateSender(apiCfg, {
-                  address_id: editSender.id,
-                  address: editSender.address,
-                  balance: editSenderBalance,
-                  enabled: editSenderEnabled,
-                });
-                onToast('Updated');
-                setEditSender(null);
-                loadTabData();
+                if (!editSender || savingSenderQuota) return;
+                setSavingSenderQuota(true);
+                try {
+                  await tempMailApi.adminUpdateSender(apiCfgRef.current, {
+                    address_id: editSender.id,
+                    address: editSender.address,
+                    balance: editSenderBalance,
+                    enabled: editSenderEnabled,
+                  });
+                  onToast('Updated');
+                  setEditSender(null);
+                  loadTabData();
+                } catch (err: unknown) {
+                  onToast(err instanceof Error ? err.message : 'Update failed');
+                } finally {
+                  setSavingSenderQuota(false);
+                }
               }}
             >
-              Save
+              {savingSenderQuota ? (lang === 'zh' ? '保存中...' : 'Saving...') : 'Save'}
             </button>
           </div>
         </div>
