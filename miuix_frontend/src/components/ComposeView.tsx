@@ -28,8 +28,8 @@ export function ComposeView({
   draftVersion: number;
   sending: boolean;
   onChangeDraft: (next: ComposeDraft) => void;
-  onSendStart: (submittedVersion: number) => boolean;
-  onSendEnd: (submittedVersion: number) => void;
+  onSendStart: (submittedVersion: number, mailboxKey: string) => boolean;
+  onSendEnd: (submittedVersion: number, mailboxKey: string) => void;
   onSent: (submittedVersion: number, sentContext: { address: string; apiBase: string; jwt: string }) => void;
   onToast: (msg: string) => void;
 }) {
@@ -45,13 +45,14 @@ export function ComposeView({
       return;
     }
     const submittedVersion = draftVersion;
-    if (!onSendStart(submittedVersion)) return;
     const sendCfg = apiCfg;
     const sentContext = {
       address,
       apiBase: sendCfg.apiBase,
       jwt: sendCfg.jwt,
     };
+    const mailboxKey = `${(sendCfg.apiBase || '').trim().replace(/\/+$/, '')}|${address.trim().toLowerCase()}`;
+    if (!onSendStart(submittedVersion, mailboxKey)) return;
     const payload = {
       from_name: draft.fromName.trim(),
       to_name: draft.toName.trim(),
@@ -72,7 +73,7 @@ export function ComposeView({
     } catch (err: unknown) {
       onToast(err instanceof Error ? err.message : 'Send failed');
     } finally {
-      onSendEnd(submittedVersion);
+      onSendEnd(submittedVersion, mailboxKey);
     }
   };
 

@@ -209,8 +209,8 @@ export default function App() {
   const [draftVersion, setDraftVersion] = useState(0);
   const draftVersionRef = useRef(0);
   const composeOpRef = useRef(0);
-  const [sendingDraftVersions, setSendingDraftVersions] = useState<number[]>([]);
-  const sendingDraftVersionsRef = useRef<Set<number>>(new Set());
+  const [sendingMailboxes, setSendingMailboxes] = useState<string[]>([]);
+  const sendingMailboxesRef = useRef<Set<string>>(new Set());
   const sendingComposeOpRef = useRef<Map<number, number>>(new Map());
 
   const updateDraft = useCallback((next: ComposeDraft) => {
@@ -229,18 +229,18 @@ export default function App() {
     return true;
   }, []);
 
-  const handleComposeSendStart = useCallback((submittedVersion: number): boolean => {
-    if (sendingDraftVersionsRef.current.has(submittedVersion)) return false;
-    sendingDraftVersionsRef.current.add(submittedVersion);
+  const handleComposeSendStart = useCallback((submittedVersion: number, mailboxKey: string): boolean => {
+    if (sendingMailboxesRef.current.has(mailboxKey)) return false;
+    sendingMailboxesRef.current.add(mailboxKey);
     sendingComposeOpRef.current.set(submittedVersion, composeOpRef.current);
-    setSendingDraftVersions(Array.from(sendingDraftVersionsRef.current));
+    setSendingMailboxes(Array.from(sendingMailboxesRef.current));
     return true;
   }, []);
 
-  const handleComposeSendEnd = useCallback((submittedVersion: number) => {
-    sendingDraftVersionsRef.current.delete(submittedVersion);
+  const handleComposeSendEnd = useCallback((submittedVersion: number, mailboxKey: string) => {
+    sendingMailboxesRef.current.delete(mailboxKey);
     sendingComposeOpRef.current.delete(submittedVersion);
-    setSendingDraftVersions(Array.from(sendingDraftVersionsRef.current));
+    setSendingMailboxes(Array.from(sendingMailboxesRef.current));
   }, []);
 
   // Popover & Modals
@@ -280,6 +280,8 @@ export default function App() {
   const mailboxRefreshInFlightRef = useRef<Promise<void> | null>(null);
   const tailMailIdRef = useRef<number | null>(null);
   const selectedMailSnapshotRef = useRef<ParsedMail | null>(null);
+  const mailsRef = useRef<ParsedMail[]>([]);
+  mailsRef.current = mails;
   const mailOffsetRef = useRef(0);
   const sendboxOffsetRef = useRef(0);
   const rotatedJwtRef = useRef<string | null>(null);
@@ -576,13 +578,13 @@ export default function App() {
     }
   }, [apiBase, siteAuth, userJwt, lang]);
 
-  // Shared ID-cursor-anchored pagination helper (prevents concurrent deletes from skipping mails on offset-based APIs)
+  // Shared ID-cursor-anchored pagination helper (adaptive exponential/binary probing prevents skipped mails & retry loops)
   const fetchMailsPageBelowCursor = async (
     fetchPage: (offset: number) => Promise<{ results: RawMailRow[]; count: number }>,
     anchorId: number | null,
     estimatedOffset: number,
     isCurrent: () => boolean,
-  ): Promise<{ rows: RawMailRow[]; count: number; nextOffset: number; exhausted: boolean } | null> => {
+  ): Promise<{ rows: RawMailRow[]; count: number; nextOffset: number; exhausted: boolean; driftExceeded?: boolean } | null> => {
     if (anchorId === null || !Number.isFinite(anchorId)) {
       const res = await fetchPage(estimatedOffset);
       if (!isCurrent()) return null;
@@ -597,7 +599,11 @@ export default function App() {
 
     // Start with a 1-row overlap so normal pagination anchors immediately on `anchorId`
     let probeOffset = Math.max(0, estimatedOffset - 1);
-    const MAX_PROBES = 8;
+    let lowBound = 0; // Offset known to be at or above `anchorId` (id >= anchorId)
+    let highBound: number | null = null; // Offset known to be strictly below `anchorId` (id < anchorId or empty)
+    let forwardStep = PAGE_SIZE - 1;
+    let backwardStep = Math.max(1, Math.floor(PAGE_SIZE / 2));
+    const MAX_PROBES = 12;
 
     for (let attempt = 0; attempt < MAX_PROBES; attempt += 1) {
       const res = await fetchPage(probeOffset);
@@ -607,7 +613,14 @@ export default function App() {
         if (probeOffset === 0) {
           return { rows: [], count: res.count, nextOffset: 0, exhausted: true };
         }
-        probeOffset = Math.max(0, probeOffset - Math.max(1, Math.floor(PAGE_SIZE / 2)));
+        highBound = highBound === null ? probeOffset : Math.min(highBound, probeOffset);
+        if (lowBound > 0 && lowBound < highBound) {
+          const mid = Math.floor((lowBound + highBound) / 2);
+          probeOffset = mid === probeOffset ? Math.max(0, probeOffset - 1) : mid;
+        } else {
+          probeOffset = Math.max(0, probeOffset - backwardStep);
+          backwardStep = Math.min(backwardStep * 2, PAGE_SIZE * 32);
+        }
         continue;
       }
 
@@ -616,13 +629,27 @@ export default function App() {
 
       // Concurrent deletions shifted rows upward past `probeOffset`: step backward until anchored at >= anchorId or offset 0
       if (Number.isFinite(firstId) && firstId < anchorId && probeOffset > 0) {
-        probeOffset = Math.max(0, probeOffset - Math.max(1, Math.floor(PAGE_SIZE / 2)));
+        highBound = highBound === null ? probeOffset : Math.min(highBound, probeOffset);
+        if (lowBound > 0 && lowBound < highBound) {
+          const mid = Math.floor((lowBound + highBound) / 2);
+          probeOffset = mid === probeOffset ? Math.max(0, probeOffset - 1) : mid;
+        } else {
+          probeOffset = Math.max(0, probeOffset - backwardStep);
+          backwardStep = Math.min(backwardStep * 2, PAGE_SIZE * 32);
+        }
         continue;
       }
 
-      // Concurrent arrivals pushed `anchorId` deeper than this page: advance forward with 1-row overlap
+      // Concurrent arrivals pushed `anchorId` deeper than this page: advance forward (exponentially, then bisect once bracketed)
       if (Number.isFinite(lastId) && lastId >= anchorId && rows.length === PAGE_SIZE) {
-        probeOffset += PAGE_SIZE - 1;
+        lowBound = Math.max(lowBound, probeOffset + rows.length - 1);
+        if (highBound !== null && lowBound < highBound) {
+          const mid = Math.floor((lowBound + highBound) / 2);
+          probeOffset = mid === probeOffset ? probeOffset + 1 : mid;
+        } else {
+          probeOffset += forwardStep;
+          forwardStep = Math.min(forwardStep * 2, PAGE_SIZE * 32);
+        }
         continue;
       }
 
@@ -638,11 +665,11 @@ export default function App() {
       };
     }
 
-    // Fallback: return an empty non-exhausted result without advancing offset if the stream shifted too rapidly
-    return { rows: [], count: 0, nextOffset: estimatedOffset, exhausted: false };
+    // Reached probe cap without anchoring: advance offset to farthest probed position & signal caller to prompt resync
+    return { rows: [], count: 0, nextOffset: probeOffset, exhausted: false, driftExceeded: true };
   };
 
-  // Load Active Mailbox & Mails (single atomic page-0 snapshot on refresh; reuses in-flight silent refresh instead of aborting it)
+  // Load Active Mailbox & Mails (single atomic page-0 fetch; preserves loaded tail on silent refresh with ID-cursor boundary)
   const loadMailbox = useCallback(
     async (opts?: { silent?: boolean }) => {
       const silent = Boolean(opts?.silent);
@@ -663,16 +690,42 @@ export default function App() {
       const isCurrent = () => reqGen === mailboxReqGenRef.current && reqScope === mailboxScopeKeyRef.current;
 
       const commitFirstPageSnapshot = (parsedList: ParsedMail[], rawLen: number, rawCount?: number) => {
-        const exhausted = rawLen < PAGE_SIZE;
-        const total = typeof rawCount === 'number' && rawCount > 0 ? rawCount : parsedList.length;
-        const lastNumericId = parsedList.length > 0 ? Number(parsedList[parsedList.length - 1].id) : NaN;
+        const prev = mailsRef.current;
+        const pageExhausted = rawLen < PAGE_SIZE;
+        let nextMails = parsedList;
+        let nextExhausted = pageExhausted;
+        let nextOffset = rawLen;
+
+        // During silent refresh, preserve older already-loaded mails strictly below page-0's boundary when contiguous
+        if (silent && !pageExhausted && prev.length > parsedList.length && parsedList.length > 0) {
+          const freshIds = new Set(parsedList.map((m) => String(m.id)));
+          const prevIds = new Set(prev.map((m) => String(m.id)));
+          const hasOverlap = parsedList.some((m) => prevIds.has(String(m.id)));
+          const freshLastId = Number(parsedList[parsedList.length - 1].id);
+          if (hasOverlap && Number.isFinite(freshLastId)) {
+            const preservedTail = prev.filter((m) => {
+              if (freshIds.has(String(m.id))) return false;
+              const numId = Number(m.id);
+              return Number.isFinite(numId) && numId < freshLastId;
+            });
+            if (preservedTail.length > 0) {
+              nextMails = [...parsedList, ...preservedTail];
+              nextOffset = nextMails.length;
+              const reportedTotal = typeof rawCount === 'number' && rawCount > 0 ? rawCount : 0;
+              nextExhausted = mailsExhaustedRef.current && (reportedTotal === 0 || nextMails.length >= reportedTotal);
+            }
+          }
+        }
+
+        const total = typeof rawCount === 'number' && rawCount > 0 ? rawCount : nextMails.length;
+        const lastNumericId = nextMails.length > 0 ? Number(nextMails[nextMails.length - 1].id) : NaN;
         tailMailIdRef.current = Number.isFinite(lastNumericId) ? lastNumericId : null;
-        mailOffsetRef.current = rawLen;
+        mailOffsetRef.current = nextOffset;
         mailListVersionRef.current += 1;
-        mailsExhaustedRef.current = exhausted;
+        mailsExhaustedRef.current = nextExhausted;
         setMailTotalCount(total);
-        setMailsExhausted(exhausted);
-        setMails(parsedList);
+        setMailsExhausted(nextExhausted);
+        setMails(nextMails);
         setRefreshCountdown(AUTO_REFRESH_SECONDS);
       };
 
@@ -787,6 +840,15 @@ export default function App() {
 
       const page = await fetchMailsPageBelowCursor(fetchPage, anchorId, offset, isCurrent);
       if (!page || !isCurrent()) return;
+      if (page.driftExceeded) {
+        mailOffsetRef.current = page.nextOffset;
+        showToast(
+          lang === 'zh'
+            ? '邮件列表变化较大，请点击刷新按钮重新加载分页'
+            : 'Inbox changed significantly; please refresh to reload pagination',
+        );
+        return;
+      }
       const parsedMore = await Promise.all(page.rows.map(parseRawMail));
       if (!isCurrent()) return;
       // Backend returns count: 0 when offset > 0 to avoid extra COUNT(*) queries; never overwrite total with 0
@@ -816,7 +878,7 @@ export default function App() {
     } finally {
       if (moreOp === mailboxMoreOpRef.current) setLoadingMoreMails(false);
     }
-  }, [loadingMails, loadingMoreMails, showToast]);
+  }, [lang, loadingMails, loadingMoreMails, showToast]);
 
   const loadSendbox = useCallback(async () => {
     const ctx = loaderContextRef.current;
@@ -2154,7 +2216,9 @@ export default function App() {
             sendBalance={mailboxSettings.send_balance}
             draft={draft}
             draftVersion={draftVersion}
-            sending={sendingDraftVersions.includes(draftVersion)}
+            sending={sendingMailboxes.includes(
+              `${normalizeApiBaseKey(apiBase)}|${mailboxSettings.address.trim().toLowerCase()}`,
+            )}
             onChangeDraft={updateDraft}
             onSendStart={handleComposeSendStart}
             onSendEnd={handleComposeSendEnd}
