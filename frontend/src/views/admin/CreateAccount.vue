@@ -6,7 +6,8 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { resolveExpiryPayload } from '../../utils'
 import {
-    DEFAULT_ADDRESS_REGEX, MAX_ADMIN_NAME_LENGTH, generateRandomAddressName, isValidAdminAddressName,
+    DEFAULT_ADDRESS_REGEX, DEFAULT_RANDOM_NAME_LENGTH, MAX_ADMIN_NAME_LENGTH,
+    generateRandomAddressName, isValidAdminAddressName,
 } from '../../utils/admin-address-name.js'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
@@ -21,7 +22,7 @@ const { t } = useScopedI18n('views.admin.CreateAccount')
 const enablePrefix = ref(true)
 const customPrefix = ref('')
 const nameMode = ref('manual')
-const randomNameLength = ref(MAX_ADMIN_NAME_LENGTH)
+const randomNameLength = ref(DEFAULT_RANDOM_NAME_LENGTH)
 const generatedName = ref('')
 const subdomainMode = ref("normal")
 const customSubdomain = ref("")

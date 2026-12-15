@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { resolveExpiryPayload } from '../../utils'
-import { MAX_ADMIN_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name.js'
+import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name.js'
 import BatchExportModal from './BatchExportModal.vue'
 
 const props = defineProps({
@@ -38,7 +38,7 @@ const createBatch = async () => {
         return
     }
     const count = batchCount.value
-    const { expiryMode, customExpiresAt, randomNameLength = MAX_ADMIN_NAME_LENGTH, customPrefix = '', ...options } = props.options
+    const { expiryMode, customExpiresAt, randomNameLength = DEFAULT_RANDOM_NAME_LENGTH, customPrefix = '', ...options } = props.options
     const usedNames = options.enableRandomSubdomain ? undefined : new Set()
     if (!resolveExpiryPayload(expiryMode, customExpiresAt)) {
         batchError.value = createAccountT('invalidExpiryDateTime')

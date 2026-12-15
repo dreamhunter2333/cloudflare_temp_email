@@ -125,6 +125,7 @@ test('rejects invalid counts and accepts both boundaries', async ({ page }) => {
     await expect(createBatch(page)).toBeDisabled();
   }
   expect(calls).toBe(0);
+  await page.getByRole('textbox', { name: 'Random address length' }).fill('2');
   for (const value of [1, 100]) {
     await countInput(page).fill(String(value));
     await createBatch(page).click();
@@ -140,9 +141,11 @@ test('single and batch share the custom prefix and random letter count', async (
     return route.fulfill({ json: row(bodies.length) });
   });
   await openCreate(page);
+  const letters = page.getByRole('textbox', { name: 'Random address length' });
+  await expect(letters).toHaveValue('1');
   await page.locator('.n-radio').getByText('Single creation', { exact: true }).click();
   await page.locator('.n-radio').getByText('Random address', { exact: true }).click();
-  const letters = page.getByRole('textbox', { name: 'Random address length' });
+  await expect(letters).toHaveValue('1');
   const prefix = page.getByRole('textbox', { name: 'Custom prefix' });
   const singleCreate = form(page).getByRole('button', { name: 'Create Email Address', exact: true });
   await letters.fill('31');
@@ -275,7 +278,7 @@ test('switching modes retains shared settings, the single name and batch results
   await expect(countInput(page)).toHaveValue('1');
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: expect.stringMatching(/^[a-z]$/) },
     { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.test.example.com', name: 'singlemailbox' },
   ]);
   const { records } = await exportCsv(page, { mode: 'raw' });
@@ -308,9 +311,9 @@ test('sends selected domain, prefix and subdomain settings and retains CSV resul
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 3', { exact: true })).toBeVisible();
   expect(bodies).toEqual([
-    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
-    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
-    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z]{30}$/) },
+    { enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: expect.stringMatching(/^[a-z]$/) },
+    { enablePrefix: false, enableRandomSubdomain: true, domain: 'other.example.com', name: expect.stringMatching(/^[a-z]$/) },
+    { enablePrefix: false, enableRandomSubdomain: false, domain: 'team.other.example.com', name: expect.stringMatching(/^[a-z]$/) },
   ]);
   const { records } = await exportCsv(page);
   expect(decodeRows(records)).toEqual(pick([rows[0], rows[1], { ...rows[2], address: "'=1+1@team.other.example.com" }]));
