@@ -37,6 +37,7 @@ import type {
   MainTab,
   OpenSettings,
   ParsedMail,
+  RawMailRow,
   SavedMailbox,
   SendboxItem,
   ThemeMode,
@@ -207,8 +208,10 @@ export default function App() {
   const [draft, setDraft] = useState<ComposeDraft>(EMPTY_DRAFT);
   const [draftVersion, setDraftVersion] = useState(0);
   const draftVersionRef = useRef(0);
+  const composeOpRef = useRef(0);
 
   const updateDraft = useCallback((next: ComposeDraft) => {
+    composeOpRef.current += 1;
     draftVersionRef.current += 1;
     setDraftVersion(draftVersionRef.current);
     setDraft(next);
@@ -234,8 +237,9 @@ export default function App() {
   const [loginCfToken, setLoginCfToken] = useState('');
   const [loginCfResetKey, setLoginCfResetKey] = useState(0);
 
-  // Refs for request generation guards, operation busy ownership, token stability & contiguous pagination offsets
+  // Refs for request generation guards, operation busy ownership, connection epoch, list version & contiguous pagination offsets
   const userAccessTokenRef = useRef<string>('');
+  const connectionGenRef = useRef(0);
   const openSettingsGenRef = useRef(0);
   const userReqGenRef = useRef(0);
   const mailboxReqGenRef = useRef(0);
@@ -244,10 +248,11 @@ export default function App() {
   const mailboxMoreOpRef = useRef(0);
   const sendboxLoadOpRef = useRef(0);
   const sendboxMoreOpRef = useRef(0);
+  const mailListVersionRef = useRef(0);
+  const mailsExhaustedRef = useRef(false);
+  const mailboxSilentRefreshPromiseRef = useRef<Promise<void> | null>(null);
   const mailOffsetRef = useRef(0);
   const sendboxOffsetRef = useRef(0);
-  const mailsRef = useRef<ParsedMail[]>([]);
-  mailsRef.current = mails;
   const rotatedJwtRef = useRef<string | null>(null);
 
   const [copiedFlag, setCopiedFlag] = useState(false);
@@ -336,6 +341,40 @@ export default function App() {
   const mailboxScopeKey = `${normalizeApiBaseKey(apiBase)}|${isAggregatedMode ? 'aggregated' : 'single'}|${isAggregatedMode ? userJwt : jwt}`;
   const mailboxScopeKeyRef = useRef(mailboxScopeKey);
 
+  // Unified live snapshot so loaders always read scope, credentials, and mode from the same mailbox context
+  const loaderContextRef = useRef({
+    scopeKey: mailboxScopeKey,
+    isAggregatedMode,
+    jwt,
+    userJwt,
+    apiBase,
+    siteAuth,
+    adminAuth,
+    lang,
+    address: mailboxSettings?.address || '',
+  });
+  loaderContextRef.current = {
+    scopeKey: mailboxScopeKey,
+    isAggregatedMode,
+    jwt,
+    userJwt,
+    apiBase,
+    siteAuth,
+    adminAuth,
+    lang,
+    address: mailboxSettings?.address || '',
+  };
+
+  const buildLoaderCfgFromContext = (ctx: typeof loaderContextRef.current) => ({
+    apiBase: ctx.apiBase,
+    jwt: ctx.jwt,
+    siteAuth: ctx.siteAuth,
+    userJwt: ctx.userJwt,
+    userAccessToken: userAccessTokenRef.current,
+    adminAuth: ctx.adminAuth,
+    lang: ctx.lang,
+  });
+
   // Synchronously invalidate in-flight mailbox/sendbox requests whenever scope changes
   if (mailboxScopeKeyRef.current !== mailboxScopeKey) {
     const isSameMailboxTokenRotation =
@@ -353,18 +392,43 @@ export default function App() {
       mailboxMoreOpRef.current += 1;
       sendboxLoadOpRef.current += 1;
       sendboxMoreOpRef.current += 1;
+      mailListVersionRef.current += 1;
+      mailsExhaustedRef.current = false;
+      mailboxSilentRefreshPromiseRef.current = null;
       mailOffsetRef.current = 0;
       sendboxOffsetRef.current = 0;
     }
   }
 
+  const invalidateInFlightMailQueries = useCallback(() => {
+    mailboxReqGenRef.current += 1;
+    mailboxLoadOpRef.current += 1;
+    mailboxMoreOpRef.current += 1;
+    mailListVersionRef.current += 1;
+    mailboxSilentRefreshPromiseRef.current = null;
+    setLoadingMails(false);
+    setLoadingMoreMails(false);
+  }, []);
+
+  const invalidateInFlightSendboxQueries = useCallback(() => {
+    sendboxReqGenRef.current += 1;
+    sendboxLoadOpRef.current += 1;
+    sendboxMoreOpRef.current += 1;
+    setLoadingSendbox(false);
+    setLoadingMoreSendbox(false);
+  }, []);
+
   const invalidateMailboxScope = useCallback((clearMailboxSettings = false) => {
+    composeOpRef.current += 1;
     mailboxReqGenRef.current += 1;
     sendboxReqGenRef.current += 1;
     mailboxLoadOpRef.current += 1;
     mailboxMoreOpRef.current += 1;
     sendboxLoadOpRef.current += 1;
     sendboxMoreOpRef.current += 1;
+    mailListVersionRef.current += 1;
+    mailsExhaustedRef.current = false;
+    mailboxSilentRefreshPromiseRef.current = null;
     mailOffsetRef.current = 0;
     sendboxOffsetRef.current = 0;
     setMails([]);
@@ -474,117 +538,196 @@ export default function App() {
     }
   }, [apiBase, siteAuth, userJwt, lang]);
 
-  // Load Active Mailbox & Mails (scope + generation guarded, separate busy ownership, contiguous silent-refresh merge)
+  // Load Active Mailbox & Mails (unified context snapshot, contiguous page revalidation on silent refresh, coordinated pagination)
   const loadMailbox = useCallback(
     async (opts?: { silent?: boolean }) => {
       const silent = Boolean(opts?.silent);
-      const reqScope = mailboxScopeKeyRef.current;
+      const ctx = loaderContextRef.current;
+      const reqScope = ctx.scopeKey;
+      const cfg = buildLoaderCfgFromContext(ctx);
       const reqGen = ++mailboxReqGenRef.current;
-      // Release any in-flight pagination busy state superseded by this refresh/load
+      // Invalidate any already in-flight pagination started before this refresh/load
       mailboxMoreOpRef.current += 1;
       setLoadingMoreMails(false);
       const loadOp = ++mailboxLoadOpRef.current;
-      const cfg = getLoaderCfg();
+      const pagesToRevalidate = silent && mailOffsetRef.current > PAGE_SIZE ? Math.ceil(mailOffsetRef.current / PAGE_SIZE) : 1;
 
-      const applyRefreshedList = (parsedList: ParsedMail[], rawCount?: number) => {
-        const total = typeof rawCount === 'number' && rawCount > 0 ? rawCount : parsedList.length;
-        const prev = mailsRef.current;
-        let nextMails = parsedList;
-        let mergedWithPrev = false;
+      const isCurrent = () => reqGen === mailboxReqGenRef.current && reqScope === mailboxScopeKeyRef.current;
 
-        if (silent && prev.length > PAGE_SIZE) {
-          // Only merge when refreshed page overlaps existing list; otherwise reset to contiguous page 1
-          const prevIds = new Set(prev.map((m) => String(m.id)));
-          const hasOverlap = parsedList.some((m) => prevIds.has(String(m.id)));
-          if (hasOverlap) {
-            const seen = new Set(parsedList.map((m) => String(m.id)));
-            nextMails = [...parsedList, ...prev.filter((m) => !seen.has(String(m.id)))];
-            mergedWithPrev = true;
+      const fetchRevalidatedContiguousPages = async (
+        firstPageRaw: RawMailRow[],
+        firstPageCount?: number,
+        fetchPage?: (offset: number) => Promise<{ results: RawMailRow[]; count: number }>,
+      ) => {
+        let rawCount = firstPageRaw.length;
+        let lastPageLen = firstPageRaw.length;
+        const parsedFirst = await Promise.all(firstPageRaw.map(parseRawMail));
+        if (!isCurrent()) return null;
+
+        const seen = new Set<string>();
+        const combined: ParsedMail[] = [];
+        for (const item of parsedFirst) {
+          const key = String(item.id);
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push(item);
           }
         }
 
-        mailOffsetRef.current = nextMails.length;
-        setMailTotalCount(total);
-        if (!mergedWithPrev) {
-          setMailsExhausted(parsedList.length < PAGE_SIZE);
+        if (silent && pagesToRevalidate > 1 && lastPageLen === PAGE_SIZE && fetchPage) {
+          for (let pageIdx = 1; pageIdx < pagesToRevalidate; pageIdx += 1) {
+            const pageRes = await fetchPage(pageIdx * PAGE_SIZE);
+            if (!isCurrent()) return null;
+            const pageRaw = pageRes.results || [];
+            rawCount += pageRaw.length;
+            lastPageLen = pageRaw.length;
+            const parsedPage = await Promise.all(pageRaw.map(parseRawMail));
+            if (!isCurrent()) return null;
+            for (const item of parsedPage) {
+              const key = String(item.id);
+              if (!seen.has(key)) {
+                seen.add(key);
+                combined.push(item);
+              }
+            }
+            if (pageRaw.length < PAGE_SIZE) break;
+          }
         }
-        setMails(nextMails);
+
+        const total = typeof firstPageCount === 'number' && firstPageCount > 0 ? firstPageCount : combined.length;
+        return { combined, rawCount, lastPageLen, total };
+      };
+
+      const commitRevalidatedList = (result: { combined: ParsedMail[]; rawCount: number; lastPageLen: number; total: number }) => {
+        const exhausted = result.lastPageLen < PAGE_SIZE;
+        mailOffsetRef.current = result.rawCount;
+        mailListVersionRef.current += 1;
+        mailsExhaustedRef.current = exhausted;
+        setMailTotalCount(result.total);
+        setMailsExhausted(exhausted);
+        setMails(result.combined);
         setRefreshCountdown(AUTO_REFRESH_SECONDS);
       };
 
-      if (isAggregatedMode) {
+      const run = (async () => {
+        if (ctx.isAggregatedMode) {
+          setLoadingMails(!silent);
+          try {
+            const mailsRes = await tempMailApi.listUserMails(cfg, PAGE_SIZE, 0);
+            if (!isCurrent()) return;
+            const revalidated = await fetchRevalidatedContiguousPages(
+              mailsRes.results || [],
+              mailsRes.count,
+              (offset) => tempMailApi.listUserMails(cfg, PAGE_SIZE, offset),
+            );
+            if (!revalidated || !isCurrent()) return;
+            commitRevalidatedList(revalidated);
+          } catch (e: unknown) {
+            if (!isCurrent()) return;
+            if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load aggregated inbox');
+          } finally {
+            if (loadOp === mailboxLoadOpRef.current) setLoadingMails(false);
+          }
+          return;
+        }
+
+        if (!ctx.jwt) {
+          mailOffsetRef.current = 0;
+          mailListVersionRef.current += 1;
+          mailsExhaustedRef.current = true;
+          setMailboxSettings(null);
+          setMails([]);
+          setMailTotalCount(0);
+          setMailsExhausted(true);
+          setLoadingMails(false);
+          return;
+        }
+
         setLoadingMails(!silent);
         try {
-          const mailsRes = await tempMailApi.listUserMails(cfg, PAGE_SIZE, 0);
-          if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-          const parsedList = await Promise.all((mailsRes.results || []).map(parseRawMail));
-          if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-          applyRefreshedList(parsedList, mailsRes.count);
+          const [settingsRes, mailsRes] = await Promise.all([
+            tempMailApi.getMailboxSettings(cfg),
+            tempMailApi.listMails(cfg, PAGE_SIZE, 0),
+          ]);
+          if (!isCurrent()) return;
+          const revalidated = await fetchRevalidatedContiguousPages(
+            mailsRes.results || [],
+            mailsRes.count,
+            (offset) => tempMailApi.listMails(cfg, PAGE_SIZE, offset),
+          );
+          if (!revalidated || !isCurrent()) return;
+          setMailboxSettings(settingsRes);
+          if (settingsRes.new_address_token && settingsRes.new_address_token !== ctx.jwt) {
+            rotatedJwtRef.current = settingsRes.new_address_token;
+            setJwt(settingsRes.new_address_token);
+            localStorage.setItem(STORAGE.JWT, settingsRes.new_address_token);
+          }
+          commitRevalidatedList(revalidated);
         } catch (e: unknown) {
-          if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-          if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load aggregated inbox');
+          if (!isCurrent()) return;
+          if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load mailbox');
         } finally {
           if (loadOp === mailboxLoadOpRef.current) setLoadingMails(false);
         }
-        return;
-      }
+      })();
 
-      if (!jwt) {
-        setMailboxSettings(null);
-        setMails([]);
-        setMailTotalCount(0);
-        setMailsExhausted(true);
-        setLoadingMails(false);
-        mailOffsetRef.current = 0;
-        return;
-      }
-      setLoadingMails(!silent);
-      try {
-        const [settingsRes, mailsRes] = await Promise.all([
-          tempMailApi.getMailboxSettings(cfg),
-          tempMailApi.listMails(cfg, PAGE_SIZE, 0),
-        ]);
-        if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-        const parsedList = await Promise.all((mailsRes.results || []).map(parseRawMail));
-        if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-        setMailboxSettings(settingsRes);
-        if (settingsRes.new_address_token && settingsRes.new_address_token !== jwt) {
-          rotatedJwtRef.current = settingsRes.new_address_token;
-          setJwt(settingsRes.new_address_token);
-          localStorage.setItem(STORAGE.JWT, settingsRes.new_address_token);
+      if (silent) {
+        mailboxSilentRefreshPromiseRef.current = run;
+        try {
+          await run;
+        } finally {
+          if (mailboxSilentRefreshPromiseRef.current === run) {
+            mailboxSilentRefreshPromiseRef.current = null;
+          }
         }
-        applyRefreshedList(parsedList, mailsRes.count);
-      } catch (e: unknown) {
-        if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-        if (!silent) showToast(e instanceof Error ? e.message : 'Failed to load mailbox');
-      } finally {
-        if (loadOp === mailboxLoadOpRef.current) setLoadingMails(false);
+      } else {
+        mailboxSilentRefreshPromiseRef.current = null;
+        await run;
       }
     },
-    [getLoaderCfg, jwt, isAggregatedMode, showToast],
+    [apiBase, siteAuth, userJwt, adminAuth, lang, jwt, isAggregatedMode, showToast],
   );
 
   const loadMoreMails = useCallback(async () => {
     if (loadingMoreMails || loadingMails) return;
-    const reqScope = mailboxScopeKeyRef.current;
-    const reqGen = mailboxReqGenRef.current;
+    const initialScope = loaderContextRef.current.scopeKey;
     const moreOp = ++mailboxMoreOpRef.current;
-    const cfg = getLoaderCfg();
-    const offset = mailOffsetRef.current;
     setLoadingMoreMails(true);
     try {
-      const mailsRes = isAggregatedMode
+      // Wait for any in-flight silent refresh to commit before reading offset and list version
+      if (mailboxSilentRefreshPromiseRef.current) {
+        await mailboxSilentRefreshPromiseRef.current;
+      }
+      if (moreOp !== mailboxMoreOpRef.current || initialScope !== mailboxScopeKeyRef.current || mailsExhaustedRef.current) {
+        return;
+      }
+      const ctx = loaderContextRef.current;
+      const reqScope = ctx.scopeKey;
+      const cfg = buildLoaderCfgFromContext(ctx);
+      const reqGen = mailboxReqGenRef.current;
+      const baseListVersion = mailListVersionRef.current;
+      const offset = mailOffsetRef.current;
+
+      const isCurrent = () =>
+        moreOp === mailboxMoreOpRef.current &&
+        reqGen === mailboxReqGenRef.current &&
+        reqScope === mailboxScopeKeyRef.current &&
+        baseListVersion === mailListVersionRef.current;
+
+      const mailsRes = ctx.isAggregatedMode
         ? await tempMailApi.listUserMails(cfg, PAGE_SIZE, offset)
         : await tempMailApi.listMails(cfg, PAGE_SIZE, offset);
-      if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-      const parsedMore = await Promise.all((mailsRes.results || []).map(parseRawMail));
-      if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
+      if (!isCurrent()) return;
+      const rawMore = mailsRes.results || [];
+      const parsedMore = await Promise.all(rawMore.map(parseRawMail));
+      if (!isCurrent()) return;
       // Backend returns count: 0 when offset > 0 to avoid extra COUNT(*) queries; never overwrite total with 0
       if (typeof mailsRes.count === 'number' && mailsRes.count > 0) {
         setMailTotalCount(mailsRes.count);
       }
-      mailOffsetRef.current = offset + parsedMore.length;
-      if (parsedMore.length < PAGE_SIZE) {
+      mailOffsetRef.current = offset + rawMore.length;
+      if (rawMore.length < PAGE_SIZE) {
+        mailsExhaustedRef.current = true;
         setMailsExhausted(true);
       }
       setMails((prev) => {
@@ -593,22 +736,24 @@ export default function App() {
         return [...prev, ...appended];
       });
     } catch (e: unknown) {
-      if (reqGen !== mailboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
-      showToast(e instanceof Error ? e.message : 'Failed to load more mails');
+      if (moreOp === mailboxMoreOpRef.current && initialScope === mailboxScopeKeyRef.current) {
+        showToast(e instanceof Error ? e.message : 'Failed to load more mails');
+      }
     } finally {
       if (moreOp === mailboxMoreOpRef.current) setLoadingMoreMails(false);
     }
-  }, [getLoaderCfg, isAggregatedMode, loadingMails, loadingMoreMails, showToast]);
+  }, [loadingMails, loadingMoreMails, showToast]);
 
   const loadSendbox = useCallback(async () => {
-    const reqScope = mailboxScopeKeyRef.current;
+    const ctx = loaderContextRef.current;
+    const reqScope = ctx.scopeKey;
+    const cfg = buildLoaderCfgFromContext(ctx);
     const reqGen = ++sendboxReqGenRef.current;
     // Release any in-flight sendbox pagination busy state superseded by this load
     sendboxMoreOpRef.current += 1;
     setLoadingMoreSendbox(false);
     const loadOp = ++sendboxLoadOpRef.current;
-    const cfg = getLoaderCfg();
-    if (isAggregatedMode) {
+    if (ctx.isAggregatedMode) {
       setLoadingSendbox(true);
       try {
         const res = await tempMailApi.listUserSendbox(cfg, PAGE_SIZE, 0);
@@ -627,7 +772,7 @@ export default function App() {
       return;
     }
 
-    if (!jwt) {
+    if (!ctx.jwt) {
       setSendbox([]);
       setSendboxTotalCount(0);
       setSendboxExhausted(true);
@@ -650,18 +795,19 @@ export default function App() {
     } finally {
       if (loadOp === sendboxLoadOpRef.current) setLoadingSendbox(false);
     }
-  }, [getLoaderCfg, jwt, isAggregatedMode, showToast]);
+  }, [apiBase, siteAuth, userJwt, adminAuth, lang, jwt, isAggregatedMode, showToast]);
 
   const loadMoreSendbox = useCallback(async () => {
     if (loadingMoreSendbox || loadingSendbox) return;
-    const reqScope = mailboxScopeKeyRef.current;
+    const ctx = loaderContextRef.current;
+    const reqScope = ctx.scopeKey;
+    const cfg = buildLoaderCfgFromContext(ctx);
     const reqGen = sendboxReqGenRef.current;
     const moreOp = ++sendboxMoreOpRef.current;
-    const cfg = getLoaderCfg();
     const offset = sendboxOffsetRef.current;
     setLoadingMoreSendbox(true);
     try {
-      const res = isAggregatedMode
+      const res = ctx.isAggregatedMode
         ? await tempMailApi.listUserSendbox(cfg, PAGE_SIZE, offset)
         : await tempMailApi.listSendbox(cfg, PAGE_SIZE, offset);
       if (reqGen !== sendboxReqGenRef.current || reqScope !== mailboxScopeKeyRef.current) return;
@@ -684,7 +830,7 @@ export default function App() {
     } finally {
       if (moreOp === sendboxMoreOpRef.current) setLoadingMoreSendbox(false);
     }
-  }, [getLoaderCfg, isAggregatedMode, loadingMoreSendbox, loadingSendbox, showToast]);
+  }, [loadingMoreSendbox, loadingSendbox, showToast]);
 
   useEffect(() => {
     loadOpenSettings();
@@ -797,19 +943,26 @@ export default function App() {
   }, [userSettings?.user_email, invalidateMailboxScope, navigateRoute]);
 
   const ensureMailboxForCompose = useCallback(
-    async (preferredAddress?: string): Promise<boolean> => {
-      const reqScope = mailboxScopeKeyRef.current;
-      const cfg = getLoaderCfg();
+    async (preferredAddress?: string, composeOp?: number): Promise<boolean> => {
+      const ctx = loaderContextRef.current;
+      const reqScope = ctx.scopeKey;
+      const reqConnGen = connectionGenRef.current;
+      const cfg = buildLoaderCfgFromContext(ctx);
       const targetLower = preferredAddress?.trim().toLowerCase();
+      const isComposeOpCurrent = () =>
+        reqScope === mailboxScopeKeyRef.current &&
+        reqConnGen === connectionGenRef.current &&
+        (composeOp === undefined || composeOp === composeOpRef.current);
 
       if (!targetLower) {
-        if (mailboxSettings?.address && jwt && !isAggregatedMode) return true;
+        if (mailboxSettings?.address && ctx.jwt && !ctx.isAggregatedMode) return true;
         const firstBound = boundAddresses[0];
         if (firstBound) {
           try {
             const res = await tempMailApi.getBoundAddressJwt(cfg, firstBound.id);
+            if (!isComposeOpCurrent()) return false;
             const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
-            if (reqScope !== mailboxScopeKeyRef.current) return false;
+            if (!isComposeOpCurrent()) return false;
             setJwt(res.jwt);
             localStorage.setItem(STORAGE.JWT, res.jwt);
             setMailboxSettings(settingsRes);
@@ -820,29 +973,32 @@ export default function App() {
             });
             return true;
           } catch (err: unknown) {
-            if (reqScope === mailboxScopeKeyRef.current) {
+            if (isComposeOpCurrent()) {
               showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
             }
             return false;
           }
         }
-        if (mailboxSettings?.address && jwt) return true;
-        showToast(lang === 'zh' ? '请先选择一个可用邮箱再发信' : 'Select a mailbox before composing');
+        if (mailboxSettings?.address && ctx.jwt) return true;
+        if (isComposeOpCurrent()) {
+          showToast(lang === 'zh' ? '请先选择一个可用邮箱再发信' : 'Select a mailbox before composing');
+        }
         return false;
       }
 
       // When preferredAddress is explicitly specified (reply/forward), strictly match that address
-      if (mailboxSettings?.address?.toLowerCase() === targetLower && jwt) {
+      if (mailboxSettings?.address?.toLowerCase() === targetLower && ctx.jwt) {
         return true;
       }
 
       let matchedBound = boundAddresses.find((b) => b.name.toLowerCase() === targetLower);
-      if (!matchedBound && userJwt) {
+      if (!matchedBound && ctx.userJwt) {
         try {
           const queried = await tempMailApi.listBoundAddresses(cfg, 50, 0, preferredAddress);
-          if (reqScope !== mailboxScopeKeyRef.current) return false;
+          if (!isComposeOpCurrent()) return false;
           matchedBound = (queried.results || []).find((b) => b.name.toLowerCase() === targetLower);
         } catch {
+          if (!isComposeOpCurrent()) return false;
           /* fall through to savedMailboxes / error */
         }
       }
@@ -850,8 +1006,9 @@ export default function App() {
       if (matchedBound) {
         try {
           const res = await tempMailApi.getBoundAddressJwt(cfg, matchedBound.id);
+          if (!isComposeOpCurrent()) return false;
           const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
-          if (reqScope !== mailboxScopeKeyRef.current) return false;
+          if (!isComposeOpCurrent()) return false;
           setJwt(res.jwt);
           localStorage.setItem(STORAGE.JWT, res.jwt);
           setMailboxSettings(settingsRes);
@@ -862,7 +1019,7 @@ export default function App() {
           });
           return true;
         } catch (err: unknown) {
-          if (reqScope === mailboxScopeKeyRef.current) {
+          if (isComposeOpCurrent()) {
             showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
           }
           return false;
@@ -873,38 +1030,54 @@ export default function App() {
       if (matchedLocal) {
         try {
           const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: matchedLocal.jwt });
-          if (reqScope !== mailboxScopeKeyRef.current) return false;
+          if (!isComposeOpCurrent()) return false;
           setJwt(matchedLocal.jwt);
           localStorage.setItem(STORAGE.JWT, matchedLocal.jwt);
           setMailboxSettings(settingsRes);
           return true;
         } catch (err: unknown) {
-          if (reqScope === mailboxScopeKeyRef.current) {
+          if (isComposeOpCurrent()) {
             showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
           }
           return false;
         }
       }
 
-      showToast(
-        lang === 'zh'
-          ? `无法切换到原收件邮箱 ${preferredAddress}，请先绑定或登录该邮箱`
-          : `Cannot compose from ${preferredAddress}; mailbox is not bound or available`,
-      );
+      if (isComposeOpCurrent()) {
+        showToast(
+          lang === 'zh'
+            ? `无法切换到原收件邮箱 ${preferredAddress}，请先绑定或登录该邮箱`
+            : `Cannot compose from ${preferredAddress}; mailbox is not bound or available`,
+        );
+      }
       return false;
     },
     [
-      getLoaderCfg,
       mailboxSettings?.address,
-      jwt,
-      userJwt,
-      isAggregatedMode,
       boundAddresses,
       savedMailboxes,
       persistMailbox,
       showToast,
       lang,
     ],
+  );
+
+  const startComposeIntent = useCallback(
+    async (options?: { preferredAddress?: string; nextDraft?: ComposeDraft; closeMobileMenu?: boolean }) => {
+      const composeOp = ++composeOpRef.current;
+      const ok = await ensureMailboxForCompose(options?.preferredAddress, composeOp);
+      if (!ok || composeOp !== composeOpRef.current) return;
+      if (options?.nextDraft) {
+        draftVersionRef.current += 1;
+        setDraftVersion(draftVersionRef.current);
+        setDraft(options.nextDraft);
+      }
+      setTab('compose');
+      if (options?.closeMobileMenu) {
+        setMobileMenuOpen(false);
+      }
+    },
+    [ensureMailboxForCompose],
   );
 
   const createNeedsTurnstile = Boolean(openSettings?.cfTurnstileSiteKey);
@@ -919,13 +1092,16 @@ export default function App() {
       showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
       return;
     }
+    const connGen = connectionGenRef.current;
+    const cfg = getLoaderCfg();
     setCreating(true);
     try {
-      const res = await tempMailApi.createAddress(getLoaderCfg(), {
+      const res = await tempMailApi.createAddress(cfg, {
         name: newPrefix.trim() || undefined,
         domain: newDomain,
         cfToken: createNeedsTurnstile ? createCfToken : undefined,
       });
+      if (connGen !== connectionGenRef.current) return;
       switchToMailbox(res.jwt, res.address, res.password);
       setNewPrefix('');
       setCreateCfToken('');
@@ -936,18 +1112,20 @@ export default function App() {
         setCreateOpen(false);
         showToast(res.address);
       }
-      if (userJwt) loadUser();
+      if (loaderContextRef.current.userJwt) loadUser();
     } catch (err: unknown) {
+      if (connGen !== connectionGenRef.current) return;
       setCreateCfToken('');
       setCreateCfResetKey((k) => k + 1);
       showToast(err instanceof Error ? err.message : 'Create failed');
     } finally {
-      setCreating(false);
+      if (connGen === connectionGenRef.current) setCreating(false);
     }
   };
 
   const handleLoginMailbox = async (e: React.FormEvent) => {
     e.preventDefault();
+    const connGen = connectionGenRef.current;
     try {
       if (loginMode === 'jwt') {
         const clean = loginJwt.trim();
@@ -966,13 +1144,15 @@ export default function App() {
         showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
         return;
       }
+      const submittedPassword = loginPassword;
       const res = await tempMailApi.loginAddress(
         getLoaderCfg(),
         loginEmail.trim(),
-        loginPassword,
+        submittedPassword,
         passwordLoginNeedsTurnstile ? loginCfToken : undefined,
       );
-      switchToMailbox(res.jwt, res.address, loginPassword);
+      if (connGen !== connectionGenRef.current) return;
+      switchToMailbox(res.jwt, res.address, submittedPassword);
       setLoginOpen(false);
       setLoginEmail('');
       setLoginPassword('');
@@ -980,6 +1160,7 @@ export default function App() {
       setLoginCfResetKey((k) => k + 1);
       showToast(res.address);
     } catch (err: unknown) {
+      if (connGen !== connectionGenRef.current) return;
       setLoginCfToken('');
       setLoginCfResetKey((k) => k + 1);
       showToast(err instanceof Error ? err.message : 'Login failed');
@@ -1003,6 +1184,7 @@ export default function App() {
         await tempMailApi.deleteMail(apiCfg, mail.id);
       }
       if (reqScope !== mailboxScopeKeyRef.current) return;
+      invalidateInFlightMailQueries();
       setMails((prev) => prev.filter((m) => m.id !== mail.id));
       setMailTotalCount((c) => Math.max(0, c - 1));
       mailOffsetRef.current = Math.max(0, mailOffsetRef.current - 1);
@@ -1019,6 +1201,7 @@ export default function App() {
       const next = !mail.isUnread;
       await tempMailApi.setMailReadStatus(apiCfg, mail.id, next);
       if (reqScope !== mailboxScopeKeyRef.current) return;
+      invalidateInFlightMailQueries();
       setMails((prev) => prev.map((m) => (m.id === mail.id ? { ...m, isUnread: next } : m)));
     } catch (e: unknown) {
       if (reqScope !== mailboxScopeKeyRef.current) return;
@@ -1235,10 +1418,19 @@ export default function App() {
                               className={`mail-nav-item ${isCurrent ? 'active' : ''}`}
                               style={{ height: 34, fontSize: 13 }}
                               onClick={async () => {
+                                const connGen = connectionGenRef.current;
+                                const reqUserJwt = loaderContextRef.current.userJwt;
                                 try {
-                                  const res = await tempMailApi.getBoundAddressJwt(apiCfg, b.id);
+                                  const res = await tempMailApi.getBoundAddressJwt(getLoaderCfg(), b.id);
+                                  if (
+                                    connGen !== connectionGenRef.current ||
+                                    reqUserJwt !== loaderContextRef.current.userJwt
+                                  ) {
+                                    return;
+                                  }
                                   switchToMailbox(res.jwt, b.name);
                                 } catch (err: unknown) {
+                                  if (connGen !== connectionGenRef.current) return;
                                   showToast(err instanceof Error ? err.message : 'Switch failed');
                                 }
                               }}
@@ -1317,11 +1509,8 @@ export default function App() {
             type="button"
             className="mail-compose-cta"
             disabled={!hasInboxContext || (isAggregatedMode && boundAddresses.length === 0 && !mailboxSettings?.address)}
-            onClick={async () => {
-              if (await ensureMailboxForCompose()) {
-                setTab('compose');
-                setMobileMenuOpen(false);
-              }
+            onClick={() => {
+              void startComposeIntent({ closeMobileMenu: true });
             }}
             title={lang === 'zh' ? '写邮件' : 'Compose'}
           >
@@ -1832,17 +2021,17 @@ export default function App() {
               enableReadStatus={!isAggregatedMode && Boolean(openSettings?.enableMailReadStatus)}
               enableAi={!isAggregatedMode && Boolean(mailboxSettings?.enableMailProcessing)}
               onClose={() => setSelectedMailId(null)}
-              onReply={async (mail) => {
-                if (await ensureMailboxForCompose(mail.address)) {
-                  updateDraft(buildReplyDraft(mail));
-                  setTab('compose');
-                }
+              onReply={(mail) => {
+                void startComposeIntent({
+                  preferredAddress: mail.address,
+                  nextDraft: buildReplyDraft(mail),
+                });
               }}
-              onForward={async (mail) => {
-                if (await ensureMailboxForCompose(mail.address)) {
-                  updateDraft(buildForwardDraft(mail));
-                  setTab('compose');
-                }
+              onForward={(mail) => {
+                void startComposeIntent({
+                  preferredAddress: mail.address,
+                  nextDraft: buildForwardDraft(mail),
+                });
               }}
               onDelete={handleDeleteMail}
               onToggleUnread={handleToggleUnread}
@@ -1867,8 +2056,14 @@ export default function App() {
             draft={draft}
             draftVersion={draftVersion}
             onChangeDraft={updateDraft}
-            onSent={(submittedVersion) => {
-              loadSendbox();
+            onSent={(submittedVersion, sentContext) => {
+              const ctx = loaderContextRef.current;
+              const sameBackend = normalizeApiBaseKey(ctx.apiBase) === normalizeApiBaseKey(sentContext.apiBase);
+              const sameMailbox =
+                ctx.jwt === sentContext.jwt ||
+                (Boolean(ctx.address) && ctx.address.toLowerCase() === sentContext.address.toLowerCase());
+              if (!sameBackend || !sameMailbox) return;
+              void loadSendbox();
               if (draftVersionRef.current === submittedVersion) {
                 updateDraft(EMPTY_DRAFT);
                 setTab('sendbox');
@@ -1886,13 +2081,17 @@ export default function App() {
               enableDelete={!isAggregatedMode && Boolean(openSettings?.enableUserDeleteEmail)}
               onClose={() => setSelectedSendboxId(null)}
               onDelete={async (id) => {
+                const reqScope = mailboxScopeKeyRef.current;
                 try {
                   await tempMailApi.deleteSendboxItem(apiCfg, id);
+                  if (reqScope !== mailboxScopeKeyRef.current) return;
+                  invalidateInFlightSendboxQueries();
                   setSendbox((prev) => prev.filter((item) => item.id !== id));
                   setSendboxTotalCount((c) => Math.max(0, c - 1));
                   sendboxOffsetRef.current = Math.max(0, sendboxOffsetRef.current - 1);
                   if (selectedSendboxId === id) setSelectedSendboxId(null);
                 } catch (e: unknown) {
+                  if (reqScope !== mailboxScopeKeyRef.current) return;
                   showToast(e instanceof Error ? e.message : 'Delete failed');
                 }
               }}
@@ -1980,9 +2179,11 @@ export default function App() {
                 });
 
                 // Invalidate all in-flight requests immediately before any request hits the new host
+                connectionGenRef.current += 1;
                 openSettingsGenRef.current += 1;
                 userReqGenRef.current += 1;
                 userAccessTokenRef.current = '';
+                setCreating(false);
                 invalidateMailboxScope(true);
                 setOpenSettings(null);
                 setUserOpenSettings(null);
@@ -2030,11 +2231,18 @@ export default function App() {
               const reqScope = mailboxScopeKeyRef.current;
               await tempMailApi.clearInbox(apiCfg);
               if (reqScope !== mailboxScopeKeyRef.current) return;
-              mailOffsetRef.current = 0;
-              setMails([]);
-              setMailTotalCount(0);
-              setMailsExhausted(true);
-              setSelectedMailId(null);
+              invalidateInFlightMailQueries();
+              if (loaderContextRef.current.isAggregatedMode) {
+                setSelectedMailId(null);
+                void loadMailbox();
+              } else {
+                mailOffsetRef.current = 0;
+                mailsExhaustedRef.current = true;
+                setMails([]);
+                setMailTotalCount(0);
+                setMailsExhausted(true);
+                setSelectedMailId(null);
+              }
               showToast(lang === 'zh' ? '收件箱已清空' : 'Inbox cleared');
             }}
             onClearSent={async () => {
@@ -2042,11 +2250,17 @@ export default function App() {
               const reqScope = mailboxScopeKeyRef.current;
               await tempMailApi.clearSentItems(apiCfg);
               if (reqScope !== mailboxScopeKeyRef.current) return;
-              sendboxOffsetRef.current = 0;
-              setSendbox([]);
-              setSendboxTotalCount(0);
-              setSendboxExhausted(true);
-              setSelectedSendboxId(null);
+              invalidateInFlightSendboxQueries();
+              if (loaderContextRef.current.isAggregatedMode) {
+                setSelectedSendboxId(null);
+                void loadSendbox();
+              } else {
+                sendboxOffsetRef.current = 0;
+                setSendbox([]);
+                setSendboxTotalCount(0);
+                setSendboxExhausted(true);
+                setSelectedSendboxId(null);
+              }
               showToast(lang === 'zh' ? '发件箱已清空' : 'Sent cleared');
             }}
             onDeleteMailbox={async () => {

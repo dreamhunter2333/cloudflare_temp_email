@@ -211,6 +211,8 @@ export function AdminConsoleView({
   const [loading, setLoading] = useState(false);
   const [sendingAdminMail, setSendingAdminMail] = useState(false);
   const [savingSenderQuota, setSavingSenderQuota] = useState(false);
+  const adminComposeModalIdRef = useRef(0);
+  const editSenderModalIdRef = useRef(0);
 
   const apiCfgRef = useRef(apiCfg);
   apiCfgRef.current = apiCfg;
@@ -605,6 +607,7 @@ export function AdminConsoleView({
             className="mail-compose-cta"
             onClick={() => {
               setMobileMenuOpen(false);
+              adminComposeModalIdRef.current += 1;
               setAdminComposeOpen(true);
             }}
           >
@@ -1270,6 +1273,7 @@ export function AdminConsoleView({
                                 type="button"
                                 className="miuix-btn miuix-btn-outline miuix-btn-sm"
                                 onClick={() => {
+                                  editSenderModalIdRef.current += 1;
                                   setEditSender(s);
                                   setEditSenderBalance(s.balance);
                                   setEditSenderEnabled(Boolean(s.enabled));
@@ -1670,16 +1674,28 @@ export function AdminConsoleView({
       </MiuixDialog>
 
       {/* Admin Send Mail Modal */}
-      <MiuixDialog open={adminComposeOpen} title={lang === 'zh' ? '管理员发信' : 'Admin Send Mail'} maxWidth={600} onClose={() => { if (!sendingAdminMail) setAdminComposeOpen(false); }}>
+      <MiuixDialog
+        open={adminComposeOpen}
+        title={lang === 'zh' ? '管理员发信' : 'Admin Send Mail'}
+        maxWidth={600}
+        onClose={() => {
+          adminComposeModalIdRef.current += 1;
+          setAdminComposeOpen(false);
+        }}
+      >
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             if (sendingAdminMail) return;
+            const modalId = adminComposeModalIdRef.current;
+            const payload = { ...adminSendForm };
             setSendingAdminMail(true);
             try {
-              await tempMailApi.adminSendMail(apiCfgRef.current, adminSendForm);
+              await tempMailApi.adminSendMail(apiCfgRef.current, payload);
               onToast('Sent');
-              setAdminComposeOpen(false);
+              if (modalId === adminComposeModalIdRef.current) {
+                setAdminComposeOpen(false);
+              }
               loadTabData();
             } catch (err: unknown) {
               onToast(err instanceof Error ? err.message : 'Failed');
@@ -1695,7 +1711,16 @@ export function AdminConsoleView({
           <input className="miuix-input" required placeholder="Subject" value={adminSendForm.subject} onChange={(e) => setAdminSendForm({ ...adminSendForm, subject: e.target.value })} />
           <textarea className="miuix-textarea" required rows={7} placeholder="Content" value={adminSendForm.content} onChange={(e) => setAdminSendForm({ ...adminSendForm, content: e.target.value })} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="miuix-btn miuix-btn-outline" disabled={sendingAdminMail} onClick={() => setAdminComposeOpen(false)}>Cancel</button>
+            <button
+              type="button"
+              className="miuix-btn miuix-btn-outline"
+              onClick={() => {
+                adminComposeModalIdRef.current += 1;
+                setAdminComposeOpen(false);
+              }}
+            >
+              Cancel
+            </button>
             <button type="submit" className="miuix-btn miuix-btn-dark" disabled={sendingAdminMail}>
               {sendingAdminMail ? (lang === 'zh' ? '发送中...' : 'Sending...') : 'Send'}
             </button>
@@ -1704,7 +1729,15 @@ export function AdminConsoleView({
       </MiuixDialog>
 
       {/* Edit Sender Quota Modal */}
-      <MiuixDialog open={Boolean(editSender)} title={lang === 'zh' ? '编辑发件额度' : 'Edit Sender Quota'} subtitle={editSender?.address} onClose={() => { if (!savingSenderQuota) setEditSender(null); }}>
+      <MiuixDialog
+        open={Boolean(editSender)}
+        title={lang === 'zh' ? '编辑发件额度' : 'Edit Sender Quota'}
+        subtitle={editSender?.address}
+        onClose={() => {
+          editSenderModalIdRef.current += 1;
+          setEditSender(null);
+        }}
+      >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Enabled</span>
@@ -1715,23 +1748,38 @@ export function AdminConsoleView({
             <input className="miuix-input" type="number" value={editSenderBalance} onChange={(e) => setEditSenderBalance(Number(e.target.value))} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="miuix-btn miuix-btn-outline" disabled={savingSenderQuota} onClick={() => setEditSender(null)}>Cancel</button>
+            <button
+              type="button"
+              className="miuix-btn miuix-btn-outline"
+              onClick={() => {
+                editSenderModalIdRef.current += 1;
+                setEditSender(null);
+              }}
+            >
+              Cancel
+            </button>
             <button
               type="button"
               className="miuix-btn miuix-btn-primary"
               disabled={savingSenderQuota}
               onClick={async () => {
                 if (!editSender || savingSenderQuota) return;
+                const modalId = editSenderModalIdRef.current;
+                const targetSender = editSender;
+                const nextBalance = editSenderBalance;
+                const nextEnabled = editSenderEnabled;
                 setSavingSenderQuota(true);
                 try {
                   await tempMailApi.adminUpdateSender(apiCfgRef.current, {
-                    address_id: editSender.id,
-                    address: editSender.address,
-                    balance: editSenderBalance,
-                    enabled: editSenderEnabled,
+                    address_id: targetSender.id,
+                    address: targetSender.address,
+                    balance: nextBalance,
+                    enabled: nextEnabled,
                   });
                   onToast('Updated');
-                  setEditSender(null);
+                  if (modalId === editSenderModalIdRef.current) {
+                    setEditSender(null);
+                  }
                   loadTabData();
                 } catch (err: unknown) {
                   onToast(err instanceof Error ? err.message : 'Update failed');
