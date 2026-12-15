@@ -49,6 +49,11 @@ const creationMode = ref('single')
 const isSingleRandom = computed(() => creationMode.value === 'single' && nameMode.value === 'random')
 const usesRandomName = computed(() => creationMode.value === 'batch' || isSingleRandom.value)
 const selectedName = computed(() => isSingleRandom.value ? generatedName.value : emailName.value)
+const addressPreview = computed(() => {
+    if (creationMode.value !== 'batch') return generatedName.value
+    const length = randomNameLength.value
+    return Number.isInteger(length) && length >= 1 && length <= MAX_ADMIN_NAME_LENGTH ? 'X'.repeat(length) : ''
+})
 const activeCustomPrefix = computed(() => enablePrefix.value ? customPrefix.value.trim().toLowerCase() : '')
 const displayedPrefix = computed(() => enablePrefix.value
     ? activeCustomPrefix.value || openSettings.value.prefix?.trim().toLowerCase() || ''
@@ -209,14 +214,14 @@ onMounted(async () => {
                 :validation-status="invalidCombinedName ? 'error' : undefined"
                 :feedback="invalidCombinedName ? t('invalidCombinedName') : undefined">
                 <n-input-group>
-                    <n-input-group-label v-if="creationMode === 'single' && !isSingleRandom && displayedPrefix">
+                    <n-input-group-label v-if="displayedPrefix">
                         {{ displayedPrefix }}
                     </n-input-group-label>
-                    <n-input v-if="isSingleRandom" :value="generatedName ? displayedPrefix + generatedName : ''"
+                    <n-input v-if="creationMode === 'single' && !isSingleRandom"
+                        v-model:value="emailName" :disabled="busy" :input-props="{ 'aria-label': t('address') }" />
+                    <n-input v-else :value="addressPreview" :disabled="busy"
                         readonly placeholder="" :input-props="{ 'aria-label': t('address') }" />
-                    <n-input v-else-if="creationMode === 'single'" v-model:value="emailName" :disabled="busy"
-                        :input-props="{ 'aria-label': t('address') }" />
-                    <n-input-group-label v-if="creationMode === 'single'">@</n-input-group-label>
+                    <n-input-group-label>@</n-input-group-label>
                     <n-select :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
                         :options="openSettings.domains" />
                 </n-input-group>

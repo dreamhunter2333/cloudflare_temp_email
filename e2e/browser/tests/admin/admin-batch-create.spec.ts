@@ -162,7 +162,8 @@ test('single and batch share the custom prefix and random letter count', async (
   const preview = form(page).getByRole('textbox', { name: 'Email Address', exact: true });
   await expect(singleCreate).toBeDisabled();
   await generate.click();
-  await expect(preview).toHaveValue(/^ops[a-z]{7}$/);
+  await expect(preview).toHaveValue(/^[a-z]{7}$/);
+  await expect(form(page).locator('.n-input-group-label').filter({ hasText: /^ops$/ })).toBeVisible();
   await letters.fill('6');
   await letters.blur();
   await expect(preview).toHaveValue('');
@@ -170,7 +171,7 @@ test('single and batch share the custom prefix and random letter count', async (
   await letters.fill('7');
   await generate.click();
   const generatedName = await preview.inputValue();
-  expect(generatedName).toMatch(/^ops[a-z]{7}$/);
+  expect(generatedName).toMatch(/^[a-z]{7}$/);
   await singleCreate.click();
   await expect(page.locator('.n-modal')).toBeVisible();
   await page.locator('.n-modal').getByRole('button', { name: 'close', exact: true }).click();
@@ -189,9 +190,33 @@ test('single and batch share the custom prefix and random letter count', async (
     enablePrefix: false, enableRandomSubdomain: false, domain: 'test.example.com',
   };
   expect(bodies).toEqual([
-    { ...options, name: generatedName },
+    { ...options, name: `ops${generatedName}` },
     { ...options, name: expect.stringMatching(/^ops[a-z]{7}$/) },
   ]);
+});
+
+test('batch address preview shows the selected length and prefix in separate controls', async ({ page }) => {
+  await openCreate(page);
+  const preview = page.getByRole('textbox', { name: 'Email Address', exact: true });
+  const group = form(page).locator('.n-input-group').filter({ has: preview });
+  const labels = group.locator('.n-input-group-label');
+  const length = page.getByRole('textbox', { name: 'Random address length' });
+  const prefixSwitch = form(page).getByRole('switch');
+  await expect(preview).toHaveAttribute('readonly', '');
+  await expect(preview).toHaveValue('X');
+  await expect(labels).toHaveText(['tmp', '@']);
+
+  await prefixSwitch.click();
+  await length.fill('4');
+  await expect(preview).toHaveValue('XXXX');
+  await expect(labels).toHaveText(['@']);
+
+  await length.fill('2');
+  await expect(preview).toHaveValue('XX');
+  await prefixSwitch.click();
+  await page.getByRole('textbox', { name: 'Custom prefix', exact: true }).fill('Team');
+  await expect(labels).toHaveText(['team', '@']);
+  await expect(preview).toHaveValue('XX');
 });
 
 test('requires a domain', async ({ page }) => {
