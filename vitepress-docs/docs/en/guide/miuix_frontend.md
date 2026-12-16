@@ -13,4 +13,4 @@ Reuse your Worker or follow the [Quick Start](./quick-start) to deploy the backe
 - Output directory: `dist`
 - Environment variable: `VITE_API_BASE=https://your-backend.example.com`
 
-Replace the example URL with your backend’s HTTPS origin (without `/api`). After deployment, open the home page and check that `/open_api/settings` returns JSON.
+Replace the example URL with your backend’s HTTPS origin (without `/api`). After deployment, open the Network tab in your browser’s developer tools and reload the home page. Verify that the request to `/open_api/settings` on the backend returns JSON.

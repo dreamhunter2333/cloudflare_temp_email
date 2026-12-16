@@ -13,4 +13,4 @@ Use seu Worker atual ou siga o [guia de início rápido](./quick-start) para imp
 - Diretório de saída: `dist`
 - Variável de ambiente: `VITE_API_BASE=https://your-backend.example.com`
 
-Substitua a URL de exemplo pela origem HTTPS do backend, sem `/api`. Após a implantação, abra a página inicial e verifique se `/open_api/settings` retorna JSON.
+Substitua a URL de exemplo pela origem HTTPS do backend, sem `/api`. Após a implantação, abra a aba “Rede” nas ferramentas de desenvolvedor do navegador e recarregue a página inicial. Verifique se o backend responde em JSON à solicitação para `/open_api/settings`.

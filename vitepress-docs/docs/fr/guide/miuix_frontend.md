@@ -13,4 +13,4 @@ Réutilisez votre Worker ou déployez le backend en suivant le [guide de démarr
 - Répertoire de sortie : `dist`
 - Variable d’environnement : `VITE_API_BASE=https://your-backend.example.com`
 
-Remplacez l’URL d’exemple par l’origine HTTPS du backend, sans `/api`. Après le déploiement, ouvrez la page d’accueil et vérifiez que `/open_api/settings` renvoie du JSON.
+Remplacez l’URL d’exemple par l’origine HTTPS du backend, sans `/api`. Après le déploiement, ouvrez l’onglet « Réseau » des outils de développement du navigateur et rechargez la page d’accueil. Vérifiez que le backend renvoie du JSON en réponse à la requête vers `/open_api/settings`.

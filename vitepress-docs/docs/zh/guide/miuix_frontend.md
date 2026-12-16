@@ -13,4 +13,4 @@ Miuix 把邮箱导航、邮件列表和正文放在同一屏，支持聚合收�
 - 输出目录：`dist`
 - 环境变量：`VITE_API_BASE=https://your-backend.example.com`
 
-将示例地址替换为后端的 HTTPS 地址（不含 `/api`）。部署后打开首页，确认 `/open_api/settings` 返回 JSON。
+将示例地址替换为后端的 HTTPS 地址（不含 `/api`）。部署后，在浏览器开发者工具中打开“网络”面板，刷新首页，确认发往后端的 `/open_api/settings` 请求返回 JSON。
