@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Frontend| Añadir el frontend miuix_frontend.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.
 - feat: |Webhook| Mejorar la plantilla de Bark para usar POST `/push` con `device_key` en el cuerpo JSON en lugar de la URL; el contenido del correo ya no se incluye por defecto y las configuraciones de Webhook guardadas no cambian.
 - feat: |i18n| Añadir chino tradicional, francés, ruso e italiano a la interfaz, Worker, Telegram y la documentación.
