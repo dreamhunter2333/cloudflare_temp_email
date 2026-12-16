@@ -71,9 +71,12 @@ export function MailReader({
   const [translated, setTranslated] = useState('');
   const [showTranslated, setShowTranslated] = useState(false);
   const activeMailIdRef = useRef(mail.id);
+  const aiReqGenRef = useRef(0);
 
   useEffect(() => {
     activeMailIdRef.current = mail.id;
+    aiReqGenRef.current += 1;
+    setAiBusy(false);
     setViewMode(mail.html ? 'html' : 'text');
     setZoom(100);
     setSummary('');
@@ -94,6 +97,7 @@ export function MailReader({
   const handleSummarize = async () => {
     if (aiBusy) return;
     const reqMailId = mail.id;
+    const reqGen = ++aiReqGenRef.current;
     const textContent = (mail.text || '').trim() || (mail.html ? htmlToReadableText(mail.html) : '');
     setAiBusy(true);
     try {
@@ -101,13 +105,13 @@ export function MailReader({
         subject: mail.subject || '',
         text: textContent,
       });
-      if (activeMailIdRef.current !== reqMailId) return;
+      if (activeMailIdRef.current !== reqMailId || aiReqGenRef.current !== reqGen) return;
       setSummary(res.summary || res.text || res.result || '');
     } catch (e: unknown) {
-      if (activeMailIdRef.current !== reqMailId) return;
+      if (activeMailIdRef.current !== reqMailId || aiReqGenRef.current !== reqGen) return;
       onToast(e instanceof Error ? e.message : 'AI summary failed');
     } finally {
-      if (activeMailIdRef.current === reqMailId) setAiBusy(false);
+      if (activeMailIdRef.current === reqMailId && aiReqGenRef.current === reqGen) setAiBusy(false);
     }
   };
 
@@ -118,6 +122,7 @@ export function MailReader({
       return;
     }
     const reqMailId = mail.id;
+    const reqGen = ++aiReqGenRef.current;
     const targetLanguage = lang === 'zh' ? 'zh' : 'en';
     const useHtml = viewMode === 'html' && Boolean(mail.html);
     setAiBusy(true);
@@ -127,17 +132,17 @@ export function MailReader({
         targetLanguage,
         ...(useHtml ? { html: mail.html } : { text: mail.text || mail.raw }),
       });
-      if (activeMailIdRef.current !== reqMailId) return;
+      if (activeMailIdRef.current !== reqMailId || aiReqGenRef.current !== reqGen) return;
       const out = res.html || res.translation || res.text || res.result || '';
       if (out) {
         setTranslated(out);
         setShowTranslated(true);
       }
     } catch (e: unknown) {
-      if (activeMailIdRef.current !== reqMailId) return;
+      if (activeMailIdRef.current !== reqMailId || aiReqGenRef.current !== reqGen) return;
       onToast(e instanceof Error ? e.message : 'AI translate failed');
     } finally {
-      if (activeMailIdRef.current === reqMailId) setAiBusy(false);
+      if (activeMailIdRef.current === reqMailId && aiReqGenRef.current === reqGen) setAiBusy(false);
     }
   };
 

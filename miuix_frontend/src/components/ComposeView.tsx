@@ -138,7 +138,7 @@ export function ComposeView({
           >
             <Link2 size={15} style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {lang === 'zh' ? '会话回复关联头已附加：' : 'Thread headers attached: '}
+              {lang === 'zh' ? '正在回复邮件：' : 'Replying to: '}
               <code className="miuix-mono">{draft.inReplyTo}</code>
             </span>
             <button
@@ -147,7 +147,7 @@ export function ComposeView({
               onClick={() => onChangeDraft({ ...draft, inReplyTo: '', references: '' })}
             >
               <X size={13} />
-              {lang === 'zh' ? '取消关联' : 'Unlink'}
+              {lang === 'zh' ? '清除标记' : 'Clear'}
             </button>
           </div>
         )}

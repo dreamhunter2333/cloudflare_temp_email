@@ -162,7 +162,7 @@ export function SendboxView({
               </button>
               {p?.in_reply_to && (
                 <span className="miuix-badge miuix-badge-primary" style={{ fontSize: 12 }}>
-                  In-Reply-To
+                  {lang === 'zh' ? '回复' : 'Reply'}
                 </span>
               )}
             </div>

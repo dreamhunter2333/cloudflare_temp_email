@@ -1463,7 +1463,7 @@ export function AdminConsoleView({
                       <option value="mails">mails ({lang === 'zh' ? '收件箱邮件' : 'Inbox'})</option>
                       <option value="mails_unknow">mails_unknow ({lang === 'zh' ? '未知邮件' : 'Unknown'})</option>
                       <option value="sendbox">sendbox ({lang === 'zh' ? '发件箱' : 'Sent'})</option>
-                      <option value="address">address ({lang === 'zh' ? '全部旧邮箱' : 'Old Addresses'})</option>
+                      <option value="addressCreated">addressCreated ({lang === 'zh' ? '全部旧邮箱' : 'Old Addresses'})</option>
                       <option value="inactiveAddress">inactiveAddress ({lang === 'zh' ? '不活跃邮箱' : 'Inactive'})</option>
                     </select>
                     <input

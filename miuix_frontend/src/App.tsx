@@ -83,6 +83,15 @@ function normalizeApiBaseKey(base: string): string {
   return (base || '').trim().replace(/\/+$/, '');
 }
 
+function buildComposeMailboxKey(base: string, address: string): string {
+  return `${normalizeApiBaseKey(base)}|${address.trim().toLowerCase()}`;
+}
+
+interface ScopedDraftEntry {
+  draft: ComposeDraft;
+  version: number;
+}
+
 function readBackendSessions(): Record<string, BackendSessionSnapshot> {
   try {
     const raw = localStorage.getItem(STORAGE.BACKEND_SESSIONS);
@@ -205,41 +214,46 @@ export default function App() {
   const [loadingMoreSendbox, setLoadingMoreSendbox] = useState(false);
   const [sendboxSearch, setSendboxSearch] = useState('');
 
-  const [draft, setDraft] = useState<ComposeDraft>(EMPTY_DRAFT);
-  const [draftVersion, setDraftVersion] = useState(0);
-  const draftVersionRef = useRef(0);
+  const [draftsByMailbox, setDraftsByMailbox] = useState<Record<string, ScopedDraftEntry>>({});
+  const draftsByMailboxRef = useRef<Record<string, ScopedDraftEntry>>({});
   const composeOpRef = useRef(0);
   const [sendingMailboxes, setSendingMailboxes] = useState<string[]>([]);
   const sendingMailboxesRef = useRef<Set<string>>(new Set());
-  const sendingComposeOpRef = useRef<Map<number, number>>(new Map());
+  const sendingComposeOpRef = useRef<Map<string, number>>(new Map());
 
-  const updateDraft = useCallback((next: ComposeDraft) => {
-    composeOpRef.current += 1;
-    draftVersionRef.current += 1;
-    setDraftVersion(draftVersionRef.current);
-    setDraft(next);
+  const setScopedDraft = useCallback((mailboxKey: string, next: ComposeDraft, bumpComposeOp: boolean) => {
+    if (!mailboxKey) return;
+    if (bumpComposeOp) composeOpRef.current += 1;
+    const prevVersion = draftsByMailboxRef.current[mailboxKey]?.version || 0;
+    const nextEntry: ScopedDraftEntry = { draft: next, version: prevVersion + 1 };
+    const nextMap = { ...draftsByMailboxRef.current, [mailboxKey]: nextEntry };
+    draftsByMailboxRef.current = nextMap;
+    setDraftsByMailbox(nextMap);
   }, []);
 
-  const clearSentDraftIfUnchanged = useCallback((submittedVersion: number): boolean => {
-    if (draftVersionRef.current !== submittedVersion) return false;
+  const clearSentDraftIfUnchanged = useCallback((mailboxKey: string, submittedVersion: number): boolean => {
+    if (!mailboxKey) return false;
+    const currentVersion = draftsByMailboxRef.current[mailboxKey]?.version || 0;
+    if (currentVersion !== submittedVersion) return false;
     // Do not bump composeOpRef so a newer in-flight compose/reply/forward intent is preserved
-    draftVersionRef.current += 1;
-    setDraftVersion(draftVersionRef.current);
-    setDraft(EMPTY_DRAFT);
+    const nextEntry: ScopedDraftEntry = { draft: EMPTY_DRAFT, version: currentVersion + 1 };
+    const nextMap = { ...draftsByMailboxRef.current, [mailboxKey]: nextEntry };
+    draftsByMailboxRef.current = nextMap;
+    setDraftsByMailbox(nextMap);
     return true;
   }, []);
 
-  const handleComposeSendStart = useCallback((submittedVersion: number, mailboxKey: string): boolean => {
+  const handleComposeSendStart = useCallback((_submittedVersion: number, mailboxKey: string): boolean => {
     if (sendingMailboxesRef.current.has(mailboxKey)) return false;
     sendingMailboxesRef.current.add(mailboxKey);
-    sendingComposeOpRef.current.set(submittedVersion, composeOpRef.current);
+    sendingComposeOpRef.current.set(mailboxKey, composeOpRef.current);
     setSendingMailboxes(Array.from(sendingMailboxesRef.current));
     return true;
   }, []);
 
-  const handleComposeSendEnd = useCallback((submittedVersion: number, mailboxKey: string) => {
+  const handleComposeSendEnd = useCallback((_submittedVersion: number, mailboxKey: string) => {
     sendingMailboxesRef.current.delete(mailboxKey);
-    sendingComposeOpRef.current.delete(submittedVersion);
+    sendingComposeOpRef.current.delete(mailboxKey);
     setSendingMailboxes(Array.from(sendingMailboxesRef.current));
   }, []);
 
@@ -266,6 +280,7 @@ export default function App() {
   // Refs for request generation guards, operation busy ownership, connection epoch, list version & contiguous pagination offsets
   const userAccessTokenRef = useRef<string>('');
   const connectionGenRef = useRef(0);
+  const mailboxSelectOpRef = useRef(0);
   const openSettingsGenRef = useRef(0);
   const userReqGenRef = useRef(0);
   const mailboxReqGenRef = useRef(0);
@@ -1070,6 +1085,7 @@ export default function App() {
 
   const switchToMailbox = useCallback(
     (nextJwt: string, address: string, password?: string) => {
+      mailboxSelectOpRef.current += 1;
       invalidateMailboxScope(true);
       setInboxScope('single');
       localStorage.setItem(STORAGE.INBOX_SCOPE, 'single');
@@ -1090,6 +1106,7 @@ export default function App() {
 
   const enterAggregatedInbox = useCallback(() => {
     if (!userSettings?.user_email) return;
+    mailboxSelectOpRef.current += 1;
     invalidateMailboxScope(false);
     setInboxScope('aggregated');
     localStorage.setItem(STORAGE.INBOX_SCOPE, 'aggregated');
@@ -1099,7 +1116,7 @@ export default function App() {
   }, [userSettings?.user_email, invalidateMailboxScope, navigateRoute]);
 
   const ensureMailboxForCompose = useCallback(
-    async (preferredAddress?: string, composeOp?: number): Promise<boolean> => {
+    async (preferredAddress?: string, composeOp?: number): Promise<string | null> => {
       const ctx = loaderContextRef.current;
       const reqScope = ctx.scopeKey;
       const reqConnGen = connectionGenRef.current;
@@ -1111,14 +1128,14 @@ export default function App() {
         (composeOp === undefined || composeOp === composeOpRef.current);
 
       if (!targetLower) {
-        if (mailboxSettings?.address && ctx.jwt && !ctx.isAggregatedMode) return true;
+        if (mailboxSettings?.address && ctx.jwt && !ctx.isAggregatedMode) return mailboxSettings.address;
         const firstBound = boundAddresses[0];
         if (firstBound) {
           try {
             const res = await tempMailApi.getBoundAddressJwt(cfg, firstBound.id);
-            if (!isComposeOpCurrent()) return false;
+            if (!isComposeOpCurrent()) return null;
             const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
-            if (!isComposeOpCurrent()) return false;
+            if (!isComposeOpCurrent()) return null;
             setJwt(res.jwt);
             localStorage.setItem(STORAGE.JWT, res.jwt);
             setMailboxSettings(settingsRes);
@@ -1127,34 +1144,34 @@ export default function App() {
               jwt: res.jwt,
               createdAt: new Date().toISOString(),
             });
-            return true;
+            return settingsRes.address || firstBound.name;
           } catch (err: unknown) {
             if (isComposeOpCurrent()) {
               showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
             }
-            return false;
+            return null;
           }
         }
-        if (mailboxSettings?.address && ctx.jwt) return true;
+        if (mailboxSettings?.address && ctx.jwt) return mailboxSettings.address;
         if (isComposeOpCurrent()) {
           showToast(lang === 'zh' ? '请先选择一个可用邮箱再发信' : 'Select a mailbox before composing');
         }
-        return false;
+        return null;
       }
 
       // When preferredAddress is explicitly specified (reply/forward), strictly match that address
       if (mailboxSettings?.address?.toLowerCase() === targetLower && ctx.jwt) {
-        return true;
+        return mailboxSettings.address;
       }
 
       let matchedBound = boundAddresses.find((b) => b.name.toLowerCase() === targetLower);
       if (!matchedBound && ctx.userJwt) {
         try {
           const queried = await tempMailApi.listBoundAddresses(cfg, 50, 0, preferredAddress);
-          if (!isComposeOpCurrent()) return false;
+          if (!isComposeOpCurrent()) return null;
           matchedBound = (queried.results || []).find((b) => b.name.toLowerCase() === targetLower);
         } catch {
-          if (!isComposeOpCurrent()) return false;
+          if (!isComposeOpCurrent()) return null;
           /* fall through to savedMailboxes / error */
         }
       }
@@ -1162,9 +1179,9 @@ export default function App() {
       if (matchedBound) {
         try {
           const res = await tempMailApi.getBoundAddressJwt(cfg, matchedBound.id);
-          if (!isComposeOpCurrent()) return false;
+          if (!isComposeOpCurrent()) return null;
           const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: res.jwt });
-          if (!isComposeOpCurrent()) return false;
+          if (!isComposeOpCurrent()) return null;
           setJwt(res.jwt);
           localStorage.setItem(STORAGE.JWT, res.jwt);
           setMailboxSettings(settingsRes);
@@ -1173,12 +1190,12 @@ export default function App() {
             jwt: res.jwt,
             createdAt: new Date().toISOString(),
           });
-          return true;
+          return settingsRes.address || matchedBound.name;
         } catch (err: unknown) {
           if (isComposeOpCurrent()) {
             showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
           }
-          return false;
+          return null;
         }
       }
 
@@ -1186,16 +1203,16 @@ export default function App() {
       if (matchedLocal) {
         try {
           const settingsRes = await tempMailApi.getMailboxSettings({ ...cfg, jwt: matchedLocal.jwt });
-          if (!isComposeOpCurrent()) return false;
+          if (!isComposeOpCurrent()) return null;
           setJwt(matchedLocal.jwt);
           localStorage.setItem(STORAGE.JWT, matchedLocal.jwt);
           setMailboxSettings(settingsRes);
-          return true;
+          return settingsRes.address || matchedLocal.address;
         } catch (err: unknown) {
           if (isComposeOpCurrent()) {
             showToast(err instanceof Error ? err.message : 'Failed to open mailbox');
           }
-          return false;
+          return null;
         }
       }
 
@@ -1206,7 +1223,7 @@ export default function App() {
             : `Cannot compose from ${preferredAddress}; mailbox is not bound or available`,
         );
       }
-      return false;
+      return null;
     },
     [
       mailboxSettings?.address,
@@ -1221,19 +1238,18 @@ export default function App() {
   const startComposeIntent = useCallback(
     async (options?: { preferredAddress?: string; nextDraft?: ComposeDraft; closeMobileMenu?: boolean }) => {
       const composeOp = ++composeOpRef.current;
-      const ok = await ensureMailboxForCompose(options?.preferredAddress, composeOp);
-      if (!ok || composeOp !== composeOpRef.current) return;
+      const resolvedAddress = await ensureMailboxForCompose(options?.preferredAddress, composeOp);
+      if (!resolvedAddress || composeOp !== composeOpRef.current) return;
       if (options?.nextDraft) {
-        draftVersionRef.current += 1;
-        setDraftVersion(draftVersionRef.current);
-        setDraft(options.nextDraft);
+        const targetKey = buildComposeMailboxKey(loaderContextRef.current.apiBase, resolvedAddress);
+        setScopedDraft(targetKey, options.nextDraft, false);
       }
       setTab('compose');
       if (options?.closeMobileMenu) {
         setMobileMenuOpen(false);
       }
     },
-    [ensureMailboxForCompose],
+    [ensureMailboxForCompose, setScopedDraft],
   );
 
   const createNeedsTurnstile = Boolean(openSettings?.cfTurnstileSiteKey);
@@ -1248,6 +1264,7 @@ export default function App() {
       showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
       return;
     }
+    const selectOp = ++mailboxSelectOpRef.current;
     const connGen = connectionGenRef.current;
     const reqUserJwt = loaderContextRef.current.userJwt;
     const reqUserGen = userReqGenRef.current;
@@ -1259,7 +1276,7 @@ export default function App() {
         domain: newDomain,
         cfToken: createNeedsTurnstile ? createCfToken : undefined,
       });
-      if (connGen !== connectionGenRef.current) return;
+      if (connGen !== connectionGenRef.current || selectOp !== mailboxSelectOpRef.current) return;
       switchToMailbox(res.jwt, res.address, res.password);
       setNewPrefix('');
       setCreateCfToken('');
@@ -1290,6 +1307,7 @@ export default function App() {
       if (loginMode === 'jwt') {
         const clean = loginJwt.trim();
         if (!clean) return;
+        mailboxSelectOpRef.current += 1;
         invalidateMailboxScope(true);
         setInboxScope('single');
         localStorage.setItem(STORAGE.INBOX_SCOPE, 'single');
@@ -1304,6 +1322,7 @@ export default function App() {
         showToast(lang === 'zh' ? '请先完成人机验证' : 'Please complete the Turnstile challenge');
         return;
       }
+      const selectOp = ++mailboxSelectOpRef.current;
       const submittedPassword = loginPassword;
       const res = await tempMailApi.loginAddress(
         getLoaderCfg(),
@@ -1311,7 +1330,7 @@ export default function App() {
         submittedPassword,
         passwordLoginNeedsTurnstile ? loginCfToken : undefined,
       );
-      if (connGen !== connectionGenRef.current) return;
+      if (connGen !== connectionGenRef.current || selectOp !== mailboxSelectOpRef.current) return;
       switchToMailbox(res.jwt, res.address, submittedPassword);
       setLoginOpen(false);
       setLoginEmail('');
@@ -1579,11 +1598,13 @@ export default function App() {
                               className={`mail-nav-item ${isCurrent ? 'active' : ''}`}
                               style={{ height: 34, fontSize: 13 }}
                               onClick={async () => {
+                                const selectOp = ++mailboxSelectOpRef.current;
                                 const connGen = connectionGenRef.current;
                                 const reqUserJwt = loaderContextRef.current.userJwt;
                                 try {
                                   const res = await tempMailApi.getBoundAddressJwt(getLoaderCfg(), b.id);
                                   if (
+                                    selectOp !== mailboxSelectOpRef.current ||
                                     connGen !== connectionGenRef.current ||
                                     reqUserJwt !== loaderContextRef.current.userJwt
                                   ) {
@@ -1591,7 +1612,9 @@ export default function App() {
                                   }
                                   switchToMailbox(res.jwt, b.name);
                                 } catch (err: unknown) {
-                                  if (connGen !== connectionGenRef.current) return;
+                                  if (selectOp !== mailboxSelectOpRef.current || connGen !== connectionGenRef.current) {
+                                    return;
+                                  }
                                   showToast(err instanceof Error ? err.message : 'Switch failed');
                                 }
                               }}
@@ -2208,23 +2231,28 @@ export default function App() {
           )
         )}
 
-        {tab === 'compose' && mailboxSettings?.address && (
+        {tab === 'compose' && mailboxSettings?.address && (() => {
+          const activeComposeMailboxKey = buildComposeMailboxKey(apiBase, mailboxSettings.address);
+          const activeDraftEntry = draftsByMailbox[activeComposeMailboxKey];
+          const activeDraft = activeDraftEntry?.draft || EMPTY_DRAFT;
+          const activeDraftVersion = activeDraftEntry?.version || 0;
+          return (
           <ComposeView
+            key={activeComposeMailboxKey}
             lang={lang}
             apiCfg={apiCfg}
             address={mailboxSettings.address}
             sendBalance={mailboxSettings.send_balance}
-            draft={draft}
-            draftVersion={draftVersion}
-            sending={sendingMailboxes.includes(
-              `${normalizeApiBaseKey(apiBase)}|${mailboxSettings.address.trim().toLowerCase()}`,
-            )}
-            onChangeDraft={updateDraft}
+            draft={activeDraft}
+            draftVersion={activeDraftVersion}
+            sending={sendingMailboxes.includes(activeComposeMailboxKey)}
+            onChangeDraft={(next) => setScopedDraft(activeComposeMailboxKey, next, true)}
             onSendStart={handleComposeSendStart}
             onSendEnd={handleComposeSendEnd}
             onSent={(submittedVersion, sentContext) => {
-              // 1. Always clear the sent draft if unmodified since submission, even after switching mailbox/backend
-              const clearedDraft = clearSentDraftIfUnchanged(submittedVersion);
+              const sentMailboxKey = buildComposeMailboxKey(sentContext.apiBase, sentContext.address);
+              // 1. Always clear the sent mailbox's draft if unmodified since submission, even after switching mailbox/backend
+              const clearedDraft = clearSentDraftIfUnchanged(sentMailboxKey, submittedVersion);
 
               // 2. Refresh sendbox only when the current context still matches the sending backend & mailbox
               const ctx = loaderContextRef.current;
@@ -2237,14 +2265,15 @@ export default function App() {
               void loadSendbox();
 
               // 3. Switch to sendbox only if draft was cleared and no newer compose intent has started
-              const sentComposeOp = sendingComposeOpRef.current.get(submittedVersion);
+              const sentComposeOp = sendingComposeOpRef.current.get(sentMailboxKey);
               if (clearedDraft && (sentComposeOp === undefined || sentComposeOp === composeOpRef.current)) {
                 setTab('sendbox');
               }
             }}
             onToast={showToast}
           />
-        )}
+          );
+        })()}
 
         {tab === 'sendbox' && (
           selectedSendboxItem ? (
@@ -2353,6 +2382,7 @@ export default function App() {
 
                 // Invalidate all in-flight requests immediately before any request hits the new host
                 connectionGenRef.current += 1;
+                mailboxSelectOpRef.current += 1;
                 openSettingsGenRef.current += 1;
                 userReqGenRef.current += 1;
                 userAccessTokenRef.current = '';
@@ -2442,10 +2472,18 @@ export default function App() {
               await tempMailApi.deleteAddress(apiCfg);
               if (reqScope !== mailboxScopeKeyRef.current) return;
               const current = mailboxSettings?.address;
+              mailboxSelectOpRef.current += 1;
               invalidateMailboxScope(true);
               setJwt('');
               localStorage.removeItem(STORAGE.JWT);
               if (current) {
+                const deletedKey = buildComposeMailboxKey(apiBase, current);
+                if (deletedKey in draftsByMailboxRef.current) {
+                  const nextDrafts = { ...draftsByMailboxRef.current };
+                  delete nextDrafts[deletedKey];
+                  draftsByMailboxRef.current = nextDrafts;
+                  setDraftsByMailbox(nextDrafts);
+                }
                 setSavedMailboxes((prev) => {
                   const next = prev.filter((i) => i.address !== current);
                   localStorage.setItem(STORAGE.MAILBOXES, JSON.stringify(next));
