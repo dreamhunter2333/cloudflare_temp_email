@@ -13,4 +13,4 @@ Usa il Worker esistente o segui la [guida rapida](./quick-start) per distribuire
 - Directory di output: `dist`
 - Variabile di ambiente: `VITE_API_BASE=https://your-backend.example.com`
 
-Sostituisci l’URL di esempio con l’origine HTTPS del backend, senza `/api`. Dopo la distribuzione, apri la scheda «Rete» negli strumenti di sviluppo del browser e ricarica la pagina iniziale. Verifica che il backend risponda in formato JSON alla richiesta a `/open_api/settings`.
+Sostituisci l’URL di esempio con l’origine HTTPS del backend, senza `/api`. Dopo la distribuzione, apri la scheda «Rete» negli strumenti di sviluppo del browser e ricarica la pagina iniziale. Verifica che il backend risponda con HTTP 200 e dati in formato JSON alla richiesta a `/open_api/settings`.

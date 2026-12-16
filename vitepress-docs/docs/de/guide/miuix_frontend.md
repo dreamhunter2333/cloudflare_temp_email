@@ -13,4 +13,4 @@ Nutze deinen Worker oder folge dem [Schnellstart](./quick-start), um das Backend
 - Ausgabeverzeichnis: `dist`
 - Umgebungsvariable: `VITE_API_BASE=https://your-backend.example.com`
 
-Ersetze die Beispiel-URL durch die HTTPS-Adresse deines Backends (ohne `/api`). Öffne nach dem Deployment den Tab „Netzwerk“ in den Entwicklertools deines Browsers und lade die Startseite neu. Prüfe, ob das Backend auf die Anfrage an `/open_api/settings` mit JSON antwortet.
+Ersetze die Beispiel-URL durch die HTTPS-Adresse deines Backends (ohne `/api`). Öffne nach dem Deployment den Tab „Netzwerk“ in den Entwicklertools deines Browsers und lade die Startseite neu. Prüfe, ob das Backend auf die Anfrage an `/open_api/settings` mit HTTP 200 und JSON-Daten antwortet.

@@ -13,4 +13,4 @@ Reutiliza tu Worker o despliega el backend con la [guía de inicio rápido](./qu
 - Directorio de salida: `dist`
 - Variable de entorno: `VITE_API_BASE=https://your-backend.example.com`
 
-Sustituye la URL de ejemplo por el origen HTTPS del backend, sin `/api`. Tras el despliegue, abre la pestaña «Red» de las herramientas de desarrollo del navegador y recarga la página de inicio. Comprueba que el backend responde con JSON a la solicitud a `/open_api/settings`.
+Sustituye la URL de ejemplo por el origen HTTPS del backend, sin `/api`. Tras el despliegue, abre la pestaña «Red» de las herramientas de desarrollo del navegador y recarga la página de inicio. Comprueba que el backend responde con HTTP 200 y datos en formato JSON a la solicitud a `/open_api/settings`.

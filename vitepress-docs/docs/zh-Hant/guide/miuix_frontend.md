@@ -13,4 +13,4 @@ Miuix 將信箱導覽、郵件清單與內文並排顯示，提供整合收件�
 - 輸出目錄：`dist`
 - 環境變數：`VITE_API_BASE=https://your-backend.example.com`
 
-將範例網址換成後端的 HTTPS 網址（不含 `/api`）。部署後，在瀏覽器開發人員工具中開啟「網路」面板，重新整理首頁，確認送往後端的 `/open_api/settings` 請求傳回 JSON。
+將範例網址換成後端的 HTTPS 網址（不含 `/api`）。部署後，在瀏覽器開發人員工具中開啟「網路」面板，重新整理首頁，確認送往後端的 `/open_api/settings` 請求傳回 HTTP 200 和 JSON 資料。
