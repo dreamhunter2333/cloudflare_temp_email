@@ -13,6 +13,7 @@ const invalidAddressMessages = {
   fr: 'Domaine non valide',
   ru: 'Недопустимый домен',
   it: 'Dominio non valido',
+  vi: 'Tên miền không hợp lệ',
 };
 
 test('localizes Worker errors in all interface languages', async ({ request }) => {

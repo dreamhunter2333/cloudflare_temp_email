@@ -9,6 +9,7 @@ import {
   dateJaJP,
   datePtBR,
   dateRuRU,
+  dateViVN,
   dateZhCN,
   dateZhTW,
   deDE,
@@ -19,6 +20,7 @@ import {
   jaJP,
   ptBR,
   ruRU,
+  viVN,
   zhCN,
   zhTW,
 } from 'naive-ui'
@@ -117,6 +119,13 @@ export const LOCALE_REGISTRY = [
     browserMatches: ['it'],
     naive: { locale: itIT, dateLocale: dateItIT },
     turnstileLocale: 'it',
+  },
+  {
+    locale: 'vi',
+    label: 'Tiếng Việt',
+    browserMatches: ['vi'],
+    naive: { locale: viVN, dateLocale: dateViVN },
+    turnstileLocale: 'vi',
   },
 ] as const satisfies readonly LocaleRegistryEntry[]
 
