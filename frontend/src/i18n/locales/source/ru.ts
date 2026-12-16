@@ -304,6 +304,7 @@ export const ruMessages = {
   "views.user.UserLogin.verifyCodeSent": "Верификационный код отправлен, истекает в секундах {timeout}",
   "views.user.UserLogin.waitforVerifyCode": "Подождите секунды {timeout}",
   "views.user.UserBar.currentUser": "Текущий пользователь",
+  "views.user.UserBar.copyUserToken": "Копировать токен пользователя",
   "views.user.UserBar.fetchUserSettingsError": "Пароль входа недействителен или учетная запись не существует, это может быть проблема с подключением к сети, пожалуйста, попробуйте позже.",
   "views.user.AddressManagement.expires_at": "Исчезновение в",
   "views.user.AddressManagement.expiredPendingDeletion": "Исчезновение (в ожидании удаления)",

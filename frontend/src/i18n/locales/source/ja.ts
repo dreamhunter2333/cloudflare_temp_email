@@ -277,6 +277,7 @@ export const jaMessages = {
   "views.common.Login.credentialLogin": "資格情報でログイン",
   "views.admin.DatabaseManager.current_db_version": "現在のDBバージョン",
   "views.user.UserBar.currentUser": "現在のログインユーザー",
+  "views.user.UserBar.copyUserToken": "ユーザートークンをコピー",
   "views.admin.UserManagement.roleDonotExist": "現在のロールは存在しません",
   "views.admin.Maintenance.customSqlCleanup": "カスタムSQLクリーンアップ",
   "views.admin.AccountSettings.send_mail_daily_limit": "日次上限",

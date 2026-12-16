@@ -27,9 +27,11 @@
 - feat: |前端| 新增阿拉伯语（`ar`）界面语言，支持从右到左的布局、阿拉伯文字体和完整翻译；阿拉伯语也可作为邮件翻译的目标语言
 - feat: |用户系统| 新增 `POST /user_api/mailboxes`，为当前用户创建邮箱并自动绑定；创建时遵循 `ENABLE_USER_CREATE_EMAIL`、角色域名/前缀及角色和全局地址数量限制，跳过 Turnstile，并在用户已绑定 Telegram 时同步推送映射
 - feat: |Telegram| 通过 `users.telegram_id` 将 Telegram 账号关联到站点用户，新增机器人 `/login` 和 `/logout` 命令；已关联的 Telegram 操作（创建邮箱、绑定、解绑、删除及小程序）按站点用户的已绑定地址和角色配额执行，未关联时保持原有行为；数据库 Schema 升级至 `v0.0.13`（`db/2026-12-15-user-telegram-id.sql`）
+- feat: |前端| 在顶部菜单和用户栏新增快捷「复制用户 Token」操作。
 
 ### 问题修复
 
+- fix: |Telegram| 优化 Telegram 小程序适配窄屏：地址改为响应式卡片，新增「进入邮箱」和「返回列表」导航。
 - fix: |邮箱| 白名单内的邮箱默认使用站点模型，也可配置自己的模型。
 - fix: |邮箱| 仅需开启 `ENABLE_CUSTOM_MAIL_PROCESSING` 即可使用自定义模型代理，无需修改 Worker 路由配置。
 - fix: |Webhook| 阻止通过用户配置的 Webhook URL 进行 SSRF：启用、测试和发送时只接受不含内嵌凭据的公网 http/https URL，不再跟随重定向（依赖跳转的 URL 请改成最终地址），已关闭的旧 Webhook 仍可保存关闭，单个发送失败不再阻止其他 Webhook。

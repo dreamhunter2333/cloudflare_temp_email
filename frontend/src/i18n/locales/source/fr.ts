@@ -304,6 +304,7 @@ export const frMessages = {
   "views.user.UserLogin.verifyCodeSent": "Code de vérification envoyé, expire en {timeout} secondes",
   "views.user.UserLogin.waitforVerifyCode": "Attendez les secondes {timeout}",
   "views.user.UserBar.currentUser": "Utilisateur actuel",
+  "views.user.UserBar.copyUserToken": "Copier le jeton utilisateur",
   "views.user.UserBar.fetchUserSettingsError": "Login mot de passe est invalide ou compte n'existe pas, il peut être question de connexion réseau, s'il vous plaît essayer de nouveau plus tard.",
   "views.user.AddressManagement.expires_at": "Expire à",
   "views.user.AddressManagement.expiredPendingDeletion": "Expiré (suppression en attente)",

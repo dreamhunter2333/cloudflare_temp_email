@@ -304,6 +304,7 @@ export const itMessages = {
   "views.user.UserLogin.verifyCodeSent": "Codice di verifica Inviato, scade in {timeout} secondi",
   "views.user.UserLogin.waitforVerifyCode": "Attendere i secondi {timeout}",
   "views.user.UserBar.currentUser": "Utente attuale",
+  "views.user.UserBar.copyUserToken": "Copia token utente",
   "views.user.UserBar.fetchUserSettingsError": "La password di accesso non è valida o l'account non esiste, può essere problema di connessione di rete, si prega di riprovare più tardi.",
   "views.user.AddressManagement.expires_at": "Escursione",
   "views.user.AddressManagement.expiredPendingDeletion": "Scade (Pending Deletion)",

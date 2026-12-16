@@ -39,6 +39,11 @@ watchEffect(() => {
   document.documentElement.dir = direction.value
 })
 
+watchEffect(() => {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('telegram-mini-app', isTelegram.value)
+})
+
 if (showAd.value) {
   useHead({
     script: [{
@@ -89,6 +94,8 @@ onMounted(async () => {
       document.body.appendChild(script);
     });
     telegramApp.value = window.Telegram?.WebApp || {};
+    telegramApp.value.ready?.();
+    telegramApp.value.expand?.();
     isTelegram.value = !!window.Telegram?.WebApp?.initData;
   }
 });
@@ -137,6 +144,11 @@ onMounted(async () => {
 html:lang(ar) body {
   font-family: 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
   line-height: 1.7;
+}
+
+html.telegram-mini-app,
+html.telegram-mini-app body {
+  overflow-x: hidden;
 }
 
 .n-switch {

@@ -277,6 +277,7 @@ export const deMessages = {
   "views.common.Login.credentialLogin": "Mit Zugangsdaten anmelden",
   "views.admin.DatabaseManager.current_db_version": "Aktuelle DB-Version",
   "views.user.UserBar.currentUser": "Aktuell angemeldeter Benutzer",
+  "views.user.UserBar.copyUserToken": "Benutzer-Token kopieren",
   "views.admin.UserManagement.roleDonotExist": "Die aktuelle Rolle existiert nicht",
   "views.admin.Maintenance.customSqlCleanup": "Benutzerdefinierte SQL-Bereinigung",
   "views.admin.AccountSettings.send_mail_daily_limit": "Tageslimit",

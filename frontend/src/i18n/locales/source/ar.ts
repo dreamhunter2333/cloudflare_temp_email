@@ -304,6 +304,7 @@ export const arMessages = {
   "views.user.UserLogin.verifyCodeSent": "تم إرسال رمز التحقق، وتنتهي صلاحيته بعد {timeout} ث",
   "views.user.UserLogin.waitforVerifyCode": "الانتظار {timeout} ث",
   "views.user.UserBar.currentUser": "المستخدم الحالي",
+  "views.user.UserBar.copyUserToken": "نسخ رمز المستخدم",
   "views.user.UserBar.fetchUserSettingsError": "كلمة مرور تسجيل الدخول غير صالحة أو أن الحساب غير موجود. قد يكون السبب مشكلة في اتصال الشبكة. يرجى المحاولة مرة أخرى لاحقًا.",
   "views.user.AddressManagement.expires_at": "تاريخ انتهاء الصلاحية",
   "views.user.AddressManagement.expiredPendingDeletion": "منتهية الصلاحية (بانتظار الحذف)",
