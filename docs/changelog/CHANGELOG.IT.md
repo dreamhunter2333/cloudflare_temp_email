@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Frontend| Aggiungere il frontend miuix_frontend.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.
 - feat: |Webhook| Migliorare il modello Bark per usare POST `/push` con `device_key` nel corpo JSON invece che nell'URL; il contenuto della mail non è più incluso per impostazione predefinita e le configurazioni Webhook salvate restano invariate.
 - feat: |i18n| Aggiungere cinese tradizionale, francese, russo e italiano all’interfaccia, al Worker, a Telegram e alla documentazione.

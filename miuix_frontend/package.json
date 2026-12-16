@@ -1,0 +1,28 @@
+{
+  "name": "cloudflare-temp-email-miuix",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Miuix (HyperOS-inspired) frontend for cloudflare_temp_email, deployable on Vercel and Cloudflare Pages.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.5",
+    "lucide-react": "^0.511.0",
+    "postal-mime": "^2.4.12",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
