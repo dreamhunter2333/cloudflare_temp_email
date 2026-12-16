@@ -1,5 +1,7 @@
 # Cloudflare Pages フロントエンド {#cloudflare-pages-frontend}
 
+コミュニティが開発した [Miuix の 3 ペイン式フロントエンド](../miuix_frontend)もお試しください。
+
 > [!warning] 注意
 > 以下の方法のいずれかを選択してください
 

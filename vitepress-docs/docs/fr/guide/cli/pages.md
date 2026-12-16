@@ -1,5 +1,7 @@
 # Frontend Cloudflare Pages {#cloudflare-pages-frontend}
 
+Vous pouvez aussi essayer [l’interface Miuix à trois volets](../miuix_frontend) créée par la communauté.
+
 > [! Avertissement] Avis
 > Choisissez l'une des méthodes suivantes
 

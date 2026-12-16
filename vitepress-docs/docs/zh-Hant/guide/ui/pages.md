@@ -1,5 +1,7 @@
 # Cloudflare Pages 前端
 
+你也可以試試社群開發的 [Miuix 三欄前端](../miuix_frontend)。
+
 <script setup>
 import { ref } from 'vue'
 import JSZip from 'jszip';
