@@ -36,6 +36,8 @@ export const it = localizedDocs('it', {
     "Github Actions Prerequisites": "Requisiti di GitHub Actions",
     "Github Actions Configuration": "Configurare GitHub Actions",
     "Auto-Update Configuration": "Configurare gli aggiornamenti automatici",
+    "Extras": "Extra",
+    "Miuix community frontend": "Interfaccia Miuix della community",
     "Core Configuration": "Configurazione di base",
     "Worker Variables": "Variabili del Worker",
     "Frontend Variables": "Variabili del frontend",

@@ -38,6 +38,7 @@
 ### Improvements
 
 - perf: |Mailbox| The main inbox and Simple Mode skip the email count by default. Enable **Show total pages** in Appearance to use the count for pagination.
+- docs: |Docs| Add an overview and deployment guide for the Miuix three-pane frontend.
 - docs: |Docs| Add a copyable AI agent deployment prompt to the README and Quick Start.
 
 ## v1.15.0

@@ -1,5 +1,7 @@
 # Cloudflare Pages Frontend
 
+You can also try the [three-pane Miuix frontend](../miuix_frontend) built by the community.
+
 > [!warning] Notice
 > Choose one of the following methods
 

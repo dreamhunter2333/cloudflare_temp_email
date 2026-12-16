@@ -1,5 +1,7 @@
 # Cloudflare Pages Frontend {#cloudflare-pages-frontend}
 
+يمكنك أيضًا تجربة [واجهة Miuix ذات اللوحات الثلاث](../miuix_frontend) التي طوّرها المجتمع.
+
 > [تحذير] الإشعار
 > اختيار أحد الأساليب التالية
 

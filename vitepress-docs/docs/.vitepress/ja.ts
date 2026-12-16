@@ -160,6 +160,13 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         ...sidebarFeatures('/ja/guide/feature/'),
+        {
+            text: "付録",
+            collapsed: false,
+            items: [
+                { text: "Miuix フロントエンド", link: 'miuix_frontend' },
+            ]
+        },
         { text: "参考資料", base: "/ja/", link: 'reference' }
     ]
 }

@@ -160,6 +160,13 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         ...sidebarFeatures('/zh/guide/feature/'),
+        {
+            text: '附加内容',
+            collapsed: false,
+            items: [
+                { text: 'Miuix 社区前端', link: 'miuix_frontend' },
+            ]
+        },
         { text: '参考', base: "/zh/", link: 'reference' }
     ]
 }

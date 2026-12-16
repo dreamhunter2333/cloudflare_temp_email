@@ -1,5 +1,7 @@
 # Cloudflare Pages 前端
 
+你也可以試試社群開發的 [Miuix 三欄前端](../miuix_frontend)。
+
 > [!warning] 注意
 > 下面幾種方式選擇一種即可
 

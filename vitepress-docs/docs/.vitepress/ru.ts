@@ -36,6 +36,8 @@ export const ru = localizedDocs('ru', {
     "Github Actions Prerequisites": "Требования к GitHub Actions",
     "Github Actions Configuration": "Настройка GitHub Actions",
     "Auto-Update Configuration": "Автоматическое обновление",
+    "Extras": "Дополнения",
+    "Miuix community frontend": "Интерфейс Miuix от сообщества",
     "Core Configuration": "Основные настройки",
     "Worker Variables": "Переменные Worker",
     "Frontend Variables": "Переменные интерфейса",
