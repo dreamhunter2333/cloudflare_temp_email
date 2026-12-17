@@ -78,6 +78,18 @@ test.describe('Locale switching', () => {
     }
   });
 
+  test('keeps Vietnamese when opening the user center from the header menu', async ({ page }) => {
+    await page.goto(`${FRONTEND_URL}/en/`);
+    const header = page.locator('.header-extra');
+    await selectLanguage(page, header.getByRole('button', { name: 'English', exact: true }), 'Tiếng Việt');
+    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/`);
+
+    await header.getByRole('button', { name: 'Trung tâm người dùng', exact: true }).click();
+    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/user`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+    await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeVisible();
+  });
+
   for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'mobile', width: 390 }]) {
     test(`switches between English and Arabic using the visible ${name} language menu`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });

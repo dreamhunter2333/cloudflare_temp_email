@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |i18n| 前端介面、Worker 訊息、Telegram 及 AI 郵件摘要與翻譯支援越南語（`vi`）。
 - feat: |前端| 加入 miuix_frontend 前端。
 - feat: |管理後台| 單個和批次建立信箱時均可設定隨機名稱長度和自訂前綴。
 - feat: |Webhook| 改進 Bark 模板：改用 POST `/push`，`device_key` 放在 JSON 請求體而非 URL 中；預設不再包含郵件正文，已儲存的 Webhook 設定不受影響。
