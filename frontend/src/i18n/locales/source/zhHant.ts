@@ -304,6 +304,7 @@ export const zhHantMessages = {
   "views.user.UserLogin.verifyCodeSent": "驗證碼已傳送, {timeout} 秒後失效",
   "views.user.UserLogin.waitforVerifyCode": "等待{timeout}秒",
   "views.user.UserBar.currentUser": "當前使用者",
+  "views.user.UserBar.copyUserToken": "複製使用者 Token",
   "views.user.UserBar.fetchUserSettingsError": "登入資訊已過期或賬號不存在，也可能是網路連線異常，請稍後再嘗試。",
   "views.user.AddressManagement.expires_at": "過期時間",
   "views.user.AddressManagement.expiredPendingDeletion": "已過期（待刪除）",

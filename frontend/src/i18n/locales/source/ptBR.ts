@@ -277,6 +277,7 @@ export const ptBRMessages = {
   "views.common.Login.credentialLogin": "Login com credencial",
   "views.admin.DatabaseManager.current_db_version": "Versão atual do banco",
   "views.user.UserBar.currentUser": "Usuário atual",
+  "views.user.UserBar.copyUserToken": "Copiar token do usuário",
   "views.admin.UserManagement.roleDonotExist": "A função atual não existe",
   "views.admin.Maintenance.customSqlCleanup": "Limpeza SQL personalizada",
   "views.admin.AccountSettings.send_mail_daily_limit": "Limite diário",

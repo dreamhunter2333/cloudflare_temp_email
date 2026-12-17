@@ -1124,6 +1124,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Current User",
       "zh": "当前用户"
     },
+    "copyUserToken": {
+      "en": "Copy User Token",
+      "zh": "复制用户 Token"
+    },
     "fetchUserSettingsError": {
       "en": "Login password is invalid or account not exist, it may be network connection issue, please try again later.",
       "zh": "登录信息已过期或账号不存在，也可能是网络连接异常，请稍后再尝试。"

@@ -25,9 +25,13 @@
 - feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
 - feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe
 - feat: |Frontière| Ajouter une langue d'interface arabe ( `ar` ) avec une mise en page de droite à gauche, des polices compatibles avec l'arabe et une traduction complète; l'arabe est également disponible comme cible de traduction par courrier
+- feat: |Utilisateur| Ajouter `POST /user_api/mailboxes` pour créer une boîte aux lettres pour l'utilisateur actuel et la lier automatiquement, en respectant `ENABLE_USER_CREATE_EMAIL`, les domaines et préfixes du rôle ainsi que les limites d'adresses du rôle et globales, sans Turnstile, et en synchronisant le mappage des notifications Telegram lorsque l'utilisateur a lié Telegram
+- feat: |Telegram| Lier les comptes Telegram aux utilisateurs du site via `users.telegram_id` et ajouter les commandes `/login` et `/logout` du bot ; les opérations Telegram liées (création de boîtes aux lettres, liaison, dissociation, suppression et mini-application) agissent sur les adresses liées de l'utilisateur du site avec les quotas du rôle, tandis que Telegram non lié conserve le comportement précédent ; le schéma de base de données passe à `v0.0.13` (`db/2026-12-15-user-telegram-id.sql`)
+- feat: |Frontend| Ajouter une action rapide « Copier le jeton utilisateur » dans le menu d'en-tête et la barre utilisateur.
 
 ### Corrections des bugs
 
+- fix: |Telegram| Adapter la mini-application Telegram aux écrans étroits avec des cartes d'adresses responsives et la navigation « Ouvrir la boîte » et « Retour à la liste ».
 - fix: |Boîte aux lettres| Les boîtes autorisées peuvent utiliser leur propre modèle à la place du modèle par défaut du site.
 - fix: |Boîte aux lettres| Le proxy pour les modèles personnalisés ne nécessite que `ENABLE_CUSTOM_MAIL_PROCESSING`, sans modifier le routage du Worker.
 - fix: |Webhook| Bloquer le SSRF via les URL de webhook configurées par l'utilisateur : lors de l'activation, du test et de la livraison, seules les URL http/https publiques sans identifiants intégrés sont acceptées, les redirections ne sont plus suivies (remplacez les URL qui redirigent par la destination finale), un ancien webhook désactivé peut toujours être éteint, et un échec de livraison ne supprime plus les autres.

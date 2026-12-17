@@ -102,11 +102,14 @@ CREATE TABLE IF NOT EXISTS users (
     user_email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     user_info TEXT,
+    telegram_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_user_email ON users(user_email);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_telegram_id ON users(telegram_id);
 
 CREATE TABLE IF NOT EXISTS users_address (
     id INTEGER PRIMARY KEY,
@@ -263,6 +266,16 @@ export default {
             if (tableInfo.results && tableInfo.results.length > 0
                 && !tableInfo.results.some((col: any) => col.name === 'raw_chunk_key')) {
                 await c.env.DB.exec(`ALTER TABLE raw_mails ADD COLUMN raw_chunk_key TEXT;`);
+            }
+        }
+        if (!version || compareVersions(version, "v0.0.12") <= 0) {
+            // migration to v0.0.13: add telegram_id to users for Telegram account linking
+            const tableInfo = await c.env.DB.prepare(`PRAGMA table_info(users)`).all();
+            if (tableInfo.results && tableInfo.results.length > 0) {
+                if (!tableInfo.results.some((col: any) => col.name === 'telegram_id')) {
+                    await c.env.DB.exec(`ALTER TABLE users ADD COLUMN telegram_id TEXT;`);
+                }
+                await c.env.DB.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_telegram_id ON users(telegram_id);`);
             }
         }
         if (!version || compareVersions(version, CONSTANTS.DB_VERSION) < 0) {

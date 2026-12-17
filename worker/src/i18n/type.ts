@@ -190,6 +190,11 @@ export type LocaleMessages = {
     TgCurrentLangMsg: string
     TgSelectLangMsg: string
     TgNoPermissionViewMailMsg: string
+    TgLoginRequiredMsg: string
+    TgLoginSuccessMsg: string
+    TgLoginFailedMsg: string
+    TgLogoutSuccessMsg: string
+    TgLogoutFailedMsg: string
     TgBotTokenRequiredMsg: string
     TgLangFeatureDisabledMsg: string
     TgAiExtractResultMsg: string

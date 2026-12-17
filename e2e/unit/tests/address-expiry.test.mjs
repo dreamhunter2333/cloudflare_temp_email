@@ -307,6 +307,8 @@ test('shared-auth, single-address user APIs, and transferAddress respect ENABLE_
     createAddressToken: async (_c, addr, id) => `jwt:${addr}:${id}`,
     isAddressCountLimitReached: async () => false,
     unbindTelegramByAddress: async () => true,
+    syncTelegramPushForUserAddress: async () => {},
+    clearTelegramPushForUserAddress: async () => {},
     i18n: { getMessagesbyContext: () => msgs },
     updateAddressUpdatedAt: async () => {},
     commonGetUserRole: async () => null,

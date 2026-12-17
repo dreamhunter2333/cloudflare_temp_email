@@ -9,6 +9,10 @@ description: Read and send mails from a cloudflare_temp_email mailbox using a us
 
 The user must first **open the frontend** (e.g. `https://mail.example.com`) in a browser and create or log into a mailbox address. This step may require passing a Turnstile CAPTCHA that agents cannot complete. After that, the **Address JWT** is displayed in the frontend UI and can be copied directly.
 
+## Related skill: manage all mailboxes of one site user
+
+If the user has a **site account User JWT** instead of a single Address JWT, use the `cf-temp-mail-user-mail` skill (`../cf-temp-mail-user-mail/SKILL.md`). It uses `x-user-token` (from `~/.cf-temp-mail/user.json` or `CF_TEMP_MAIL_*` env vars) to list bound addresses (`GET /user_api/bind_address`), create and auto-bind a mailbox without Turnstile (`POST /user_api/mailboxes`), fetch Address JWTs (`GET /user_api/bind_address_jwt/:address_id`), send via `/user_api/address/:address_id/*`, and unbind/transfer addresses. There is no API key for that flow.
+
 ## Inputs the user must provide
 
 - `BASE` — API base URL, e.g. `https://mail.example.com`.

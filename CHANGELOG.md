@@ -25,9 +25,13 @@
 - feat: |i18n| Add Traditional Chinese, French, Russian, and Italian across the interface, Worker, Telegram, and documentation.
 - feat: |i18n| Add localized Worker errors, Telegram language selection, and Arabic documentation
 - feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target
+- feat: |User| Add `POST /user_api/mailboxes` to create a mailbox for the current user and bind it automatically, honoring `ENABLE_USER_CREATE_EMAIL`, role domains/prefixes, and role and global address limits without Turnstile, and syncing Telegram push mappings when the user has linked Telegram
+- feat: |Telegram| Link Telegram accounts to site users via `users.telegram_id` and add bot `/login` and `/logout` commands; linked Telegram operations (mailbox creation, binding, unbinding, deletion, and the mini app) act on the site user's bound addresses with role quotas, while unlinked Telegram keeps legacy behavior; database schema upgrades to `v0.0.13` (`db/2026-12-15-user-telegram-id.sql`)
+- feat: |Frontend| Add a quick "Copy User Token" action in the header menu and user bar.
 
 ### Bug Fixes
 
+- fix: |Telegram| Make the Telegram Mini App fit narrow screens with responsive address cards and add Open Mailbox and Back to List navigation.
 - fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model.
 - fix: |Mailbox| Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.
 - fix: |Webhook| Block SSRF via user-configured webhook URLs: only public http/https URLs without embedded credentials are accepted on enable, test and delivery, redirects are no longer followed (replace redirecting URLs with the final endpoint), a disabled legacy webhook can still be turned off, and one failed delivery no longer suppresses the others.

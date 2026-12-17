@@ -277,6 +277,7 @@ export const esMessages = {
   "views.common.Login.credentialLogin": "Inicio de sesión con credencial",
   "views.admin.DatabaseManager.current_db_version": "Versión actual de la BD",
   "views.user.UserBar.currentUser": "Usuario actual",
+  "views.user.UserBar.copyUserToken": "Copiar token de usuario",
   "views.admin.UserManagement.roleDonotExist": "El rol actual no existe",
   "views.admin.Maintenance.customSqlCleanup": "Limpieza SQL personalizada",
   "views.admin.AccountSettings.send_mail_daily_limit": "Límite diario",

@@ -227,6 +227,28 @@ cp -R "$SKILL_SOURCE_DIR/skills/cf-temp-mail-agent-mail" "$SKILL_INSTALL_DIR/"
 
 See [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-agent-mail/SKILL.md) for details.
 
+## User-level skill and endpoint
+
+If the user provides a site account **User JWT** instead of a single Address JWT, the agent can manage every mailbox bound to that account. Use `x-user-token` for `/user_api/*` (never `Authorization: Bearer`), plus optional `x-custom-auth`, and optional `x-user-access-token` from `GET /user_api/settings` (1-hour role token, needed for `NO_LIMIT_SEND_ROLE` unlimited sending). There is no API key for this flow.
+
+| Task | Method | Path |
+| --- | --- | --- |
+| List bound addresses | GET | `/user_api/bind_address` |
+| Create and auto-bind a mailbox | POST | `/user_api/mailboxes` |
+| Get an Address JWT | GET | `/user_api/bind_address_jwt/:address_id` |
+| Send mail | POST | `/user_api/address/:address_id/send_mail` |
+| Unbind / transfer | POST | `/user_api/unbind_address`, `/user_api/transfer_address` |
+
+`POST /user_api/mailboxes` accepts optional `{name, domain, enableRandomSubdomain, expiresAt}`, returns `{address, address_id, jwt, password?}`, auto-binds the mailbox to the user, requires `ENABLE_USER_CREATE_EMAIL`, enforces role/global address limits, and skips Turnstile because it is authenticated with `x-user-token`. For sending, check `GET /user_api/address/:address_id/settings`, request access with `POST /user_api/address/:address_id/request_send_mail_access`, then `POST /user_api/address/:address_id/send_mail`. `GET /user_api/settings` returns `new_user_token` when the User JWT expires within 7 days; replace the saved token with it.
+
+The repo ships `skills/cf-temp-mail-user-mail/` (credentials in `~/.cf-temp-mail/user.json`, or `CF_TEMP_MAIL_BASE` / `CF_TEMP_MAIL_USER_TOKEN` / `CF_TEMP_MAIL_SITE_PASSWORD`):
+
+```bash
+npx skills add dreamhunter2333/cloudflare_temp_email --skill cf-temp-mail-user-mail
+```
+
+See [SKILL.md](https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/skills/cf-temp-mail-user-mail/SKILL.md) for details.
+
 ## Common errors
 
 - `401 InvalidAddressCredentialMsg` — JWT wrong / expired / sent via the wrong header. Ask the user for a fresh JWT.

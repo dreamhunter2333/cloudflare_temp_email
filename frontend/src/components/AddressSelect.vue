@@ -248,4 +248,16 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
     flex: 0 0 auto;
     white-space: nowrap;
 }
+
+@media (max-width: 640px) {
+    .address-row {
+        gap: 8px;
+    }
+
+    .address-select {
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 100%;
+    }
+}
 </style>

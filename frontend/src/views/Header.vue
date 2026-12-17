@@ -9,7 +9,8 @@ import {
     AdminPanelSettingsFilled, MonitorHeartFilled,
     KeyboardArrowDownOutlined, OpenInNewOutlined
 } from '@vicons/material'
-import { Envelope, GithubAlt, Language, User } from '@vicons/fa'
+import { Envelope, GithubAlt, Language, User, Copy } from '@vicons/fa'
+import useClipboard from 'vue-clipboard3'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -21,14 +22,25 @@ import { NButton, NIcon } from 'naive-ui'
 
 const message = useMessage()
 const notification = useNotification()
+const { toClipboard } = useClipboard()
 
 const {
     toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
-    showAuth, auth, loading, openSettings, preferredLocale, userSettings
+    showAuth, auth, loading, openSettings, preferredLocale, userSettings, userJwt
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
+
+const copyUserToken = async () => {
+    try {
+        await toClipboard(userJwt.value)
+        message.success(addressT('copied'))
+        showMobileMenu.value = false
+    } catch (error) {
+        message.error(error?.message || 'copy failed')
+    }
+}
 
 const showMobileMenu = ref(false)
 const menuValue = computed(() => {
@@ -67,6 +79,8 @@ const currentLocaleLabel = computed(() => {
 });
 
 const { t, locale } = useScopedI18n('views.Header')
+const { t: userBarT } = useScopedI18n('views.user.UserBar')
+const { t: addressT } = useScopedI18n('components.AddressSelect')
 
 const changeLocale = async (lang) => {
     if (!isSupportedLocale(lang)) {
@@ -171,6 +185,23 @@ const menuOptions = computed(() => [
         ),
         show: showAdminPage.value,
         key: "admin"
+    },
+    {
+        label: () => h(
+            NButton,
+            {
+                text: true,
+                size: "small",
+                style: "width: 100%",
+                onClick: copyUserToken
+            },
+            {
+                default: () => userBarT('copyUserToken'),
+                icon: () => h(NIcon, { component: Copy })
+            }
+        ),
+        show: !!userJwt.value,
+        key: "copy-user-token"
     },
     {
         label: () => h(

@@ -7,12 +7,16 @@ import passkey from './passkey';
 import oauth2 from './oauth2';
 import user_mail_api from './user_mail_api';
 import user_send_mail_api from './user_send_mail_api';
+import user_mailbox from './user_mailbox';
 
 export const api = new Hono<HonoCustomType>();
 
 // settings api
 api.get('/user_api/open_settings', settings.openSettings);
 api.get('/user_api/settings', settings.settings);
+
+// mailbox api
+api.post('/user_api/mailboxes', user_mailbox.createUserMailbox);
 
 // mail api
 api.get('/user_api/mails', user_mail_api.getMails);

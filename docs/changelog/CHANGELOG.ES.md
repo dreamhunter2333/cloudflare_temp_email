@@ -25,9 +25,13 @@
 - feat: |i18n| Añadir chino tradicional, francés, ruso e italiano a la interfaz, Worker, Telegram y la documentación.
 - feat: |i18n| Localizar los errores de Worker y la selección de idioma de Telegram, y añadir la documentación en árabe
 - feat: |Frontend| Añadir un idioma de interfaz en árabe (`ar`) con diseño de derecha a izquierda, fuentes compatibles con el árabe y una traducción completa; el árabe también está disponible como idioma de destino para la traducción de correos.
+- feat: |Usuario| Añadir `POST /user_api/mailboxes` para crear un buzón para el usuario actual y vincularlo automáticamente, respetando `ENABLE_USER_CREATE_EMAIL`, los dominios y prefijos del rol y los límites de direcciones del rol y globales, sin Turnstile, y sincronizando el mapeo de notificaciones de Telegram si el usuario tiene Telegram vinculado
+- feat: |Telegram| Vincular cuentas de Telegram a usuarios del sitio mediante `users.telegram_id` y añadir los comandos `/login` y `/logout` del bot; las operaciones de Telegram vinculadas (creación de buzones, vinculación, desvinculación, eliminación y miniaplicación) actúan sobre las direcciones vinculadas del usuario del sitio con las cuotas del rol, mientras que Telegram sin vincular conserva el comportamiento anterior; el esquema de la base de datos sube a `v0.0.13` (`db/2026-12-15-user-telegram-id.sql`)
+- feat: |Frontend| Añadir una acción rápida «Copiar token de usuario» en el menú superior y en la barra de usuario.
 
 ### Correcciones de errores
 
+- fix: |Telegram| Adaptar la miniaplicación de Telegram a pantallas estrechas con tarjetas de direcciones responsivas y navegación «Abrir buzón» y «Volver a la lista».
 - fix: |Buzón| Los buzones de la lista de permitidos pueden usar un modelo personalizado en lugar del modelo predeterminado del sitio.
 - fix: |Buzón| Basta con activar `ENABLE_CUSTOM_MAIL_PROCESSING` para usar el proxy con modelos personalizados, sin cambiar las rutas del Worker.
 - fix: |Webhook| Bloquear SSRF mediante URL de webhook configuradas por el usuario: al activar, probar y entregar solo se aceptan URL http/https públicas sin credenciales incrustadas, ya no se siguen redirecciones (sustituya las URL que redirigen por el destino final), un webhook antiguo desactivado aún puede apagarse y una entrega fallida ya no suprime las demás.
