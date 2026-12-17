@@ -1,5 +1,7 @@
 # Frontend en Cloudflare Pages {#cloudflare-pages-frontend}
 
+También puedes probar la [interfaz de tres paneles de Miuix](../miuix_frontend) creada por la comunidad.
+
 <script setup>
 import { ref } from 'vue'
 import JSZip from 'jszip';

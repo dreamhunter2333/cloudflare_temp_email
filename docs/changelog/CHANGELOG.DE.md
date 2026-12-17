@@ -38,6 +38,7 @@
 ### Verbesserungen
 
 - perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen E-Mails standardmäßig nicht. Unter „Darstellung“ lässt sich „Gesamtzahl der Seiten anzeigen“ einschalten.
+- docs: |Docs| Übersicht und Bereitstellungsanleitung für das dreispaltige Miuix-Frontend ergänzen.
 - docs: |Docs| Einen kopierbaren Prompt für die Bereitstellung mit einem KI-Agenten in README und Schnellstart ergänzen.
 
 ## v1.15.0

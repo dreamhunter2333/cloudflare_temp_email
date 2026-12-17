@@ -160,6 +160,13 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             ]
         },
         ...sidebarFeatures('/pt-BR/guide/feature/'),
+        {
+            text: "Extras",
+            collapsed: false,
+            items: [
+                { text: "Interface Miuix da comunidade", link: 'miuix_frontend' },
+            ]
+        },
         { text: "Referências", base: "/pt-BR/", link: 'reference' }
     ]
 }

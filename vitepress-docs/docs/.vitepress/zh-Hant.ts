@@ -36,6 +36,8 @@ export const zhHant = localizedDocs('zh-Hant', {
     "Github Actions Prerequisites": "GitHub Actions 環境準備",
     "Github Actions Configuration": "設定 GitHub Actions",
     "Auto-Update Configuration": "設定自動更新",
+    "Extras": "附加內容",
+    "Miuix community frontend": "Miuix 社群前端",
     "Core Configuration": "核心設定",
     "Worker Variables": "Worker 變數",
     "Frontend Variables": "前端變數",

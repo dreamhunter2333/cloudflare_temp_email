@@ -1,5 +1,7 @@
 # Cloudflare Pages フロントエンド {#cloudflare-pages-frontend}
 
+コミュニティが開発した [Miuix の 3 ペイン式フロントエンド](../miuix_frontend)もお試しください。
+
 <script setup>
 import { ref } from 'vue'
 import JSZip from 'jszip';
