@@ -10,6 +10,7 @@ const LANGUAGES = new Map([
     ['de', 'German'], ['es', 'Spanish'], ['pt-br', 'Brazilian Portuguese'],
     ['ar', 'Arabic'],
     ['zh-hant', 'Traditional Chinese'], ['fr', 'French'], ['ru', 'Russian'], ['it', 'Italian'],
+    ['vi', 'Vietnamese'],
 ]);
 const DEFAULT_INPUT_LENGTH = 24_000;
 const MAX_INPUT_LENGTH = 120_000;

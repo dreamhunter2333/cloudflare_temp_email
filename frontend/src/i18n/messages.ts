@@ -10,6 +10,7 @@ import { itMessages } from './locales/source/it'
 import { jaMessages } from './locales/source/ja'
 import { ptBRMessages } from './locales/source/ptBR'
 import { ruMessages } from './locales/source/ru'
+import { viMessages } from './locales/source/vi'
 import { zhHantMessages } from './locales/source/zhHant'
 
 import type { SupportedLocale } from './locale-registry'
@@ -27,6 +28,7 @@ const additionalLocaleSources: Record<AdditionalLocale, Record<string, string>> 
   fr: frMessages,
   ru: ruMessages,
   it: itMessages,
+  vi: viMessages,
   'zh-Hant': zhHantMessages,
 }
 
@@ -84,6 +86,7 @@ export const I18N_MESSAGES: Record<SupportedLocale, LocaleTree> = {
   fr: buildAdditionalLocaleMessages('fr'),
   ru: buildAdditionalLocaleMessages('ru'),
   it: buildAdditionalLocaleMessages('it'),
+  vi: buildAdditionalLocaleMessages('vi'),
   'zh-Hant': buildAdditionalLocaleMessages('zh-Hant'),
 }
 

@@ -10,6 +10,7 @@ import ar from "./ar";
 import fr from "./fr";
 import ru from "./ru";
 import it from "./it";
+import vi from "./vi";
 import zhHant from "./zh-Hant";
 
 export const locales = {
@@ -24,6 +25,7 @@ export const locales = {
     fr: { label: "Français", messages: fr },
     ru: { label: "Русский", messages: ru },
     it: { label: "Italiano", messages: it },
+    vi: { label: "Tiếng Việt", messages: vi },
 };
 
 const codes = Object.keys(locales) as (keyof typeof locales)[];

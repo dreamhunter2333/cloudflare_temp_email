@@ -1,4 +1,4 @@
-import { getPathWithLocale } from '../i18n/utils'
+import { getPathWithLocale, resolveSupportedLocale, FALLBACK_LOCALE } from '../i18n/utils'
 
 export const hashPassword = async (password: string) => {
     // user crypto to hash password
@@ -8,14 +8,7 @@ export const hashPassword = async (password: string) => {
 }
 
 export const getRouterPathWithLang = (path: string, lang: string) => {
-    const normalizedLang = lang === 'en'
-        || lang === 'es'
-        || lang === 'pt-BR'
-        || lang === 'ja'
-        || lang === 'de'
-        || lang === 'ar'
-        ? lang
-        : 'zh';
+    const normalizedLang = resolveSupportedLocale(lang) || FALLBACK_LOCALE;
 
     return getPathWithLocale(path, normalizedLang);
 }
