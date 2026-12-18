@@ -4,7 +4,7 @@ import { verifyAddressToken } from '../address_auth';
 import utils, { checkCfTurnstile, getPasswords, getAdminPasswords, hashPassword } from '../utils';
 import i18n from '../i18n';
 import { ErrorCode } from '../error_codes';
-import { matchesPassword } from '../utils/crypto';
+import { timingSafeEqualStrings } from '../utils/crypto';
 
 const api = new Hono<HonoCustomType>()
 
@@ -20,7 +20,7 @@ api.post('/open_api/site_login', async (c) => {
     }
     const passwords = getPasswords(c);
     const hashedPasswords = await Promise.all(passwords.map(p => hashPassword(p)));
-    if (!matchesPassword(password, hashedPasswords)) {
+    if (typeof password !== 'string' || !hashedPasswords.some(p => timingSafeEqualStrings(p, password))) {
         return c.json({ code: ErrorCode.AUTH_SITE_PASSWORD_INVALID, message: msgs.CustomAuthPasswordMsg }, 401)
     }
     return c.json({ success: true })
@@ -38,7 +38,7 @@ api.post('/open_api/admin_login', async (c) => {
     }
     const adminPasswords = getAdminPasswords(c);
     const hashedPasswords = await Promise.all(adminPasswords.map(p => hashPassword(p)));
-    if (!matchesPassword(password, hashedPasswords)) {
+    if (typeof password !== 'string' || !hashedPasswords.some(p => timingSafeEqualStrings(p, password))) {
         return c.json({ code: ErrorCode.AUTH_ADMIN_CREDENTIAL_INVALID, message: msgs.NeedAdminPasswordMsg }, 401)
     }
     return c.json({ success: true })

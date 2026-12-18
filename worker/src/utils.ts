@@ -1,7 +1,7 @@
 import { Context } from "hono";
 import { UserSettings, RoleAddressConfig } from "./models";
 import { CONSTANTS } from "./constants";
-import { matchesPassword } from "./utils/crypto";
+import { timingSafeEqualStrings } from "./utils/crypto";
 
 export const getJsonObjectValue = <T = any>(
     value: string | any
@@ -329,7 +329,7 @@ export const getAdminPasswords = (c: Context<HonoCustomType>): string[] => {
 export const checkIsAdmin = (c: Context<HonoCustomType>): boolean => {
     const adminPasswords = getAdminPasswords(c);
     const adminAuth = c.req.raw.headers.get("x-admin-auth");
-    return matchesPassword(adminAuth, adminPasswords);
+    return !!adminAuth && adminPasswords.some(p => typeof p === "string" && timingSafeEqualStrings(p, adminAuth));
 }
 
 export const getEnvStringList = (value: string | string[] | undefined): string[] => {
