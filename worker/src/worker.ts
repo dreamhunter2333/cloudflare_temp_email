@@ -18,6 +18,7 @@ import { email } from './email';
 import { scheduled } from './scheduled';
 import { getPasswords, getBooleanValue, getDomains, checkIsAdmin, getEnvStringList } from './utils';
 import { checkAccessControl } from './ip_blacklist';
+import { matchesPassword } from './utils/crypto';
 
 const API_PATHS = [
 	"/api/",
@@ -65,7 +66,7 @@ app.use('/*', async (c, next) => {
 		&& passwords && passwords.length > 0
 	) {
 		const auth = c.req.raw.headers.get("x-custom-auth");
-		if (!auth || !passwords.includes(auth)) {
+		if (!matchesPassword(auth, passwords)) {
 			return c.json({ code: ErrorCode.AUTH_SITE_PASSWORD_INVALID, message: msgs.CustomAuthPasswordMsg }, 401)
 		}
 	}

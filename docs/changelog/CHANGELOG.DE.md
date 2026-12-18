@@ -29,7 +29,7 @@
 
 ### Fehlerbehebungen
 
-- fix: |Authentifizierung| Die konfigurierte Ratenbegrenzung pro IP gilt jetzt auch für die Passwortanmeldung bei Postfächern und Benutzerkonten. Passwörter werden zeitkonstant verglichen.
+- fix: |Authentifizierung| Die konfigurierte Ratenbegrenzung pro IP gilt jetzt auch für die Passwortanmeldung bei Postfächern und Benutzerkonten. Passwörter werden zeitkonstant verglichen. Dies gilt auch für Admin- und Website-Passwörter.
 - fix: |Frontend| Beim Anmelden am Postfach werden Leerzeichen und Zeilenumbrüche am Anfang und Ende des Zugangstokens automatisch entfernt.
 - fix: |Postfach| Postfächer auf der Freigabeliste können statt des Standardmodells der Instanz ein eigenes Modell verwenden.
 - fix: |Postfach| Für den Proxy für eigene Modelle reicht `ENABLE_CUSTOM_MAIL_PROCESSING` aus. Das Routing des Workers bleibt unverändert.

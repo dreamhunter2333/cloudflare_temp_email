@@ -1,13 +1,18 @@
 import { test, expect } from '@playwright/test';
 import { WORKER_URL, createTestAddress, deleteAddress, hashPassword } from '../../fixtures/test-helpers';
 
-for (const path of ['/api/address_login', '/user_api/login']) {
-  test(`${path} returns 429 when the IP rate limit is exceeded`, async ({ request }) => {
-    const response = await request.post(`${WORKER_URL}${path}`, {
-      headers: { 'x-test-rate-limited': 'true', 'cf-connecting-ip': '192.0.2.1' },
-      data: { email: 'login@test.example.com', password: hashPassword('test-password') },
+for (const [limitedPath, otherPath] of [
+  ['/api/address_login', '/user_api/login'],
+  ['/user_api/login', '/api/address_login'],
+]) {
+  test(`${limitedPath} rate limit only applies to the matching path and IP`, async ({ request }) => {
+    const login = (path: string, ip: string) => request.post(`${WORKER_URL}${path}`, {
+      headers: { 'x-test-rate-limited-key': `${limitedPath}|192.0.2.1`, 'cf-connecting-ip': ip },
+      data: {},
     });
-    expect(response.status()).toBe(429);
+    expect((await login(limitedPath, '192.0.2.1')).status()).toBe(429);
+    expect((await login(otherPath, '192.0.2.1')).status()).toBe(400);
+    expect((await login(limitedPath, '192.0.2.2')).status()).toBe(400);
   });
 }
 
@@ -18,6 +23,16 @@ test.describe('Turnstile Login Endpoints (ENABLE_GLOBAL_TURNSTILE_CHECK disabled
     expect(res.ok()).toBe(true);
     const settings = await res.json();
     expect(settings.enableGlobalTurnstileCheck).toBe(false);
+  });
+
+  test('site and admin logins reject non-string passwords', async ({ request }) => {
+    for (const path of ['/open_api/site_login', '/open_api/admin_login']) {
+      const response = await request.post(`${WORKER_URL}${path}`, {
+        headers: { 'x-test-site-passwords': JSON.stringify(['e2e-site-pass']) },
+        data: { password: {} },
+      });
+      expect(response.status()).toBe(401);
+    }
   });
 
   test.describe('/open_api/site_login', () => {
