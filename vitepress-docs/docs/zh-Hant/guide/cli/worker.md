@@ -88,7 +88,7 @@ database_id = "xxx" # D1 数据库 ID
 # binding = "KV"
 # id = "xxxx"
 
-# 新建地址限流配置 /api/new_address
+# IP 請求頻率限制，適用於建立信箱、密碼登入等操作
 # [[unsafe.bindings]]
 # name = "RATE_LIMITER"
 # type = "ratelimit"

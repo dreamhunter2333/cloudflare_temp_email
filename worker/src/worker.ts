@@ -18,6 +18,7 @@ import { email } from './email';
 import { scheduled } from './scheduled';
 import { getPasswords, getBooleanValue, getDomains, checkIsAdmin, getEnvStringList } from './utils';
 import { checkAccessControl } from './ip_blacklist';
+import { timingSafeEqualStrings } from './utils/crypto';
 
 const API_PATHS = [
 	"/api/",
@@ -65,7 +66,7 @@ app.use('/*', async (c, next) => {
 		&& passwords && passwords.length > 0
 	) {
 		const auth = c.req.raw.headers.get("x-custom-auth");
-		if (!auth || !passwords.includes(auth)) {
+		if (!auth || !passwords.some(p => timingSafeEqualStrings(p, auth))) {
 			return c.json({ code: ErrorCode.AUTH_SITE_PASSWORD_INVALID, message: msgs.CustomAuthPasswordMsg }, 401)
 		}
 	}
@@ -73,10 +74,12 @@ app.use('/*', async (c, next) => {
 	// rate limit for specific endpoints
 	if (
 		c.req.path.startsWith("/api/new_address")
+		|| c.req.path.startsWith("/api/address_login")
 		|| c.req.path.startsWith("/api/send_mail")
 		|| c.req.path.startsWith("/external/api/send_mail")
 		|| (c.req.path.startsWith("/user_api/address/") && c.req.path.endsWith("/send_mail"))
 		|| c.req.path.startsWith("/user_api/register")
+		|| c.req.path.startsWith("/user_api/login")
 		|| c.req.path.startsWith("/user_api/verify_code")
 		|| c.req.path.startsWith("/redeem_api/")
 	) {

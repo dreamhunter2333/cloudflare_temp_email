@@ -29,6 +29,7 @@
 
 ### Correcciones de errores
 
+- fix: |Autenticación| Aplicar el límite de solicitudes por IP configurado al inicio de sesión con contraseña de buzones y cuentas de usuario y comparar las contraseñas en tiempo constante. La comparación en tiempo constante también se aplica a las contraseñas de administración y de acceso al sitio.
 - fix: |Frontend| Eliminar los espacios y saltos de línea al principio y al final de la credencial antes de iniciar sesión en el buzón.
 - fix: |Buzón| Los buzones de la lista de permitidos pueden usar un modelo personalizado en lugar del modelo predeterminado del sitio.
 - fix: |Buzón| Basta con activar `ENABLE_CUSTOM_MAIL_PROCESSING` para usar el proxy con modelos personalizados, sin cambiar las rutas del Worker.

@@ -208,7 +208,7 @@ database_id = "xxx"
 # binding = "KV"
 # id = "xxxx"
 
-# ratelimit config for /api/new_address
+# IP rate limits for endpoints including address creation and password login
 # [[unsafe.bindings]]
 # name = "RATE_LIMITER"
 # type = "ratelimit"

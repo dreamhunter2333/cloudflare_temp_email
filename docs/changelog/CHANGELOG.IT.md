@@ -29,6 +29,7 @@
 
 ### Correzioni di bug
 
+- fix: |Autenticazione| Applicare il limite di richieste per IP configurato agli accessi con password alle caselle di posta e agli account utente e confrontare le password in tempo costante. Il confronto a tempo costante si applica anche alle password di amministrazione e di accesso al sito.
 - fix: |Frontend| Rimuovere gli spazi e gli a capo iniziali e finali dal token prima di accedere alla casella di posta.
 - fix: |Mailbox| Le caselle autorizzate possono usare un modello personalizzato al posto del modello predefinito del sito.
 - fix: |Mailbox| Per usare il proxy con modelli personalizzati basta attivare `ENABLE_CUSTOM_MAIL_PROCESSING`, senza modificare le regole di instradamento del Worker.

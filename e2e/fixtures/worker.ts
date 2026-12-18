@@ -120,8 +120,12 @@ app.all('*', async c => {
     },
   }) : c.env.KV;
   const sitePasswords = c.req.header('x-test-site-passwords');
+  const limitedKey = c.req.header('x-test-rate-limited-key');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
+    RATE_LIMITER: limitedKey
+      ? { limit: async ({ key }: { key: string }) => ({ success: key !== limitedKey }) }
+      : env.RATE_LIMITER,
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
     ...(c.req.header('x-test-s3') === 'true' ? {
       S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,

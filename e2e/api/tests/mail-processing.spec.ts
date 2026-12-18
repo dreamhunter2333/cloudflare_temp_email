@@ -284,7 +284,8 @@ test('validates browser-provided content before the optional rate limiter', asyn
     const mail = await seedMail(request, address, jwt, 'text/plain', 'Stored text');
     const headers = {
       ...resultHeaders, ...auth(jwt),
-      'x-test-mail-processing-rate-limited': 'true', 'cf-connecting-ip': '192.0.2.1',
+      'x-test-rate-limited-key': '/api/mails/:mail_id/summarize|192.0.2.1',
+      'cf-connecting-ip': '192.0.2.1',
     };
     for (const [data, status] of [
       [{ subject: '', text: '' }, 422],

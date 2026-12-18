@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 
 import utils from './utils';
+import { timingSafeEqualStrings } from './utils/crypto';
 import { CONSTANTS } from './constants';
 import { isS3Enabled } from './mails_api/s3_attachment';
 import { isAnySendMailEnabled } from './common';
@@ -14,7 +15,7 @@ api.get('/open_api/settings', async (c) => {
     const passwords = utils.getPasswords(c);
     if (passwords && passwords.length > 0) {
         const auth = c.req.raw.headers.get("x-custom-auth");
-        needAuth = !auth || !passwords.includes(auth);
+        needAuth = !auth || !passwords.some(p => timingSafeEqualStrings(p, auth));
     }
     const smtpImapProxyConfig = utils.getJsonObjectValue<SmtpImapProxyConfig>(
         c.env.SMTP_IMAP_PROXY_CONFIG

@@ -88,7 +88,7 @@ database_id = "xxx" # D1 database ID
 # binding = "KV"
 # id = "xxxx"
 
-# Rate limit configuration for new address /api/new_address
+# حد الطلبات لكل عنوان IP عند إنشاء صناديق البريد وتسجيل الدخول بكلمة مرور وغيرها من العمليات
 # [[unsafe.bindings]]
 # name = "RATE_LIMITER"
 # type = "ratelimit"
