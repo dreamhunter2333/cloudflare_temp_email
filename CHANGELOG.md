@@ -29,6 +29,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Trim leading and trailing whitespace from mailbox credentials before login.
 - fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model.
 - fix: |Mailbox| Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.
 - fix: |Webhook| Block SSRF via user-configured webhook URLs: only public http/https URLs without embedded credentials are accepted on enable, test and delivery, redirects are no longer followed (replace redirecting URLs with the final endpoint), a disabled legacy webhook can still be turned off, and one failed delivery no longer suppresses the others.

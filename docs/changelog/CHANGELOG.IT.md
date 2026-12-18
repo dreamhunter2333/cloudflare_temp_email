@@ -29,6 +29,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Rimuovere gli spazi e gli a capo iniziali e finali dal token prima di accedere alla casella di posta.
 - fix: |Mailbox| Le caselle autorizzate possono usare un modello personalizzato al posto del modello predefinito del sito.
 - fix: |Mailbox| Per usare il proxy con modelli personalizzati basta attivare `ENABLE_CUSTOM_MAIL_PROCESSING`, senza modificare le regole di instradamento del Worker.
 - fix: |Webhook| Bloccare SSRF tramite URL webhook configurati dall'utente: all'attivazione, al test e alla consegna sono accettati solo URL http/https pubblici senza credenziali incorporate, i reindirizzamenti non vengono più seguiti (sostituire gli URL che reindirizzano con la destinazione finale), un vecchio webhook disattivato può ancora essere spento e una consegna fallita non sopprime più le altre.

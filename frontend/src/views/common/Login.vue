@@ -111,7 +111,8 @@ const login = async () => {
         }
         return;
     }
-    if (!credential.value) {
+    const trimmedCredential = credential.value.trim();
+    if (!trimmedCredential) {
         message.error(t('credentialInput'));
         return;
     }
@@ -119,11 +120,11 @@ const login = async () => {
         await api.fetch('/open_api/credential_login', {
             method: 'POST',
             body: JSON.stringify({
-                credential: credential.value,
+                credential: trimmedCredential,
                 cf_token: loginCfToken.value
             })
         });
-        jwt.value = credential.value;
+        jwt.value = trimmedCredential;
         await api.getSettings();
         try {
             await props.bindUserAddress();
