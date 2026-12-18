@@ -6,6 +6,7 @@ import utils, { checkCfTurnstile, getJsonSetting, checkUserPassword, getUserRole
 import { CONSTANTS } from "../constants";
 import { GeoData, UserInfo, UserSettings } from "../models";
 import { sendMail } from "../mails_api/send_mail_api";
+import { timingSafeEqualStrings } from "../utils/crypto";
 
 export default {
     verifyCode: async (c: Context<HonoCustomType>) => {
@@ -184,7 +185,7 @@ export default {
     login: async (c: Context<HonoCustomType>) => {
         const { email, password, cf_token } = await c.req.json();
         const msgs = i18n.getMessagesbyContext(c);
-        if (!email || !password) return c.text(msgs.InvalidEmailOrPasswordMsg, 400);
+        if (!email || typeof password !== 'string' || !password) return c.text(msgs.InvalidEmailOrPasswordMsg, 400);
         // check cf turnstile if global turnstile is enabled
         if (utils.isGlobalTurnstileEnabled(c)) {
             try {
@@ -195,12 +196,12 @@ export default {
         }
         const { id: user_id, password: dbPassword } = await c.env.DB.prepare(
             `SELECT id, password FROM users where user_email = ?`
-        ).bind(email).first() || {};
+        ).bind(email).first<{ id: number; password: string }>() || {};
         if (!dbPassword) {
             return c.text(msgs.UserNotFoundMsg, 400)
         }
         // TODO: need check password use random salt
-        if (dbPassword != password) {
+        if (!timingSafeEqualStrings(dbPassword, password)) {
             return c.text(msgs.InvalidEmailOrPasswordMsg, 400)
         }
         // create jwt

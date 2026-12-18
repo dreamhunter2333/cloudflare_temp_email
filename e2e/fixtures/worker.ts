@@ -122,6 +122,8 @@ app.all('*', async c => {
   const sitePasswords = c.req.header('x-test-site-passwords');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
+    RATE_LIMITER: c.req.header('x-test-rate-limited') === 'true'
+      ? { limit: async () => ({ success: false }) } : env.RATE_LIMITER,
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
     ...(c.req.header('x-test-s3') === 'true' ? {
       S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,

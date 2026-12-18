@@ -4,6 +4,7 @@ import utils, { getBooleanValue, hashPassword, checkCfTurnstile } from '../utils
 import { Jwt } from 'hono/utils/jwt';
 import { createAddressPasswordLoginToken } from '../address_auth';
 import { isAddressExpired } from '../utils/address_expiry';
+import { timingSafeEqualStrings } from '../utils/crypto';
 
 export default {
     // 修改地址密码
@@ -47,7 +48,7 @@ export default {
             return c.text(msgs.PasswordLoginDisabledMsg, 403);
         }
 
-        if (!email || !password) {
+        if (!email || typeof password !== 'string' || !password) {
             return c.text(msgs.EmailPasswordRequiredMsg, 400);
         }
 
@@ -73,7 +74,7 @@ export default {
         }
 
         // NOTE: password is the frontend SHA-256 hash, compared directly with address.password.
-        if (address.password !== password) {
+        if (!address.password || !timingSafeEqualStrings(address.password, password)) {
             return c.text(msgs.InvalidEmailOrPasswordMsg, 401);
         }
 

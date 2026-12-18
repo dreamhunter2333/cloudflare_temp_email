@@ -29,6 +29,7 @@
 
 ### Bug Fixes
 
+- fix: |Authentication| Apply the configured IP rate limit to mailbox and user password logins and use timing-safe password comparisons.
 - fix: |Frontend| Trim leading and trailing whitespace from mailbox credentials before login.
 - fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model.
 - fix: |Mailbox| Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.

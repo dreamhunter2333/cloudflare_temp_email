@@ -70,16 +70,14 @@ app.use('/*', async (c, next) => {
 		}
 	}
 
-	// rate limit for specific endpoints
-	if (
-		c.req.path.startsWith("/api/new_address")
+	const requiresAccessControl = c.req.path.startsWith("/api/new_address")
 		|| c.req.path.startsWith("/api/send_mail")
 		|| c.req.path.startsWith("/external/api/send_mail")
 		|| (c.req.path.startsWith("/user_api/address/") && c.req.path.endsWith("/send_mail"))
 		|| c.req.path.startsWith("/user_api/register")
 		|| c.req.path.startsWith("/user_api/verify_code")
-		|| c.req.path.startsWith("/redeem_api/")
-	) {
+		|| c.req.path.startsWith("/redeem_api/");
+	if (requiresAccessControl || c.req.path === "/api/address_login" || c.req.path === "/user_api/login") {
 		const reqIp = c.req.raw.headers.get("cf-connecting-ip")
 		if (reqIp && c.env.RATE_LIMITER) {
 			const { success } = await c.env.RATE_LIMITER.limit(
@@ -89,7 +87,8 @@ app.use('/*', async (c, next) => {
 				return c.text(`IP=${reqIp} Rate limit exceeded for ${c.req.path}`, 429)
 			}
 		}
-		// Check access control (blacklist and daily limit)
+	}
+	if (requiresAccessControl) {
 		const accessControlResponse = await checkAccessControl(c);
 		if (accessControlResponse) {
 			return accessControlResponse;
