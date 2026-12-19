@@ -15,8 +15,22 @@ from imap_http_client import BackendClient
 from imap_mailbox import SimpleMailbox
 
 _logger = logging.getLogger(__name__)
-_logger.setLevel(logging.DEBUG)
-logging.basicConfig(level=logging.DEBUG)
+_logger.setLevel(logging.INFO)
+
+
+_CREDENTIAL_COMMANDS = (b"LOGIN", b"AUTHENTICATE")
+
+
+def _redact_client_line(line, parse_state):
+    # Hide anything a client sends as credentials.
+    if parse_state == "pending":
+        # Twisted parks the connection in "pending" while it waits for the
+        # client's reply to an AUTHENTICATE challenge (base64 user and password).
+        return b"***"
+    parts = line.split(None, 2)
+    if len(parts) >= 3 and parts[1].upper() in _CREDENTIAL_COMMANDS:
+        return b" ".join((parts[0], parts[1], b"***"))
+    return line
 
 
 class SimpleIMAPServer(imap4.IMAP4Server):
@@ -30,7 +44,7 @@ class SimpleIMAPServer(imap4.IMAP4Server):
         )
 
     def lineReceived(self, line):
-        _logger.debug("C: %s", line)
+        _logger.debug("C: %s", _redact_client_line(line, self.parseState))
         return imap4.IMAP4Server.lineReceived(self, line)
 
     def sendLine(self, line):
