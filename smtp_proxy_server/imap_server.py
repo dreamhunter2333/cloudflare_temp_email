@@ -2,6 +2,7 @@ import json
 import logging
 
 import httpx
+from OpenSSL import SSL
 from twisted.mail import imap4
 from zope.interface import implementer
 from twisted.cred.portal import Portal, IRealm
@@ -224,6 +225,24 @@ class CustomChecker:
         raise cred_error.UnauthorizedLogin(f"address_login failed: {res.status_code}")
 
 
+class ChainedOpenSSLContextFactory(ssl.DefaultOpenSSLContextFactory):
+    """Server context factory that also sends the intermediate certificates.
+
+    ``DefaultOpenSSLContextFactory`` loads the certificate file with
+    ``use_certificate_file``, which only reads the first certificate of a
+    fullchain PEM. Load the whole chain instead, like ``load_cert_chain``
+    does for the SMTP server.
+    """
+
+    def cacheContext(self):
+        if self._context is None:
+            ctx = self._contextFactory(self.sslmethod)
+            ctx.set_options(SSL.OP_NO_SSLv2)
+            ctx.use_certificate_chain_file(self.certificateFileName)
+            ctx.use_privatekey_file(self.privateKeyFileName)
+            self._context = ctx
+
+
 def start_imap_server():
     _logger.info("Starting IMAP server on port %s", settings.imap_port)
 
@@ -236,7 +255,7 @@ def start_imap_server():
         )
     if has_cert and has_key:
         _logger.info("TLS enabled for IMAP (STARTTLS)")
-        context_factory = ssl.DefaultOpenSSLContextFactory(
+        context_factory = ChainedOpenSSLContextFactory(
             settings.imap_tls_key,
             settings.imap_tls_cert,
         )
