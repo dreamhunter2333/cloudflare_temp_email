@@ -1,4 +1,13 @@
 export const esMessages = {
+  "views.Index.missingMail": "No se encontró el mensaje en este buzón. Cambia al buzón de destino o comprueba si se eliminó el mensaje.",
+  "views.index.AccountSettings.pushTitle": "Notificaciones de correo nuevo",
+  "views.index.AccountSettings.pushEnable": "Activar",
+  "views.index.AccountSettings.pushDisable": "Desactivar",
+  "views.index.AccountSettings.pushUnconfirmed": "Suscripción sin confirmar. Desactiva las notificaciones para cancelarla.",
+  "views.index.AccountSettings.pushInstall": "Añade el sitio a la pantalla de inicio y ábrelo desde allí para activar las notificaciones.",
+  "views.index.AccountSettings.pushUnsupported": "Web Push requiere HTTPS y un navegador compatible.",
+  "views.index.AccountSettings.pushPermission": "Permite las notificaciones en los ajustes del navegador o del dispositivo.",
+  "views.index.AccountSettings.pushError": "No se pudieron actualizar las notificaciones. Inténtalo de nuevo.",
   "views.index.AccountSettings.customAiUseProxy": "Usar el proxy del servidor",
   "views.index.AccountSettings.customAiDescription": "Resume y traduce correos con tu propio modelo. Necesitas una URL y una clave de API.",
   "views.index.AccountSettings.customAiConfigure": "Configurar modelo",

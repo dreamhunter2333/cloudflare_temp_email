@@ -51,6 +51,16 @@ CREATE INDEX IF NOT EXISTS idx_address_source_meta ON address(source_meta);
 
 CREATE INDEX IF NOT EXISTS idx_address_expires_at ON address(expires_at);
 
+CREATE TABLE IF NOT EXISTS web_push_subscriptions (
+    address_id INTEGER PRIMARY KEY REFERENCES address(id) ON DELETE CASCADE,
+    address TEXT NOT NULL UNIQUE,
+    binding_id TEXT NOT NULL,
+    subscription TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_web_push_expires_at ON web_push_subscriptions(expires_at);
+
 CREATE TABLE IF NOT EXISTS auto_reply_mails (
     id INTEGER PRIMARY KEY,
     source_prefix TEXT,

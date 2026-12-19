@@ -1,4 +1,13 @@
 export const zhHantMessages = {
+  "views.Index.missingMail": "在目前的信箱中找不到這封郵件。請切換到收件信箱，或檢查郵件是否已刪除。",
+  "views.index.AccountSettings.pushTitle": "新郵件通知",
+  "views.index.AccountSettings.pushEnable": "開啟",
+  "views.index.AccountSettings.pushDisable": "關閉",
+  "views.index.AccountSettings.pushUnconfirmed": "訂閱狀態尚未確認，可關閉通知取消訂閱。",
+  "views.index.AccountSettings.pushInstall": "請先將網站加入主畫面，再從主畫面開啟並啟用通知。",
+  "views.index.AccountSettings.pushUnsupported": "請使用 HTTPS 和支援推播的瀏覽器。",
+  "views.index.AccountSettings.pushPermission": "請在瀏覽器或系統設定中允許通知。",
+  "views.index.AccountSettings.pushError": "無法更新通知設定，請重試。",
   "components.FilterEditor.hint": "未設定條件時全部透過",
   "components.FilterEditor.visual": "視覺化",
   "components.FilterEditor.invalid": "規則無效，請檢查結構、運算子、選項和正則；最多 8 層、100 個節點",

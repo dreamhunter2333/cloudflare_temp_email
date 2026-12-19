@@ -20,6 +20,10 @@ A moins qu'une entrée ou ses notes ne décrivent un recul différent, `Text/JSO
 | `ENABLE_USER_CREATE_EMAIL` | Texte/ JSON   | Non       | Indique s'il faut permettre aux utilisateurs de créer des boîtes aux lettres                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Texte/ JSON   | Non       | Indique s'il faut permettre aux utilisateurs de supprimer des courriels                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texte/ JSON   | Non       | Active l'état de lecture/non lecture du courriel. Mettre à jour le schéma de base de données avant d'activer | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Non | [Notifications de nouveaux messages](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Non | Web Push · Clé publique | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Non | Web Push · Clé privée | — | Base64url |
+| `VAPID_SUBJECT` | Text | Non | Web Push · Contact | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Texte/ JSON   | Non       | Activer les résumés et la traduction à la demande via le [service AI du site](./feature/ai-extract#mail-processing), indépendamment de l'extraction automatique | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Texte/ JSON | Non | Autoriser les [modèles configurés dans le navigateur](./feature/ai-extract#custom-mail-models) pour toutes les boîtes mail | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texte/ JSON | Non | Lire et analyser l'e-mail stocké pour les résumés et la traduction au lieu d'accepter le contenu fourni par le navigateur | `false` | `true` |

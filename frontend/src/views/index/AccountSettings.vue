@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { inject, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
+import { NotificationsOutlined, NotificationsOffOutlined } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -14,6 +15,10 @@ const {
 } = useGlobalState()
 const router = useRouter()
 const message = useMessage()
+const { enabled, busy, supported, hint, toggle, check } = inject('webPush')
+onMounted(() => {
+    if (!busy.value) check()
+})
 
 const showLogout = ref(false)
 const showDeleteAccount = ref(false)
@@ -94,6 +99,20 @@ const changePassword = async () => {
 <template>
     <div class="center" v-if="settings.address">
         <n-card :bordered="false" embedded class="account-card">
+            <template v-if="openSettings.webPushPublicKey">
+                <n-flex align="center" justify="space-between" :wrap="false" role="group" aria-labelledby="push-title">
+                    <n-text id="push-title" strong>{{ t('pushTitle') }}</n-text>
+                    <n-button size="small" secondary :type="enabled ? 'default' : 'primary'" style="margin-top: 0"
+                        :loading="busy" :disabled="busy || !supported" @click="toggle(!enabled)">
+                        <template #icon>
+                            <n-icon :component="enabled ? NotificationsOffOutlined : NotificationsOutlined" />
+                        </template>
+                        {{ t(enabled ? 'pushDisable' : 'pushEnable') }}
+                    </n-button>
+                </n-flex>
+                <n-text v-if="hint" depth="2">{{ t(hint) }}</n-text>
+                <n-divider style="margin: 14px 0 0" />
+            </template>
             <n-button @click="showAddressCredential = true" type="primary" secondary block strong>
                 {{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}
             </n-button>

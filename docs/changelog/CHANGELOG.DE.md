@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |Web Push| Benachrichtigungen über neue E-Mails auch bei geschlossener Seite empfangen.
 - feat: |i18n| Vietnamesisch (`vi`) für die Benutzeroberfläche, Worker-Meldungen, Telegram sowie KI-gestützte E-Mail-Zusammenfassungen und -Übersetzungen hinzufügen.
 - feat: |Frontend| Frontend miuix_frontend hinzufügen.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.

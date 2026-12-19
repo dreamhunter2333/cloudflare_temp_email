@@ -1,4 +1,5 @@
 import { Context } from 'hono';
+import { webPushEnabled } from './email/web_push'
 import { cleanup } from './common'
 import { CONSTANTS } from './constants'
 import { getBooleanValue, getJsonSetting } from './utils';
@@ -20,6 +21,10 @@ export async function scheduled(event: ScheduledEvent, env: Bindings, ctx: any) 
                 console.error("Cleanup [expiredAddress] failed:", error);
             }
         }
+    }
+    if (webPushEnabled(env)) {
+        await env.DB.prepare('DELETE FROM web_push_subscriptions WHERE expires_at <= ?')
+            .bind(Date.now()).run().catch(() => console.error('Web Push cleanup failed'));
     }
     const autoCleanupSetting = await getJsonSetting<CleanupSettings>(
         { env: env, } as Context<HonoCustomType>,

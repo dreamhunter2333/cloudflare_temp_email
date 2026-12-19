@@ -87,6 +87,10 @@ ENABLE_USER_DELETE_EMAIL = true
 # REDEEM_CODE_URL = "https://example.com/redeem-codes"
 # Track read and unread mail. Run the database migration before enabling.
 # ENABLE_MAIL_READ_STATUS = true
+# Web Push: generate with npx web-push generate-vapid-keys. Store the private key with wrangler secret put VAPID_PRIVATE_KEY.
+# ENABLE_WEB_PUSH = true
+# VAPID_PUBLIC_KEY = ""
+# VAPID_SUBJECT = "mailto:admin@example.com"
 # Support optional address expiration time on creation and cron cleanup. Run the v0.0.11 database migration before enabling.
 # ENABLE_ADDRESS_EXPIRY = true
 # Allow automatic replies to emails

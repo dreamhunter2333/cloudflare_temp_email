@@ -512,6 +512,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
+    missingMail: { zh: "当前邮箱中未找到这封邮件。请切换到收件邮箱，或检查邮件是否已删除。", en: "Message not found in this mailbox. Switch to the receiving mailbox or check whether the message was deleted." },
     "about": {
       "en": "About",
       "zh": "关于"
@@ -1216,6 +1217,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.AccountSettings": {
+    pushTitle: { zh: "新邮件通知", en: "New mail notifications" },
+    pushEnable: { zh: "开启", en: "Enable" },
+    pushDisable: { zh: "关闭", en: "Disable" },
+    pushUnconfirmed: { zh: "订阅状态未确认，可关闭通知取消订阅。", en: "Subscription unconfirmed. Disable notifications to unsubscribe." },
+    pushInstall: { zh: "请先将网站添加到主屏幕，再从主屏幕打开并开启通知。", en: "Add this site to your Home Screen and open it there to enable notifications." },
+    pushUnsupported: { zh: "请使用 HTTPS 和支持推送的浏览器。", en: "Web Push requires HTTPS and a supported browser." },
+    pushPermission: { zh: "请在浏览器或系统设置中允许通知。", en: "Allow notifications in your browser or device settings." },
+    pushError: { zh: "无法更新通知设置，请重试。", en: "Could not update notifications. Try again." },
     customAiModel: { zh: "自定义模型", en: "Custom model" },
     customAiDescription: { zh: "使用自己的模型生成邮件摘要和翻译，需要模型地址和 API Key。", en: "Summarize and translate emails with your own model. Requires an API URL and key." },
     customAiConfigure: { zh: "配置模型", en: "Configure model" },

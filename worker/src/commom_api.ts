@@ -1,3 +1,4 @@
+import { webPushEnabled } from "./email/web_push";
 import { Hono } from 'hono'
 
 import utils from './utils';
@@ -48,6 +49,7 @@ api.get('/open_api/settings', async (c) => {
         "enableIndexAbout": utils.getBooleanValue(c.env.ENABLE_INDEX_ABOUT),
         "copyright": c.env.COPYRIGHT,
         "cfTurnstileSiteKey": c.env.CF_TURNSTILE_SITE_KEY,
+        "webPushPublicKey": webPushEnabled(c.env) ? c.env.VAPID_PUBLIC_KEY : undefined,
         "enableWebhook": utils.getBooleanValue(c.env.ENABLE_WEBHOOK),
         "isS3Enabled": isS3Enabled(c),
         "enableSendMail": isAnySendMailEnabled(c),

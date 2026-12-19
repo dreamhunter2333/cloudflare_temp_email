@@ -20,6 +20,10 @@
 | `ENABLE_USER_CREATE_EMAIL` | テキスト/JSON   | いいえ       | ユーザーがメールボックスを作成できるかどうか                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | テキスト/JSON   | いいえ       | ユーザーがメールを削除できるかどうか                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | テキスト/JSON   | いいえ       | 読んだ/未読のメール状態を有効にする。有効にする前にデータベーススキーマをアップグレードする | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | いいえ | [新着メール通知](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | いいえ | Web Push · 公開鍵 | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | いいえ | Web Push · 秘密鍵 | — | Base64url |
+| `VAPID_SUBJECT` | Text | いいえ | Web Push · 連絡先 | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | テキスト/JSON   | いいえ       | [サイトAIサービス](./feature/ai-extract#mail-processing)を通じて、自動抽出とは独立して、オンデマンドの要約や翻訳を有効にする | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | テキスト/JSON | いいえ | すべてのメールボックスで[ブラウザで設定するモデル](./feature/ai-extract#custom-mail-models)を許可する | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | テキスト/JSON | いいえ | ブラウザが提供する内容を受け取るのではなく、保存されたメールを読み取り、要約や翻訳を行う | `false` | `true` |

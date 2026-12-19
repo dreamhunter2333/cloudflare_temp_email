@@ -20,6 +20,10 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer Postfächer erstellen dürfen                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer E-Mails löschen dürfen                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | Kein       | Ermöglicht den Zustand „gelesen/ungelesen“ der E-Mails. Erweitern Sie das Datenbankschema, bevor Sie das Feature aktivieren. | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Nein | [Benachrichtigungen bei neuen E-Mails](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Nein | Web Push · Öffentlicher Schlüssel | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Nein | Web Push · Privater Schlüssel | — | Base64url |
+| `VAPID_SUBJECT` | Text | Nein | Web Push · Kontakt | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | Kein       | Erhöhen Sie auf Anfrage Zusammenfassungen und Übersetzungen über den [Site AI-Dienst](./feature/ai-extract#mail-processing), unabhängig von der automatischen Extraktion | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Text/JSON | Nein | Erlaubt [eigene Modelle](./feature/ai-extract#custom-mail-models) für alle Postfächer | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | Kein | Lese und analysiere die gespeicherte E-Mail für Zusammenfassungen und Übersetzungen, anstatt den von dem Browser bereitgestellten Inhalt zu akzeptieren | `false` | `true` |
