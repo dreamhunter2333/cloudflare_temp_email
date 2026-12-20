@@ -49,7 +49,7 @@
 **A fully-featured temporary email service!**
 
 - **Completely Free** - Set up email on your own domain and run it at zero cost with Cloudflare’s free services
-- **Send and receive email** - Supports attachments, SMTP, IMAP, and new mail notifications via the [Telegram Bot](https://temp-mail-docs.awsl.uk/en/guide/feature/telegram)
+- **Send and receive email** - Supports attachments, SMTP, IMAP, and full Telegram Bot integration
 - **High Performance** - Rust WASM email parsing for extremely fast response
 - **Modern UI** - Responsive design with multi-language support and easy operation
 - **Address Password** - Support setting individual passwords for email addresses to enhance security

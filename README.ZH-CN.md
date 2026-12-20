@@ -49,7 +49,7 @@
 **一个功能完整的临时邮箱服务！**
 
 - **完全免费** - 基于 Cloudflare 免费构建自己的域名邮箱，零成本运行
-- **邮件收发** - 可收发带附件的邮件，支持 SMTP、IMAP 和 [Telegram Bot](https://temp-mail-docs.awsl.uk/zh/guide/feature/telegram) 推送
+- **邮件收发** - 可收发带附件的邮件，支持 SMTP、IMAP 和完整的 Telegram Bot 功能
 - **高性能** - Rust WASM 邮件解析，响应速度极快
 - **现代化界面** - 响应式设计，支持多语言，操作简便
 - **地址密码** - 支持为邮箱地址设置独立密码，增强安全性

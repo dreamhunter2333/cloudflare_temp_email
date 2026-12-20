@@ -49,7 +49,7 @@
 **Um serviço completo de e-mail temporário!**
 
 - **Sem custo** — Configure e mantenha o e-mail do seu domínio sem custos com os serviços gratuitos da Cloudflare.
-- **Envio e recebimento** — Envie e receba e-mails com anexos, use SMTP e IMAP e receba notificações pelo [bot do Telegram](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram).
+- **Envio e recebimento** — Envie e receba e-mails com anexos, use SMTP e IMAP e aproveite todos os recursos do bot do Telegram.
 - **Desempenho** — Processa as mensagens com Rust e WebAssembly.
 - **Interface responsiva** — Funciona em celulares e computadores e oferece vários idiomas.
 - **Senha por caixa postal** — Proteja cada endereço individualmente.
