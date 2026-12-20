@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 
@@ -194,25 +195,55 @@ class CustomChecker:
         return d.addCallbacks(_ok, _fail)
 
     @staticmethod
-    def _login_with_password(username: str, password: str) -> str:
-        """Exchange address+password for a JWT via backend."""
-        res = httpx.post(
-            f"{settings.proxy_url}/api/address_login",
-            json={"email": username, "password": password},
-            headers={
-                "x-custom-auth": settings.basic_password,
-                "Content-Type": "application/json",
-            },
-            timeout=settings.imap_http_timeout,
-        )
-        if res.status_code == 200:
-            jwt = res.json().get("jwt")
-            if jwt:
-                return json.dumps({
-                    "username": username,
-                    "password": jwt,
-                })
-        raise cred_error.UnauthorizedLogin(f"address_login failed: {res.status_code}")
+    def _is_sha256_digest(value: str) -> bool:
+        return len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+    @classmethod
+    def _password_candidates(cls, password: str):
+        """Return the address passwords to try: the stored digest, plus the
+        hashed form for users whose plaintext happens to be 64 hex chars."""
+        digest = hashlib.sha256(password.encode("utf-8")).hexdigest()
+        if cls._is_sha256_digest(password):
+            return (password, digest)
+        return (digest,)
+
+    @classmethod
+    def _login_with_password(cls, username: str, password: str) -> str:
+        """Exchange address+password for a JWT via backend.
+
+        IMAP clients do not hash address passwords the way the web UI does,
+        so send the SHA-256 digest expected by /api/address_login while still
+        accepting a digest typed by an existing user. A second attempt is only
+        made when the first one is rejected with 401, so other failures (403,
+        404, 429, 5xx) never cost a second login attempt.
+        """
+        candidates = cls._password_candidates(password)
+        status = None
+        for index, candidate in enumerate(candidates):
+            try:
+                res = httpx.post(
+                    f"{settings.proxy_url}/api/address_login",
+                    json={"email": username, "password": candidate},
+                    headers={
+                        "x-custom-auth": settings.basic_password,
+                        "Content-Type": "application/json",
+                    },
+                    timeout=settings.imap_http_timeout,
+                )
+            except httpx.RequestError as exc:
+                _logger.warning("address_login request failed: %s", type(exc).__name__)
+                raise cred_error.UnauthorizedLogin("address_login request failed") from None
+            status = res.status_code
+            if status == 200:
+                jwt = res.json().get("jwt")
+                if jwt:
+                    return json.dumps({
+                        "username": username,
+                        "password": jwt,
+                    })
+            if index + 1 >= len(candidates) or status != 401:
+                break
+        raise cred_error.UnauthorizedLogin(f"address_login failed: {status}")
 
 
 class ChainedOpenSSLContextFactory(ssl.DefaultOpenSSLContextFactory):
