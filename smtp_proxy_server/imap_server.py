@@ -1,6 +1,7 @@
 import collections
 import json
 import logging
+import re
 
 import httpx
 from OpenSSL import SSL
@@ -22,6 +23,8 @@ _logger.setLevel(logging.INFO)
 _CREDENTIAL_COMMANDS = (b"LOGIN", b"AUTHENTICATE")
 # Echo-mask state is per connection; keep only the most recent credentials.
 _ECHO_SECRET_LIMIT = 64
+# A literal announcement such as "{16}": a byte count, not a password word.
+_LITERAL_COUNT = re.compile(rb"^\{\d+\+?\}$")
 
 
 def _redact_client_line(line, parse_state):
@@ -59,7 +62,9 @@ def _credential_words(line, parse_state):
     if parts[i].upper() == b"LOGIN":
         # Password words; Twisted echoes them without quotes or literal braces,
         # and an unquoted password may span several words.
-        return [w.strip(b'"{}') for w in parts[i + 2:]]
+        return [
+            w.strip(b'"{}') for w in parts[i + 2:] if not _LITERAL_COUNT.match(w)
+        ]
     return parts[i + 2:]  # initial response, after the mechanism
 
 

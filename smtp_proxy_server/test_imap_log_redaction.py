@@ -121,6 +121,19 @@ class ImapLogRedactionTest(unittest.TestCase):
                 server.lineReceived(b"A%d LOGIN user%d pw%d" % (i, i, i))
         self.assertLessEqual(len(server._echo_secrets), 64)
 
+    def test_literal_count_not_registered_as_secret(self):
+        # "{16}" announces a literal's byte count; "16" is not a credential and
+        # must not be masked out of every later debug line.
+        self._debug_on()
+        server = SimpleIMAPServer()
+        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
+            server.lineReceived(b"A1 LOGIN user {16}")
+        self.assertNotIn(b"16", server._echo_secrets)
+        self.assertEqual(
+            server._redact_echo(b"A2 OK [UIDNEXT 16] done"),
+            b"A2 OK [UIDNEXT 16] done",
+        )
+
     def test_logger_not_forced_to_debug(self):
         self.assertGreaterEqual(imap_server._logger.level, logging.INFO)
 
