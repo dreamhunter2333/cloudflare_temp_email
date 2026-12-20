@@ -46,7 +46,7 @@
 
 > 本專案僅供學習和個人用途，請勿將其用於任何違法行為，否則後果自負。
 
-**一個功能完整的臨時郵箱服務！**
+**用自己的網域建立臨時信箱，收發郵件。** 透過 [Telegram Bot](https://temp-mail-docs.awsl.uk/zh-Hant/guide/feature/telegram) 建立或綁定信箱後，就能收到新郵件通知。
 
 - **完全免費** - 基於 Cloudflare 免費服務構建，零成本執行
 - **高效能** - Rust WASM 郵件解析，響應速度極快

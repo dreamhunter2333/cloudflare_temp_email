@@ -46,7 +46,7 @@
 
 > This project is for learning and personal use only. Please do not use it for any illegal activities, or you will be responsible for the consequences.
 
-**A fully-featured temporary email service!**
+**Create temporary email addresses on your own domain to send and receive email.** Use the [Telegram Bot](https://temp-mail-docs.awsl.uk/en/guide/feature/telegram) to create or link an address and get new mail notifications.
 
 - **Completely Free** - Built on Cloudflare's free services with zero cost
 - **High Performance** - Rust WASM email parsing for extremely fast response

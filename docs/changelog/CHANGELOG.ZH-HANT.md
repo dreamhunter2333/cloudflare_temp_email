@@ -42,6 +42,7 @@
 ### 改進
 
 - perf: |信箱| 主信箱和極簡模式預設不統計郵件總數，可在「外觀」開啟「顯示總頁數」。
+- docs: |Docs| 在 README 開頭介紹郵件收發和 Telegram Bot 新郵件通知。
 - docs: |Docs| 新增 Miuix 三欄前端介紹與部署指南。
 - docs: |Docs| 在 README 和快速開始中加入可複製的 AI Agent 部署提示詞。
 

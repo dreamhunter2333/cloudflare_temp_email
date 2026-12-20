@@ -46,7 +46,7 @@
 
 > Questo progetto è solo per l'apprendimento e l'uso personale. Si prega di non usarlo per qualsiasi attività illegale, o sarete responsabili delle conseguenze.
 
-**Un servizio di posta elettronica temporaneo completo!**
+**Crea indirizzi temporanei sul tuo dominio per inviare e ricevere email.** Con il [bot di Telegram](https://temp-mail-docs.awsl.uk/it/guide/feature/telegram) puoi creare o collegare un indirizzo e ricevere una notifica per ogni nuova email.
 
 - **Completamente Gratis** - Costruito su Cloudflare'servizi gratuiti con zero costi
 - **Prestazioni elevate** - Rust WASM e-mail parsing per risposta estremamente veloce

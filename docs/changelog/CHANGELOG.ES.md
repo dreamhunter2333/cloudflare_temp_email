@@ -42,6 +42,7 @@
 ### Mejoras
 
 - perf: |Buzón| La bandeja principal y el modo simple omiten el recuento por defecto. Activa «Mostrar el total de páginas» en Apariencia para usar el recuento en la paginación.
+- docs: |Docs| Destacar el envío y la recepción de correos y las notificaciones del bot de Telegram al inicio del README.
 - docs: |Docs| Añadir una introducción y una guía de despliegue de la interfaz de tres paneles de Miuix.
 - docs: |Docs| Añadir una instrucción copiable para desplegar con un agente de IA al README y a la guía de inicio rápido.
 

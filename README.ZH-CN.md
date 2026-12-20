@@ -46,7 +46,7 @@
 
 > 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
 
-**一个功能完整的临时邮箱服务！**
+**用自己的域名创建临时邮箱，收发邮件。** 通过 [Telegram Bot](https://temp-mail-docs.awsl.uk/zh/guide/feature/telegram) 创建或绑定邮箱后，就能收到新邮件通知。
 
 - **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
 - **高性能** - Rust WASM 邮件解析，响应速度极快
