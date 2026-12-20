@@ -28,13 +28,30 @@ def _redact_client_line(line, parse_state):
         # client's reply to an AUTHENTICATE challenge (base64 user and password).
         return b"***"
     parts = line.split(None, 2)
+    if parts and parts[0].upper() in _CREDENTIAL_COMMANDS:
+        # Untagged line, e.g. "LOGIN user password".
+        return b" ".join((parts[0], b"***"))
     if len(parts) >= 3 and parts[1].upper() in _CREDENTIAL_COMMANDS:
         return b" ".join((parts[0], parts[1], b"***"))
     return line
 
 
+def _credential_words(line, parse_state):
+    """Credential words a client line carries, so server echoes can be masked."""
+    if parse_state == "pending":
+        return [line.strip()]
+    parts = line.split()
+    for i, word in enumerate(parts):
+        if word.upper() == b"LOGIN":
+            return [w.strip(b'"') for w in parts[i + 2:i + 3]]  # password
+        if word.upper() == b"AUTHENTICATE":
+            return parts[i + 2:]  # initial response, after the mechanism
+    return []
+
+
 class SimpleIMAPServer(imap4.IMAP4Server):
     def __init__(self, context_factory=None):
+        self._echo_secrets = set()
         chal = {
             b"LOGIN": imap4.LOGINCredentials,
             b"PLAIN": imap4.PLAINCredentials,
@@ -45,10 +62,19 @@ class SimpleIMAPServer(imap4.IMAP4Server):
 
     def lineReceived(self, line):
         _logger.debug("C: %s", _redact_client_line(line, self.parseState))
+        self._echo_secrets.update(
+            w for w in _credential_words(line, self.parseState) if w
+        )
         return imap4.IMAP4Server.lineReceived(self, line)
 
+    def _redact_echo(self, line):
+        """Mask credentials Twisted echoes back, e.g. in a BAD reply."""
+        for secret in self._echo_secrets:
+            line = line.replace(secret, b"***")
+        return line
+
     def sendLine(self, line):
-        _logger.debug("S: %s", line)
+        _logger.debug("S: %s", self._redact_echo(line))
         return imap4.IMAP4Server.sendLine(self, line)
 
     def connectionMade(self):
@@ -59,7 +85,7 @@ class SimpleIMAPServer(imap4.IMAP4Server):
             joined = b''.join(data)
             for line in joined.split(b'\r\n'):
                 if line:
-                    _logger.debug("S-RAW: %s", line[:300])
+                    _logger.debug("S-RAW: %s", self._redact_echo(line)[:300])
             return real_write_seq(data)
         self.transport.writeSequence = logging_write_seq
 

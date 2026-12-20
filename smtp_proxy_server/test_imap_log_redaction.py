@@ -4,6 +4,7 @@ import unittest
 from unittest import mock
 
 from twisted.mail import imap4
+from twisted.test import proto_helpers
 
 import imap_server
 from imap_server import SimpleIMAPServer
@@ -38,6 +39,27 @@ class ImapLogRedactionTest(unittest.TestCase):
         output = self._log_line(reply, parse_state="pending")
         self.assertNotIn(SECRET, output)
         self.assertNotIn(reply.decode(), output)
+
+    def test_untagged_login_password_not_logged(self):
+        output = self._log_line(("LOGIN user@example.com %s" % SECRET).encode())
+        self.assertNotIn(SECRET, output)
+        self.assertIn("LOGIN", output.upper())
+
+    def test_bad_reply_echo_not_logged(self):
+        # Twisted echoes a rejected AUTHENTICATE argument in its BAD reply.
+        # Drive the real parse path: check the debug log, and that the client
+        # still receives the unchanged reply.
+        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
+        server = SimpleIMAPServer()
+        transport = proto_helpers.StringTransport()
+        server.makeConnection(transport)
+        with self.assertLogs("imap_server", level="DEBUG") as cm:
+            server.dataReceived(b"A1 AUTHENTICATE PLAIN " + reply + b"\r\n")
+        output = "\n".join(cm.output)
+        self.assertIn("BAD", output)
+        self.assertNotIn(SECRET, output)
+        self.assertNotIn(reply.decode(), output)
+        self.assertIn(reply, transport.value())
 
     def test_other_commands_still_logged(self):
         output = self._log_line(b"A4 SELECT INBOX")
