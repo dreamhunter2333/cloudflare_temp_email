@@ -50,7 +50,7 @@
 
 - **Self-hosting** - Run a temporary email service on your own domain with Cloudflare Workers
 - **Send and receive email** - Supports attachments, SMTP for sending, and IMAP for reading messages
-- **[Telegram Bot](https://temp-mail-docs.awsl.uk/en/guide/feature/telegram)** - Create or link an address and get new mail notifications
+- **[Telegram Bot](https://temp-mail-docs.awsl.uk/en/guide/feature/telegram)** - Manage addresses, read email, and get new mail notifications right in Telegram
 - **Completely Free** - Built on Cloudflare's free services with zero cost
 - **High Performance** - Rust WASM email parsing for extremely fast response
 - **Modern UI** - Responsive design with multi-language support and easy operation

@@ -50,7 +50,7 @@
 
 - **Selbsthosting** – Betreibe mit Cloudflare Workers einen temporären E-Mail-Dienst auf deiner eigenen Domain.
 - **E-Mail-Versand und -Empfang** – Sende und empfange E-Mails mit Anhängen. Du kannst auch per SMTP senden und per IMAP abrufen.
-- **[Telegram-Bot](https://temp-mail-docs.awsl.uk/de/guide/feature/telegram)** – Erstelle oder verknüpfe eine Adresse, um über neue E-Mails benachrichtigt zu werden.
+- **[Telegram-Bot](https://temp-mail-docs.awsl.uk/de/guide/feature/telegram)** – Verwalte deine Adressen, lies E-Mails und erhalte Benachrichtigungen über neue Nachrichten direkt in Telegram.
 - **Kostenlos** – Läuft mit den kostenlosen Diensten von Cloudflare.
 - **Schnell** – Rust und WebAssembly übernehmen die Nachrichtenanalyse.
 - **Responsive Oberfläche** – Funktioniert sowohl auf Mobilgeräten als auch am Computer und unterstützt mehrere Sprachen.

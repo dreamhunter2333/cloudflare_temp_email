@@ -50,7 +50,7 @@
 
 - **Hosting autonomo** - Ospita un servizio di posta temporanea sul tuo dominio con Cloudflare Workers.
 - **Invio e ricezione** - Invia e ricevi email con allegati. Puoi anche inviare i messaggi tramite SMTP e leggerli tramite IMAP.
-- **[Bot di Telegram](https://temp-mail-docs.awsl.uk/it/guide/feature/telegram)** - Crea o collega un indirizzo per ricevere una notifica per ogni nuova email.
+- **[Bot di Telegram](https://temp-mail-docs.awsl.uk/it/guide/feature/telegram)** - Gestisci gli indirizzi, leggi le email e ricevi notifiche per i nuovi messaggi direttamente su Telegram.
 - **Completamente Gratis** - Costruito su Cloudflare'servizi gratuiti con zero costi
 - **Prestazioni elevate** - Rust WASM e-mail parsing per risposta estremamente veloce
 - **UI moderna** - Design reattivo con supporto multilingua e facile funzionamento

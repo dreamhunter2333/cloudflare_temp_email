@@ -50,7 +50,7 @@
 
 - **セルフホスティング** - Cloudflare Workers と独自ドメインで一時メールサービスを運用できます
 - **メールの送受信** - 添付ファイル付きのメールを送受信でき、SMTP での送信と IMAP での受信にも対応しています
-- **[Telegram Bot](https://temp-mail-docs.awsl.uk/ja/guide/feature/telegram)** - アドレスを作成または連携して、新着メールの通知を受け取れます
+- **[Telegram Bot](https://temp-mail-docs.awsl.uk/ja/guide/feature/telegram)** - Telegram でアドレスを管理し、メールの閲覧や新着通知の受け取りができます
 - **完全無料** - Cloudflare の無料サービス上に構築され、運用コストはかかりません
 - **高性能** - Rust WASM によるメール解析で極めて高速に応答します
 - **モダンな UI** - 多言語対応のレスポンシブデザインで、簡単に操作できます

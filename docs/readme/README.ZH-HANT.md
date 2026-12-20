@@ -50,7 +50,7 @@
 
 - **自建信箱** - 使用 Cloudflare Workers 和自己的網域架設臨時信箱
 - **郵件收發** - 支援收發含附件的郵件，可透過 SMTP 寄信、IMAP 收信
-- **[Telegram Bot](https://temp-mail-docs.awsl.uk/zh-Hant/guide/feature/telegram)** - 建立或綁定信箱，接收新郵件通知
+- **[Telegram Bot](https://temp-mail-docs.awsl.uk/zh-Hant/guide/feature/telegram)** - 在 Telegram 中管理信箱、查看郵件，支援新郵件自動推播
 - **完全免費** - 基於 Cloudflare 免費服務構建，零成本執行
 - **高效能** - Rust WASM 郵件解析，響應速度極快
 - **現代化介面** - 響應式設計，支援多語言，操作簡便
