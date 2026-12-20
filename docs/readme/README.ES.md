@@ -49,7 +49,7 @@
 **¡Un servicio completo de correo temporal!**
 
 - **Sin coste** — Configura y mantén el correo de tu dominio sin coste con los servicios gratuitos de Cloudflare.
-- **Envío y recepción** — Envía y recibe correos con adjuntos, usa SMTP e IMAP y aprovecha todas las funciones del bot de Telegram.
+- **Envío y recepción** — Compatible con SMTP, IMAP y el bot de Telegram.
 - **Rendimiento** — Analiza los mensajes con Rust y WebAssembly.
 - **Interfaz adaptable** — Funciona en móviles y ordenadores y admite varios idiomas.
 - **Contraseña por buzón** — Protege cada dirección por separado.

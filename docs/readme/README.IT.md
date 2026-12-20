@@ -49,7 +49,7 @@
 **Un servizio di posta elettronica temporaneo completo!**
 
 - **Completamente gratuito** - Configura e gestisci la posta sul tuo dominio senza costi di esercizio grazie ai servizi gratuiti di Cloudflare.
-- **Invio e ricezione** - Invia e ricevi email con allegati, usa SMTP e IMAP e sfrutta tutte le funzionalità del bot di Telegram.
+- **Invio e ricezione** - Supporta SMTP, IMAP e il bot di Telegram.
 - **Prestazioni elevate** - Rust WASM e-mail parsing per risposta estremamente veloce
 - **UI moderna** - Design reattivo con supporto multilingua e facile funzionamento
 - **Indirizzo password** - Impostazione del supporto password individuali per indirizzi e-mail per migliorare la sicurezza
