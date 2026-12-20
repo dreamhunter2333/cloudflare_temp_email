@@ -46,8 +46,11 @@
 
 > Este proyecto es para aprendizaje y uso personal. No lo utilices para actividades ilegales. Eres responsable de las consecuencias de su uso.
 
-**Crea direcciones temporales en tu propio dominio para enviar y recibir correos.** Con el [bot de Telegram](https://temp-mail-docs.awsl.uk/es/guide/feature/telegram) puedes crear o vincular una dirección y recibir avisos de nuevos correos.
+**¡Un servicio completo de correo temporal!**
 
+- **Alojamiento propio** — Usa Cloudflare Workers para ofrecer correo temporal en tu propio dominio.
+- **Envío y recepción** — Envía y recibe correos con archivos adjuntos. También puedes enviar por SMTP y leer por IMAP.
+- **[Bot de Telegram](https://temp-mail-docs.awsl.uk/es/guide/feature/telegram)** — Crea o vincula una dirección para recibir avisos de nuevos correos.
 - **Sin coste** — Funciona con los servicios gratuitos de Cloudflare.
 - **Rendimiento** — Analiza los mensajes con Rust y WebAssembly.
 - **Interfaz adaptable** — Funciona en móviles y ordenadores y admite varios idiomas.

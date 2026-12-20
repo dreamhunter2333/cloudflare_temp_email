@@ -42,7 +42,6 @@
 ### Melhorias
 
 - perf: |Caixa de entrada| A caixa de entrada principal e o modo simples não contam os e-mails por padrão. Ative “Mostrar o total de páginas” em Aparência para usar o total na paginação.
-- docs: |Docs| Destacar o envio e o recebimento de e-mails e as notificações do bot do Telegram no início do README.
 - docs: |Docs| Adicionar uma introdução e um guia de implantação da interface de três painéis do Miuix.
 - docs: |Docs| Adicionar ao README e ao guia de início rápido uma instrução copiável para implantar com um agente de IA.
 

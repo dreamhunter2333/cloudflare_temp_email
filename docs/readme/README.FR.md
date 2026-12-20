@@ -46,8 +46,11 @@
 
 > Ce projet n'est destiné qu'à l'apprentissage et à l'usage personnel. Veuillez ne pas l'utiliser pour des activités illégales, ou vous serez responsable des conséquences.
 
-**Créez des adresses temporaires sur votre propre domaine pour envoyer et recevoir des e-mails.** Avec le [bot Telegram](https://temp-mail-docs.awsl.uk/fr/guide/feature/telegram), créez ou associez une adresse pour recevoir une notification à chaque nouveau message.
+**Un service d'email temporaire complet!**
 
+- **Auto-hébergement** - Hébergez un service de messagerie temporaire sur votre propre domaine avec Cloudflare Workers.
+- **Envoi et réception** - Envoyez et recevez des e-mails avec pièces jointes. Vous pouvez aussi envoyer vos messages via SMTP et les consulter via IMAP.
+- **[Bot Telegram](https://temp-mail-docs.awsl.uk/fr/guide/feature/telegram)** - Créez ou associez une adresse pour recevoir une notification à chaque nouveau message.
 - **Complètement libre** - Construit sur Cloudflare's services gratuits à coût nul
 - **Haute performance** - La rouille WASM parsing email pour une réponse extrêmement rapide
 - **UI moderne** - Design réceptif avec support multilingue et facilité d'utilisation

@@ -42,7 +42,6 @@
 ### Verbesserungen
 
 - perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen E-Mails standardmäßig nicht. Unter „Darstellung“ lässt sich „Gesamtzahl der Seiten anzeigen“ einschalten.
-- docs: |Docs| Den E-Mail-Versand und -Empfang sowie Benachrichtigungen über den Telegram-Bot am Anfang der README vorstellen.
 - docs: |Docs| Übersicht und Bereitstellungsanleitung für das dreispaltige Miuix-Frontend ergänzen.
 - docs: |Docs| Einen kopierbaren Prompt für die Bereitstellung mit einem KI-Agenten in README und Schnellstart ergänzen.
 

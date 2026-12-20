@@ -46,8 +46,11 @@
 
 > Este projeto destina-se ao aprendizado e ao uso pessoal. Não o utilize em atividades ilegais. Você é responsável pelas consequências do uso.
 
-**Crie endereços temporários no seu próprio domínio para enviar e receber e-mails.** Use o [bot do Telegram](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram) para criar ou vincular um endereço e receber notificações de novos e-mails.
+**Um serviço completo de e-mail temporário!**
 
+- **Hospedagem própria** — Use o Cloudflare Workers para hospedar um serviço de e-mail temporário no seu domínio.
+- **Envio e recebimento** — Envie e receba e-mails com anexos. Você também pode enviar por SMTP e ler por IMAP.
+- **[Bot do Telegram](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram)** — Crie ou vincule um endereço para receber notificações de novos e-mails.
 - **Sem custo** — Usa os serviços gratuitos da Cloudflare.
 - **Desempenho** — Processa as mensagens com Rust e WebAssembly.
 - **Interface responsiva** — Funciona em celulares e computadores e oferece vários idiomas.
