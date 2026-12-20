@@ -29,26 +29,6 @@ class SimpleIMAPServer(imap4.IMAP4Server):
             self, chal=chal, contextFactory=context_factory
         )
 
-    def lineReceived(self, line):
-        _logger.debug("C: %s", line)
-        return imap4.IMAP4Server.lineReceived(self, line)
-
-    def sendLine(self, line):
-        _logger.debug("S: %s", line)
-        return imap4.IMAP4Server.sendLine(self, line)
-
-    def connectionMade(self):
-        """Wrap transport to log raw data sent to client."""
-        imap4.IMAP4Server.connectionMade(self)
-        real_write_seq = self.transport.writeSequence
-        def logging_write_seq(data):
-            joined = b''.join(data)
-            for line in joined.split(b'\r\n'):
-                if line:
-                    _logger.debug("S-RAW: %s", line[:300])
-            return real_write_seq(data)
-        self.transport.writeSequence = logging_write_seq
-
     @staticmethod
     def _fetch_implies_seen(query):
         """Whether a FETCH query marks the messages it returns as read.
@@ -193,15 +173,25 @@ class CustomChecker:
 
         if self._is_jwt(password):
             _logger.info("Login via JWT token")
-            return defer.succeed(json.dumps({
+            d = defer.succeed(json.dumps({
                 "username": username,
                 "password": password,
             }))
+        else:
+            # Not a JWT — try address+password login via backend
+            _logger.info("Login via address+password")
+            d = threads.deferToThread(self._login_with_password, username, password)
 
-        # Not a JWT — try address+password login via backend
-        _logger.info("Login via address+password")
-        d = threads.deferToThread(self._login_with_password, username, password)
-        return d
+        # Log only the outcome: never the password or the avatarId (it holds the JWT).
+        def _ok(result):
+            _logger.info("Login succeeded for %s", username)
+            return result
+
+        def _fail(failure):
+            _logger.warning("Login failed for %s: %s", username, failure.getErrorMessage())
+            return failure
+
+        return d.addCallbacks(_ok, _fail)
 
     @staticmethod
     def _login_with_password(username: str, password: str) -> str:
