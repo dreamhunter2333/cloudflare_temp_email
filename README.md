@@ -48,7 +48,8 @@
 
 **A fully-featured temporary email service!**
 
-- **Completely Free** - Built on Cloudflare's free services with zero cost
+- **Completely Free** - Set up email on your own domain and run it at zero cost with Cloudflare’s free services
+- **Send and receive email** - Supports attachments, SMTP, IMAP, and Telegram Bot
 - **High Performance** - Rust WASM email parsing for extremely fast response
 - **Modern UI** - Responsive design with multi-language support and easy operation
 - **Address Password** - Support setting individual passwords for email addresses to enhance security
