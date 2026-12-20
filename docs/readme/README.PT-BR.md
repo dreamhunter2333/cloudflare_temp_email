@@ -48,10 +48,8 @@
 
 **Um serviço completo de e-mail temporário!**
 
-- **Hospedagem própria** — Use o Cloudflare Workers para hospedar um serviço de e-mail temporário no seu domínio.
-- **Envio e recebimento** — Envie e receba e-mails com anexos. Você também pode enviar por SMTP e ler por IMAP.
-- **[Bot do Telegram](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram)** — Gerencie endereços, leia e-mails e receba notificações de novas mensagens diretamente no Telegram.
-- **Sem custo** — Usa os serviços gratuitos da Cloudflare.
+- **Sem custo** — Configure e mantenha o e-mail do seu domínio sem custos com os serviços gratuitos da Cloudflare.
+- **Envio e recebimento** — Envie e receba e-mails com anexos, use SMTP e IMAP e receba notificações pelo [bot do Telegram](https://temp-mail-docs.awsl.uk/pt-BR/guide/feature/telegram).
 - **Desempenho** — Processa as mensagens com Rust e WebAssembly.
 - **Interface responsiva** — Funciona em celulares e computadores e oferece vários idiomas.
 - **Senha por caixa postal** — Proteja cada endereço individualmente.
