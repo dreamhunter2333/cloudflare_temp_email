@@ -1,3 +1,4 @@
+import collections
 import json
 import logging
 
@@ -19,6 +20,8 @@ _logger.setLevel(logging.INFO)
 
 
 _CREDENTIAL_COMMANDS = (b"LOGIN", b"AUTHENTICATE")
+# Echo-mask state is per connection; keep only the most recent credentials.
+_ECHO_SECRET_LIMIT = 64
 
 
 def _redact_client_line(line, parse_state):
@@ -36,22 +39,33 @@ def _redact_client_line(line, parse_state):
     return line
 
 
+def _command_at(parts):
+    """Index of the credential command: 1 after a tag, 0 when untagged, else None."""
+    if len(parts) >= 2 and parts[1].upper() in _CREDENTIAL_COMMANDS:
+        return 1
+    if parts and parts[0].upper() in _CREDENTIAL_COMMANDS:
+        return 0
+    return None
+
+
 def _credential_words(line, parse_state):
     """Credential words a client line carries, so server echoes can be masked."""
     if parse_state == "pending":
         return [line.strip()]
     parts = line.split()
-    for i, word in enumerate(parts):
-        if word.upper() == b"LOGIN":
-            return [w.strip(b'"') for w in parts[i + 2:i + 3]]  # password
-        if word.upper() == b"AUTHENTICATE":
-            return parts[i + 2:]  # initial response, after the mechanism
-    return []
+    i = _command_at(parts)
+    if i is None:
+        return []
+    if parts[i].upper() == b"LOGIN":
+        # Password words; Twisted echoes them without quotes or literal braces,
+        # and an unquoted password may span several words.
+        return [w.strip(b'"{}') for w in parts[i + 2:]]
+    return parts[i + 2:]  # initial response, after the mechanism
 
 
 class SimpleIMAPServer(imap4.IMAP4Server):
     def __init__(self, context_factory=None):
-        self._echo_secrets = set()
+        self._echo_secrets = collections.deque(maxlen=_ECHO_SECRET_LIMIT)
         chal = {
             b"LOGIN": imap4.LOGINCredentials,
             b"PLAIN": imap4.PLAINCredentials,
@@ -62,14 +76,24 @@ class SimpleIMAPServer(imap4.IMAP4Server):
 
     def lineReceived(self, line):
         _logger.debug("C: %s", _redact_client_line(line, self.parseState))
-        self._echo_secrets.update(
-            w for w in _credential_words(line, self.parseState) if w
-        )
+        if _logger.isEnabledFor(logging.DEBUG):
+            self._echo_secrets.extend(
+                w for w in _credential_words(line, self.parseState) if w
+            )
         return imap4.IMAP4Server.lineReceived(self, line)
 
     def _redact_echo(self, line):
         """Mask credentials Twisted echoes back, e.g. in a BAD reply."""
-        for secret in self._echo_secrets:
+        if not _logger.isEnabledFor(logging.DEBUG):
+            return line
+        marker = b"Too many arguments"
+        i = line.find(marker)
+        if i != -1:
+            # Twisted echoes the leftover argument text, which can hold a password
+            # fragment in any escaped form; hide all of it.
+            line = line[:i] + marker + b" for command: ***"
+        # Longest first, so a short secret inside a longer one cannot leave its tail.
+        for secret in sorted(self._echo_secrets, key=len, reverse=True):
             line = line.replace(secret, b"***")
         return line
 

@@ -65,6 +65,62 @@ class ImapLogRedactionTest(unittest.TestCase):
         output = self._log_line(b"A4 SELECT INBOX")
         self.assertIn("SELECT INBOX", output)
 
+    def _debug_on(self):
+        prev = imap_server._logger.level
+        imap_server._logger.setLevel(logging.DEBUG)
+        self.addCleanup(imap_server._logger.setLevel, prev)
+
+    def test_tag_named_login_still_masks_authenticate_reply(self):
+        # A tag spelled LOGIN must not hide the AUTHENTICATE initial response.
+        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
+        words = imap_server._credential_words(b"LOGIN AUTHENTICATE PLAIN " + reply, "command")
+        self.assertIn(reply, words)
+
+    def test_literal_password_echo_not_logged(self):
+        server = SimpleIMAPServer()
+        transport = proto_helpers.StringTransport()
+        server.makeConnection(transport)
+        with self.assertLogs("imap_server", level="DEBUG") as cm:
+            server.dataReceived(("A1 LOGIN user {%s}\r\n" % SECRET).encode())
+        self.assertNotIn(SECRET, "\n".join(cm.output))
+
+    def test_too_many_arguments_echo_not_logged(self):
+        server = SimpleIMAPServer()
+        transport = proto_helpers.StringTransport()
+        server.makeConnection(transport)
+        with self.assertLogs("imap_server", level="DEBUG") as cm:
+            server.dataReceived(b"A1 LOGIN john pa ss\r\n")
+        output = "\n".join(cm.output)
+        self.assertIn("Too many arguments", output)
+        self.assertNotIn("'ss'", output)
+
+    def test_overlapping_secrets_fully_masked(self):
+        self._debug_on()
+        server = SimpleIMAPServer()
+        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
+            server.lineReceived(b"A1 AUTHENTICATE PLAIN AHVz")
+            server.lineReceived(b"A2 AUTHENTICATE PLAIN AHVzZXIAZXhhbXBsZS1wYXNzd29yZA==")
+        out = server._redact_echo(b"A2 BAD x AHVzZXIAZXhhbXBsZS1wYXNzd29yZA==")
+        self.assertEqual(out, b"A2 BAD x ***")
+
+    def test_no_secret_state_without_debug(self):
+        prev = imap_server._logger.level
+        imap_server._logger.setLevel(logging.INFO)
+        self.addCleanup(imap_server._logger.setLevel, prev)
+        server = SimpleIMAPServer()
+        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
+            server.lineReceived(b"A1 LOGIN user pw")
+        self.assertEqual(len(server._echo_secrets), 0)
+        self.assertEqual(server._redact_echo(b"A1 BAD pw"), b"A1 BAD pw")
+
+    def test_echo_secret_state_bounded(self):
+        self._debug_on()
+        server = SimpleIMAPServer()
+        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
+            for i in range(500):
+                server.lineReceived(b"A%d LOGIN user%d pw%d" % (i, i, i))
+        self.assertLessEqual(len(server._echo_secrets), 64)
+
     def test_logger_not_forced_to_debug(self):
         self.assertGreaterEqual(imap_server._logger.level, logging.INFO)
 
