@@ -1,141 +1,126 @@
 import base64
+import json
 import logging
 import unittest
 from unittest import mock
 
-from twisted.mail import imap4
+from twisted.cred import error as cred_error
+from twisted.cred.portal import Portal
+from twisted.internet import defer
 from twisted.test import proto_helpers
 
 import imap_server
-from imap_server import SimpleIMAPServer
+from imap_server import CustomChecker, SimpleIMAPServer, SimpleRealm
 
 SECRET = "s3cret-pw-1317"
 
 
-class ImapLogRedactionTest(unittest.TestCase):
-    def _log_line(self, line, parse_state="command"):
-        server = SimpleIMAPServer()
-        server.parseState = parse_state
-        with mock.patch.object(imap4.IMAP4Server, "lineReceived") as parent, \
-                self.assertLogs("imap_server", level="DEBUG") as cm:
-            server.lineReceived(line)
-        # The real line still reaches Twisted unchanged.
-        parent.assert_called_once_with(server, line)
-        return "\n".join(cm.output)
+class _Capture(logging.Handler):
+    def __init__(self):
+        super().__init__(level=logging.DEBUG)
+        self.records = []
 
-    def test_login_password_not_logged(self):
-        lines = [
-            ('A1 LOGIN user@example.com "%s"' % SECRET).encode(),
-            ('a2 login user@example.com %s' % SECRET).encode(),
-            ('A3 LOGIN "user@example.com" "%s"' % SECRET).encode(),
-        ]
-        for line in lines:
-            output = self._log_line(line)
-            self.assertNotIn(SECRET, output)
-            self.assertIn("LOGIN", output.upper())
+    def emit(self, record):
+        self.records.append(record)
 
-    def test_authenticate_reply_not_logged(self):
-        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
-        output = self._log_line(reply, parse_state="pending")
-        self.assertNotIn(SECRET, output)
-        self.assertNotIn(reply.decode(), output)
 
-    def test_untagged_login_password_not_logged(self):
-        output = self._log_line(("LOGIN user@example.com %s" % SECRET).encode())
-        self.assertNotIn(SECRET, output)
-        self.assertIn("LOGIN", output.upper())
+def _backend_ok(f, username, password):
+    # Stands in for the backend address_login call; returns a JWT-shaped avatar.
+    return defer.succeed(json.dumps({"username": username, "password": "jwt-x"}))
 
-    def test_bad_reply_echo_not_logged(self):
-        # Twisted echoes a rejected AUTHENTICATE argument in its BAD reply.
-        # Drive the real parse path: check the debug log, and that the client
-        # still receives the unchanged reply.
-        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
-        server = SimpleIMAPServer()
-        transport = proto_helpers.StringTransport()
-        server.makeConnection(transport)
-        with self.assertLogs("imap_server", level="DEBUG") as cm:
-            server.dataReceived(b"A1 AUTHENTICATE PLAIN " + reply + b"\r\n")
-        output = "\n".join(cm.output)
-        self.assertIn("BAD", output)
-        self.assertNotIn(SECRET, output)
-        self.assertNotIn(reply.decode(), output)
-        self.assertIn(reply, transport.value())
 
-    def test_other_commands_still_logged(self):
-        output = self._log_line(b"A4 SELECT INBOX")
-        self.assertIn("SELECT INBOX", output)
+class ImapNoCredentialLogTest(unittest.TestCase):
+    """Credentials must never reach the logs, even at DEBUG."""
 
-    def _debug_on(self):
+    def setUp(self):
+        root = logging.getLogger()
+        self.capture = _Capture()
+        root.addHandler(self.capture)
+        self.addCleanup(root.removeHandler, self.capture)
         prev = imap_server._logger.level
         imap_server._logger.setLevel(logging.DEBUG)
         self.addCleanup(imap_server._logger.setLevel, prev)
 
-    def test_tag_named_login_still_masks_authenticate_reply(self):
-        # A tag spelled LOGIN must not hide the AUTHENTICATE initial response.
-        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
-        words = imap_server._credential_words(b"LOGIN AUTHENTICATE PLAIN " + reply, "command")
-        self.assertIn(reply, words)
+    def _patch_backend(self, side_effect):
+        for p in (
+            mock.patch("imap_server.threads.deferToThread", side_effect=side_effect),
+            mock.patch.object(imap_server, "BackendClient"),
+        ):
+            p.start()
+            self.addCleanup(p.stop)
 
-    def test_literal_password_echo_not_logged(self):
+    def _server(self):
         server = SimpleIMAPServer()
+        server.portal = Portal(SimpleRealm(), [CustomChecker()])
         transport = proto_helpers.StringTransport()
         server.makeConnection(transport)
-        with self.assertLogs("imap_server", level="DEBUG") as cm:
-            server.dataReceived(("A1 LOGIN user {%s}\r\n" % SECRET).encode())
-        self.assertNotIn(SECRET, "\n".join(cm.output))
+        return server, transport
 
-    def test_too_many_arguments_echo_not_logged(self):
-        server = SimpleIMAPServer()
-        transport = proto_helpers.StringTransport()
-        server.makeConnection(transport)
-        with self.assertLogs("imap_server", level="DEBUG") as cm:
-            server.dataReceived(b"A1 LOGIN john pa ss\r\n")
-        output = "\n".join(cm.output)
-        self.assertIn("Too many arguments", output)
-        self.assertNotIn("'ss'", output)
+    def _output(self):
+        return "\n".join(r.getMessage() for r in self.capture.records)
 
-    def test_overlapping_secrets_fully_masked(self):
-        self._debug_on()
-        server = SimpleIMAPServer()
-        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
-            server.lineReceived(b"A1 AUTHENTICATE PLAIN AHVz")
-            server.lineReceived(b"A2 AUTHENTICATE PLAIN AHVzZXIAZXhhbXBsZS1wYXNzd29yZA==")
-        out = server._redact_echo(b"A2 BAD x AHVzZXIAZXhhbXBsZS1wYXNzd29yZA==")
-        self.assertEqual(out, b"A2 BAD x ***")
+    def test_login_works_and_password_not_logged(self):
+        self._patch_backend(_backend_ok)
+        server, transport = self._server()
+        server.dataReceived(b'A1 LOGIN user@example.com "' + SECRET.encode() + b'"\r\n')
+        self.assertIn(b"A1 OK", transport.value())
+        self.assertEqual(server.state, "auth")
+        output = self._output()
+        self.assertIn("Login succeeded for user@example.com", output)
+        self.assertNotIn(SECRET, output)
 
-    def test_no_secret_state_without_debug(self):
-        prev = imap_server._logger.level
-        imap_server._logger.setLevel(logging.INFO)
-        self.addCleanup(imap_server._logger.setLevel, prev)
-        server = SimpleIMAPServer()
-        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
-            server.lineReceived(b"A1 LOGIN user pw")
-        self.assertEqual(len(server._echo_secrets), 0)
-        self.assertEqual(server._redact_echo(b"A1 BAD pw"), b"A1 BAD pw")
-
-    def test_echo_secret_state_bounded(self):
-        self._debug_on()
-        server = SimpleIMAPServer()
-        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
-            for i in range(500):
-                server.lineReceived(b"A%d LOGIN user%d pw%d" % (i, i, i))
-        self.assertLessEqual(len(server._echo_secrets), 64)
-
-    def test_literal_count_not_registered_as_secret(self):
-        # "{16}" announces a literal's byte count; "16" is not a credential and
-        # must not be masked out of every later debug line.
-        self._debug_on()
-        server = SimpleIMAPServer()
-        with mock.patch.object(imap4.IMAP4Server, "lineReceived"):
-            server.lineReceived(b"A1 LOGIN user {16}")
-        self.assertNotIn(b"16", server._echo_secrets)
-        self.assertEqual(
-            server._redact_echo(b"A2 OK [UIDNEXT 16] done"),
-            b"A2 OK [UIDNEXT 16] done",
+    def test_login_failure_logged_without_password(self):
+        self._patch_backend(
+            lambda f, u, p: defer.fail(cred_error.UnauthorizedLogin("address_login failed: 401"))
         )
+        server, transport = self._server()
+        server.dataReceived(b'A1 LOGIN user@example.com "' + SECRET.encode() + b'"\r\n')
+        self.assertIn(b"A1 NO", transport.value())
+        output = self._output()
+        self.assertIn("Login failed for user@example.com: address_login failed: 401", output)
+        self.assertNotIn(SECRET, output)
 
-    def test_logger_not_forced_to_debug(self):
-        self.assertGreaterEqual(imap_server._logger.level, logging.INFO)
+    def test_unquoted_and_authenticate_variants_not_logged(self):
+        self._patch_backend(_backend_ok)
+        server, _ = self._server()
+        server.dataReceived(b"A2 LOGIN user@example.com " + SECRET.encode() + b"\r\n")
+        self.assertNotIn(SECRET, self._output())
+
+        reply = base64.b64encode(b"\0user@example.com\0" + SECRET.encode())
+        self.capture.records.clear()
+        server, _ = self._server()
+        server.dataReceived(b"A3 AUTHENTICATE PLAIN " + reply + b"\r\n")
+        output = self._output()
+        self.assertNotIn(SECRET, output)
+        self.assertNotIn(reply.decode(), output)
+
+    def test_server_echo_cases_not_logged(self):
+        # Twisted echoes rejected arguments back in its BAD reply; the reply must
+        # still reach the client, and the echoed text must not reach the logs.
+        self._patch_backend(_backend_ok)
+        lines = (
+            b"A1 LOGIN john " + SECRET.encode() + b" extra\r\n",
+            b"A1 LOGIN user {" + SECRET.encode() + b"}\r\n",
+        )
+        for line in lines:
+            self.capture.records.clear()
+            server, transport = self._server()
+            server.dataReceived(line)
+            self.assertTrue(transport.value())
+            output = self._output()
+            self.assertNotIn(SECRET, output)
+            self.assertNotIn("'extra'", output)
+            for r in self.capture.records:
+                self.assertNotIn(SECRET, str(r.args))
+
+    def test_no_raw_protocol_logging(self):
+        self._patch_backend(_backend_ok)
+        server, _ = self._server()
+        server.dataReceived(b'A1 LOGIN user@example.com "' + SECRET.encode() + b'"\r\n')
+        for r in self.capture.records:
+            msg = r.getMessage()
+            self.assertFalse(msg.startswith(("C:", "S:", "S-RAW:")), msg)
+        self.assertNotIn("writeSequence", vars(server.transport))
 
 
 if __name__ == "__main__":

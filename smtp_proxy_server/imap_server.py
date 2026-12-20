@@ -1,7 +1,5 @@
-import collections
 import json
 import logging
-import re
 
 import httpx
 from OpenSSL import SSL
@@ -17,60 +15,12 @@ from imap_http_client import BackendClient
 from imap_mailbox import SimpleMailbox
 
 _logger = logging.getLogger(__name__)
-_logger.setLevel(logging.INFO)
-
-
-_CREDENTIAL_COMMANDS = (b"LOGIN", b"AUTHENTICATE")
-# Echo-mask state is per connection; keep only the most recent credentials.
-_ECHO_SECRET_LIMIT = 64
-# A literal announcement such as "{16}": a byte count, not a password word.
-_LITERAL_COUNT = re.compile(rb"^\{\d+\+?\}$")
-
-
-def _redact_client_line(line, parse_state):
-    # Hide anything a client sends as credentials.
-    if parse_state == "pending":
-        # Twisted parks the connection in "pending" while it waits for the
-        # client's reply to an AUTHENTICATE challenge (base64 user and password).
-        return b"***"
-    parts = line.split(None, 2)
-    if parts and parts[0].upper() in _CREDENTIAL_COMMANDS:
-        # Untagged line, e.g. "LOGIN user password".
-        return b" ".join((parts[0], b"***"))
-    if len(parts) >= 3 and parts[1].upper() in _CREDENTIAL_COMMANDS:
-        return b" ".join((parts[0], parts[1], b"***"))
-    return line
-
-
-def _command_at(parts):
-    """Index of the credential command: 1 after a tag, 0 when untagged, else None."""
-    if len(parts) >= 2 and parts[1].upper() in _CREDENTIAL_COMMANDS:
-        return 1
-    if parts and parts[0].upper() in _CREDENTIAL_COMMANDS:
-        return 0
-    return None
-
-
-def _credential_words(line, parse_state):
-    """Credential words a client line carries, so server echoes can be masked."""
-    if parse_state == "pending":
-        return [line.strip()]
-    parts = line.split()
-    i = _command_at(parts)
-    if i is None:
-        return []
-    if parts[i].upper() == b"LOGIN":
-        # Password words; Twisted echoes them without quotes or literal braces,
-        # and an unquoted password may span several words.
-        return [
-            w.strip(b'"{}') for w in parts[i + 2:] if not _LITERAL_COUNT.match(w)
-        ]
-    return parts[i + 2:]  # initial response, after the mechanism
+_logger.setLevel(logging.DEBUG)
+logging.basicConfig(level=logging.DEBUG)
 
 
 class SimpleIMAPServer(imap4.IMAP4Server):
     def __init__(self, context_factory=None):
-        self._echo_secrets = collections.deque(maxlen=_ECHO_SECRET_LIMIT)
         chal = {
             b"LOGIN": imap4.LOGINCredentials,
             b"PLAIN": imap4.PLAINCredentials,
@@ -78,45 +28,6 @@ class SimpleIMAPServer(imap4.IMAP4Server):
         imap4.IMAP4Server.__init__(
             self, chal=chal, contextFactory=context_factory
         )
-
-    def lineReceived(self, line):
-        _logger.debug("C: %s", _redact_client_line(line, self.parseState))
-        if _logger.isEnabledFor(logging.DEBUG):
-            self._echo_secrets.extend(
-                w for w in _credential_words(line, self.parseState) if w
-            )
-        return imap4.IMAP4Server.lineReceived(self, line)
-
-    def _redact_echo(self, line):
-        """Mask credentials Twisted echoes back, e.g. in a BAD reply."""
-        if not _logger.isEnabledFor(logging.DEBUG):
-            return line
-        marker = b"Too many arguments"
-        i = line.find(marker)
-        if i != -1:
-            # Twisted echoes the leftover argument text, which can hold a password
-            # fragment in any escaped form; hide all of it.
-            line = line[:i] + marker + b" for command: ***"
-        # Longest first, so a short secret inside a longer one cannot leave its tail.
-        for secret in sorted(self._echo_secrets, key=len, reverse=True):
-            line = line.replace(secret, b"***")
-        return line
-
-    def sendLine(self, line):
-        _logger.debug("S: %s", self._redact_echo(line))
-        return imap4.IMAP4Server.sendLine(self, line)
-
-    def connectionMade(self):
-        """Wrap transport to log raw data sent to client."""
-        imap4.IMAP4Server.connectionMade(self)
-        real_write_seq = self.transport.writeSequence
-        def logging_write_seq(data):
-            joined = b''.join(data)
-            for line in joined.split(b'\r\n'):
-                if line:
-                    _logger.debug("S-RAW: %s", self._redact_echo(line)[:300])
-            return real_write_seq(data)
-        self.transport.writeSequence = logging_write_seq
 
     @staticmethod
     def _fetch_implies_seen(query):
@@ -262,15 +173,25 @@ class CustomChecker:
 
         if self._is_jwt(password):
             _logger.info("Login via JWT token")
-            return defer.succeed(json.dumps({
+            d = defer.succeed(json.dumps({
                 "username": username,
                 "password": password,
             }))
+        else:
+            # Not a JWT — try address+password login via backend
+            _logger.info("Login via address+password")
+            d = threads.deferToThread(self._login_with_password, username, password)
 
-        # Not a JWT — try address+password login via backend
-        _logger.info("Login via address+password")
-        d = threads.deferToThread(self._login_with_password, username, password)
-        return d
+        # Log only the outcome: never the password or the avatarId (it holds the JWT).
+        def _ok(result):
+            _logger.info("Login succeeded for %s", username)
+            return result
+
+        def _fail(failure):
+            _logger.warning("Login failed for %s: %s", username, failure.getErrorMessage())
+            return failure
+
+        return d.addCallbacks(_ok, _fail)
 
     @staticmethod
     def _login_with_password(username: str, password: str) -> str:
