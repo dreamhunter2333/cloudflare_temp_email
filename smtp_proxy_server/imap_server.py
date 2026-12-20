@@ -223,27 +223,37 @@ class CustomChecker:
 
         IMAP clients do not hash address passwords the way the web UI does,
         so send the SHA-256 digest expected by /api/address_login while still
-        accepting a digest typed by an existing user.
+        accepting a digest typed by an existing user. A second attempt is only
+        made when the first one is rejected with 401, so other failures (403,
+        404, 429, 5xx) never cost a second login attempt.
         """
-        res = None
-        for candidate in cls._password_candidates(password):
-            res = httpx.post(
-                f"{settings.proxy_url}/api/address_login",
-                json={"email": username, "password": candidate},
-                headers={
-                    "x-custom-auth": settings.basic_password,
-                    "Content-Type": "application/json",
-                },
-                timeout=settings.imap_http_timeout,
-            )
-            if res.status_code == 200:
+        candidates = cls._password_candidates(password)
+        status = None
+        for index, candidate in enumerate(candidates):
+            try:
+                res = httpx.post(
+                    f"{settings.proxy_url}/api/address_login",
+                    json={"email": username, "password": candidate},
+                    headers={
+                        "x-custom-auth": settings.basic_password,
+                        "Content-Type": "application/json",
+                    },
+                    timeout=settings.imap_http_timeout,
+                )
+            except httpx.RequestError as exc:
+                _logger.warning("address_login request failed: %s", type(exc).__name__)
+                raise cred_error.UnauthorizedLogin("address_login request failed") from None
+            status = res.status_code
+            if status == 200:
                 jwt = res.json().get("jwt")
                 if jwt:
                     return json.dumps({
                         "username": username,
                         "password": jwt,
                     })
-        raise cred_error.UnauthorizedLogin(f"address_login failed: {res.status_code if res is not None else 'no response'}")
+            if index + 1 >= len(candidates) or status != 401:
+                break
+        raise cred_error.UnauthorizedLogin(f"address_login failed: {status}")
 
 
 class ChainedOpenSSLContextFactory(ssl.DefaultOpenSSLContextFactory):
