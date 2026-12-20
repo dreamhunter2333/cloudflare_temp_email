@@ -49,7 +49,7 @@
 **Ein voll ausgestatteter Dienst für temporäre E-Mail-Adressen!**
 
 - **Kostenlos** – Richte mit den kostenlosen Diensten von Cloudflare E-Mail-Adressen für deine eigene Domain ein und betreibe sie ohne laufende Kosten.
-- **E-Mail-Versand und -Empfang** – Unterstützt SMTP, IMAP und den Telegram-Bot.
+- **E-Mail-Versand und -Empfang** – Sende und empfange E-Mails mit Anhängen. Unterstützt SMTP, IMAP und den Telegram-Bot.
 - **Schnell** – Rust und WebAssembly übernehmen die Nachrichtenanalyse.
 - **Responsive Oberfläche** – Funktioniert sowohl auf Mobilgeräten als auch am Computer und unterstützt mehrere Sprachen.
 - **Postfachpasswort** – Jede Adresse lässt sich mit einem eigenen Passwort schützen.

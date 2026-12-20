@@ -49,7 +49,7 @@
 **Un service d'email temporaire complet!**
 
 - **Entièrement gratuit** - Créez une messagerie sur votre propre domaine et faites-la fonctionner sans frais grâce aux services gratuits de Cloudflare.
-- **Envoi et réception** - Prise en charge de SMTP, d’IMAP et du bot Telegram.
+- **Envoi et réception** - Envoyez et recevez des e-mails avec pièces jointes. Prise en charge de SMTP, d’IMAP et du bot Telegram.
 - **Haute performance** - La rouille WASM parsing email pour une réponse extrêmement rapide
 - **UI moderne** - Design réceptif avec support multilingue et facilité d'utilisation
 - **Adresse Mot de passe** - Aide à la définition de mots de passe individuels pour les adresses email pour améliorer la sécurité
