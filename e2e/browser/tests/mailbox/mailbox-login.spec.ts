@@ -109,6 +109,63 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
   });
 }
 
+test('mailbox creation requires a fresh Turnstile token after a failed attempt', async ({ page, request }) => {
+  await page.route('**/open_api/settings', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), cfTurnstileSiteKey: 'test' } });
+  });
+  await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      let renders = 0;
+      window.turnstile = {
+        render(selector, { callback }) {
+          const token = 'token-' + ++renders;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Verify (test)';
+          button.onclick = () => { button.disabled = true; callback(token); };
+          document.querySelector(selector).append(button);
+          return selector;
+        },
+        remove(selector) { document.querySelector(selector).replaceChildren(); }
+      };
+    `,
+  }));
+  await page.route('**/api/new_address', route => route.fulfill({ status: 400, body: 'Address unavailable' }), { times: 1 });
+  await page.goto(`${FRONTEND_URL}/en/`);
+  const create = page.getByRole('button', { name: 'Create Email Address', exact: true });
+  await create.click();
+  const form = page.locator('.n-tab-pane:visible form');
+  const name = `retry${Date.now()}`;
+  const input = form.locator('.n-input-group .n-input input');
+  await input.fill(name);
+  await form.locator('.n-input-group .n-select').click();
+  await page.getByText('manual.example.com', { exact: true }).click();
+  const verify = page.getByRole('button', { name: 'Verify (test)' });
+  await expect(create).toBeDisabled();
+  await verify.click();
+  const first = page.waitForRequest('**/api/new_address');
+  await create.click();
+  expect((await first).postDataJSON().cf_token).toBe('token-1');
+  await expect(page.getByText(/Address unavailable/)).toBeVisible();
+  await expect(create).toBeDisabled();
+  await expect(input).toHaveValue(name);
+  await expect(form.locator('.n-input-group .n-select')).toContainText('manual.example.com');
+  await verify.click();
+  await expect(create).toBeEnabled();
+  const retry = page.waitForResponse('**/api/new_address');
+  await create.click();
+  const response = await retry;
+  expect(response.ok()).toBeTruthy();
+  const { jwt } = await response.json();
+  try {
+    expect(response.request().postDataJSON()).toMatchObject({ name, domain: 'manual.example.com', cf_token: 'token-2' });
+  } finally {
+    await deleteAddress(request, jwt);
+  }
+});
+
 test('renewal updates the current JWT; expired cached sessions require login', async ({ page, request }, testInfo) => {
   const mailbox = await createTestAddress(request, 'cached-login');
   const other = await createTestAddress(request, 'cached-other');
