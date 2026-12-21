@@ -29,6 +29,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Atualizar o Turnstile se a criação da caixa de correio falhar e aguardar um novo token antes de tentar novamente.
 - fix: |Proxy IMAP| Enviar no STARTTLS a cadeia de certificados completa de `imap_tls_cert` e não apenas o certificado final, para que os clientes não falhem mais com "unable to get local issuer certificate" ao usar um PEM fullchain.
 - fix: |Autenticação| Aplicar o limite de requisições por IP configurado ao login com senha de caixas de e-mail e contas de usuário e comparar as senhas em tempo constante. A comparação em tempo constante também se aplica às senhas de administração e de acesso ao site.
 - fix: |Frontend| Remover espaços e quebras de linha no início e no fim da credencial antes de entrar na caixa de correio.

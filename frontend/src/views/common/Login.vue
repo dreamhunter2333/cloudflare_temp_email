@@ -53,6 +53,7 @@ const credential = ref('')
 const emailName = ref("")
 const emailDomain = ref("")
 const cfToken = ref("")
+const createTurnstileRef = ref(null)
 const subdomainMode = ref("normal")
 const customSubdomain = ref("")
 const expiryMode = ref("never")
@@ -183,6 +184,12 @@ const generateName = async () => {
 
 const expiryEnabled = computed(() => props.enableExpiry && openSettings.value.enableAddressExpiry);
 
+const createDisabled = computed(() => {
+    if (openSettings.value.cfTurnstileSiteKey && !cfToken.value) return true;
+    if (subdomainMode.value === 'custom' && !customSubdomain.value.trim()) return true;
+    return expiryEnabled.value && expiryMode.value === 'custom' && !expiresAt.value;
+});
+
 const newEmail = async () => {
     try {
         let expiryPayload = {};
@@ -217,6 +224,7 @@ const newEmail = async () => {
         }
     } catch (error) {
         message.error(error.message || "error");
+        createTurnstileRef.value?.refresh?.();
     }
 };
 
@@ -394,9 +402,9 @@ onMounted(async () => {
                                     style="width: 100%; margin-top: 8px;" />
                             </div>
                         </n-form-item-row>
-                        <Turnstile v-model:value="cfToken" />
+                        <Turnstile ref="createTurnstileRef" v-model:value="cfToken" />
                         <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
-                            :disabled="(subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
+                            :disabled="createDisabled">
                             <template #icon>
                                 <n-icon :component="NewLabelOutlined" />
                             </template>
