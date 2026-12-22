@@ -1,6 +1,8 @@
 # 搭建 SMTP IMAP 代理服务
 
 ::: warning 注意
+仅需发信时，可直接使用 Cloudflare 官方的 [REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/) 或 [SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/)，无需部署本项目的 SMTP 代理。
+
 如果你使用了 `resend`, 可直接使用 `resend` 的 `SMTP` 服务，不需要使用此服务
 :::
 

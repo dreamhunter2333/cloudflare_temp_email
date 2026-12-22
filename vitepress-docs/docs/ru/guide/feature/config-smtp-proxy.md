@@ -1,6 +1,8 @@
 # Настройка SMTP IMAP Proxy Service {#setting-up-smtp-imap-proxy-service}
 
 ::: warning Уведомление
+Если вам нужна только отправка писем, можно использовать [REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/) или [SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/) Cloudflare напрямую без развёртывания SMTP-прокси проекта.
+
 Если вы используете `resend`, вы можете напрямую использовать `resend` `SMTP` без необходимости использования этой услуги.
 :::
 
