@@ -30,7 +30,9 @@ export default {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
         }
-        const fallbackSenders = value?.fallbackEmailSenders;
+        const fallbackSenders = value?.fallbackEmailSenders === undefined
+            ? (await getJsonSetting<UserSettings>(c, CONSTANTS.USER_SETTINGS_KEY))?.fallbackEmailSenders
+            : value.fallbackEmailSenders;
         if (fallbackSenders !== undefined) {
             const domains = getDomains(c);
             if (!Array.isArray(fallbackSenders) || fallbackSenders.some(sender =>

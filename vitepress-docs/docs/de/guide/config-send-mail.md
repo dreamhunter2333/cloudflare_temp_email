@@ -21,7 +21,7 @@ Jeder `/api/send_mail`-Anfrage passt die Kanäle in dieser Reihenfolge ab; **der
 
 | Bestellung | Bedingung | Kanal | Gesamtbetrag abziehen |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Kein |
+| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Nein bei direktem Erfolg |
 | 2 | `RESEND_TOKEN` oder `RESEND_TOKEN_<DOMAIN>` setzen | API erneut senden | Ja |
 | 3 | `SMTP_CONFIG` enthält einen Eintrag für den aktuellen Domainnamen | worker-mailer SMTP | Ja |
 | 4 | `SEND_MAIL` ist gebunden und der Absenderdomänenliste von `SEND_MAIL_DOMAINS` entspricht, oder die Liste ist nicht gesetzt/leer (keines der oben genannten) | **Cloudflare-Bindung (empfohlen als primäre Lösung)** | Ja |
@@ -198,7 +198,7 @@ Eine E-Mail-Adresse benötigt ihren eigenen Sendungsbestand, um E-Mails zu verse
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` fügt nur eine anfängliche Quoten für Adressen ein, die noch keine Zeile mit `address_sender` haben (`ON CONFLICT DO NOTHING`); bestehende Zeilen – einschließlich solcher, die von den Admins deaktiviert oder bearbeitet wurden – werden durch den Laufzeitpfad niemals verändert. Die Wiederherstellung einer zuvor deaktivierten oder vorhandenen Adresse muss über den Admin-Console erfolgen (aktivieren + Guthaben setzen).
 >
-> Schicht 1 (`verifiedAddressList` Hits) entzieht keinen Saldo ab, aber sie zählt dennoch zu den Sendungsbegrenzungen; Schichten 2/3/4 entziehen jedoch den Saldo ab.
+> Eine erfolgreiche Direktzustellung im Kompatibilitätsmodus zählt zum Sendelimit, verbraucht aber kein Guthaben. Bei Absendern mit Guthabenprüfung wird für erfolgreiche Sendungen über die Stufen 2 bis 4 oder einen Ersatzkanal Guthaben abgezogen.
 >
 > Die Sendenbeschränkungen gelten für **alle** Sendekanäle, einschließlich der Admin-Sendendestinationen.
 >

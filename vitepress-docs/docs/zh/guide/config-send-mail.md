@@ -21,7 +21,7 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 
 | 顺序 | 条件 | 通道 | 扣 balance |
 |------|------|------|-----------|
-| 1 | `SEND_MAIL` 已绑定 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（兼容模式） | 否 |
+| 1 | `SEND_MAIL` 已绑定 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（兼容模式） | 直接发送成功时不扣 |
 | 2 | `RESEND_TOKEN` 或 `RESEND_TOKEN_<DOMAIN>` 已配置 | Resend API | 是 |
 | 3 | `SMTP_CONFIG` 含当前域名配置 | worker-mailer SMTP | 是 |
 | 4 | `SEND_MAIL` 已绑定，且发信域名在 `SEND_MAIL_DOMAINS` 中，或该列表未配置/为空（以上均未命中） | **Cloudflare binding（推荐主通道）** | 是 |
@@ -198,7 +198,7 @@ wrangler secret put SMTP_CONFIG
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` 仅在地址尚无 `address_sender` 记录时自动插入初始额度（`ON CONFLICT DO NOTHING`），已有记录（包括管理员禁用或手动设置的行）一律保持原样，runtime 不会修改；历史异常或被禁用的地址需由管理员在后台手动启用并设置余额。
 >
-> 第 1 层 `verifiedAddressList` 命中时不扣余额，但同样计入发信额度；第 2/3/4 层统一扣 balance。
+> 兼容通道直接发送成功时计入发信额度，不扣余额。需要检查余额的发件人通过第 2 至 4 层或备用通道发送成功时扣余额。
 >
 > 发信额度对**全部**发信渠道生效，admin 发信接口也会一起计入。
 >

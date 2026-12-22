@@ -21,7 +21,7 @@ Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le pre
 
 | Ordre | État | Chaîne | Solde des retenues |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` liée **PAYS** receveur en `verifiedAddressList` | Reliure Cloudflare (mode compatible) | Non |
+| 1 | `SEND_MAIL` liée **PAYS** receveur en `verifiedAddressList` | Reliure Cloudflare (mode compatible) | Non en cas de succès direct |
 | 2 | Jeu `RESEND_TOKEN` ou `RESEND_TOKEN_<DOMAIN>` | Resend API | Oui |
 | 3 | `SMTP_CONFIG` a une entrée pour le domaine courant | expéditeur-travailleur SMTP | Oui |
 | 4 | `SEND_MAIL` domaine lié et expéditeur autorisé par `SEND_MAIL_DOMAINS` , ou la liste est non définie/vide (aucun de ces éléments) | **Cloudflare liant (primaire recommandé)** | Oui |
@@ -198,7 +198,7 @@ Une adresse e-mail a besoin de son propre solde d'envoi pour envoyer des emails.
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` insère seulement un quota initial pour les adresses qui n'ont pas encore de ligne `address_sender` ( `ON CONFLICT DO NOTHING` ); les lignes existantes, y compris celles qui sont désactivées ou corrigées par admin, ne sont jamais modifiées par le chemin d'exécution. La restauration d'une adresse précédemment désactivée ou préexistante doit passer par la console d'administration (enable + set balance).
 >
-> Les adresses ou rôles autorisés à envoyer sans limite ne consomment pas de solde. Pour les autres expéditeurs, le canal de niveau 1 (`verifiedAddressList`) ne débite pas le solde, contrairement aux niveaux 2, 3 et 4. Les limites d’envoi s’appliquent à tous.
+> Un envoi direct réussi en mode de compatibilité compte dans les limites d’envoi sans débiter le solde. Pour les expéditeurs soumis au contrôle du solde, les envois réussis via les niveaux 2 à 4 ou un canal de secours sont débités.
 >
 > Les limites d'envoi s'appliquent à **Tous** envoyer des canaux, y compris admin envoyer des paramètres.
 >

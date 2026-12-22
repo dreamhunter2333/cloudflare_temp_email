@@ -21,7 +21,7 @@ Ciascuno `/api/send_mail` richiesta corrisponde ai canali in ordine; **il primo 
 
 | Ordinanza | Condizione | Canale | Deduci l'equilibrio |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` legato **E** destinatario in `verifiedAddressList` | Cloudflare binding (modalità completa) | No. |
+| 1 | `SEND_MAIL` legato **E** destinatario in `verifiedAddressList` | Cloudflare binding (modalità completa) | No se la consegna diretta riesce |
 | 2 | Set `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` | Resend API | Sì. |
 | 3 | `SMTP_CONFIG` ha voce per il dominio corrente | lavoratore-mailer SMTP | Sì. |
 | 4 | `SEND_MAIL` dominio bound e sender consentito da `SEND_MAIL_DOMAINS` , o l'elenco è unset/empty (none di quanto sopra) | **Cloudflare vincolanti (ricommandati primari)** | Sì. |
@@ -198,7 +198,7 @@ Un indirizzo e-mail ha bisogno di un proprio equilibrio di invio per inviare e-m
 > [!NOTE]
 > L’inizializzazione tramite `DEFAULT_SEND_BALANCE` inserisce la quota solo se non esiste ancora una riga `address_sender` (`ON CONFLICT DO NOTHING`). I codici di riscatto per crediti possono aumentare un saldo esistente. Per riattivare un indirizzo disabilitato serve comunque l’intervento dell’amministratore.
 >
-> Gli indirizzi e i ruoli abilitati all’invio illimitato non consumano il saldo. Per gli altri mittenti il canale di livello 1 (`verifiedAddressList`) non scala il saldo, mentre i livelli 2, 3 e 4 lo scalano. I limiti d’invio valgono per tutti.
+> La consegna diretta tramite il canale di compatibilità conta ai fini dei limiti senza consumare saldo. Per i mittenti soggetti a verifica del saldo, gli invii riusciti tramite i livelli da 2 a 4 o un canale di riserva consumano saldo.
 >
 > I limiti di invio sono applicabili **Tutto** inviare canali, tra cui admin inviare endpoints.
 >

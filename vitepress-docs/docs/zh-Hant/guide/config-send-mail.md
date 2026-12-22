@@ -21,7 +21,7 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 
 | 順序 | 條件 | 通道 | 扣 balance |
 |------|------|------|-----------|
-| 1 | `SEND_MAIL` 已繫結 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（相容模式） | 否 |
+| 1 | `SEND_MAIL` 已繫結 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（相容模式） | 直接寄送成功時不扣 |
 | 2 | `RESEND_TOKEN` 或 `RESEND_TOKEN_<DOMAIN>` 已設定 | Resend API | 需檢查額度時才扣除 |
 | 3 | `SMTP_CONFIG` 含目前網域的配置 | worker-mailer SMTP | 需檢查額度時才扣除 |
 | 4 | `SEND_MAIL` 已綁定，且發信網域在 `SEND_MAIL_DOMAINS` 中，或清單未設定／為空（以上均未命中） | **Cloudflare binding（推薦主通道）** | 需檢查額度時才扣除 |
@@ -198,7 +198,7 @@ wrangler secret put SMTP_CONFIG
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` 僅在地址尚無 `address_sender` 記錄時自動插入初始額度（`ON CONFLICT DO NOTHING`），已有記錄（包括管理員禁用或手動設定的行）一律保持原樣，runtime 不會修改；歷史異常或被禁用的地址需由管理員在後臺手動啟用並設定餘額。
 >
-> 第 1 層命中 `verifiedAddressList` 時不扣餘額，但仍計入發信額度。第 2、3、4 層僅在需要檢查額度時扣餘額；地址列入無限制發信清單，或使用者具有 `NO_LIMIT_SEND_ROLE` 時，不會扣除餘額。
+> 相容通道直接寄送成功時計入寄信額度，不扣餘額。需要檢查餘額的寄件人透過第 2 至 4 層或備用管道寄送成功時扣餘額。
 >
 > 發信額度對**全部**發信渠道生效，admin 發信介面也會一起計入。
 >

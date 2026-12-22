@@ -21,7 +21,7 @@ Each `/api/send_mail` request matches channels in order; **the first hit sends**
 
 | Order | Condition | Channel | Deducts balance |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` bound **AND** recipient in `verifiedAddressList` | Cloudflare binding (compat mode) | No |
+| 1 | `SEND_MAIL` bound **AND** recipient in `verifiedAddressList` | Cloudflare binding (compat mode) | No if delivered directly |
 | 2 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | Yes |
 | 3 | `SMTP_CONFIG` has entry for current domain | worker-mailer SMTP | Yes |
 | 4 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty (none of the above) | **Cloudflare binding (recommended primary)** | Yes |
@@ -198,7 +198,7 @@ An email address needs its own send balance to send emails. The balance mechanis
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` only inserts an initial quota for addresses that do not yet have an `address_sender` row (`ON CONFLICT DO NOTHING`); existing rows — including admin-disabled or admin-edited ones — are never modified by the runtime path. Restoring a previously disabled or pre-existing address must go through the admin console (enable + set balance).
 >
-> Layer 1 (`verifiedAddressList` hit) does not deduct balance, but it still counts toward send limits; layers 2/3/4 all deduct balance.
+> Delivery through the compatibility channel counts toward send limits and does not deduct balance. For senders subject to balance checks, successful delivery through layers 2–4 or a backup provider deducts balance.
 >
 > Send limits apply to **all** send channels, including admin send endpoints.
 >

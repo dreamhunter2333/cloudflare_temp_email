@@ -21,7 +21,7 @@
 
 | الأمر | الشرط | القناة | الرصيد المخصوم |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` ملزمة **و** المتلقي `verifiedAddressList` | Cloudflare binding (compat mode) | لا |
+| 1 | `SEND_MAIL` ملزمة **و** المتلقي `verifiedAddressList` | Cloudflare binding (compat mode) | لا عند نجاح الإرسال المباشر |
 | 2 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | نعم |
 | 3 | `SMTP_CONFIG` has entry for current domain | مرسل بريد عامل SMTP | نعم |
 | 4 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty (none of the above) | **Cloudflare الملزم (المصدر الموصى به)** | نعم |
@@ -198,7 +198,7 @@ wrangler secret put SMTP_CONFIG
 > [!NOTE]
 > ولا تضيف شركة `DEFAULT_SEND_BALANCE` إلا حصة أولية للعناوين التي لم يكن لها بعد صف من طراز `address_sender` (`ON CONFLICT DO NOTHING`)؛ ولا تعدل الصفوف القائمة - بما فيها الصفات غير المعلَّقة أو المحرَّرة - أبداً بالمسار الذي يستغرقه الزمن، إذ يجب أن تمر استعادة عنوان معوق أو موجود من قبل بتركيب زمني (المع + التوازن المحدد).
 >
-> ولا يُخصم الملاير 1 (ضد `verifiedAddressList`) الرصيد، ولكنه لا يزال يحسب إلى الحدود التي تُرسل إليها؛ والطبقة 2/3/4 جميع رصيد الخصم.
+> يُحتسب الإرسال المباشر الناجح عبر قناة التوافق ضمن حدود الإرسال دون خصم الرصيد. يُخصم الرصيد من المرسلين الخاضعين للتحقق من الرصيد عند نجاح الإرسال عبر المستويات من 2 إلى 4 أو عبر قناة احتياطية.
 >
 > تنطبق حدود الإرسال **كل شيء** أرسل القنوات، بما في ذلك إرسال (إدمين) للنقاط النهائية
 >

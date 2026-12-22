@@ -21,7 +21,7 @@ Cada solicitud `/api/send_mail` coincide con los canales en orden; **el primer h
 
 | Pedido | Condición | Canal | Deduce el saldo |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` vincula **Y** el destinatario en `verifiedAddressList` | Vinculación con Cloudflare (modo compatible) | No |
+| 1 | `SEND_MAIL` vincula **Y** el destinatario en `verifiedAddressList` | Vinculación con Cloudflare (modo compatible) | No si se entrega directamente |
 | 2 | `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` establecidos | Reenviar API | Sí |
 | 3 | `SMTP_CONFIG` tiene una entrada para el dominio actual | worker-mailer SMTP | Sí |
 | 4 | `SEND_MAIL` vinculado y dominio del remitente permitido por `SEND_MAIL_DOMAINS`, o la lista está desactivada/vacía (ninguno de los anteriores) | **Vinculación con Cloudflare (recomendada como principal)** | Sí |
@@ -198,7 +198,7 @@ Un correo electrónico necesita su propio saldo de envío para enviar correos. E
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` solo inserta una cuota inicial para direcciones que aún no tienen una fila `address_sender` (`ON CONFLICT DO NOTHING`); las filas existentes —incluyendo las deshabilitadas por el administrador o editadas por él— nunca son modificadas por el camino de ejecución. Para restablecer una dirección que haya sido deshabilitada o existente previamente, es necesario acceder a la consola administrativa (habilitar + establecer saldo).
 >
-> Capa 1 (`verifiedAddressList` hit) no deduce saldo, pero sigue contando para los límites de envío; las capas 2/3/4 deducen todo el saldo.
+> El envío directo por el canal compatible cuenta para los límites sin consumir saldo. Para los remitentes sujetos al control de saldo, los envíos exitosos por los niveles 2 a 4 o un canal de respaldo consumen saldo.
 >
 > Los límites de envío se aplican a **todos** los canales de envío, incluyendo los rutas de envío administrativos.
 >
