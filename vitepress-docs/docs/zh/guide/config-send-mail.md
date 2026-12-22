@@ -5,7 +5,7 @@
 
 | 方式 | 适合场景 | 必要配置 | 特点 |
 |------|----------|----------|------|
-| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望减少第三方依赖 | `SEND_MAIL` binding，并在 Email Service 接入发信域名；非空的 `SEND_MAIL_DOMAINS` 仅限制 Cloudflare binding 使用的发信域名 | 与 Worker 集成最直接；任意收件人发信要求 Workers Paid |
+| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望减少第三方依赖 | `SEND_MAIL` binding，并在 Email Service 接入发信域名；非空的 `SEND_MAIL_DOMAINS` 仅限制兜底通道使用的发信域名 | 与 Worker 集成最直接；任意收件人发信要求 Workers Paid |
 | Resend API | 希望快速接入托管发信服务 | `RESEND_TOKEN` 或域名专用的 `RESEND_TOKEN_<DOMAIN>`，并在 Resend 验证发信域名 | 配置简单；额度和限制由 Resend 套餐决定 |
 | SMTP | 已有 SMTP 服务，或需要自行控制发信基础设施 | `SMTP_CONFIG` | 自定义能力最强；需要自行维护服务、凭据和连通性 |
 
@@ -17,17 +17,19 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 
 ## 发信通道优先级
 
-Worker 按下表顺序尝试可用通道，发信成功后停止。
+每次 `/api/send_mail` 请求按如下顺序匹配通道，**命中即发送**：
 
 | 顺序 | 条件 | 通道 | 扣 balance |
 |------|------|------|-----------|
 | 1 | `SEND_MAIL` 已绑定 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（兼容模式） | 否 |
-| 2 | `SEND_MAIL` 已绑定，且发信域名在 `SEND_MAIL_DOMAINS` 中，或该列表未配置/为空 | **Cloudflare binding（推荐主通道）** | 是 |
-| 3 | `RESEND_TOKEN` 或 `RESEND_TOKEN_<DOMAIN>` 已配置 | Resend API | 是 |
-| 4 | `SMTP_CONFIG` 含当前域名配置 | worker-mailer SMTP | 是 |
+| 2 | `RESEND_TOKEN` 或 `RESEND_TOKEN_<DOMAIN>` 已配置 | Resend API | 是 |
+| 3 | `SMTP_CONFIG` 含当前域名配置 | worker-mailer SMTP | 是 |
+| 4 | `SEND_MAIL` 已绑定，且发信域名在 `SEND_MAIL_DOMAINS` 中，或该列表未配置/为空（以上均未命中） | **Cloudflare binding（推荐主通道）** | 是 |
 | — | 以上均未命中 | 抛错 | — |
 
 > [!NOTE]
+> 如需启用 Resend 备用通道，请把 `{"resendToken":"re_..."}` 这样的 JSON 写入 Worker Secret `SEND_MAIL_FALLBACK`。主通道仍按上表选取。主通道发信失败后，Worker 用备用 Token 尝试 Resend。发件域名需要在备用 Resend 账号中完成验证。 `SEND_MAIL_DOMAINS` 限制 Cloudflare 普通发信路径。已验证收件人使用独立的兼容路径。
+>
 > 在管理后台的用户设置中，验证码发件人可填写一个地址，也可以用逗号分隔多个地址，例如 `no-reply@example.com, no-reply@example.net, no-reply@example.org`。每个地址都要使用已配置发信的域名。Worker 会按顺序尝试这些地址，并使用同一个验证码。
 
 ## 使用 Cloudflare `send_email` binding（推荐）
@@ -50,7 +52,7 @@ send_email = [
 2. `wrangler.toml` 添加上述 `send_email` 绑定
 3. 部署 Worker
 
-默认无需配置额外的 env var。如需限制 Cloudflare binding，请将 `SEND_MAIL_DOMAINS` 配置为合法 JSON 数组，例如 `["example.com"]`。非空数组只允许列表中的发信域名；不设置或配置为空数组时允许所有域名。无效 JSON 会被解析为空列表，因而同样允许所有域名，请勿填写 `example.com` 这类裸值。
+默认无需配置额外的 env var。如需限制兜底通道，请将 `SEND_MAIL_DOMAINS` 配置为合法 JSON 数组，例如 `["example.com"]`。非空数组只允许列表中的发信域名；不设置或配置为空数组时允许所有域名。无效 JSON 会被解析为空列表，因而同样允许所有域名，请勿填写 `example.com` 这类裸值。
 
 ## 使用 Resend 发送邮件
 

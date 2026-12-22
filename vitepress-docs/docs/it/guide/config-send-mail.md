@@ -5,7 +5,7 @@ Per inviare la posta da questo progetto, configurare almeno uno dei seguenti met
 
 | Metodo | Il meglio per | Configurazione richiesta | Caratteristiche |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` | Distribuzioni già utilizzando Cloudflare Email Service che vogliono meno dipendenze di terze parti | `SEND_MAIL` binding e un dominio mittente a bordo di Email Service; un non-empty `SEND_MAIL_DOMAINS` limita i domini del mittente solo per il binding Cloudflare | Integrazione diretta Worker; invio arbitrario-ricevitore richiede i lavoratori pagati |
+| Cloudflare `send_email` | Distribuzioni già utilizzando Cloudflare Email Service che vogliono meno dipendenze di terze parti | `SEND_MAIL` binding e un dominio mittente a bordo di Email Service; un non-empty `SEND_MAIL_DOMAINS` limita i domini del mittente solo per il canale di fallback | Integrazione diretta Worker; invio arbitrario-ricevitore richiede i lavoratori pagati |
 | Resend API | Adottare rapidamente un servizio di invio gestito | `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` , più un dominio di invio verificato in Resend | Configurazione semplice; quote e restrizioni dipendono dal piano Resend |
 | SMTP | Servizi SMTP esistenti o autogestire l'infrastruttura di invio | `SMTP_CONFIG` | La maggior parte personalizzabile; mantieni il servizio, le credenziali e la connettività |
 
@@ -17,17 +17,19 @@ I lavoratori pagati includono 3.000 messaggi/mese, quindi $0.35 per 1.000 messag
 
 ## Inviare la priorità del canale {#send-channel-priority}
 
-Il Worker prova i canali disponibili in quest’ordine e si ferma al primo successo.
+Ciascuno `/api/send_mail` richiesta corrisponde ai canali in ordine; **il primo colpo invia**:
 
 | Ordinanza | Condizione | Canale | Deduci l'equilibrio |
 |-------|-----------|---------|----------------|
 | 1 | `SEND_MAIL` legato **E** destinatario in `verifiedAddressList` | Cloudflare binding (modalità completa) | No. |
-| 2 | `SEND_MAIL` dominio bound e sender consentito da `SEND_MAIL_DOMAINS` , o l'elenco è unset/empty | **Cloudflare vincolanti (ricommandati primari)** | Sì. |
-| 3 | Set `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` | Resend API | Sì. |
-| 4 | `SMTP_CONFIG` ha voce per il dominio corrente | lavoratore-mailer SMTP | Sì. |
+| 2 | Set `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` | Resend API | Sì. |
+| 3 | `SMTP_CONFIG` ha voce per il dominio corrente | lavoratore-mailer SMTP | Sì. |
+| 4 | `SEND_MAIL` dominio bound e sender consentito da `SEND_MAIL_DOMAINS` , o l'elenco è unset/empty (none di quanto sopra) | **Cloudflare vincolanti (ricommandati primari)** | Sì. |
 | — | Nessuna delle suddette | Potenziamenti | — |
 
 > [!NOTE]
+> Per attivare Resend come riserva, salva un JSON come `{"resendToken":"re_..."}` nel segreto del Worker `SEND_MAIL_FALLBACK`. Il primo canale della tabella che soddisfa le condizioni resta il principale. Se l’invio fallisce, il Worker prova Resend con il token di riserva. Verifica il dominio mittente nell’account Resend di riserva. `SEND_MAIL_DOMAINS` limita l’invio standard tramite Cloudflare. I destinatari verificati usano un percorso di compatibilità separato.
+>
 > Nelle impostazioni utente dell’amministrazione, inserisci uno o più indirizzi separati da virgole, ad esempio `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Usa domini configurati per l’invio. Il Worker prova gli indirizzi nell’ordine indicato con lo stesso codice.
 
 ## Utilizzando Cloudflare `send_email` Binding (ricomposto) {#using-the-cloudflare-send-email-binding-recommended}
@@ -50,7 +52,7 @@ Dopo i seguenti passaggi, è possibile inviare direttamente a qualsiasi indirizz
 2. Aggiungere il legame `send_email` mostrato sopra a `wrangler.toml`
 3. Distribuire la Worker
 
-Imposta `SEND_MAIL_DOMAINS` su un array JSON valido, ad esempio `["example.com"]`, per limitare il binding Cloudflare ai soli domini elencati. Un valore assente, un array vuoto o un JSON non valido non pongono restrizioni. Non usare un valore non racchiuso in un array come `example.com`.
+Imposta `SEND_MAIL_DOMAINS` su un array JSON valido, ad esempio `["example.com"]`, per limitare il canale di riserva ai soli domini elencati. Un valore assente, un array vuoto o un JSON non valido non pongono restrizioni. Non usare un valore non racchiuso in un array come `example.com`.
 
 ## Inviare e-mail utilizzando Resend {#send-emails-using-resend}
 

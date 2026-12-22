@@ -5,7 +5,7 @@
 
 | المنهجية | الأفضل | التشكيلة المطلوبة | الخصائص |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` | النشرات التي تستخدم بالفعل دائرة البريد الإلكتروني Cloudflare والتي تريد عددا أقل من المعالين من أطراف ثالثة | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts which sender domains can use the Cloudflare binding | Direct Worker الإدماج؛ يتطلب إرسال الأشخاص الذين يتلقون العلاج التعسفي دفعة من العمال |
+| Cloudflare `send_email` | النشرات التي تستخدم بالفعل دائرة البريد الإلكتروني Cloudflare والتي تريد عددا أقل من المعالين من أطراف ثالثة | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for the fallback channel only | Direct Worker الإدماج؛ يتطلب إرسال الأشخاص الذين يتلقون العلاج التعسفي دفعة من العمال |
 | Resend API | اعتماد خدمة إرسال مُدارة بسرعة | `RESEND_TOKEN` or a domain-specific `RESEND_TOKEN_<DOMAIN>`, plus a sending domain verified in Resend | وضع بسيط؛ وتتوقف الحصص والقيود على خطة Resend |
 | SMTP | القائمة SMTP خدمات أو هياكل أساسية ذاتية الإدارة للإرسال | `SMTP_CONFIG` | أكثر ما يمكن تكييفه؛ أنت تحافظ على الخدمة، وثائق التفويض، والربط |
 
@@ -17,17 +17,19 @@
 
 ## أولوية إرسال القناة {#send-channel-priority}
 
-يجرب Worker القنوات المتاحة بهذا الترتيب ويتوقف عند أول نجاح.
+كل واحد `/api/send_mail` - الطلب يطابق القنوات حسب الترتيب؛ **أول إرسال للضرب**:
 
 | الأمر | الشرط | القناة | الرصيد المخصوم |
 |-------|-----------|---------|----------------|
 | 1 | `SEND_MAIL` ملزمة **و** المتلقي `verifiedAddressList` | Cloudflare binding (compat mode) | لا |
-| 2 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty | **Cloudflare الملزم (المصدر الموصى به)** | نعم |
-| 3 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | نعم |
-| 4 | `SMTP_CONFIG` has entry for current domain | مرسل بريد عامل SMTP | نعم |
+| 2 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | نعم |
+| 3 | `SMTP_CONFIG` has entry for current domain | مرسل بريد عامل SMTP | نعم |
+| 4 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty (none of the above) | **Cloudflare الملزم (المصدر الموصى به)** | نعم |
 | — | لا شيء مما سبق | رميات | — |
 
 > [!NOTE]
+> لتفعيل Resend كقناة احتياطية، احفظ JSON مثل `{"resendToken":"re_..."}` في سر Worker المسمى `SEND_MAIL_FALLBACK`. تبقى أول قناة مطابقة في الجدول هي القناة الأساسية. عند فشل الإرسال، يجرب Worker خدمة Resend باستخدام الرمز الاحتياطي. تحقق من نطاق المرسل في حساب Resend الاحتياطي. يقيّد `SEND_MAIL_DOMAINS` الإرسال العادي عبر Cloudflare. يظل وضع التوافق للمستلمين الذين تم التحقق منهم مسارًا منفصلًا.
+>
 > في إعدادات المستخدمين في لوحة الإدارة، أدخل عنوانًا واحدًا أو قائمة مفصولة بفواصل مثل `no-reply@example.com, no-reply@example.net, no-reply@example.org`. استخدم نطاقات مهيأة للإرسال. يجرب Worker العناوين بالترتيب باستخدام الرمز نفسه.
 
 ## استخدام Cloudflare `send_email` Binding (Recommended) {#using-the-cloudflare-send-email-binding-recommended}
@@ -50,7 +52,7 @@ send_email = [
 2. يضاف `send_email` الملزمة المبينة أعلاه إلى `wrangler.toml`
 3. Deploy the Worker
 
-لا حاجة إلى غطس إضافي بالفشل، لتقييد ربط Cloudflare، المجموعة `SEND_MAIL_DOMAINS` to a valid JSON صفائف من قبيل `["example.com"]`- لا تسمح صفيفة غير فارغة إلا بمجالات المرسل المدرجة في القائمة؛ وتتركها غير ثابتة أو فارغة تسمح بجميع المجالات. JSON القيمة مقومة كقائمة فارغة، وبالتالي فإنها تسمح أيضاً بجميع المجالات، لذا لا تستخدم قيمة عارية مثل `example.com`.
+لا حاجة إلى غطس إضافي بالفشل، لتقييد قناة التصفيات، المجموعة `SEND_MAIL_DOMAINS` to a valid JSON صفائف من قبيل `["example.com"]`- لا تسمح صفيفة غير فارغة إلا بمجالات المرسل المدرجة في القائمة؛ وتتركها غير ثابتة أو فارغة تسمح بجميع المجالات. JSON القيمة مقومة كقائمة فارغة، وبالتالي فإنها تسمح أيضاً بجميع المجالات، لذا لا تستخدم قيمة عارية مثل `example.com`.
 
 ## إرسال Emails Using Resend {#send-emails-using-resend}
 

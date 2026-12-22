@@ -5,7 +5,7 @@ Receiving mail does not require a sending channel. To send mail from this projec
 
 | Method | Best for | Required configuration | Characteristics |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` binding | Deployments already using Cloudflare Email Service that want fewer third-party dependencies | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for the Cloudflare binding only | Direct Worker integration; arbitrary-recipient sending requires Workers Paid |
+| Cloudflare `send_email` binding | Deployments already using Cloudflare Email Service that want fewer third-party dependencies | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for the fallback channel only | Direct Worker integration; arbitrary-recipient sending requires Workers Paid |
 | Resend API | Quickly adopting a managed sending service | `RESEND_TOKEN` or a domain-specific `RESEND_TOKEN_<DOMAIN>`, plus a sending domain verified in Resend | Simple setup; quotas and restrictions depend on the Resend plan |
 | SMTP | Existing SMTP services or self-managed sending infrastructure | `SMTP_CONFIG` | Most customizable; you maintain the service, credentials, and connectivity |
 
@@ -17,17 +17,19 @@ Workers Paid includes 3,000 messages/month, then $0.35 per 1,000 messages.
 
 ## Send Channel Priority
 
-The Worker tries available channels in this order and stops at the first success.
+Each `/api/send_mail` request matches channels in order; **the first hit sends**:
 
 | Order | Condition | Channel | Deducts balance |
 |-------|-----------|---------|----------------|
 | 1 | `SEND_MAIL` bound **AND** recipient in `verifiedAddressList` | Cloudflare binding (compat mode) | No |
-| 2 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty | **Cloudflare binding (recommended primary)** | Yes |
-| 3 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | Yes |
-| 4 | `SMTP_CONFIG` has entry for current domain | worker-mailer SMTP | Yes |
+| 2 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | Yes |
+| 3 | `SMTP_CONFIG` has entry for current domain | worker-mailer SMTP | Yes |
+| 4 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty (none of the above) | **Cloudflare binding (recommended primary)** | Yes |
 | — | None of the above | Throws | — |
 
 > [!NOTE]
+> For optional Resend fallback, store JSON such as `{"resendToken":"re_..."}` in the Worker secret `SEND_MAIL_FALLBACK`. The first matching channel above stays primary. After it fails, the Worker tries Resend with the dedicated fallback token. Configure the sender domain in the fallback Resend account. `SEND_MAIL_DOMAINS` applies to standard Cloudflare sends. Verified destinations use the separate compatibility path.
+>
 > Enter one address or a comma-separated list in the verification sender field in the admin user settings, for example `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Use domains configured for sending. The Worker tries the addresses in order with the same code.
 
 ## Using the Cloudflare `send_email` Binding (Recommended)
@@ -50,7 +52,7 @@ After the following steps, you can send to any external address directly:
 2. Add the `send_email` binding shown above to `wrangler.toml`
 3. Deploy the Worker
 
-No additional env var is required by default. To restrict the Cloudflare binding, set `SEND_MAIL_DOMAINS` to a valid JSON array such as `["example.com"]`. A non-empty array allows only the listed sender domains; leaving it unset or empty allows all domains. An invalid JSON value is parsed as an empty list and therefore also allows all domains, so do not use a bare value such as `example.com`.
+No additional env var is required by default. To restrict the fallback channel, set `SEND_MAIL_DOMAINS` to a valid JSON array such as `["example.com"]`. A non-empty array allows only the listed sender domains; leaving it unset or empty allows all domains. An invalid JSON value is parsed as an empty list and therefore also allows all domains, so do not use a bare value such as `example.com`.
 
 ## Send Emails Using Resend
 

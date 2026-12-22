@@ -6,7 +6,7 @@ import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
 
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
-import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, includesDomain } from '../utils';
+import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, getStringValue, includesDomain } from '../utils';
 import { GeoData } from '../models'
 import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
@@ -75,16 +75,12 @@ export const sendMailByBinding = async (
 }
 
 const sendMailByResend = async (
-    c: Context<HonoCustomType>, address: string,
+    token: string, address: string,
     reqJson: {
         from_name: string, to_mail: string, to_name: string,
         subject: string, content: string, is_html: boolean
     }
 ): Promise<void> => {
-    const mailDomain = getMailDomain(address);
-    const token = c.env[
-        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ] || c.env.RESEND_TOKEN;
     const resend = new Resend(token);
     const { data, error } = await resend.emails.send({
         from: reqJson.from_name ? `${reqJson.from_name} <${address}>` : address,
@@ -148,6 +144,21 @@ type SendMailRequest = {
     subject: string, content: string, is_html: boolean
 };
 
+type SendMailFallbackConfig = {
+    resendToken: string;
+};
+
+const getFallbackResendToken = (value: string | undefined): string => {
+    if (!value) return "";
+    try {
+        const settings = JSON.parse(value) as SendMailFallbackConfig | null;
+        return getStringValue(settings?.resendToken).trim();
+    } catch {
+        console.warn("Invalid SEND_MAIL_FALLBACK JSON");
+        return "";
+    }
+};
+
 const sendMailFromAddress = async (
     c: Context<HonoCustomType>, address: string,
     reqJson: SendMailRequest, isAdmin?: boolean,
@@ -167,33 +178,37 @@ const sendMailFromAddress = async (
             throw new Error(msgs.NoBalanceMsg)
         }
     }
-    const resendEnabled = c.env.RESEND_TOKEN || c.env[
+    const resendToken = c.env[
         `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ];
+    ] || c.env.RESEND_TOKEN;
     const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
     const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
     const verifiedAddressList = c.env.SEND_MAIL
         ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
         : [];
-    const attempts: { send: () => Promise<void>; verified?: boolean }[] = [];
-    if (verifiedAddressList.includes(reqJson.to_mail)) {
-        attempts.push({ send: () => sendMailToVerifyAddress(c, address, reqJson), verified: true });
-    } else if (isSendMailBindingEnabled(c, mailDomain)) {
-        attempts.push({ send: () => sendMailByBinding(c, address, reqJson) });
-    }
-    if (resendEnabled) {
-        attempts.push({ send: () => sendMailByResend(c, address, reqJson) });
-    }
-    if (smtpConfig) {
-        attempts.push({ send: () => sendMailBySmtp(c, address, reqJson, smtpConfig) });
-    }
-    if (!attempts.length) {
+    const verifiedRecipient = verifiedAddressList.includes(reqJson.to_mail);
+    const bindingEnabled = isSendMailBindingEnabled(c, mailDomain);
+    if (!verifiedRecipient && !resendToken && !smtpConfig && !bindingEnabled) {
         throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
     }
-    return sendMailWithFallback(attempts, async attempt => {
-        await attempt.send();
-        return { address, deductBalance: !attempt.verified && sendBalanceState.needCheckBalance };
-    });
+    let freeDelivery = verifiedRecipient;
+    try {
+        if (verifiedRecipient) {
+            await sendMailToVerifyAddress(c, address, reqJson);
+        } else if (resendToken) {
+            await sendMailByResend(resendToken, address, reqJson);
+        } else if (smtpConfig) {
+            await sendMailBySmtp(c, address, reqJson, smtpConfig);
+        } else {
+            await sendMailByBinding(c, address, reqJson);
+        }
+    } catch (error) {
+        const fallbackToken = getFallbackResendToken(c.env.SEND_MAIL_FALLBACK);
+        if (!fallbackToken || (!verifiedRecipient && fallbackToken === resendToken)) throw error;
+        await sendMailByResend(fallbackToken, address, reqJson);
+        freeDelivery = false;
+    }
+    return { address, deductBalance: !freeDelivery && sendBalanceState.needCheckBalance };
 };
 
 export const sendMail = async (
