@@ -11,7 +11,6 @@ import { GeoData } from '../models'
 import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
-import { sendMailWithFallback } from './send_mail_fallback';
 
 
 export const api = new Hono<HonoCustomType>()
@@ -69,7 +68,7 @@ export const sendMailByBinding = async (
     } = reqJson;
     await c.env.SEND_MAIL.send({
         from: from_name ? { email: address, name: from_name } : address,
-        to: to_name ? [`${to_name} <${to_mail}>`] : [to_mail],
+        to: to_name ? [{ email: to_mail, name: to_name }] : [to_mail],
         subject,
         ...(is_html ? { html: content } : { text: content }),
     });
@@ -129,20 +128,31 @@ const sendMailBySmtp = async (
     )
 }
 
-export const sendMail = async (
+const sendMailWithFallback = async <T, R>(
+    candidates: T[],
+    send: (candidate: T) => Promise<R>,
+): Promise<R> => {
+    for (const [index, candidate] of candidates.entries()) {
+        try {
+            return await send(candidate);
+        } catch (error) {
+            if (index === candidates.length - 1) throw error;
+            console.warn("Mail delivery failed, trying the next candidate", error instanceof Error ? error.name : "UnknownError");
+        }
+    }
+    throw new Error("No email delivery candidate configured");
+};
+
+type SendMailRequest = {
+    from_name: string, to_mail: string, to_name: string,
+    subject: string, content: string, is_html: boolean
+};
+
+const sendMailFromAddress = async (
     c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    },
-    options?: {
-        isAdmin?: boolean
-    }
-): Promise<void> => {
+    reqJson: SendMailRequest, isAdmin?: boolean,
+) => {
     const msgs = i18n.getMessagesbyContext(c);
-    if (!address) {
-        throw new Error(msgs.AddressNotFoundMsg)
-    }
     // check domain
     const mailDomain = getMailDomain(address);
     const domains = getDomains(c);
@@ -150,17 +160,55 @@ export const sendMail = async (
         throw new Error(msgs.InvalidDomainMsg)
     }
     const sendBalanceState = await getSendBalanceState(c, address, {
-        isAdmin: options?.isAdmin,
+        isAdmin,
     });
     if (sendBalanceState.needCheckBalance) {
         if (!sendBalanceState.balance || sendBalanceState.balance <= 0) {
             throw new Error(msgs.NoBalanceMsg)
         }
     }
-    const {
-        from_name, to_mail, to_name,
-        subject, content, is_html
-    } = reqJson;
+    const resendEnabled = c.env.RESEND_TOKEN || c.env[
+        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
+    ];
+    const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
+    const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
+    const verifiedAddressList = c.env.SEND_MAIL
+        ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
+        : [];
+    const attempts: { send: () => Promise<void>; verified?: boolean }[] = [];
+    if (verifiedAddressList.includes(reqJson.to_mail)) {
+        attempts.push({ send: () => sendMailToVerifyAddress(c, address, reqJson), verified: true });
+    } else if (isSendMailBindingEnabled(c, mailDomain)) {
+        attempts.push({ send: () => sendMailByBinding(c, address, reqJson) });
+    }
+    if (resendEnabled) {
+        attempts.push({ send: () => sendMailByResend(c, address, reqJson) });
+    }
+    if (smtpConfig) {
+        attempts.push({ send: () => sendMailBySmtp(c, address, reqJson, smtpConfig) });
+    }
+    if (!attempts.length) {
+        throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
+    }
+    return sendMailWithFallback(attempts, async attempt => {
+        await attempt.send();
+        return { address, deductBalance: !attempt.verified && sendBalanceState.needCheckBalance };
+    });
+};
+
+export const sendMail = async (
+    c: Context<HonoCustomType>, primarySender: string,
+    reqJson: SendMailRequest,
+    options?: {
+        isAdmin?: boolean
+        fallbackSenders?: string[]
+    }
+): Promise<void> => {
+    const msgs = i18n.getMessagesbyContext(c);
+    if (!primarySender) {
+        throw new Error(msgs.AddressNotFoundMsg)
+    }
+    const { to_mail, subject, content } = reqJson;
     if (!to_mail) {
         throw new Error(msgs.InvalidToMailMsg)
     }
@@ -177,34 +225,14 @@ export const sendMail = async (
     }
     await ensureSendMailLimit(c);
 
-    const resendEnabled = c.env.RESEND_TOKEN || c.env[
-        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ];
-    const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
-    const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
-    const verifiedAddressList = c.env.SEND_MAIL
-        ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
-        : [];
-    const attempts: { send: () => Promise<void>; verified?: boolean }[] = [];
-    if (verifiedAddressList.includes(to_mail)) {
-        attempts.push({ send: () => sendMailToVerifyAddress(c, address, reqJson), verified: true });
-    } else if (isSendMailBindingEnabled(c, mailDomain)) {
-        attempts.push({ send: () => sendMailByBinding(c, address, reqJson) });
-    }
-    if (resendEnabled) {
-        attempts.push({ send: () => sendMailByResend(c, address, reqJson) });
-    }
-    if (smtpConfig) {
-        attempts.push({ send: () => sendMailBySmtp(c, address, reqJson, smtpConfig) });
-    }
-    if (!attempts.length) {
-        throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
-    }
-    const delivered = await sendMailWithFallback(attempts, attempt => attempt.send());
+    const senders = [primarySender, ...(options?.fallbackSenders ?? [])];
+    const { address, deductBalance } = await sendMailWithFallback(
+        senders, sender => sendMailFromAddress(c, sender, reqJson, options?.isAdmin),
+    );
     await increaseSendMailLimitCount(c);
 
     // update balance
-    if (!delivered.verified && sendBalanceState.needCheckBalance) {
+    if (deductBalance) {
         try {
             const { success } = await c.env.DB.prepare(
                 `UPDATE address_sender SET balance = balance - 1 where address = ?`
