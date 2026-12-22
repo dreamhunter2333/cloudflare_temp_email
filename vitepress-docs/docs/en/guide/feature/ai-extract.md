@@ -149,16 +149,23 @@ Users enter a public HTTPS model hostname. IP literals and local hostnames are n
 
 The Worker stops suspected phishing, impersonation, fraud and spam before delivery or fallback, without charging the sender. Admin mail and system verification codes are exempt.
 
-The selected provider receives display names, subject and body. Clef flags scores ≥ 0.8. Review failures, timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
+The selected provider receives display names, subject and body. The provider also receives text hidden by HTML attributes or CSS. Clef flags scores ≥ 0.8. Review failures, timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
 
 Review applies to user-initiated sends. Automatic replies bypass it. The Worker removes HTML images before checking length and retains link destinations. It rejects mail with no remaining text or links. The original message is delivered unchanged if approved. Temporary review failures return HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
-Add these variables to the existing `[vars]` section of `wrangler.toml`. Keep the [Workers AI binding](#workers-ai-binding) in its own `[ai]` section.
+Leave the inbound extraction mode (`AI_EXTRACT_MODE`) unchanged. Add these variables to the existing `[vars]` section of `wrangler.toml`.
 
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+For Workers AI, reuse the binding named `AI`. If it is missing, add this separate top-level `[ai]` section.
+
+```toml
+[ai]
+binding = "AI"
 ```

@@ -149,16 +149,23 @@ Introduce un nombre de host HTTPS público. El proxy no admite direcciones IP li
 
 El Worker detiene el phishing, la suplantación, el fraude y el spam sospechosos antes del envío, sin usar canales alternativos ni descontar saldo. Se excluyen los mensajes de administradores y los códigos del sistema.
 
-El proveedor recibe nombres visibles, asunto y cuerpo. Clef marca puntuaciones ≥ 0,8. También se impide el envío si falla la revisión, se agotan los 15 s, se supera el límite de solicitudes o el JSON supera los 24 000 caracteres.
+El proveedor recibe nombres visibles, asunto y cuerpo. El proveedor también recibe el texto oculto mediante atributos HTML o CSS. Clef marca puntuaciones ≥ 0,8. También se impide el envío si falla la revisión, se agotan los 15 s, se supera el límite de solicitudes o el JSON supera los 24 000 caracteres.
 
 Solo se revisan envíos iniciados por usuarios. Las respuestas automáticas quedan excluidas. El Worker elimina imágenes HTML y conserva los enlaces antes de comprobar la longitud. Rechaza los mensajes sin texto ni enlaces y entrega los aprobados sin cambios. Los fallos temporales devuelven HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
-Añade estas variables a la sección `[vars]` existente en `wrangler.toml`. Mantén el [enlace de Workers AI](#workers-ai-binding) en una sección `[ai]` independiente.
+Mantén el modo de extracción de correo entrante (`AI_EXTRACT_MODE`) sin cambios. Añade estas variables a la sección `[vars]` existente en `wrangler.toml`.
 
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+Para Workers AI, reutiliza el enlace llamado `AI`. Si falta, añade esta sección `[ai]` independiente en el nivel superior.
+
+```toml
+[ai]
+binding = "AI"
 ```

@@ -149,16 +149,23 @@ Geben Sie einen öffentlichen HTTPS-Hostnamen ein. Der Proxy unterstützt keine 
 
 Der Worker stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
 
-Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
+Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Der Anbieter erhält auch Text, der durch HTML-Attribute oder CSS ausgeblendet ist. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
 
 Nur manuell versendete Nachrichten werden geprüft. Automatische Antworten sind ausgenommen. Vor der Längenprüfung entfernt der Worker HTML-Bilder und behält Linkziele bei. Bleiben weder Text noch Links übrig, wird die Nachricht abgelehnt. Freigegebene Nachrichten werden unverändert zugestellt. Vorübergehende Prüffehler ergeben HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
-Fügen Sie diese Variablen im vorhandenen Abschnitt `[vars]` der Datei `wrangler.toml` hinzu. Die [Workers-AI-Bindung](#workers-ai-binding) bleibt im separaten Abschnitt `[ai]`.
+Lassen Sie den Extraktionsmodus für eingehende E-Mails (`AI_EXTRACT_MODE`) unverändert. Fügen Sie diese Variablen im vorhandenen Abschnitt `[vars]` der Datei `wrangler.toml` hinzu.
 
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+Verwenden Sie für Workers AI die vorhandene Bindung namens `AI`. Falls sie fehlt, fügen Sie den folgenden separaten Abschnitt `[ai]` auf oberster Ebene hinzu.
+
+```toml
+[ai]
+binding = "AI"
 ```

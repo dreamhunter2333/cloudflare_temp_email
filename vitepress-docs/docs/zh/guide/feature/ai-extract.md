@@ -149,16 +149,23 @@ admin*@company.com
 
 启用后，疑似钓鱼、冒充第三方、诈骗或群发垃圾邮件会在投递前被拦截，不走备用通道，不扣发件余额。管理员发件和系统验证码豁免。
 
-所选服务会收到收发双方的显示名、主题和正文。Clef 分数 ≥ 0.8 视为高风险。审核失败、超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
+所选服务会收到收发双方的显示名、主题和正文。审核时也会将 HTML 中的隐藏文字发送给所选服务。Clef 分数 ≥ 0.8 视为高风险。审核失败、超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
 
 仅审核用户主动发件，自动回复不参与审核。Worker 先去掉 HTML 图片并保留链接地址，再检查长度。没有剩余文字或链接时拒发。通过后按原样投递。审核服务暂不可用时返回 HTTP 503（SMTP 451）。
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
-将以下变量加入 `wrangler.toml` 已有的 `[vars]` 段。[Workers AI 绑定](#workers-ai-绑定)单独放在 `[ai]` 段。
+发件审核无需更改收件提取模式 `AI_EXTRACT_MODE`。将以下变量加入 `wrangler.toml` 已有的 `[vars]` 段。
 
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+使用 Workers AI 时，复用名为 `AI` 的绑定。若尚未配置，请在顶层添加以下独立的 `[ai]` 段。
+
+```toml
+[ai]
+binding = "AI"
 ```
