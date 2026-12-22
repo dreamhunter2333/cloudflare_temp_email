@@ -144,3 +144,28 @@ Worker内で`MAIL_PROCESSING_SUMMARY_PROMPT`および`MAIL_PROCESSING_TRANSLATIO
 HTTPS サイトでは、互換性フラグを追加せずにサーバー側プロキシを利用できます。同じ Cloudflare ゾーン内のリクエストは Worker の既存のルーティングに従い、オリジンに直接送信される場合があります。
 
 プロキシには公開 HTTPS のモデルホスト名を指定します。IP アドレスの直接指定とローカルホスト名は使用できません。ブラウザは `GET /api/mails/custom-model?baseUrl=...` で URL とプロキシの利用可否を確認してから、メールの内容とキーを `POST /api/mails/:mail_id/custom-model` に送ります。Worker は転送前に URL とメールボックスの所有権を確認します。リダイレクトを追跡せず、内容とキーの保存・キャッシュ・ログ出力も行いません。プロキシを利用できない場合は設定をオフにして保存すると直接接続できます。自動では切り替わりません。
+
+## AI による送信メール審査 {#send-review}
+
+有効にすると、フィッシング、なりすまし、詐欺、迷惑メールの疑いがある場合、配信前に送信を止めます。代替経路は使わず、送信残高も減りません。管理者のメールとシステムの認証コードは対象外です。
+
+選択したサービスに表示名、件名、本文を送ります。画像の除去後に残る HTML の非表示テキストも審査対象です。SVG 画像内のテキストは画像とともに除去されます。Clef の判定基準は 0.8 以上です。審査失敗、モデル呼び出しのタイムアウト（15 秒）、レート制限、入力 JSON が 24,000 文字を超えた場合も送信を止めます。
+
+対象はユーザーが送信するメールで、自動返信は除外されます。HTML の画像を除き、リンク先を保持してから長さを確認します。本文もリンクも残らない場合は送信できません。許可されたメールは元のまま送信します。一時的な審査障害には HTTP 503（SMTP 451）を返します。
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+受信メールの抽出モード `AI_EXTRACT_MODE` は変更せず、以下の変数を `wrangler.toml` の既存の `[vars]` セクションに追加してください。
+
+```toml
+ENABLE_AI_SEND_REVIEW = true
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+Workers AI では既存の `AI` バインディングを使用します。未設定の場合は、次の `[ai]` セクションをトップレベルに追加してください。
+
+```toml
+[ai]
+binding = "AI"
+```

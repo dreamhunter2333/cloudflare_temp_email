@@ -144,3 +144,28 @@ admin*@company.com
 在 HTTPS 站点上使用服务端代理无需额外配置兼容性标志。同一 Cloudflare 区域内的请求沿用 Worker 现有路由，可能直接访问源站。
 
 由用户填写模型的公网 HTTPS 域名。服务端代理不支持直接填写 IP 或本地域名。浏览器先通过 `GET /api/mails/custom-model?baseUrl=...` 检查代理和地址，再通过 `POST /api/mails/:mail_id/custom-model` 提交邮件内容和密钥。Worker 代发前会校验地址和邮件归属，不跟随重定向，不存储、不缓存、不记录内容或密钥。代理不可用时，取消勾选「使用服务端代理」并保存即可改用直连，不会自动切换。
+
+## AI 发件审核 {#send-review}
+
+启用后，疑似钓鱼、冒充第三方、诈骗或群发垃圾邮件会在投递前被拦截，不走备用通道，不扣发件余额。管理员发件和系统验证码豁免。
+
+所选服务会收到收发双方的显示名、主题和正文。去除图片后保留的 HTML 文字即使被隐藏也会参与审核。SVG 图片内的文字随图片一起移除。Clef 分数 ≥ 0.8 视为高风险。审核失败、模型调用超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
+
+仅审核用户主动发件，自动回复不参与审核。Worker 先去掉 HTML 图片并保留链接地址，再检查长度。没有剩余文字或链接时拒发。通过后按原样投递。审核服务暂不可用时返回 HTTP 503（SMTP 451）。
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+发件审核无需更改收件提取模式 `AI_EXTRACT_MODE`。将以下变量加入 `wrangler.toml` 已有的 `[vars]` 段。
+
+```toml
+ENABLE_AI_SEND_REVIEW = true
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+使用 Workers AI 时，复用名为 `AI` 的绑定。若尚未配置，请在顶层添加以下独立的 `[ai]` 段。
+
+```toml
+[ai]
+binding = "AI"
+```

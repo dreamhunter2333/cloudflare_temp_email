@@ -61,7 +61,7 @@ export default {
         const senders = [...new Set([settings.verifyMailSender, ...settings.fallbackEmailSenders])];
         for (const [index, address] of senders.entries()) {
             try {
-                await sendMail(c, address, mail);
+                await sendMail(c, address, mail, { isAdmin: true });
                 break;
             } catch (error) {
                 if (index === senders.length - 1) {

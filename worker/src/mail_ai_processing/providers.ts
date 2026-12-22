@@ -1,3 +1,4 @@
+import { getStringValue } from '../utils';
 import { validateOutboundUrl } from '../utils/ssrf';
 
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
@@ -37,19 +38,23 @@ export function getCustomMailProxyProvider(
     return { protocol, model, url, apiKey, cache: 'no-store' };
 }
 
-export function getMailProcessingProvider(env: Bindings): Provider | null {
-    const protocol = env.MAIL_PROCESSING_PROVIDER;
-    const model = typeof env.MAIL_PROCESSING_MODEL === 'string' ? env.MAIL_PROCESSING_MODEL.trim() : '';
+export function getMailProcessingProvider(
+    env: Bindings, prefix: 'MAIL_PROCESSING' | 'AI_SEND_REVIEW' = 'MAIL_PROCESSING',
+): Provider | null {
+    const review = prefix === 'AI_SEND_REVIEW';
+    const protocol = env[`${prefix}_PROVIDER`] ?? (review ? 'workers-ai' : undefined);
+    const model = getStringValue(env[`${prefix}_MODEL`]).trim();
     if (protocol === 'workers-ai' && env.AI) {
-        return { protocol, model: model || DEFAULT_WORKERS_AI_MODEL, ai: env.AI };
+        const defaultModel = review ? '@cf/cloudflare/clef-flash' : DEFAULT_WORKERS_AI_MODEL;
+        return { protocol, model: model || defaultModel, ai: env.AI };
     }
     if (protocol !== 'openai-chat' && protocol !== 'openai-responses' && protocol !== 'claude-messages') {
         return null;
     }
-    const apiKey = typeof env.MAIL_PROCESSING_API_KEY === 'string' ? env.MAIL_PROCESSING_API_KEY.trim() : '';
+    const apiKey = getStringValue(env[`${prefix}_API_KEY`]).trim();
     if (!model || !apiKey) return null;
     const defaultBase = protocol === 'claude-messages' ? 'https://api.anthropic.com/v1' : 'https://api.openai.com/v1';
-    const base = typeof env.MAIL_PROCESSING_BASE_URL === 'string' ? env.MAIL_PROCESSING_BASE_URL.trim() : '';
+    const base = getStringValue(env[`${prefix}_BASE_URL`]).trim();
     const url = URL.parse(base || defaultBase);
     if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
     url.pathname = url.pathname.replace(/\/+$/, '') + PATHS[protocol];
@@ -72,51 +77,54 @@ const textBlocks = (blocks: TextBlock[], type: string): string => blocks
     .map(block => block.text)
     .join('\n');
 
-async function requestProvider(provider: HttpProvider, body: object, authHeaders: Record<string, string>) {
+async function requestProvider(provider: HttpProvider, body: object, authHeaders: Record<string, string>, signal?: AbortSignal) {
     const response = await fetch(provider.url, {
         method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders }, body: JSON.stringify(body),
-        redirect: 'manual', cache: provider.cache, signal: AbortSignal.timeout(120_000),
+        redirect: 'manual', cache: provider.cache, signal: signal ?? AbortSignal.timeout(120_000),
     });
     if (!response.ok) throw new Error('Mail processing provider request failed');
     return response.json<ProviderResponse>();
 }
 
-export async function generateMailText(provider: Provider, instruction: string, text: string): Promise<string> {
+export async function generateMailText(
+    provider: Provider, instruction: string, text: string,
+    { maxTokens = MAX_OUTPUT_TOKENS, signal }: { maxTokens?: number; signal?: AbortSignal } = {},
+): Promise<string> {
     const messages = [{ role: 'system' as const, content: instruction }, { role: 'user' as const, content: text }];
     if (provider.protocol === 'workers-ai') {
         const result = await provider.ai.run(provider.model as keyof AiModels, {
-            messages, max_tokens: MAX_OUTPUT_TOKENS, stream: false,
-        }) as ProviderResponse;
+            messages, max_tokens: maxTokens, stream: false,
+        }, { signal }) as ProviderResponse;
         const choice = result.choices?.[0];
         if (choice?.finish_reason) {
             if (choice.finish_reason !== 'stop') return '';
             return result.response || choice.message?.content || '';
         }
-        if ((result.usage?.completion_tokens ?? 0) >= MAX_OUTPUT_TOKENS) return '';
+        if ((result.usage?.completion_tokens ?? 0) >= maxTokens) return '';
         return result.response || '';
     }
 
     const { protocol, model, apiKey } = provider;
     if (protocol === 'claude-messages') {
         const result = await requestProvider(provider, {
-            model, system: instruction, messages: [messages[1]], max_tokens: MAX_OUTPUT_TOKENS,
-        }, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' });
+            model, system: instruction, messages: [messages[1]], max_tokens: maxTokens,
+        }, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }, signal);
         return result.stop_reason === 'end_turn' ? textBlocks(result.content || [], 'text') : '';
     }
 
     const authorization = { authorization: `Bearer ${apiKey}` };
     if (protocol === 'openai-responses') {
         const result = await requestProvider(provider, {
-            model, instructions: instruction, input: text, max_output_tokens: MAX_OUTPUT_TOKENS, store: false,
-        }, authorization);
+            model, instructions: instruction, input: text, max_output_tokens: maxTokens, store: false,
+        }, authorization, signal);
         if (result.status !== 'completed') return '';
         const blocks = (result.output || []).filter(item => item.type === 'message').flatMap(item => item.content || []);
         return textBlocks(blocks, 'output_text');
     }
 
     const result = await requestProvider(provider, {
-        model, messages, max_completion_tokens: MAX_OUTPUT_TOKENS, store: false,
-    }, authorization);
+        model, messages, max_completion_tokens: maxTokens, store: false,
+    }, authorization, signal);
     const choice = result.choices?.[0];
     return choice?.finish_reason === 'stop' ? choice.message?.content || '' : '';
 }

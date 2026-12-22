@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import {
-  createTestAddress, deleteAddress, getAddressSender, onMailpitMessage, TEST_DOMAIN,
+  createTestAddress, deleteAddress, getAddressSender, onMailpitMessage, requestSendAccess, TEST_DOMAIN,
 } from '../../fixtures/test-helpers';
 
 const limited = { provider: 'resend', resendToken: 're_test_limited' };
@@ -219,7 +219,11 @@ test.describe('Verification sender fallback', () => {
           fallbackEmailSenders: [main.address, backup.address, 'unused@' + TEST_DOMAIN] },
       });
       expect(saved.ok(), await saved.text()).toBe(true);
-      const headers = { ...delivery('limited', [limited, smtp]), 'x-lang': 'zh' };
+      await requestSendAccess(request, backup.jwt);
+      const headers = {
+        ...delivery('limited', [limited, smtp]), 'x-lang': 'zh',
+        'x-test-send-review': 'true', 'x-test-rate-limited-key': `send-review|${backup.address}`,
+      };
       const listener = onMailpitMessage(message => message.From.Address === backup.address);
       await listener.ready;
       const result = await request.post('/user_api/verify_code', { headers, data: { email } });
@@ -232,6 +236,7 @@ test.describe('Verification sender fallback', () => {
       expect(delivered.Subject).toBe('Temp Mail 注册验证码');
       expect(delivered.From.Name).toBe('Temp Mail 注册验证');
       expect(await sent(request, main.jwt)).toHaveLength(0);
+      expect((await getAddressSender(request, backup.address)).balance).toBe(10);
       const archived = await sent(request, backup.jwt);
       expect(archived).toHaveLength(1);
       const stored = JSON.parse(archived[0].raw);

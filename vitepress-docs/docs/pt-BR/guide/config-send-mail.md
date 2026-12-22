@@ -30,7 +30,7 @@ Cada solicitação `/api/send_mail` corresponde a canais em ordem; **o primeiro 
 > [!NOTE]
 > Defina o segredo `SEND_MAIL_FALLBACK_PROVIDERS` do Worker como um array JSON ordenado, por exemplo `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa um token próprio do Resend ou a configuração SMTP por domínio no formato de `SMTP_CONFIG`. Se o envio falhar, a próxima opção será tentada até que uma tenha sucesso. Se o tempo de resposta expirar após o aceite, a entrega poderá ser duplicada. Envios de reserva bem-sucedidos seguem as regras normais de débito do saldo.
 >
-> Nas configurações de usuário da administração, mantenha o remetente principal e adicione os endereços em ordem em **Remetentes de verificação de reserva**. Use um domínio de envio configurado para cada endereço. Todas as tentativas usam o mesmo código de verificação. Quem tiver acesso à pasta de enviados da conta usada poderá ler o código.
+> Nas configurações de usuário da administração, mantenha o remetente principal e adicione os endereços em ordem em **Remetentes de verificação de reserva**. Use um domínio de envio configurado para cada endereço. Todas as tentativas usam o mesmo código de verificação. Quem tiver acesso à pasta de enviados da conta usada poderá ler o código. Os e-mails de verificação do sistema contam para o limite global sem descontar saldo do endereço remetente.
 
 ## Usando o binding `send_email` da Cloudflare (Recomendado) {#using-the-cloudflare-send-email-binding-recommended}
 

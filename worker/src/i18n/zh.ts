@@ -90,6 +90,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "余额不足",
     AddressBlockedMsg: "地址已被屏蔽",
     SubjectEmptyMsg: "主题不能为空",
+    SendReviewBlockedMsg: "邮件包含敏感信息，请修改后再发送。",
+    SendReviewUnavailableMsg: "暂时无法发送邮件，请检查正文或稍后重试。",
     ContentEmptyMsg: "内容不能为空",
     AlreadyRequestedMsg: "已经申请过了",
     EnableResendOrSmtpMsg: "请先为此域名启用 resend 或 smtp",

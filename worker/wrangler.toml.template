@@ -168,6 +168,13 @@ ENABLE_AUTO_REPLY = false
 # Recommended JSON Mode model: "@cf/meta/llama-3.1-8b-instruct-fast"
 # Note: "@cf/meta/llama-3.1-8b-instruct" was deprecated by Cloudflare on 2026-05-30
 # AI_EXTRACT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
+# Review user-sent mail before delivery. Admin mail and system verification codes are exempt.
+# ENABLE_AI_SEND_REVIEW = true # Disabled by default. Failed reviews also prevent delivery.
+# AI_SEND_REVIEW_PROVIDER = "workers-ai" # workers-ai, openai-chat, openai-responses, claude-messages
+# AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash" # Set an explicit model for external APIs.
+# AI_SEND_REVIEW_BASE_URL = "https://api.openai.com/v1"
+# AI_SEND_REVIEW_PROMPT = "Flag impersonation of our support team."
+# For external APIs, set AI_SEND_REVIEW_API_KEY with wrangler secret put.
 # Site-provided AI summaries and translations (disabled by default).
 # ENABLE_MAIL_PROCESSING = true
 # ENABLE_CUSTOM_MAIL_PROCESSING = false # Allow browser-configured models

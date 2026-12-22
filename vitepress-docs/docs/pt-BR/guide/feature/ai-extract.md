@@ -144,3 +144,28 @@ Por padrão, **Resumir** e **Traduzir** enviam o assunto e o corpo diretamente d
 O proxy do servidor exige HTTPS, mas não requer uma opção extra de compatibilidade. As solicitações dentro da mesma zona da Cloudflare seguem o roteamento atual do Worker e podem ir diretamente ao servidor de origem.
 
 Informe um nome de host HTTPS público. O proxy não aceita endereços IP literais nem nomes de host locais. O navegador verifica a URL e a disponibilidade do proxy com `GET /api/mails/custom-model?baseUrl=...` antes de enviar o conteúdo e a chave para `POST /api/mails/:mail_id/custom-model`. O Worker valida a URL e a titularidade da caixa postal. Ele não segue redirecionamentos nem salva, armazena em cache ou registra o conteúdo ou a chave. Se o proxy estiver indisponível, desative a opção e salve para usar a conexão direta. A aplicação não alterna de modo automaticamente.
+
+## Análise de saída por IA {#send-review}
+
+O Worker impede o envio em caso de suspeita de phishing, falsidade ideológica, fraude ou spam, sem usar canais alternativos nem descontar saldo. Mensagens de administradores e códigos do sistema são isentos.
+
+O provedor recebe nomes de exibição, assunto e corpo. A análise inclui o texto HTML oculto que permanece após a remoção das imagens. O texto dentro das imagens SVG é removido com elas. O Clef sinaliza pontuações ≥ 0,8. Falhas, tempo limite da solicitação ao modelo (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
+
+A análise se aplica a envios iniciados por usuários e exclui respostas automáticas. O Worker remove imagens HTML e mantém os links antes de verificar o tamanho. Rejeita mensagens sem texto nem links e entrega as aprovadas sem alterações. Falhas temporárias retornam HTTP 503 (SMTP 451).
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+Mantenha o modo de extração de e-mails recebidos (`AI_EXTRACT_MODE`) inalterado. Adicione estas variáveis à seção `[vars]` existente em `wrangler.toml`.
+
+```toml
+ENABLE_AI_SEND_REVIEW = true
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+Para o Workers AI, reutilize a vinculação chamada `AI`. Se ela não existir, adicione esta seção `[ai]` separada no nível superior.
+
+```toml
+[ai]
+binding = "AI"
+```

@@ -30,7 +30,7 @@ Ciascuno `/api/send_mail` richiesta corrisponde ai canali in ordine; **il primo 
 > [!NOTE]
 > Imposta il segreto Worker `SEND_MAIL_FALLBACK_PROVIDERS` con un array JSON ordinato, per esempio `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Ogni voce usa un token Resend dedicato o la configurazione SMTP per dominio nel formato di `SMTP_CONFIG`. Se l’invio fallisce, si prova la voce successiva fino al primo successo. Un timeout dopo l’accettazione può causare una doppia consegna. Per gli invii di riserva riusciti valgono le normali regole di addebito.
 >
-> Nelle impostazioni utente dell’amministrazione, conserva il mittente principale e aggiungi gli indirizzi nell’ordine desiderato in **Mittenti di verifica di riserva**. Usa un dominio di invio configurato per ciascun indirizzo. Ogni tentativo usa lo stesso codice di verifica. Chi ha accesso alla posta inviata della casella utilizzata può leggere il codice.
+> Nelle impostazioni utente dell’amministrazione, conserva il mittente principale e aggiungi gli indirizzi nell’ordine desiderato in **Mittenti di verifica di riserva**. Usa un dominio di invio configurato per ciascun indirizzo. Ogni tentativo usa lo stesso codice di verifica. Chi ha accesso alla posta inviata della casella utilizzata può leggere il codice. Le email di verifica del sistema rientrano nel limite globale senza scalare il saldo dell’indirizzo mittente.
 
 ## Utilizzando Cloudflare `send_email` Binding (ricomposto) {#using-the-cloudflare-send-email-binding-recommended}
 

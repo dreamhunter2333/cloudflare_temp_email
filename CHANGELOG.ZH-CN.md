@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Email| 支持用 AI 审核并拦截用户发出的违规邮件。系统验证码不扣发件地址余额，仍计入全站发件额度。
 - feat: |Email| 支持可选的 Resend 或 SMTP 发信兜底，并通过多选下拉框配置备用验证码发件人。验证码邮件跟随用户语言。
 - feat: |i18n| 前端界面、Worker 提示、Telegram 以及 AI 邮件摘要和翻译支持越南语（`vi`）。
 - feat: |前端| 加入 miuix_frontend 前端。

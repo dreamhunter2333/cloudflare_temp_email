@@ -30,6 +30,12 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `MAIL_PROCESSING_API_KEY`  | Geheimnis      | Für externe APIs | API-Schlüssel für den konfigurierten Anbieter | Keines | Setzen als Worker-Secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | Kein | Benutzerdefinierte Anleitungen für Zusammenfassungen | In内置anleitungen | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | Kein | Benutzerdefinierte Anweisungen für Übersetzungen | In内置anleitungen | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Text/JSON   | Kein       | [KI-Prüfung ausgehender E-Mails](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Text | Kein | Prüfdienst | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Text | Für externe APIs | Prüfmodell | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Text        | Kein       | Optionaler HTTPS-API-Prefix für den ausgewählten externen Anbieter | Anbieter Standard | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Geheimnis      | Für externe APIs | API-Schlüssel für den konfigurierten Anbieter | Keines | Setzen als Worker-Secret |
+| `AI_SEND_REVIEW_PROMPT` | Text | Kein | Zusätzliche Regeln | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | Kein       | Ermöglicht die optionale Ablaufzeit für jede Adresse (`expiresAt`), die Durchsetzung der Ablaufzeit sowie die Cron-Entfernung. Aktualisieren Sie die Datenbank auf `v0.0.11` vor der Aktivierung; die Deaktivierung stoppt die Durchsetzung der Ablaufzeit und die Entfernung ohne Löschung der gespeicherten Deadlines. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | Kein       | Ermöglicht die Rückgabeseite, öffentliche Rückgabe-APIs und die Verwaltung der Admin-Rückgabe | `false` | `true` |
 | `REDEEM_CODE_URL`          | Text        | Kein       | Externer URL zur Erhaltung von Einlösecodes                           | Leer; Link versteckt   | `https://example.com/redeem-codes` |

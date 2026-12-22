@@ -30,6 +30,12 @@
 | `MAIL_PROCESSING_API_KEY`  | Secret      | 外部 API 必填 | 所選服務的 API 金鑰 | 無 | 設定為 Worker Secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | 文字 | 否 | 自定義摘要指令 | 內建指令 | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | 文字 | 否 | 自定義翻譯指令 | 內建指令 | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | 文字/JSON   | 否       | [AI 寄件審核](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | 文字 | 否 | 審核服務 | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | 文字 | 外部 API 必填 | 審核模型 | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | 文字        | 否       | 外部服務的 HTTPS API 字首 | 對應服務的預設地址 | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secret      | 外部 API 必填 | 所選服務的 API 金鑰 | 無 | 設定為 Worker Secret |
+| `AI_SEND_REVIEW_PROMPT` | 文字 | 否 | 附加審核規則 | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | 文字/JSON   | 否       | 啟用郵箱過期時間（`expiresAt`）、鑑權過期校驗及定時清理。啟用前需先升級資料庫至 `v0.0.11`；關閉後暫停校驗與清理，不會清除已儲存的過期時間 | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | 文字/JSON   | 否       | 啟用兌換碼頁面、使用者兌換 API 和管理端兌換碼功能 | `false` | `true` |
 | `REDEEM_CODE_URL`          | 文字        | 否       | 獲取兌換碼的外部平臺連結                   | 空，不展示入口  | `https://example.com/redeem-codes` |
