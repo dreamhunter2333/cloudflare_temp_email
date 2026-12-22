@@ -5,7 +5,7 @@
 
 | 方式 | 適合場景 | 必要配置 | 特點 |
 |------|----------|----------|------|
-| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望減少第三方依賴 | `SEND_MAIL` binding，並在 Email Service 接入發信域名；非空的 `SEND_MAIL_DOMAINS` 僅限制兜底通道使用的發信域名 | 與 Worker 整合最直接；任意收件人發信要求 Workers Paid |
+| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望減少第三方依賴 | `SEND_MAIL` binding，並在 Email Service 接入發信域名 | 與 Worker 整合最直接；任意收件人發信要求 Workers Paid |
 | Resend API | 希望快速接入托管發信服務 | `RESEND_TOKEN` 或域名專用的 `RESEND_TOKEN_<DOMAIN>`，並在 Resend 驗證發信域名 | 配置簡單；額度和限制由 Resend 套餐決定 |
 | SMTP | 已有 SMTP 服務，或需要自行控制發信基礎設施 | `SMTP_CONFIG` | 自定義能力最強；需要自行維護服務、憑據和連通性 |
 
@@ -17,18 +17,13 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 
 ## 發信通道優先順序
 
-每次 `/api/send_mail` 請求按如下順序匹配通道，**命中即傳送**：
+一般發信預設依 Cloudflare → Resend → SMTP 嘗試。Worker 會略過無法使用的通道，寄送出錯時嘗試下一個，通道回報成功後停止。已驗證的目的地址優先使用 Cloudflare 相容通道，成功後免扣信箱餘額。
 
-| 順序 | 條件 | 通道 | 扣 balance |
-|------|------|------|-----------|
-| 1 | `SEND_MAIL` 已繫結 **且** 收件人在 `verifiedAddressList` | Cloudflare binding（相容模式） | 否 |
-| 2 | `RESEND_TOKEN` 或 `RESEND_TOKEN_<DOMAIN>` 已設定 | Resend API | 需檢查額度時才扣除 |
-| 3 | `SMTP_CONFIG` 含目前網域的配置 | worker-mailer SMTP | 需檢查額度時才扣除 |
-| 4 | `SEND_MAIL` 已綁定，且發信網域在 `SEND_MAIL_DOMAINS` 中，或清單未設定／為空（以上均未命中） | **Cloudflare binding（推薦主通道）** | 需檢查額度時才扣除 |
-| — | 以上均未命中 | 拋錯 | — |
+透過 `SEND_MAIL_PROVIDER_ORDER` 指定優先順序，例如 `["resend", "cloudflare", "smtp"]`。未列出的通道依預設順序附加。如果通道已受理郵件但回應遺失，切換通道可能造成重複投遞。
 
-> [!NOTE]
-> binding 發信失敗會直接報錯。
+### 驗證碼寄件人 {#verification-email-senders}
+
+在管理後台的使用者設定中，驗證碼寄件人可填寫一個地址，也可用逗號分隔多個地址，例如 `no-reply@example.com, no-reply@example.net, no-reply@example.org`。每個地址都必須使用已設定發信的網域。Worker 會依序嘗試這些地址，並使用同一個驗證碼。
 
 ## 使用 Cloudflare `send_email` binding（推薦）
 
@@ -50,7 +45,7 @@ send_email = [
 2. `wrangler.toml` 新增上述 `send_email` 繫結
 3. 部署 Worker
 
-預設無需配置額外的 env var。如需限制兜底通道，請將 `SEND_MAIL_DOMAINS` 配置為合法 JSON 陣列，例如 `["example.com"]`。非空陣列只允許列表中的發信域名；不設定或配置為空陣列時允許所有域名。無效 JSON 會被解析為空列表，因而同樣允許所有域名，請勿填寫 `example.com` 這類裸值。
+限制 Cloudflare binding 一般發信的寄件網域。 `SEND_MAIL_DOMAINS` (`["example.com"]`).
 
 ## 使用 Resend 傳送郵件
 

@@ -6,11 +6,12 @@ import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
 
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
-import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, includesDomain } from '../utils';
+import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, getStringArray, includesDomain } from '../utils';
 import { GeoData } from '../models'
 import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
+import { sendMailWithFallback } from './send_mail_fallback';
 
 
 export const api = new Hono<HonoCustomType>()
@@ -176,45 +177,42 @@ export const sendMail = async (
     }
     await ensureSendMailLimit(c);
 
-    // send to verified address list, do not update balance
     const resendEnabled = c.env.RESEND_TOKEN || c.env[
         `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
     ];
-    // send by smtp
     const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
     const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
-    // send by verified address list
-    let sendByVerifiedAddressList = false;
-    if (c.env.SEND_MAIL) {
-        const verifiedAddressList = await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || [];
-        if (verifiedAddressList.includes(to_mail)) {
-            await sendMailToVerifyAddress(c, address, reqJson);
-            sendByVerifiedAddressList = true;
-        }
+    const verifiedAddressList = c.env.SEND_MAIL
+        ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
+        : [];
+    const methods = new Map<string, () => Promise<void>>();
+    if (resendEnabled) {
+        methods.set("resend", () => sendMailByResend(c, address, reqJson));
     }
-    const sendMailBindingEnabled = isSendMailBindingEnabled(c, mailDomain);
-
-    // send mail workflow
-    if (sendByVerifiedAddressList) {
-        // do not update balance
+    if (smtpConfig) {
+        methods.set("smtp", () => sendMailBySmtp(c, address, reqJson, smtpConfig));
     }
-    // send by resend
-    else if (resendEnabled) {
-        await sendMailByResend(c, address, reqJson);
+    if (verifiedAddressList.includes(to_mail)) {
+        methods.set("verified", () => sendMailToVerifyAddress(c, address, reqJson));
+    } else if (isSendMailBindingEnabled(c, mailDomain)) {
+        methods.set("cloudflare", () => sendMailByBinding(c, address, reqJson));
     }
-    else if (smtpConfig) {
-        await sendMailBySmtp(c, address, reqJson, smtpConfig);
-    }
-    else if (sendMailBindingEnabled) {
-        await sendMailByBinding(c, address, reqJson);
-    }
-    else {
+    const configuredOrder = getStringArray(c.env.SEND_MAIL_PROVIDER_ORDER);
+    const order = new Set([
+        "verified", ...(Array.isArray(configuredOrder) ? configuredOrder : []), "cloudflare", "resend", "smtp",
+    ]);
+    const attempts = [...order].flatMap(provider => {
+        const send = methods.get(provider);
+        return send ? [{ provider, send }] : [];
+    });
+    if (!attempts.length) {
         throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
     }
+    const delivered = await sendMailWithFallback(attempts, attempt => attempt.send());
     await increaseSendMailLimitCount(c);
 
     // update balance
-    if (!sendByVerifiedAddressList && sendBalanceState.needCheckBalance) {
+    if (delivered.provider !== "verified" && sendBalanceState.needCheckBalance) {
         try {
             const { success } = await c.env.DB.prepare(
                 `UPDATE address_sender SET balance = balance - 1 where address = ?`

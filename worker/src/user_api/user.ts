@@ -6,6 +6,7 @@ import utils, { checkCfTurnstile, getJsonSetting, checkUserPassword, getUserRole
 import { CONSTANTS } from "../constants";
 import { GeoData, UserInfo, UserSettings } from "../models";
 import { sendMail } from "../mails_api/send_mail_api";
+import { sendMailWithFallback } from "../mails_api/send_mail_fallback";
 import { timingSafeEqualStrings } from "../utils/crypto";
 
 export default {
@@ -39,7 +40,8 @@ export default {
                 console.error("Failed to check user email regex", e);
             }
         }
-        if (!settings.verifyMailSender) {
+        const senders = settings.verifyMailSenders;
+        if (!senders.length) {
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
         // check if code exists in KV
@@ -51,14 +53,14 @@ export default {
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         // send code to email
         try {
-            await sendMail(c, settings.verifyMailSender, {
+            await sendMailWithFallback(senders, sender => sendMail(c, sender, {
                 from_name: "Temp Mail Verify",
                 to_name: '',
                 to_mail: email as string,
                 subject: "Temp Mail Verify code",
                 content: `Your verify code is ${code}`,
                 is_html: false,
-            })
+            }))
         } catch (e) {
             return c.text(`Failed to send verify code: ${(e as Error).message}`, 500)
         }

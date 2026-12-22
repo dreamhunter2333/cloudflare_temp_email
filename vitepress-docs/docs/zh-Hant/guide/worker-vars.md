@@ -72,6 +72,7 @@
 | `ENABLE_AGENT_EMAIL_INFO`             | 文字/JSON | 否       | 是否在前端“地址憑證與連線方式”彈窗中展示 AI Agent 接入資訊（Address JWT、parsed-mail API、skill 連結）                             | `false`         | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | 否       | 在前端“地址憑證與連線方式”彈窗中展示 SMTP/IMAP 代理連線資訊；僅用於展示給使用者，不會啟動代理服務，代理服務仍需單獨部署               | 空，不展示      | 見下方示例                                |
 | `SEND_MAIL_DOMAINS`                   | JSON      | 否       | 限制 `SEND_MAIL` binding 可用於哪些發件域名                                                                                        | `[]`，允許所有域名 | `["example.com", "mail.example.com"]`   |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | 否 | 一般發信通道的優先順序 | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > `DEFAULT_DOMAINS` 未配置或配置為空陣列時，會回退使用 `DOMAINS`。
@@ -97,8 +98,7 @@
 > 管理後臺提供三種顯式狀態：**跟隨環境變數**、**強制開啟**、**強制關閉**。當你選擇
 > “跟隨環境變數”並儲存時，會清空後臺覆蓋，恢復到“未設定”的回退行為。
 >
-> `SEND_MAIL_DOMAINS` 隻影響 `SEND_MAIL` binding 的兜底發信路徑和 `/admin/send_mail_by_binding`。
-> 它不影響 Resend、SMTP、`verifiedAddressList` 等其他發信通道。
+> `SEND_MAIL_DOMAINS` 適用於 Cloudflare binding 的一般發信及 `/admin/send_mail_by_binding`。
 >
 > `SMTP_IMAP_PROXY_CONFIG` 示例：
 >

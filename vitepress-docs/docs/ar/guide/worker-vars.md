@@ -72,6 +72,7 @@
 | `ENABLE_AGENT_EMAIL_INFO`             | النص/الرمز JSON | لا       | أظهر للعميلة معلومات دخول في المقدمة "توثيق العضلات" JWTالبريد الإلكتروني: APIs, skills link)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | لا       | العرض SMTP/IMAP معلومات عن الاتصال المباشر في محل "وثائق التفويض "الطرق الاصطناعية" لا تبدأ خدمة العميلة التي يجب نشرها بشكل منفصل                         | فارغة؛ مخفية        | انظر المثال أدناه:                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | لا       | التقييد الذي يمكن لمجالات الإرسال أن تستخدم نظام `SEND_MAIL` الملزم                                                                                                                                                     | `[]`; all domains allowed | `["example.com", "mail.example.com"]` |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | لا | ترتيب قنوات الإرسال العادية | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > وعندما تكون `DEFAULT_DOMAINS` غير محددة أو مهيأة كصفيفة فارغة، تعود إلى `DOMAINS`.
@@ -102,8 +103,7 @@
 > و **القوة**توفير **التغير البيئي** يُوضّحُ إبطالَ الإصدارَ والعودةَ
 > المميزة لسلوك "الغير المستقر"
 >
-> `SEND_MAIL_DOMAINS` Only affects the `SEND_MAIL` binding fallback path and
-> `/admin/send_mail_by_binding` - It does not affect Resend, SMTP, or `verifiedAddressList`.
+> ينطبق `SEND_MAIL_DOMAINS` على الإرسال العادي عبر ربط Cloudflare وعلى `/admin/send_mail_by_binding`.
 >
 > `SMTP_IMAP_PROXY_CONFIG` example:
 >

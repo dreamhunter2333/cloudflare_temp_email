@@ -72,6 +72,7 @@
 | `ENABLE_AGENT_EMAIL_INFO`             | テキスト/JSON | いいえ       | フロントエンドの「アドレス認証情報と接続方法」ダイアログにAIエージェントのアクセス情報を表示する（Address JWT、解析されたメールAPI、スキルリンク）                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | いいえ       | フロントエンドの「アドレス認証情報と接続方法」ダイアログにSMTP/IMAPプロキシ接続情報を表示する。表示用のみで、プロキシサービスは起動されず、これは別途配備する必要がある。                         | 空の状態；隠された        | 以下の例を参照してください                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | いいえ       | `SEND_MAIL`バインドを使用できる送信者ドメインを制限する                                                                                                                                                     | `[]`; すべてのドメインが許可される | `["example.com", "mail.example.com"]` |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | いいえ | 通常の送信経路の優先順 | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > `DEFAULT_DOMAINS`が設定されていないか、空の配列として設定されている場合、代わりに`DOMAINS`が使用されます。
@@ -102,8 +103,7 @@
 > **環境変数に従う** を保存すると管理画面での上書きが解除され、
 > 未設定時の動作に戻ります。
 >
-> `SEND_MAIL_DOMAINS`は`SEND_MAIL`バインドのフォールバックパスにのみ影響します。
-> `/admin/send_mail_by_binding`。これはResend、SMTP、または`verifiedAddressList`には影響しません。
+> `SEND_MAIL_DOMAINS` は Cloudflare バインディングの通常送信と `/admin/send_mail_by_binding` に適用されます。
 >
 > `SMTP_IMAP_PROXY_CONFIG` 例:
 >

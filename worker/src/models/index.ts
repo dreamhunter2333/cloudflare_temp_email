@@ -123,6 +123,11 @@ export class UserSettings {
         this.enableEmailCheckRegex = enableEmailCheckRegex;
         this.emailCheckRegex = emailCheckRegex;
     }
+
+    get verifyMailSenders(): string[] {
+        if (typeof this.verifyMailSender !== "string") return [];
+        return [...new Set(this.verifyMailSender.split(/[,，]/).map(sender => sender.trim()).filter(Boolean))];
+    }
 }
 
 export class AddressCreationSettings {

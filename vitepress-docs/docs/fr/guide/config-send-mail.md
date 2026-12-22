@@ -5,7 +5,7 @@ Pour envoyer des messages depuis ce projet, configurez au moins une des méthode
 
 | Méthode | Meilleur pour | Configuration requise | Caractéristiques |
 |--------|----------|------------------------|-----------------|
-| Raccordement Cloudflare `send_email` | Déploiements utilisant déjà le service d'email Cloudflare qui veulent moins de dépendances tierces | La liaison `SEND_MAIL` et un domaine expéditeur à bord du service de messagerie; un `SEND_MAIL_DOMAINS` non vide restreint les domaines expéditeurs uniquement pour le canal de repli | Intégration directe Worker; l'envoi arbitraire-bénéficiaire nécessite les travailleurs payés |
+| Raccordement Cloudflare `send_email` | Déploiements utilisant déjà le service d'email Cloudflare qui veulent moins de dépendances tierces | La liaison `SEND_MAIL` et un domaine expéditeur à bord du service de messagerie | Intégration directe Worker; l'envoi arbitraire-bénéficiaire nécessite les travailleurs payés |
 | Resend API | Adopter rapidement un service d'envoi géré | `RESEND_TOKEN` ou un domaine spécifique `RESEND_TOKEN_<DOMAIN>` , plus un domaine d'envoi vérifié dans Resend | Configuration simple; les quotas et les restrictions dépendent du plan Resend |
 | SMTP | Services SMTP existants ou infrastructure d'envoi autogérée | `SMTP_CONFIG` | Le plus personnalisable ; vous maintenez le service, les références et la connectivité |
 
@@ -17,18 +17,13 @@ Les travailleurs rémunérés comprennent 3 000 messages par mois, puis 0,35 $ p
 
 ## Priorité d'envoi du canal {#send-channel-priority}
 
-Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le premier coup envoie**:
+Le Worker essaie Cloudflare → Resend → SMTP par défaut. Il ignore les canaux indisponibles et essaie le suivant après une erreur d’envoi. Les destinataires vérifiés utilisent en priorité le mode de compatibilité Cloudflare, sans débit du solde si l’envoi réussit.
 
-| Ordre | État | Chaîne | Solde des retenues |
-|-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` liée **PAYS** receveur en `verifiedAddressList` | Reliure Cloudflare (mode compatible) | Non |
-| 2 | Jeu `RESEND_TOKEN` ou `RESEND_TOKEN_<DOMAIN>` | Resend API | Oui |
-| 3 | `SMTP_CONFIG` a une entrée pour le domaine courant | expéditeur-travailleur SMTP | Oui |
-| 4 | `SEND_MAIL` domaine lié et expéditeur autorisé par `SEND_MAIL_DOMAINS` , ou la liste est non définie/vide (aucun de ces éléments) | **Cloudflare liant (primaire recommandé)** | Oui |
-| — | Aucune de ces mesures | Jetons | — |
+Définissez `SEND_MAIL_PROVIDER_ORDER` comme un tableau JSON ordonné, par exemple `["resend", "cloudflare", "smtp"]`. Les canaux absents suivent dans l’ordre standard. Si la réponse se perd après l’acceptation du message, le changement de canal peut entraîner un doublon.
 
-> [!NOTE]
-> Reliure envoyer les échecs renvoie une erreur directement.
+### Expéditeurs des codes de vérification {#verification-email-senders}
+
+Dans les paramètres utilisateur de l’administration, saisissez une adresse ou une liste séparée par des virgules, comme `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Utilisez des domaines configurés pour l’envoi. Le Worker essaie les adresses dans l’ordre avec le même code.
 
 ## Utilisation de la liaison Cloudflare `send_email` (Recommandé) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -50,7 +45,7 @@ Après les étapes suivantes, vous pouvez envoyer directement à n'importe quell
 2. Ajouter la liaison `send_email` ci-dessus à `wrangler.toml`
 3. Déployer le Worker
 
-Aucune valeur supplémentaire n'est requise par défaut. Pour limiter le canal de repli, définissez `SEND_MAIL_DOMAINS` à une valeur valide JSON tableau tel que `["example.com"]`. Un tableau non vide n'autorise que les domaines de l'expéditeur répertoriés ; le laisser déréglé ou vide permet tous les domaines. JSON valeur est analysée comme une liste vide et permet donc également tous les domaines, donc n'utilisez pas une valeur nue comme `example.com`.
+Limite l’envoi standard du binding Cloudflare à ces domaines expéditeurs. `SEND_MAIL_DOMAINS` (`["example.com"]`).
 
 ## Envoyer des courriels en utilisant Resend {#send-emails-using-resend}
 

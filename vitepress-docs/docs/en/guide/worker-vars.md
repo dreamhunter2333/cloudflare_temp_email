@@ -72,6 +72,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 | `ENABLE_AGENT_EMAIL_INFO`             | Text/JSON | No       | Show AI Agent access info in the frontend "Address Credentials & Connection Methods" dialog (Address JWT, parsed-mail APIs, skill link)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | No       | Show SMTP/IMAP proxy connection info in the frontend "Address Credentials & Connection Methods" dialog; display-only, does not start the proxy service, which must be deployed separately                         | Empty; hidden        | See example below                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | No       | Restrict which sender domains can use the `SEND_MAIL` binding                                                                                                                                                     | `[]`; all domains allowed | `["example.com", "mail.example.com"]` |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | No | Standard sending channel order | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > When `DEFAULT_DOMAINS` is unset or configured as an empty array, it falls back to `DOMAINS`.
@@ -102,8 +103,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 > and **Force Disable**. Saving **Follow Environment Variable** clears the admin override and returns
 > the feature to the "unset" fallback behavior.
 >
-> `SEND_MAIL_DOMAINS` only affects the `SEND_MAIL` binding fallback path and
-> `/admin/send_mail_by_binding`. It does not affect Resend, SMTP, or `verifiedAddressList`.
+> `SEND_MAIL_DOMAINS` applies to standard Cloudflare binding sends and to `/admin/send_mail_by_binding`.
 >
 > `SMTP_IMAP_PROXY_CONFIG` example:
 >

@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |Email| Konfigurierbare Ausweichkanäle und mehrere Absender für Bestätigungscodes hinzufügen.
 - feat: |i18n| Vietnamesisch (`vi`) für die Benutzeroberfläche, Worker-Meldungen, Telegram sowie KI-gestützte E-Mail-Zusammenfassungen und -Übersetzungen hinzufügen.
 - feat: |Frontend| Frontend miuix_frontend hinzufügen.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.

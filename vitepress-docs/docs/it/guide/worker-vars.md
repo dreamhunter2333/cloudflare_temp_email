@@ -72,6 +72,7 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 | `ENABLE_AGENT_EMAIL_INFO`             | Testo/JSON | No.       | Mostra informazioni sull'accesso dell'agente AI nella finestra di dialogo "Address Credentials & Connection Methods" (Indirizzo JWT, API di posta parsed, link di abilità)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | No.       | Mostra informazioni di connessione proxy SMTP / IMAP nel frontend "Address Credentials & Connection Methods" finestra di dialogo; solo visualizzazione, non avvia il servizio proxy, che deve essere distribuito separatamente                         | Vuoto; nascosto        | Vedere l'esempio qui sotto                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | No.       | Limitare i domini del mittente in grado di utilizzare il binding `SEND_MAIL`                                                                                                                                                     | `[]` ; tutti i domini consentiti | `["example.com", "mail.example.com"]` |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | No | Ordine dei canali di invio standard | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > Quando `DEFAULT_DOMAINS` è unset o configurato come un array vuoto, ritorna a `DOMAINS` .
@@ -102,8 +103,7 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 > e **Disattivare la forza**. Risparmio **Seguire l'ambiente Variabile** cancella il override dell'amministratore e restituisce
 > la caratteristica del comportamento di fallback "unset".
 >
-> `SEND_MAIL_DOMAINS` colpisce solo il percorso di ripiegamento del legame `SEND_MAIL` e
-> `/admin/send_mail_by_binding` . Non influisce su Resend , SMTP , o `verifiedAddressList` .
+> `SEND_MAIL_DOMAINS` si applica all’invio standard tramite il binding Cloudflare e a `/admin/send_mail_by_binding`.
 >
 > Esempio `SMTP_IMAP_PROXY_CONFIG`:
 >

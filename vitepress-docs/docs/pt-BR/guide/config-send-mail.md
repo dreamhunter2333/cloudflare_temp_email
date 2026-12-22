@@ -5,7 +5,7 @@ Receber e-mails não requer um canal de envio. Para enviar e-mails deste projeto
 
 | Método | O melhor para | Configuração necessária | Características |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` binding | Implantações que já utilizam o Cloudflare Email Service e desejam menos dependências de terceiros | Bindagem `SEND_MAIL` e um domínio remetente inserido no Serviço de E-mail; um `SEND_MAIL_DOMAINS` não vazio restringe os domínios remetentes apenas para o canal de fallback | Integração com Direct Worker; o envio para destinatários arbitrários requer Workers Paid |
+| Cloudflare `send_email` binding | Implantações que já utilizam o Cloudflare Email Service e desejam menos dependências de terceiros | Bindagem `SEND_MAIL` e um domínio remetente inserido no Serviço de E-mail | Integração com Direct Worker; o envio para destinatários arbitrários requer Workers Paid |
 | Reenviar API | Adotando rapidamente um serviço de envio gerenciado | `RESEND_TOKEN` ou um `RESEND_TOKEN_<DOMAIN>` específico de domínio, além de um domínio de envio verificado no Resend | Configuração simples; cotas e restrições dependem do plano Resend |
 | SMTP | Serviços SMTP existentes ou infraestrutura de envio autogestionada | `SMTP_CONFIG` | Muito personalizável; você mantém o serviço, as credenciais e a conectividade |
 
@@ -17,18 +17,13 @@ Workers Paid inclui 3.000 mensagens/mês, seguido por $0,35 por 1.000 mensagens.
 
 ## Prioridade do Canal de Envio {#send-channel-priority}
 
-Cada solicitação `/api/send_mail` corresponde a canais em ordem; **o primeiro hit envia**:
+O Worker tenta Cloudflare → Resend → SMTP por padrão. Ignora canais indisponíveis e tenta o seguinte após uma falha de envio. Destinatários verificados usam primeiro o modo de compatibilidade da Cloudflare, sem consumir saldo se o envio for bem-sucedido.
 
-| Ordem | Condição | Canal | Deduz o saldo |
-|-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` vinculado **E** destinatário em `verifiedAddressList` | Vinculação Cloudflare (modo compatível) | Não |
-| 2 | `RESEND_TOKEN` ou `RESEND_TOKEN_<DOMAIN>` definido | Reenviar API | Sim |
-| 3 | O `SMTP_CONFIG` possui um registro para o domínio atual | worker-mailer SMTP | Sim |
-| 4 | `SEND_MAIL` vinculado e domínio do remetente permitido por `SEND_MAIL_DOMAINS`, ou a lista está desativada/vazia (nenhum dos anteriores) | **Cloudflare ligando (recomendado primário)** | Sim |
-| — | Nenhum dos acima | Lança exceção | — |
+Defina `SEND_MAIL_PROVIDER_ORDER` como um array JSON ordenado, por exemplo `["resend", "cloudflare", "smtp"]`. Os canais ausentes seguem na ordem padrão. Se a resposta se perder depois que o canal aceitar a mensagem, a troca pode duplicar a entrega.
 
-> [!NOTE]
-> Falhas na enviação de binding retornam um erro diretamente.
+### Remetentes de códigos de verificação {#verification-email-senders}
+
+Nas configurações de usuários da administração, informe um endereço ou uma lista separada por vírgulas, como `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Use domínios configurados para envio. O Worker tenta os endereços em ordem com o mesmo código.
 
 ## Usando o binding `send_email` da Cloudflare (Recomendado) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -50,7 +45,7 @@ Após os passos seguintes, você pode enviar diretamente para qualquer endereço
 2. Adicione o binding `send_email` mostrado acima em `wrangler.toml`
 3. Implantar o Worker
 
-Não é necessário nenhum variável de ambiente adicional por padrão. Para restringir o canal de fallback, defina `SEND_MAIL_DOMAINS` em um array JSON válido, como `["example.com"]`. Um array não vazio permite apenas os domínios do remetente listados; deixá-lo desativado ou vazio permite todos os domínios. Um valor JSON inválido é parseado como uma lista vazia e, portanto, permite todos os domínios, então não use um valor simples como `example.com`.
+Limita o envio padrão pelo binding da Cloudflare a esses domínios remetentes. `SEND_MAIL_DOMAINS` (`["example.com"]`).
 
 ## Enviar E-mails Usando Resend {#send-emails-using-resend}
 

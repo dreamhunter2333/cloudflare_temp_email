@@ -20,13 +20,13 @@ export default {
         if (settings.enableMailVerify && !c.env.KV) {
             return c.text(msgs.EnableKVForMailVerifyMsg, 403)
         }
-        if (settings.enableMailVerify && !settings.verifyMailSender) {
-            return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
-        }
-        if (settings.enableMailVerify && settings.verifyMailSender) {
-            const mailDomain = getMailDomain(settings.verifyMailSender);
+        if (settings.enableMailVerify) {
+            const senders = settings.verifyMailSenders;
+            if (!senders.length) {
+                return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
+            }
             const domains = getDomains(c);
-            if (!includesDomain(domains, mailDomain)) {
+            if (senders.some(sender => !includesDomain(domains, getMailDomain(sender)))) {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
         }

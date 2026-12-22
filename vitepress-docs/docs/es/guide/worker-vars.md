@@ -72,6 +72,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 | `ENABLE_AGENT_EMAIL_INFO`             | Texto/JSON | No       | Mostrar información de acceso al agente de IA en el diálogo del frontend “Credenciales de dirección y métodos de conexión” (JWT de dirección, APIs de correo parseado, enlace de habilidad)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | No       | Mostrar información de conexión de proxy SMTP/IMAP en el diálogo de frontend "Credenciales de dirección y métodos de conexión"; solo visualización, no inicia el servicio de proxy, que debe desplegarse por separado.                         | Vacio; oculto        | Véase el ejemplo a continuación                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | No       | Restringir los dominios de remitente que pueden utilizar la asociación `SEND_MAIL`                                                                                                                                                     | `[]`; todos los dominios permitidos | `["example.com", "mail.example.com"]` |
+| `SEND_MAIL_PROVIDER_ORDER` | JSON | No | Orden de canales para el envío habitual | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > Cuando `DEFAULT_DOMAINS` no está definido o se configura como un array vacío, se utiliza `DOMAINS`.
@@ -102,8 +103,7 @@ Cuando `ADMIN_API_IP_WHITELIST` no está definido o está vacío, las IPs de ori
 > Al guardar **Seguir variable de entorno**, se elimina la configuración específica del panel
 > y se recupera el comportamiento previsto para una opción sin configurar.
 >
-> `SEND_MAIL_DOMAINS` solo afecta al camino de fallback de `SEND_MAIL`.
-> `/admin/send_mail_by_binding`. No afecta a Resend, SMTP ni a `verifiedAddressList`.
+> `SEND_MAIL_DOMAINS` se aplica al envío habitual mediante el binding de Cloudflare y a `/admin/send_mail_by_binding`.
 >
 > Ejemplo `SMTP_IMAP_PROXY_CONFIG`:
 >
