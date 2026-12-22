@@ -722,6 +722,7 @@ export const arMessages = {
   "views.admin.UserSettings.save": "حفظ",
   "views.admin.UserSettings.successTip": "تم الحفظ بنجاح",
   "views.admin.UserSettings.verifyMailSender": "التحقق من عنوان مرسل البريد",
+  "views.admin.UserSettings.fallbackEmailSenders": "مرسلو بريد التحقق الاحتياطيون",
   "views.admin.RoleAddressConfig.maxAddressCount": "الحد الأقصى لعدد العناوين (0 = غير محدود)",
   "views.admin.RoleAddressConfig.noRolesAvailable": "لا توجد أدوار متاحة في إعدادات النظام",
   "views.admin.RoleAddressConfig.notConfigured": "غير مهيأ (استخدام الإعدادات العامة)",

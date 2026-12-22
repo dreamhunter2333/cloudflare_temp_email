@@ -5,7 +5,7 @@ Pour envoyer des messages depuis ce projet, configurez au moins une des méthode
 
 | Méthode | Meilleur pour | Configuration requise | Caractéristiques |
 |--------|----------|------------------------|-----------------|
-| Raccordement Cloudflare `send_email` | Déploiements utilisant déjà le service d'email Cloudflare qui veulent moins de dépendances tierces | La liaison `SEND_MAIL` et un domaine expéditeur à bord du service de messagerie; un `SEND_MAIL_DOMAINS` non vide restreint les domaines expéditeurs uniquement pour le canal de repli | Intégration directe Worker; l'envoi arbitraire-bénéficiaire nécessite les travailleurs payés |
+| Raccordement Cloudflare `send_email` | Déploiements utilisant déjà le service d'email Cloudflare qui veulent moins de dépendances tierces | La liaison `SEND_MAIL` et un domaine expéditeur à bord du service de messagerie; un `SEND_MAIL_DOMAINS` non vide restreint les domaines expéditeurs uniquement pour l’envoi standard via Cloudflare | Intégration directe Worker; l'envoi arbitraire-bénéficiaire nécessite les travailleurs payés |
 | Resend API | Adopter rapidement un service d'envoi géré | `RESEND_TOKEN` ou un domaine spécifique `RESEND_TOKEN_<DOMAIN>` , plus un domaine d'envoi vérifié dans Resend | Configuration simple; les quotas et les restrictions dépendent du plan Resend |
 | SMTP | Services SMTP existants ou infrastructure d'envoi autogérée | `SMTP_CONFIG` | Le plus personnalisable ; vous maintenez le service, les références et la connectivité |
 
@@ -28,9 +28,9 @@ Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le pre
 | — | Aucune de ces mesures | Jetons | — |
 
 > [!NOTE]
-> Pour activer le secours Resend, enregistrez un JSON comme `{"resendToken":"re_..."}` dans le secret Worker `SEND_MAIL_FALLBACK`. Le premier canal compatible du tableau reste prioritaire. Après une erreur d’envoi, le Worker essaie Resend avec son jeton de secours. Vérifiez le domaine expéditeur dans le compte Resend de secours. `SEND_MAIL_DOMAINS` limite l’envoi standard via Cloudflare. Les destinataires vérifiés utilisent le mode de compatibilité distinct.
+> Choisissez un seul canal de secours dans le secret Worker `SEND_MAIL_FALLBACK` : `{"resendToken":"re_..."}` pour Resend ou `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}` pour SMTP. La configuration SMTP par domaine d’envoi suit le format de `SMTP_CONFIG`. Les erreurs de quota ou de service de Cloudflare ou Resend peuvent déclencher le secours. En cas de succès, la règle habituelle de solde s’applique.
 >
-> Dans les paramètres utilisateur de l’administration, saisissez une adresse ou une liste séparée par des virgules, comme `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Utilisez des domaines configurés pour l’envoi. Le Worker essaie les adresses dans l’ordre avec le même code.
+> Dans les paramètres utilisateur de l’administration, conservez l’expéditeur principal et ajoutez les adresses de secours dans l’ordre sous **Expéditeurs de vérification de secours**. Utilisez un domaine d’envoi configuré pour chaque adresse. Chaque tentative utilise le même code de vérification.
 
 ## Utilisation de la liaison Cloudflare `send_email` (Recommandé) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -52,7 +52,7 @@ Après les étapes suivantes, vous pouvez envoyer directement à n'importe quell
 2. Ajouter la liaison `send_email` ci-dessus à `wrangler.toml`
 3. Déployer le Worker
 
-Aucune valeur supplémentaire n'est requise par défaut. Pour limiter le canal de repli, définissez `SEND_MAIL_DOMAINS` à une valeur valide JSON tableau tel que `["example.com"]`. Un tableau non vide n'autorise que les domaines de l'expéditeur répertoriés ; le laisser déréglé ou vide permet tous les domaines. JSON valeur est analysée comme une liste vide et permet donc également tous les domaines, donc n'utilisez pas une valeur nue comme `example.com`.
+Aucune valeur supplémentaire n'est requise par défaut. Pour limiter l’envoi standard via Cloudflare, définissez `SEND_MAIL_DOMAINS` à une valeur valide JSON tableau tel que `["example.com"]`. Un tableau non vide n'autorise que les domaines de l'expéditeur répertoriés ; le laisser déréglé ou vide permet tous les domaines. JSON valeur est analysée comme une liste vide et permet donc également tous les domaines, donc n'utilisez pas une valeur nue comme `example.com`.
 
 ## Envoyer des courriels en utilisant Resend {#send-emails-using-resend}
 

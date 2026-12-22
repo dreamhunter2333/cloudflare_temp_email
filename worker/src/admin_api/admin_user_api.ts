@@ -21,12 +21,13 @@ export default {
             return c.text(msgs.EnableKVForMailVerifyMsg, 403)
         }
         if (settings.enableMailVerify) {
-            const senders = settings.verifyMailSenders;
-            if (!senders.length) {
+            if (typeof settings.verifyMailSender !== "string" || !settings.verifyMailSender.trim()) {
                 return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
             }
             const domains = getDomains(c);
-            if (senders.some(sender => !includesDomain(domains, getMailDomain(sender)))) {
+            const senders = [settings.verifyMailSender, ...settings.fallbackEmailSenders];
+            if (senders.some(sender => typeof sender !== "string"
+                || !includesDomain(domains, getMailDomain(sender)))) {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
         }

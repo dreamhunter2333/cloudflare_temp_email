@@ -19,7 +19,7 @@
 
 ### Novedades
 
-- feat: |Email| Añade Resend como respaldo opcional y remitentes de verificación en orden.
+- feat: |Email| Añade un canal de respaldo opcional con Resend o SMTP y una lista separada de remitentes de verificación de respaldo.
 - feat: |i18n| Añadir vietnamita (`vi`) a la interfaz, los mensajes del Worker, Telegram y los resúmenes y traducciones de correos con IA.
 - feat: |Frontend| Añadir el frontend miuix_frontend.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.

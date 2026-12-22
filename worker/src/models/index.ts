@@ -102,6 +102,7 @@ export class UserSettings {
     enable: boolean | undefined;
     enableMailVerify: boolean | undefined;
     verifyMailSender: string | undefined;
+    fallbackEmailSenders: string[];
     enableMailAllowList: boolean | undefined;
     mailAllowList: string[] | undefined;
     maxAddressCount: number;
@@ -110,13 +111,14 @@ export class UserSettings {
 
     constructor(data: UserSettings | undefined | null) {
         const {
-            enable, enableMailVerify, verifyMailSender,
+            enable, enableMailVerify, verifyMailSender, fallbackEmailSenders,
             enableMailAllowList, mailAllowList, maxAddressCount,
             enableEmailCheckRegex, emailCheckRegex
         } = data || {};
         this.enable = enable;
         this.enableMailVerify = enableMailVerify;
         this.verifyMailSender = verifyMailSender;
+        this.fallbackEmailSenders = Array.isArray(fallbackEmailSenders) ? fallbackEmailSenders : [];
         this.enableMailAllowList = enableMailAllowList;
         this.mailAllowList = mailAllowList;
         this.maxAddressCount = (typeof maxAddressCount === "number" && maxAddressCount >= 0) ? maxAddressCount : 5;
@@ -124,10 +126,6 @@ export class UserSettings {
         this.emailCheckRegex = emailCheckRegex;
     }
 
-    get verifyMailSenders(): string[] {
-        if (typeof this.verifyMailSender !== "string") return [];
-        return [...new Set(this.verifyMailSender.split(/[,，]/).map(sender => sender.trim()).filter(Boolean))];
-    }
 }
 
 export class AddressCreationSettings {

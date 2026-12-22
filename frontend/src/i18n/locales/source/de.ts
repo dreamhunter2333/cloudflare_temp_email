@@ -712,6 +712,7 @@ export const deMessages = {
   "views.user.UserLogin.verifyCodeSent": "Bestätigungscode gesendet, läuft ab in {timeout} Sekunden",
   "views.admin.AccountSettings.verified_address_list": "Liste verifizierter Adressen (kann E-Mails über die interne cf-API senden)",
   "views.admin.UserSettings.verifyMailSender": "Mail-Absender verifizieren",
+  "views.admin.UserSettings.fallbackEmailSenders": "Ersatzabsender für Bestätigungsmails",
   "components.MailContentRenderer.attachments": "Anhänge",
   "views.admin.Account.viewMails": "E-Mails anzeigen",
   "views.admin.Account.viewSendBox": "Postausgang anzeigen",

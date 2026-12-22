@@ -39,7 +39,7 @@ export default {
                 console.error("Failed to check user email regex", e);
             }
         }
-        const [sender, ...fallbackSenders] = settings.verifyMailSenders;
+        const sender = getStringValue(settings.verifyMailSender).trim();
         if (!sender) {
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
@@ -51,17 +51,27 @@ export default {
         // generate code 6 digits and convert to string
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         // send code to email
-        try {
-            await sendMail(c, sender, {
-                from_name: "Temp Mail Verify",
-                to_name: '',
-                to_mail: email as string,
-                subject: "Temp Mail Verify code",
-                content: `Your verify code is ${code}`,
-                is_html: false,
-            }, { fallbackSenders })
-        } catch (e) {
-            return c.text(`Failed to send verify code: ${(e as Error).message}`, 500)
+        const mail = {
+            from_name: "Temp Mail Verify",
+            to_name: '',
+            to_mail: email as string,
+            subject: "Temp Mail Verify code",
+            content: `Your verify code is ${code}`,
+            is_html: false,
+        };
+        const fallbackSenders = settings.fallbackEmailSenders.map(address => getStringValue(address).trim()).filter(Boolean);
+        const senders = Array.from(new Set([sender, ...fallbackSenders]));
+        for (const [index, address] of senders.entries()) {
+            try {
+                await sendMail(c, address, mail);
+                break;
+            } catch (error) {
+                if (index === senders.length - 1
+                    || (error instanceof Error && "code" in error && typeof error.code === "string"
+                        && error.code.startsWith("E_RECIPIENT_"))) {
+                    return c.text(`Failed to send verify code: ${(error as Error).message}`, 500);
+                }
+            }
         }
         // save to KV
         await c.env.KV.put(`temp-mail:${email}`, code, { expirationTtl: 300 });

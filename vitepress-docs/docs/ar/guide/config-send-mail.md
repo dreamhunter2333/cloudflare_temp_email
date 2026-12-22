@@ -5,7 +5,7 @@
 
 | المنهجية | الأفضل | التشكيلة المطلوبة | الخصائص |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` | النشرات التي تستخدم بالفعل دائرة البريد الإلكتروني Cloudflare والتي تريد عددا أقل من المعالين من أطراف ثالثة | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for the fallback channel only | Direct Worker الإدماج؛ يتطلب إرسال الأشخاص الذين يتلقون العلاج التعسفي دفعة من العمال |
+| Cloudflare `send_email` | النشرات التي تستخدم بالفعل دائرة البريد الإلكتروني Cloudflare والتي تريد عددا أقل من المعالين من أطراف ثالثة | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for standard Cloudflare sending only | Direct Worker الإدماج؛ يتطلب إرسال الأشخاص الذين يتلقون العلاج التعسفي دفعة من العمال |
 | Resend API | اعتماد خدمة إرسال مُدارة بسرعة | `RESEND_TOKEN` or a domain-specific `RESEND_TOKEN_<DOMAIN>`, plus a sending domain verified in Resend | وضع بسيط؛ وتتوقف الحصص والقيود على خطة Resend |
 | SMTP | القائمة SMTP خدمات أو هياكل أساسية ذاتية الإدارة للإرسال | `SMTP_CONFIG` | أكثر ما يمكن تكييفه؛ أنت تحافظ على الخدمة، وثائق التفويض، والربط |
 
@@ -28,9 +28,9 @@
 | — | لا شيء مما سبق | رميات | — |
 
 > [!NOTE]
-> لتفعيل Resend كقناة احتياطية، احفظ JSON مثل `{"resendToken":"re_..."}` في سر Worker المسمى `SEND_MAIL_FALLBACK`. تبقى أول قناة مطابقة في الجدول هي القناة الأساسية. عند فشل الإرسال، يجرب Worker خدمة Resend باستخدام الرمز الاحتياطي. تحقق من نطاق المرسل في حساب Resend الاحتياطي. يقيّد `SEND_MAIL_DOMAINS` الإرسال العادي عبر Cloudflare. يظل وضع التوافق للمستلمين الذين تم التحقق منهم مسارًا منفصلًا.
+> اختر قناة احتياطية واحدة في سر Worker المسمى `SEND_MAIL_FALLBACK`: استخدم `{"resendToken":"re_..."}` لخدمة Resend أو `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}` لخادم SMTP. يتبع إعداد SMTP لكل نطاق مرسل صيغة `SMTP_CONFIG`. يمكن تشغيل القناة الاحتياطية عند تجاوز الحصة أو حدوث خطأ في خدمة Cloudflare أو Resend. عند نجاحها تُطبق قاعدة الرصيد المعتادة.
 >
-> في إعدادات المستخدمين في لوحة الإدارة، أدخل عنوانًا واحدًا أو قائمة مفصولة بفواصل مثل `no-reply@example.com, no-reply@example.net, no-reply@example.org`. استخدم نطاقات مهيأة للإرسال. يجرب Worker العناوين بالترتيب باستخدام الرمز نفسه.
+> في إعدادات المستخدم بلوحة الإدارة، احتفظ بعنوان المرسل الأساسي وأضف العناوين الاحتياطية بالترتيب في **مرسلو بريد التحقق الاحتياطيون**. استخدم نطاق إرسال لكل عنوان. تُستخدم نفس شفرة التحقق في كل محاولة.
 
 ## استخدام Cloudflare `send_email` Binding (Recommended) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -52,7 +52,7 @@ send_email = [
 2. يضاف `send_email` الملزمة المبينة أعلاه إلى `wrangler.toml`
 3. Deploy the Worker
 
-لا حاجة إلى غطس إضافي بالفشل، لتقييد قناة التصفيات، المجموعة `SEND_MAIL_DOMAINS` to a valid JSON صفائف من قبيل `["example.com"]`- لا تسمح صفيفة غير فارغة إلا بمجالات المرسل المدرجة في القائمة؛ وتتركها غير ثابتة أو فارغة تسمح بجميع المجالات. JSON القيمة مقومة كقائمة فارغة، وبالتالي فإنها تسمح أيضاً بجميع المجالات، لذا لا تستخدم قيمة عارية مثل `example.com`.
+لا حاجة إلى غطس إضافي بالفشل، لتقييد الإرسال العادي عبر Cloudflare، المجموعة `SEND_MAIL_DOMAINS` to a valid JSON صفائف من قبيل `["example.com"]`- لا تسمح صفيفة غير فارغة إلا بمجالات المرسل المدرجة في القائمة؛ وتتركها غير ثابتة أو فارغة تسمح بجميع المجالات. JSON القيمة مقومة كقائمة فارغة، وبالتالي فإنها تسمح أيضاً بجميع المجالات، لذا لا تستخدم قيمة عارية مثل `example.com`.
 
 ## إرسال Emails Using Resend {#send-emails-using-resend}
 

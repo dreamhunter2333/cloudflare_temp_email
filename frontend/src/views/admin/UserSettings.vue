@@ -23,6 +23,7 @@ const userSettings = ref({
     enable: false,
     enableMailVerify: false,
     verifyMailSender: "",
+    fallbackEmailSenders: [],
     enableMailAllowList: false,
     mailAllowList: commonMail,
     maxAddressCount: 5,
@@ -77,6 +78,9 @@ onMounted(async () => {
                         <n-input v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
                             style="width: 80%;" :placeholder="t('verifyMailSender')" />
                     </n-input-group>
+                </n-form-item-row>
+                <n-form-item-row v-if="userSettings.enableMailVerify" :label="t('fallbackEmailSenders')">
+                    <n-dynamic-tags v-model:value="userSettings.fallbackEmailSenders" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailAllowList')">
                     <n-input-group>

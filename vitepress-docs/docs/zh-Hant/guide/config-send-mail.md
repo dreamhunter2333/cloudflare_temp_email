@@ -5,7 +5,7 @@
 
 | 方式 | 適合場景 | 必要配置 | 特點 |
 |------|----------|----------|------|
-| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望減少第三方依賴 | `SEND_MAIL` binding，並在 Email Service 接入發信域名；非空的 `SEND_MAIL_DOMAINS` 僅限制兜底通道使用的發信域名 | 與 Worker 整合最直接；任意收件人發信要求 Workers Paid |
+| Cloudflare `send_email` binding | 已使用 Cloudflare Email Service，希望減少第三方依賴 | `SEND_MAIL` binding，並在 Email Service 接入發信域名；非空的 `SEND_MAIL_DOMAINS` 僅限制Cloudflare 一般發信使用的發信域名 | 與 Worker 整合最直接；任意收件人發信要求 Workers Paid |
 | Resend API | 希望快速接入托管發信服務 | `RESEND_TOKEN` 或域名專用的 `RESEND_TOKEN_<DOMAIN>`，並在 Resend 驗證發信域名 | 配置簡單；額度和限制由 Resend 套餐決定 |
 | SMTP | 已有 SMTP 服務，或需要自行控制發信基礎設施 | `SMTP_CONFIG` | 自定義能力最強；需要自行維護服務、憑據和連通性 |
 
@@ -28,9 +28,9 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 | — | 以上均未命中 | 拋錯 | — |
 
 > [!NOTE]
-> 若要啟用 Resend 備用通道，請將 `{"resendToken":"re_..."}` 這樣的 JSON 寫入 Worker Secret `SEND_MAIL_FALLBACK`。主通道依上表選取。主通道寄送失敗後，Worker 使用備用 Token 嘗試 Resend。寄件網域須在備用 Resend 帳號中完成驗證。 `SEND_MAIL_DOMAINS` 限制 Cloudflare 一般發信路徑。已驗證收件人使用獨立的相容路徑。
+> 在 Worker Secret `SEND_MAIL_FALLBACK` 中二選一：Resend 使用 `{"resendToken":"re_..."}`，SMTP 使用 `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}`。SMTP 依寄件網域設定，格式與 `SMTP_CONFIG` 相同。Cloudflare 或 Resend 遇到額度限制或明確的服務錯誤時會嘗試備用通道，成功後依一般寄信規則扣除餘額。
 >
-> 在管理後台的使用者設定中，驗證碼寄件人可填寫一個地址，也可用逗號分隔多個地址，例如 `no-reply@example.com, no-reply@example.net, no-reply@example.org`。每個地址都必須使用已設定發信的網域。Worker 會依序嘗試這些地址，並使用同一個驗證碼。
+> 在管理後台的使用者設定中保留原驗證碼寄件人，並在 **備用驗證碼寄件人** 中依序加入地址。每個地址都應使用已設定寄信的網域，每次嘗試使用同一組驗證碼。
 
 ## 使用 Cloudflare `send_email` binding（推薦）
 
@@ -52,7 +52,7 @@ send_email = [
 2. `wrangler.toml` 新增上述 `send_email` 繫結
 3. 部署 Worker
 
-預設無需配置額外的 env var。如需限制兜底通道，請將 `SEND_MAIL_DOMAINS` 配置為合法 JSON 陣列，例如 `["example.com"]`。非空陣列只允許列表中的發信域名；不設定或配置為空陣列時允許所有域名。無效 JSON 會被解析為空列表，因而同樣允許所有域名，請勿填寫 `example.com` 這類裸值。
+預設無需配置額外的 env var。如需限制Cloudflare 一般發信，請將 `SEND_MAIL_DOMAINS` 配置為合法 JSON 陣列，例如 `["example.com"]`。非空陣列只允許列表中的發信域名；不設定或配置為空陣列時允許所有域名。無效 JSON 會被解析為空列表，因而同樣允許所有域名，請勿填寫 `example.com` 這類裸值。
 
 ## 使用 Resend 傳送郵件
 

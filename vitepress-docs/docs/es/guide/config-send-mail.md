@@ -5,7 +5,7 @@ Recibir correos no requiere un canal de envío. Para enviar correos desde este p
 
 | Método | Ideal para | Configuración requerida | Características |
 |--------|----------|------------------------|-----------------|
-| Vinculación de Cloudflare `send_email` | Despliegues que ya utilizan el Servicio de Correo de Cloudflare y desean menos dependencias de terceros | Vinculación `SEND_MAIL` y un dominio remitente registrado en el servicio de correo; un `SEND_MAIL_DOMAINS` no vacío restringe los dominios remitentes únicamente para el canal de fallback. | Integración con Direct Worker; el envío a destinatarios arbitrarios requiere Workers Paid |
+| Vinculación de Cloudflare `send_email` | Despliegues que ya utilizan el Servicio de Correo de Cloudflare y desean menos dependencias de terceros | Vinculación `SEND_MAIL` y un dominio remitente registrado en el servicio de correo; un `SEND_MAIL_DOMAINS` no vacío restringe los dominios remitentes únicamente para el envío normal de Cloudflare. | Integración con Direct Worker; el envío a destinatarios arbitrarios requiere Workers Paid |
 | Reenviar API | Aceptar rápidamente un servicio de envío gestionado | `RESEND_TOKEN` o un `RESEND_TOKEN_<DOMAIN>` específico del dominio, además de un dominio de envío verificado en Resend | Configuración sencilla; las cuotas y restricciones dependen del plan Resend |
 | SMTP | Servicios SMTP existentes o infraestructura de envío autogestionada | `SMTP_CONFIG` | Muy personalizable; usted mantiene el servicio, las credenciales y la conectividad |
 
@@ -28,9 +28,9 @@ Cada solicitud `/api/send_mail` coincide con los canales en orden; **el primer h
 | — | Ninguno de los anteriores | Lanza excepción | — |
 
 > [!NOTE]
-> Para habilitar Resend como respaldo, guarda un JSON como `{"resendToken":"re_..."}` en el secreto del Worker `SEND_MAIL_FALLBACK`. El primer canal compatible de la tabla sigue siendo el principal. Si falla el envío, el Worker prueba Resend con su token de respaldo. Verifica el dominio remitente en la cuenta de Resend de respaldo. `SEND_MAIL_DOMAINS` limita el envío normal de Cloudflare. Los destinatarios verificados usan una vía de compatibilidad separada.
+> Elige un solo canal de respaldo en el secreto del Worker `SEND_MAIL_FALLBACK`: `{"resendToken":"re_..."}` para Resend o `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}` para SMTP. La configuración SMTP por dominio remitente usa el formato de `SMTP_CONFIG`. Los errores de cuota o de servicio de Cloudflare o Resend pueden activar el respaldo. Si el envío tiene éxito, se aplica la regla habitual de saldo.
 >
-> En la configuración de usuarios del administrador, introduce una dirección o una lista separada por comas, como `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Usa dominios configurados para enviar correo. El Worker prueba las direcciones en orden con el mismo código.
+> En la configuración de usuarios del panel de administración, conserva el remitente principal y añade las direcciones en orden en **Remitentes de verificación de respaldo**. Usa un dominio de envío configurado para cada dirección. Todos los intentos usan el mismo código de verificación.
 
 ## Usar el enlace de binding `send_email` de Cloudflare (Recomendado) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -52,7 +52,7 @@ Después de los pasos siguientes, puede enviar directamente a cualquier direcci�
 2. Agregue el enlace `send_email` mostrado anteriormente a `wrangler.toml`.
 3. Desplegar el Worker
 
-Por defecto, no se requiere ninguna variable de entorno adicional. Para restringir el canal de fallback, establezca `SEND_MAIL_DOMAINS` en un array JSON válido, como `["example.com"]`. Un array no vacío permite solo los dominios de remitente listados; dejarlo sin definir o vacío permite todos los dominios. Un valor JSON inválido se parsea como una lista vacía y, por lo tanto, permite también todos los dominios; no utilice un valor simple como `example.com`.
+Por defecto, no se requiere ninguna variable de entorno adicional. Para restringir el envío normal de Cloudflare, establezca `SEND_MAIL_DOMAINS` en un array JSON válido, como `["example.com"]`. Un array no vacío permite solo los dominios de remitente listados; dejarlo sin definir o vacío permite todos los dominios. Un valor JSON inválido se parsea como una lista vacía y, por lo tanto, permite también todos los dominios; no utilice un valor simple como `example.com`.
 
 ## Enviar correos electrónicos con Resend {#send-emails-using-resend}
 

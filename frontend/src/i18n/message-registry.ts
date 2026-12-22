@@ -2736,6 +2736,10 @@ export const MESSAGE_REGISTRY = {
     "verifyMailSender": {
       "en": "Verify Mail Sender",
       "zh": "验证邮件发送地址"
+    },
+    "fallbackEmailSenders": {
+      "en": "Fallback email senders",
+      "zh": "备用验证码发件人"
     }
   },
   "views.admin.RoleAddressConfig": {

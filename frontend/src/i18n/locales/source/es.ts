@@ -712,6 +712,7 @@ export const esMessages = {
   "views.user.UserLogin.verifyCodeSent": "Código de verificación enviado, expira en {timeout} segundos",
   "views.admin.AccountSettings.verified_address_list": "Lista de direcciones verificadas (puede enviar correo mediante la API interna de cf)",
   "views.admin.UserSettings.verifyMailSender": "Verificar remitente de correo",
+  "views.admin.UserSettings.fallbackEmailSenders": "Remitentes de verificación de respaldo",
   "components.MailContentRenderer.attachments": "Adjuntos",
   "views.admin.Account.viewMails": "Ver correos",
   "views.admin.Account.viewSendBox": "Ver bandeja de salida",
