@@ -117,7 +117,6 @@ const sendMailByFallback = async (
     }
     if (!Array.isArray(fallbacks)) throw error;
 
-    const fallbackRequest = { ...reqJson, to_name: "" };
     const triedResendTokens = new Set<string>();
     if (primaryToken) triedResendTokens.add(primaryToken);
     const mailDomain = getMailDomain(address);
@@ -128,11 +127,11 @@ const sendMailByFallback = async (
                 const token = getStringValue(fallback.resendToken).trim();
                 if (!token || triedResendTokens.has(token)) continue;
                 triedResendTokens.add(token);
-                await sendMailWithResendToken(token, address, fallbackRequest);
+                await sendMailWithResendToken(token, address, reqJson);
             } else if (fallback?.provider === SendMailProvider.Smtp) {
                 const smtp = getDomainMapValue(fallback.smtpConfig, mailDomain);
                 if (!smtp) continue;
-                await sendMailBySmtp(c, address, fallbackRequest, smtp);
+                await sendMailBySmtp(c, address, reqJson, smtp);
             } else {
                 continue;
             }

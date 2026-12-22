@@ -105,7 +105,7 @@ test.describe('Mail provider fallback', () => {
       });
       expect(result.ok(), await result.text()).toBe(true);
       expect(JSON.parse(result.headers()['x-test-mail-attempts'])).toEqual(['binding:' + address, 'resend-limited']);
-      expect((await listener.message).To[0].Address).toBe(mail.to_mail);
+      expect((await listener.message).To).toMatchObject([{ Address: mail.to_mail, Name: mail.to_name }]);
       expect((await getAddressSender(request, address)).balance).toBe(9);
       expect(await sent(request, jwt)).toHaveLength(1);
     } finally {
