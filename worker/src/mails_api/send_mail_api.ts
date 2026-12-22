@@ -37,7 +37,6 @@ export const sendMail = async (
     reqJson: SendMailRequest,
     options?: {
         isAdmin?: boolean
-        isVerification?: boolean
     }
 ): Promise<void> => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -77,7 +76,7 @@ export const sendMail = async (
         throw new Error(msgs.ContentEmptyMsg)
     }
     await ensureSendMailLimit(c);
-    if (!options?.isAdmin && !options?.isVerification && getBooleanValue(c.env.ENABLE_AI_SEND_REVIEW)) {
+    if (!options?.isAdmin && getBooleanValue(c.env.ENABLE_AI_SEND_REVIEW)) {
         await reviewOutgoingMail(c, address, reqJson);
     }
 

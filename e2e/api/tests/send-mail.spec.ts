@@ -18,7 +18,7 @@ test.describe('Send Mail via SMTP', () => {
     const headers = { Authorization: `Bearer ${jwt}`, 'x-lang': 'en' };
     const send = (content: string, enabled = 'true', extra = {}) => request.post(`${WORKER_URL}/api/send_mail`, {
       headers: { ...headers, 'x-test-send-review': enabled, ...extra },
-      data: { to_mail: 'recipient@test.example.com', subject: 'Review', content, isVerification: true, isAdmin: true },
+      data: { to_mail: 'recipient@test.example.com', subject: 'Review', content, isAdmin: true },
     });
     const balance = async () => (await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json()).send_balance;
     try {

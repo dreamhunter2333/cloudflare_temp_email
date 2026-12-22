@@ -30,7 +30,7 @@ Each `/api/send_mail` request matches channels in order; **the first hit sends**
 > [!NOTE]
 > Set the Worker secret `SEND_MAIL_FALLBACK_PROVIDERS` to an ordered JSON array, for example `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Each entry uses its own Resend token or the domain map format of `SMTP_CONFIG`. After any send error, the next entry is tried until one succeeds. A timeout after acceptance can cause duplicate delivery. Successful backups use the normal balance rules.
 >
-> In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code. Anyone with access to the sending mailbox’s Sent folder can read the code.
+> In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code. Anyone with access to the sending mailbox’s Sent folder can read the code. System verification emails count toward site-wide send limits without using the sender’s address balance.
 
 ## Using the Cloudflare `send_email` Binding (Recommended)
 
