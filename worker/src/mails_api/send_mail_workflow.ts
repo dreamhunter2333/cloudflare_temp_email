@@ -3,7 +3,6 @@ import { createMimeMessage } from 'mimetext';
 import { Resend } from 'resend';
 import { WorkerMailer, type WorkerMailerOptions } from 'worker-mailer';
 
-import { mailFailureLog } from './send_mail_log';
 import { isSendMailBindingEnabled } from '../common';
 import { CONSTANTS } from '../constants';
 import i18n from '../i18n';
@@ -135,8 +134,8 @@ const sendMailByFallback = async (
                 continue;
             }
             return;
-        } catch (fallbackError) {
-            console.warn(mailFailureLog('fallback', fallback.provider, mailDomain, fallbackError));
+        } catch (fallbackError: any) {
+            console.warn("Fallback send mail failed", fallbackError?.code, fallbackError?.message, fallbackError);
             lastError = fallbackError;
         }
     }
@@ -158,25 +157,22 @@ export const sendMailWorkflow = async (
     const sendByVerifiedAddressList = verifiedAddressList.includes(reqJson.to_mail);
     const sendMailBindingEnabled = isSendMailBindingEnabled(c, mailDomain);
 
-    let provider: 'cloudflare' | SendMailProvider = 'cloudflare';
     try {
         if (sendByVerifiedAddressList) {
             await sendMailToVerifyAddress(c, address, reqJson);
             return false;
         } else if (resendEnabled) {
-            provider = SendMailProvider.Resend;
             await sendMailByResend(c, address, reqJson);
             return true;
         } else if (smtpConfig) {
-            provider = SendMailProvider.Smtp;
             await sendMailBySmtp(c, address, reqJson, smtpConfig);
             return true;
         } else if (sendMailBindingEnabled) {
             await sendMailByBinding(c, address, reqJson);
             return true;
         }
-    } catch (error) {
-        console.warn(mailFailureLog('primary', provider, mailDomain, error));
+    } catch (error: any) {
+        console.warn("Send mail failed", error?.code, error?.message, error);
         await sendMailByFallback(c, address, reqJson, error, sendByVerifiedAddressList ? undefined : resendEnabled);
         return true;
     }

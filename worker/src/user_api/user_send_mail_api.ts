@@ -3,7 +3,6 @@ import { BusinessException } from "../business_exception";
 
 import { handleListQuery } from "../common";
 import i18n from "../i18n";
-import { getSendErrorCode } from "../mails_api/send_mail_log";
 import { sendMail } from "../mails_api/send_mail_api";
 import {
     getSendBalanceState,
@@ -67,7 +66,7 @@ const send = async (c: Context<HonoCustomType>): Promise<Response> => {
         await sendMail(c, address, reqJson);
     } catch (error) {
         if (error instanceof BusinessException) return c.text(error.message, error.status);
-        console.error("Failed to send user mail", getSendErrorCode(error));
+        console.error("Failed to send user mail", error);
         return c.text(`Failed to send mail ${(error as Error).message}`, 400);
     }
     return c.json({ status: "ok" });

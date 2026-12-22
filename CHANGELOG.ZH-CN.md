@@ -31,7 +31,6 @@
 
 ### 问题修复
 
-- fix: |Email| 记录直发和各通道发信失败的错误码，备用通道成功后仍可追溯之前的失败。
 - fix: |前端| 创建邮箱失败后自动刷新 Turnstile，获取新令牌后才能重试。
 - fix: |IMAP 代理| STARTTLS 时发送 `imap_tls_cert` 中的完整证书链，而不是只发送叶子证书，修复使用 fullchain 证书时客户端无法验证证书（unable to get local issuer certificate）的问题。
 - fix: |认证| 邮箱和用户账号的密码登录接入已配置的 IP 限流，并使用时序安全的密码比较。管理员和全站访问密码也采用时序安全比较。

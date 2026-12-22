@@ -1,7 +1,6 @@
 import { Context } from "hono";
 import { isSendMailBindingEnabled } from "../common";
 import i18n from "../i18n";
-import { getSendErrorCode, mailFailureLog } from "../mails_api/send_mail_log";
 import { sendMail } from "../mails_api/send_mail_api";
 import { ensureSendMailLimit, increaseSendMailLimitCount } from "../mails_api/send_mail_limit_utils";
 import { getMailDomain } from "../utils";
@@ -43,7 +42,7 @@ export const sendMailbyAdmin = async (c: Context<HonoCustomType>) => {
             isAdmin: true
         })
     } catch (e) {
-        console.error("Admin send_mail failed", getSendErrorCode(e));
+        console.error("Admin send_mail failed", e);
         return c.text(getAdminSendMailErrorMessage(msgs, e), 400)
     }
     return c.json({ status: "ok" });
@@ -78,10 +77,9 @@ export const sendMailByBindingAdmin = async (c: Context<HonoCustomType>) => {
     if (!isSendMailBindingEnabled(c, mailDomain)) {
         return c.text(msgs.EnableSendMailForDomainMsg, 400)
     }
-    let sending = false;
     try {
         await ensureSendMailLimit(c);
-        const message = {
+        await c.env.SEND_MAIL.send({
             from,
             to,
             subject,
@@ -92,17 +90,10 @@ export const sendMailByBindingAdmin = async (c: Context<HonoCustomType>) => {
             ...(replyTo ? { replyTo } : {}),
             ...(attachments && attachments.length ? { attachments: attachments.map(decodeBase64Attachment) } : {}),
             ...(headers ? { headers } : {}),
-        };
-        sending = true;
-        await c.env.SEND_MAIL.send(message);
-        sending = false;
+        });
         await increaseSendMailLimitCount(c);
-    } catch (e) {
-        if (sending) {
-            console.error(mailFailureLog('admin_binding', 'cloudflare', mailDomain, e));
-        } else {
-            console.error("Admin raw send_mail failed", getSendErrorCode(e));
-        }
+    } catch (e: any) {
+        console.error("Admin raw send_mail failed", e?.code, e?.message, e);
         return c.text(getAdminSendMailErrorMessage(msgs, e), 400)
     }
     return c.json({ status: "ok" });
