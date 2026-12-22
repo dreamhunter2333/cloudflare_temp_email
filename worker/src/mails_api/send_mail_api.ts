@@ -93,7 +93,7 @@ const sendMailByResend = async (
         })
     });
     if (error) {
-        throw Object.assign(new Error(`Resend error: ${error.name} ${error.message}`), { code: error.name });
+        throw new Error(`Resend error: ${error.name} ${error.message}`, { cause: error.name });
     }
     console.log(`Resend success: ${JSON.stringify(data)}`);
 }
@@ -107,7 +107,7 @@ const sendMailBySmtp = async (
     smtpOptions: WorkerMailerOptions
 ): Promise<void> => {
     const mailer = await WorkerMailer.connect(smtpOptions).catch(() => {
-        throw Object.assign(new Error("SMTP connection failed"), { code: "SMTP_CONNECTION_FAILED" });
+        throw new Error("SMTP connection failed", { cause: "SMTP_CONNECTION_FAILED" });
     });
     try {
         await mailer.send({
@@ -134,9 +134,11 @@ const retryableMailErrors = new Set([
     "SMTP_CONNECTION_FAILED",
 ]);
 
-const canTryFallback = (error: unknown): boolean =>
-    error instanceof Error && "code" in error && typeof error.code === "string"
-    && retryableMailErrors.has(error.code);
+const canTryFallback = (error: unknown): boolean => {
+    if (!(error instanceof Error)) return false;
+    const code = "code" in error ? error.code : error.cause;
+    return typeof code === "string" && retryableMailErrors.has(code);
+};
 
 const sendMailByFallback = async (
     c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
