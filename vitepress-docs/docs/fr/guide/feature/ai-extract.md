@@ -155,6 +155,8 @@ Seuls les envois des utilisateurs sont contrôlés. Les réponses automatiques s
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Ajoutez ces variables à la section `[vars]` existante de `wrangler.toml`. Gardez la [liaison Workers AI](#workers-ai-binding) dans une section `[ai]` distincte.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

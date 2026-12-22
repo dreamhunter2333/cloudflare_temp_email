@@ -155,6 +155,8 @@ Solo se revisan envíos iniciados por usuarios. Las respuestas automáticas qued
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Añade estas variables a la sección `[vars]` existente en `wrangler.toml`. Mantén el [enlace de Workers AI](#workers-ai-binding) en una sección `[ai]` independiente.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

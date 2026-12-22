@@ -155,6 +155,8 @@ admin*@company.com
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+أضف هذه المتغيرات إلى قسم `[vars]` الموجود في ملف `wrangler.toml`. أبقِ [ربط Workers AI](#workers-ai-binding) في قسم `[ai]` منفصل.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

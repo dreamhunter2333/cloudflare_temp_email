@@ -155,6 +155,8 @@ Nur manuell versendete Nachrichten werden geprüft. Automatische Antworten sind 
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Fügen Sie diese Variablen im vorhandenen Abschnitt `[vars]` der Datei `wrangler.toml` hinzu. Die [Workers-AI-Bindung](#workers-ai-binding) bleibt im separaten Abschnitt `[ai]`.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

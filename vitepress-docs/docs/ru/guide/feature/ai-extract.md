@@ -155,6 +155,8 @@ Worker останавливает отправку при подозрении �
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Добавьте эти переменные в существующий раздел `[vars]` файла `wrangler.toml`. Оставьте [привязку Workers AI](#workers-ai-binding) в отдельном разделе `[ai]`.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

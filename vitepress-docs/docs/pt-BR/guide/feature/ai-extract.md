@@ -155,6 +155,8 @@ A análise se aplica a envios iniciados por usuários e exclui respostas automá
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Adicione estas variáveis à seção `[vars]` existente em `wrangler.toml`. Mantenha a [vinculação do Workers AI](#workers-ai-binding) na seção separada `[ai]`.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

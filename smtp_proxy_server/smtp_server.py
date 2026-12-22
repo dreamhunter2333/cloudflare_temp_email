@@ -112,7 +112,8 @@ class CustomSMTPHandler:
             "content": body["value"],
         }
         try:
-            res = httpx.post(
+            res = await asyncio.to_thread(
+                httpx.post,
                 f"{settings.proxy_url}/external/api/send_mail",
                 json=send_body, timeout=30, headers={
                     "Content-Type": "application/json",

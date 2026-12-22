@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import { BusinessException } from '../business_exception';
 import i18n from '../i18n';
 import type { SendMailRequest } from '../models';
+import { decodeHtmlEntities } from './ai_extract';
 import { generateMailText, getMailProcessingProvider } from './providers';
 
 const POLICY = `Does this outbound message contain evidence of phishing, third-party impersonation, fraud, bulk promotions, or disclosure of other people's private identity records?
@@ -25,7 +26,7 @@ async function reviewText(html: string) {
         comments(comment) { comment.remove(); },
     });
     const text = await rewriter.transform(new Response(html)).text();
-    return text.replace(/\s+/g, ' ').trim();
+    return decodeHtmlEntities(text).replace(/\s+/g, ' ').trim();
 }
 
 async function classify(env: Bindings, address: string, mail: SendMailRequest) {

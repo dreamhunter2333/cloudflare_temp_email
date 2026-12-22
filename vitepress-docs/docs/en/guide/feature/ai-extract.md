@@ -155,6 +155,8 @@ Review applies to user-initiated sends. Automatic replies bypass it. The Worker 
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Add these variables to the existing `[vars]` section of `wrangler.toml`. Keep the [Workers AI binding](#workers-ai-binding) in its own `[ai]` section.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

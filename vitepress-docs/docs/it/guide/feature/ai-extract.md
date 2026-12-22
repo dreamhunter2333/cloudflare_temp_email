@@ -155,6 +155,8 @@ Il controllo riguarda gli invii degli utenti ed esclude le risposte automatiche.
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+Aggiungi queste variabili alla sezione `[vars]` esistente di `wrangler.toml`. Mantieni il [binding di Workers AI](#workers-ai-binding) nella sezione separata `[ai]`.
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

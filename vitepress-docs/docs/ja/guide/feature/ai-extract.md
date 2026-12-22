@@ -155,6 +155,8 @@ HTTPS サイトでは、互換性フラグを追加せずにサーバー側プ�
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+以下の変数は `wrangler.toml` の既存の `[vars]` セクションに追加してください。[Workers AI のバインディング](#workers-ai-binding)は別の `[ai]` セクションに設定します。
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

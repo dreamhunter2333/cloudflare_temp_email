@@ -155,6 +155,8 @@ admin*@company.com
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
+将以下变量加入 `wrangler.toml` 已有的 `[vars]` 段。[Workers AI 绑定](#workers-ai-绑定)单独放在 `[ai]` 段。
+
 ```toml
 ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"

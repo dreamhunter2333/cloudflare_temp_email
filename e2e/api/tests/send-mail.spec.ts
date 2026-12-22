@@ -51,6 +51,7 @@ test.describe('Send Mail via SMTP', () => {
       });
       expect((await sendHtml('<img src="data:image/png;base64,AAAA" alt="image.png">')).status()).toBe(400);
       expect((await sendHtml('<img src="data:image/png;base64,AAAA')).status()).toBe(400);
+      expect((await sendHtml('<p>&nbsp;&#32;&#x20;</p>')).status()).toBe(400);
       const html = await sendHtml(`Before<a href="https://example.invalid/"><IMG title="a > b" src="data:image/png;base64,${'A'.repeat(32000)}"></a>After`);
       expect(html.ok(), await html.text()).toBe(true);
       await expect.poll(async () => (await deliveries()).length).toBe(3);
