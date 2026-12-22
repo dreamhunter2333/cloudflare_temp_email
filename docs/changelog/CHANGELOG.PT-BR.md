@@ -19,7 +19,7 @@
 
 ### Novos recursos
 
-- feat: |Email| Adiciona uma opção de reserva via Resend ou SMTP e uma lista separada de remetentes de verificação de reserva. Envia e-mails de verificação no idioma do usuário.
+- feat: |Email| Adiciona uma opção de reserva via Resend ou SMTP e uma lista suspensa de seleção múltipla para os remetentes de verificação de reserva. Envia e-mails de verificação no idioma do usuário.
 - feat: |i18n| Adicionar suporte ao vietnamita (`vi`) na interface, nas mensagens do Worker, no Telegram e nos resumos e traduções de e-mails com IA.
 - feat: |Frontend| Adicionar o frontend miuix_frontend.
 - feat: |Administração| Defina a quantidade de letras aleatórias e um prefixo personalizado ao criar uma ou várias caixas de correio.
