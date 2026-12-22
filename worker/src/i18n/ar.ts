@@ -81,6 +81,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "لا يوجد رصيد",
     AddressBlockedMsg: "العنوان محظور",
     SubjectEmptyMsg: "الموضوع فارغ",
+    SendReviewBlockedMsg: "تحتوي الرسالة على معلومات حساسة. يرجى تعديلها قبل الإرسال.",
+    SendReviewUnavailableMsg: "تعذر إرسال الرسالة. تحقق من محتواها أو أعد المحاولة لاحقًا.",
     ContentEmptyMsg: "المحتوى فارغ",
     AlreadyRequestedMsg: "أُرسل الطلب بالفعل",
     EnableResendOrSmtpMsg: "فعّل Resend أو SMTP لهذا النطاق",

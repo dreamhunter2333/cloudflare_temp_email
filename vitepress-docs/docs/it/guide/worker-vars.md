@@ -30,6 +30,12 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `MAIL_PROCESSING_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Testo | No. | Istruzioni personalizzate per i riassunti | Istruzioni integrate | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Testo | No. | Istruzioni personalizzate per le traduzioni | Istruzioni integrate | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Testo/JSON   | No.       | [Controllo IA della posta in uscita](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Testo | No. | Fornitore del controllo | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Testo | Per le API esterne | Modello di controllo | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Testo        | No.       | Prefisso HTTPS API opzionale per il fornitore esterno selezionato | Predefinizione del provider | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
+| `AI_SEND_REVIEW_PROMPT` | Testo | No. | Regole aggiuntive | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY` | Testo/JSON | No. | Abilita la scadenza per indirizzo (`expiresAt`) e la relativa pulizia. Per database esistenti, [migra prima lo schema a v0.0.11](./feature/new-address-api#optional-expiration-time-expiresat). Disattivare la funzione sospende i controlli e la pulizia senza cancellare le scadenze salvate. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Testo/JSON   | No.       | Abilita la pagina di redenzione, le API di redenzione pubblica e la gestione della redenzione di Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Testo        | No.       | URL esterno per ottenere i codici di riscatto                           | Vuoto; link nascosto   | `https://example.com/redeem-codes` |

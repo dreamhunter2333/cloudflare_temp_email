@@ -30,6 +30,12 @@
 | `MAIL_PROCESSING_API_KEY`  | السرية      | لأغراض التطبيقات الخارجية | API مفتاح مقدِّم الخدمات المزوَّد | لا شيء | المجموعة كمجموعة Worker سر سري |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | النص | لا | التعليمات العرفية للملخصات | تعليمات البناء | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | النص | لا | التعليمات العرفية للترجمة | تعليمات البناء | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | النص/الرمز JSON   | لا       | [مراجعة الرسائل الصادرة بالذكاء الاصطناعي](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | النص | لا | مزوّد المراجعة | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | النص | لأغراض التطبيقات الخارجية | نموذج المراجعة | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | النص        | لا       | الاختيـار HTTPS API prefix for the selected external provider | عجز مقدِّم الخدمات | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | السرية      | لأغراض التطبيقات الخارجية | API مفتاح مقدِّم الخدمات المزوَّد | لا شيء | المجموعة كمجموعة Worker سر سري |
+| `AI_SEND_REVIEW_PROMPT` | النص | لا | قواعد إضافية | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY` | نص/JSON | لا | يفعّل الحقل الاختياري `expiresAt` لكل عنوان، والتحقق من تاريخ الانتهاء، والتنظيف عبر Cron. حدّث مخطط قاعدة البيانات إلى `v0.0.11` قبل التفعيل. يؤدي إيقافه إلى تعليق التحقق والتنظيف دون مسح تواريخ الانتهاء المحفوظة. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | النص/الرمز JSON   | لا       | يمكّن من الحصول على صفحة الاسترداد، وأجهزة إعادة التشغيل العامة، وإدارة إلغاء الإعفاءات | `false` | `true` |
 | `REDEEM_CODE_URL`          | النص        | لا       | External URL for obtaining redemption codes                           | فارغة، رابط مخبأ   | `https://example.com/redeem-codes` |

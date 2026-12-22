@@ -78,6 +78,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "Solde insuffisant",
     AddressBlockedMsg: "Adresse bloquée",
     SubjectEmptyMsg: "Le sujet est vide",
+    SendReviewBlockedMsg: "Cet e-mail contient des informations sensibles. Modifiez-le avant de l’envoyer.",
+    SendReviewUnavailableMsg: "Impossible d’envoyer cet e-mail. Vérifiez le contenu ou réessayez plus tard.",
     ContentEmptyMsg: "Le contenu est vide",
     AlreadyRequestedMsg: "Déjà demandé",
     EnableResendOrSmtpMsg: "Activez Resend ou SMTP pour ce domaine.",

@@ -1,13 +1,15 @@
 import { Context, Hono } from 'hono'
+import { BusinessException } from '../business_exception';
 import { verifyAddressToken } from '../address_auth';
 
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
 import { getJsonSetting, getDomains, getBooleanValue, getMailDomain, includesDomain } from '../utils';
-import { GeoData } from '../models'
+import { GeoData, type SendMailRequest } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
+import { reviewOutgoingMail } from '../mail_ai_processing/send_review';
 import { sendMailWorkflow } from './send_mail_workflow';
 
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
@@ -32,10 +34,7 @@ api.post('/api/request_send_mail_access', async (c) => {
 
 export const sendMail = async (
     c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    },
+    reqJson: SendMailRequest,
     options?: {
         isAdmin?: boolean
     }
@@ -77,6 +76,9 @@ export const sendMail = async (
         throw new Error(msgs.ContentEmptyMsg)
     }
     await ensureSendMailLimit(c);
+    if (!options?.isAdmin && getBooleanValue(c.env.ENABLE_AI_SEND_REVIEW)) {
+        await reviewOutgoingMail(c, address, reqJson);
+    }
 
     const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
@@ -122,6 +124,7 @@ api.post('/api/send_mail', async (c) => {
     try {
         await sendMail(c, address, reqJson);
     } catch (e) {
+        if (e instanceof BusinessException) return c.text(e.message, e.status);
         console.error("Failed to send mail", e);
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
@@ -137,6 +140,7 @@ api.post('/external/api/send_mail', async (c) => {
         await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
+        if (e instanceof BusinessException) return c.text(e.message, e.status);
         console.error("Failed to send mail", e);
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }

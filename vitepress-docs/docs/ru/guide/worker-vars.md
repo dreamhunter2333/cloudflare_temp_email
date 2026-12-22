@@ -30,6 +30,12 @@
 | `MAIL_PROCESSING_API_KEY`  | Тайна      | Для внешних API | Ключ API для настроенного провайдера | Ни одного | Набор секретов Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Текст | Нет. | Инструкция по составлению резюме | Встроенные инструкции | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Текст | Нет. | Инструкции по переводу на заказ | Встроенные инструкции | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Текст: JSON   | Нет.       | [Проверка исходящих писем с помощью ИИ](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Текст | Нет. | Сервис проверки | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Текст | Для внешних API | Модель проверки | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Текст        | Нет.       | Дополнительный префикс HTTPS API для выбранного внешнего провайдера | Дефолт поставщика | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Тайна      | Для внешних API | Ключ API для настроенного провайдера | Ни одного | Набор секретов Worker |
+| `AI_SEND_REVIEW_PROMPT` | Текст | Нет. | Дополнительные правила | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Текст: JSON   | Нет.       | Включает опциональное истечение срока действия по адресу (`expiresAt`), обеспечение соблюдения срока действия и очистку cron. Обновление базы данных до `v0.0.11` перед включением; отключение пауз в обеспечении соблюдения и очистке без стирания сохраненных сроков | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Текст: JSON   | Нет.       | Включает страницу выкупа, общедоступные API-интерфейсы и управление выкупом Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Текст        | Нет.       | Внешний URL для получения кодов погашения                           | Пустота; Ссылка скрыта   | `https://example.com/redeem-codes` |

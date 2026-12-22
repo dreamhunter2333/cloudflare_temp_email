@@ -30,6 +30,12 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `MAIL_PROCESSING_API_KEY`  | Secret      | For external APIs | API key for the configured provider | None | Set as a Worker secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | No | Custom instructions for summaries | Built-in instructions | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | No | Custom instructions for translations | Built-in instructions | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Text/JSON   | No       | [AI review of outgoing mail](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Text | No | Review provider | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Text | For external APIs | Review model | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Text        | No       | Optional HTTPS API prefix for the selected external provider | Provider default | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secret      | For external APIs | API key for the configured provider | None | Set as a Worker secret |
+| `AI_SEND_REVIEW_PROMPT` | Text | No | Additional policy | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | No       | Enables optional per-address expiration (`expiresAt`), expiry enforcement, and cron cleanup. Upgrade database to `v0.0.11` before enabling; disabling pauses enforcement and cleanup without erasing saved deadlines | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | No       | Enables the redemption page, public redemption APIs, and Admin redemption management | `false` | `true` |
 | `REDEEM_CODE_URL`          | Text        | No       | External URL for obtaining redemption codes                           | Empty; link hidden   | `https://example.com/redeem-codes` |

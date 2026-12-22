@@ -144,3 +144,28 @@ Standardmäßig senden **Zusammenfassen** und **Übersetzen** den Betreff und de
 Der Serverproxy setzt HTTPS voraus, aber kein zusätzliches Kompatibilitätsflag. Anfragen innerhalb derselben Cloudflare-Zone folgen dem bestehenden Routing des Workers und können direkt an den Ursprungsserver gehen.
 
 Geben Sie einen öffentlichen HTTPS-Hostnamen ein. Der Proxy unterstützt keine IP-Literale oder lokalen Hostnamen. Der Browser prüft die URL und die Verfügbarkeit des Proxys über `GET /api/mails/custom-model?baseUrl=...`, bevor er Inhalt und API-Schlüssel an `POST /api/mails/:mail_id/custom-model` sendet. Der Worker prüft die URL und die Postfachberechtigung. Er folgt keinen Weiterleitungen und speichert, puffert oder protokolliert Inhalt und Schlüssel nicht. Ist der Proxy nicht verfügbar, deaktivieren Sie ihn und speichern Sie die Einstellung, um sich direkt zu verbinden. Die Anwendung wechselt nicht automatisch.
+
+## KI-Prüfung ausgehender E-Mails {#send-review}
+
+Der Worker stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
+
+Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Auch ausgeblendeter HTML-Text, der nach dem Entfernen der Bilder übrig bleibt, wird geprüft. Text in SVG-Bildern wird mit den Bildern entfernt. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung beim Modellaufruf (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
+
+Geprüft werden Nachrichten, die Nutzer über die Weboberfläche, die API oder den SMTP-Proxy versenden. Automatische Antworten sind ausgenommen. Vor der Längenprüfung entfernt der Worker HTML-Bilder und behält Linkziele bei. Bleiben weder Text noch Links übrig, wird die Nachricht abgelehnt. Freigegebene Nachrichten werden unverändert zugestellt. Vorübergehende Prüffehler ergeben HTTP 503 (SMTP 451).
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+Lassen Sie den Extraktionsmodus für eingehende E-Mails (`AI_EXTRACT_MODE`) unverändert. Fügen Sie diese Variablen im vorhandenen Abschnitt `[vars]` der Datei `wrangler.toml` hinzu.
+
+```toml
+ENABLE_AI_SEND_REVIEW = true
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+Verwenden Sie für Workers AI die vorhandene Bindung namens `AI`. Falls sie fehlt, fügen Sie den folgenden separaten Abschnitt `[ai]` auf oberster Ebene hinzu.
+
+```toml
+[ai]
+binding = "AI"
+```

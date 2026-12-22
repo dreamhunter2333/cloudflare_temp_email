@@ -144,3 +144,28 @@ By default, clicking **Summarize** or **Translate** sends the subject and body d
 The optional server-side proxy requires HTTPS but no extra compatibility flag. Same-zone requests follow the Worker’s existing routing rules and may go directly to the origin.
 
 Users enter a public HTTPS model hostname. IP literals and local hostnames are not supported for proxying. The browser checks proxy availability and the URL with `GET /api/mails/custom-model?baseUrl=...` before sending email content and the API key to `POST /api/mails/:mail_id/custom-model`. The Worker checks the URL and mailbox ownership before forwarding, and does not follow redirects or save, cache, or log the content or key. If proxying is unavailable, uncheck **Use server-side proxy** and save to connect directly; the app never switches automatically.
+
+## AI review of outgoing mail {#send-review}
+
+The Worker stops suspected phishing, impersonation, fraud and spam before delivery or fallback, without charging the sender. Admin mail and system verification codes are exempt.
+
+The selected provider receives display names, subject and body. Review includes hidden HTML text that remains after image removal. Text inside SVG images is removed with the images. Clef flags scores ≥ 0.8. Review failures, model request timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
+
+Review applies to user-initiated sends. Automatic replies bypass it. The Worker removes HTML images before checking length and retains link destinations. It rejects mail with no remaining text or links. The original message is delivered unchanged if approved. Temporary review failures return HTTP 503 (SMTP 451).
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+Leave the inbound extraction mode (`AI_EXTRACT_MODE`) unchanged. Add these variables to the existing `[vars]` section of `wrangler.toml`.
+
+```toml
+ENABLE_AI_SEND_REVIEW = true
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```
+
+For Workers AI, reuse the binding named `AI`. If it is missing, add this separate top-level `[ai]` section.
+
+```toml
+[ai]
+binding = "AI"
+```

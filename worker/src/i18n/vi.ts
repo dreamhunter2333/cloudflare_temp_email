@@ -90,6 +90,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "Không đủ số dư",
     AddressBlockedMsg: "Địa chỉ đã bị chặn",
     SubjectEmptyMsg: "Tiêu đề đang trống",
+    SendReviewBlockedMsg: "Email chứa thông tin nhạy cảm. Vui lòng chỉnh sửa trước khi gửi.",
+    SendReviewUnavailableMsg: "Không thể gửi email. Hãy kiểm tra nội dung hoặc thử lại sau.",
     ContentEmptyMsg: "Nội dung đang trống",
     AlreadyRequestedMsg: "Đã gửi yêu cầu",
     EnableResendOrSmtpMsg: "Vui lòng bật Resend hoặc SMTP cho tên miền này",
