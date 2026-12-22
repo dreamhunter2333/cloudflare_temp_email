@@ -119,19 +119,15 @@ export const sendMail = async (
     }
 }
 
-export function sendMailError(c: Context<HonoCustomType>, error: unknown) {
-    if (error instanceof HTTPException) return error.getResponse();
-    console.error("Failed to send mail", error);
-    return c.text(`Failed to send mail ${(error as Error).message}`, 400);
-}
-
 api.post('/api/send_mail', async (c) => {
     const { address } = c.get("jwtPayload")
     const reqJson = await c.req.json();
     try {
         await sendMail(c, address, reqJson);
     } catch (e) {
-        return sendMailError(c, e);
+        if (e instanceof HTTPException) return e.getResponse();
+        console.error("Failed to send mail", e);
+        return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
     return c.json({ status: "ok" })
 })
@@ -145,7 +141,9 @@ api.post('/external/api/send_mail', async (c) => {
         await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
-        return sendMailError(c, e);
+        if (e instanceof HTTPException) return e.getResponse();
+        console.error("Failed to send mail", e);
+        return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
 })
 
