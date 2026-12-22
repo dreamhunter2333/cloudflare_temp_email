@@ -30,7 +30,7 @@
 | `MAIL_PROCESSING_API_KEY`  | 秘密      | 外部APIについて | 設定されたプロバイダーのAPIキー | なし | ワーカーシークレットとして設定 |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | テキスト | いいえ | 要約のためのカスタム指示 | 内蔵説明書 | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | テキスト | いいえ | 翻訳のためのカスタム指示 | 内蔵説明書 | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | テキスト | いいえ | [AI による送信メール審査](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | テキスト/JSON   | いいえ       | [AI による送信メール審査](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | テキスト | いいえ | 審査プロバイダー | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | テキスト | 外部APIについて | 審査モデル | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | テキスト        | いいえ       | 選択した外部プロバイダ向けのオプション的なHTTPS APIプレフィックス | プロバイダーデフォルト | `https://api.openai.com/v1` |

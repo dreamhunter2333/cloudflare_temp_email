@@ -30,7 +30,7 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `MAIL_PROCESSING_API_KEY`  | Secret      | For external APIs | API key for the configured provider | None | Set as a Worker secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | No | Custom instructions for summaries | Built-in instructions | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | No | Custom instructions for translations | Built-in instructions | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | Text | No | [AI review of outgoing mail](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | Text/JSON   | No       | [AI review of outgoing mail](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | Text | No | Review provider | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | Text | For external APIs | Review model | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | Text        | No       | Optional HTTPS API prefix for the selected external provider | Provider default | `https://api.openai.com/v1` |

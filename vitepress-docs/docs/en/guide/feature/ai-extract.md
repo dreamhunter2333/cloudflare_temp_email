@@ -147,14 +147,16 @@ Users enter a public HTTPS model hostname. IP literals and local hostnames are n
 
 ## AI review of outgoing mail {#send-review}
 
-Use `monitor` to log decisions without blocking. In `block`, the Worker stops suspected phishing, impersonation, fraud and spam before delivery or fallback, without charging the sender. Admin mail and system verification codes are exempt.
+The Worker stops suspected phishing, impersonation, fraud and spam before delivery or fallback, without charging the sender. Admin mail and system verification codes are exempt.
 
-The selected provider receives display names, subject and body. Clef flags scores ≥ 0.8. In `block`, review failures, timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
+The selected provider receives display names, subject and body. Clef flags scores ≥ 0.8. Review failures, timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
+
+Review applies to user-initiated sends. Automatic replies bypass it. The Worker removes HTML images before checking length and retains link destinations. It rejects mail with no remaining text or links. The original message is delivered unchanged if approved. Temporary review failures return HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```

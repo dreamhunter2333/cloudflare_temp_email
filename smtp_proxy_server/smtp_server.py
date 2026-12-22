@@ -111,15 +111,16 @@ class CustomSMTPHandler:
             "is_html": body["type"] == "text/html",
             "content": body["value"],
         }
-        _logger.info(f"Send mail {dict(send_body, token='***')}")
         try:
             res = httpx.post(
                 f"{settings.proxy_url}/external/api/send_mail",
-                json=send_body, headers={
+                json=send_body, timeout=30, headers={
                     "Content-Type": "application/json",
                     "x-custom-auth": settings.basic_password,
                 }
             )
+            if res.status_code == 503:
+                return '451 Temporary sending failure, try again later'
             if res.status_code != 200:
                 _logger.error(
                     "Failed to send mail "

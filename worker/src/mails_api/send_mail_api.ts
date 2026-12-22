@@ -8,7 +8,7 @@ import { GeoData, type SendMailRequest } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
-import { reviewOutgoingMail } from '../mail_ai_processing/send_review';
+import { reviewOutgoingMail, SendReviewError } from '../mail_ai_processing/send_review';
 import { sendMailWorkflow } from './send_mail_workflow';
 
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
@@ -49,18 +49,13 @@ export const sendMail = async (
     if (!includesDomain(domains, mailDomain)) {
         throw new Error(msgs.InvalidDomainMsg)
     }
-    const sendBalanceState = await getSendBalanceState(c, address, {
-        isAdmin: options?.isAdmin,
-    });
-    if (sendBalanceState.needCheckBalance) {
-        if (!sendBalanceState.balance || sendBalanceState.balance <= 0) {
-            throw new Error(msgs.NoBalanceMsg)
-        }
-    }
-    const {
-        from_name, to_mail, to_name,
-        subject, content, is_html
-    } = reqJson;
+    const checkBalance = async (initializeDefaultBalance: boolean) => {
+        const state = await getSendBalanceState(c, address, { isAdmin: options?.isAdmin, initializeDefaultBalance });
+        if (state.needCheckBalance && (state.balance ?? 0) <= 0) throw new Error(msgs.NoBalanceMsg);
+        return state.needCheckBalance;
+    };
+    let needCheckBalance = await checkBalance(true);
+    const { to_mail, subject, content } = reqJson;
     if (!to_mail) {
         throw new Error(msgs.InvalidToMailMsg)
     }
@@ -76,15 +71,17 @@ export const sendMail = async (
         throw new Error(msgs.ContentEmptyMsg)
     }
     await ensureSendMailLimit(c);
-    if (!options?.isAdmin && !options?.isVerification) {
+    if (!options?.isAdmin && !options?.isVerification && getBooleanValue(c.env.ENABLE_AI_SEND_REVIEW)) {
         await reviewOutgoingMail(c, address, reqJson);
+        needCheckBalance = await checkBalance(false);
+        await ensureSendMailLimit(c);
     }
 
     const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
 
     // update balance
-    if (deductBalance && sendBalanceState.needCheckBalance) {
+    if (deductBalance && needCheckBalance) {
         try {
             const { success } = await c.env.DB.prepare(
                 `UPDATE address_sender SET balance = balance - 1 where address = ?`
@@ -118,14 +115,19 @@ export const sendMail = async (
     }
 }
 
+export function sendMailError(c: Context<HonoCustomType>, error: unknown) {
+    if (error instanceof SendReviewError) return c.text(error.message, error.status);
+    console.error("Failed to send mail", error);
+    return c.text(`Failed to send mail ${(error as Error).message}`, 400);
+}
+
 api.post('/api/send_mail', async (c) => {
     const { address } = c.get("jwtPayload")
     const reqJson = await c.req.json();
     try {
         await sendMail(c, address, reqJson);
     } catch (e) {
-        console.error("Failed to send mail", e);
-        return c.text(`Failed to send mail ${(e as Error).message}`, 400)
+        return sendMailError(c, e);
     }
     return c.json({ status: "ok" })
 })
@@ -139,8 +141,7 @@ api.post('/external/api/send_mail', async (c) => {
         await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
-        console.error("Failed to send mail", e);
-        return c.text(`Failed to send mail ${(e as Error).message}`, 400)
+        return sendMailError(c, e);
     }
 })
 

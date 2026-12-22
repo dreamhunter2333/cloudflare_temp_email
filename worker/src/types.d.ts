@@ -125,7 +125,7 @@ type Bindings = {
     AI_EXTRACT_MODE: string | undefined
     AI_EXTRACT_MODEL: string | undefined
 
-    AI_SEND_REVIEW_MODE?: string
+    ENABLE_AI_SEND_REVIEW?: string | boolean
     AI_SEND_REVIEW_PROVIDER?: string
     AI_SEND_REVIEW_MODEL?: string
     AI_SEND_REVIEW_BASE_URL?: string

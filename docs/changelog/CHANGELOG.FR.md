@@ -19,7 +19,7 @@
 
 ### Fonctionnalités
 
-- feat: |Email| Ajoute un contrôle facultatif par IA des envois des utilisateurs, avec observation ou blocage.
+- feat: |Email| Ajoute un contrôle facultatif par IA pour bloquer les envois abusifs.
 - feat: |Email| Ajouter un canal de secours facultatif via Resend ou SMTP et une liste déroulante à sélection multiple pour les expéditeurs de vérification de secours. Envoyer les e-mails de vérification dans la langue de l’utilisateur.
 - feat: |i18n| Ajouter le vietnamien (`vi`) à l’interface, aux messages du Worker, à Telegram ainsi qu’aux résumés et traductions d’e-mails par IA.
 - feat: |Frontend| Ajouter le frontend miuix_frontend.

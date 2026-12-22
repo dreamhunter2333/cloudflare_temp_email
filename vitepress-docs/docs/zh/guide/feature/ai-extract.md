@@ -147,14 +147,16 @@ admin*@company.com
 
 ## AI 发件审核 {#send-review}
 
-建议先用 `monitor` 记录结果，不拦截。切换到 `block` 后，疑似钓鱼、冒充第三方、诈骗或群发垃圾邮件会在投递前被拦截，不走备用通道，不扣发件余额。管理员发件和系统验证码豁免。
+启用后，疑似钓鱼、冒充第三方、诈骗或群发垃圾邮件会在投递前被拦截，不走备用通道，不扣发件余额。管理员发件和系统验证码豁免。
 
-所选服务会收到收发双方的显示名、主题和正文。Clef 分数 ≥ 0.8 视为高风险。`block` 模式下，审核失败、超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
+所选服务会收到收发双方的显示名、主题和正文。Clef 分数 ≥ 0.8 视为高风险。审核失败、超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
+
+仅审核用户主动发件，自动回复不参与审核。Worker 先去掉 HTML 图片并保留链接地址，再检查长度。没有剩余文字或链接时拒发。通过后按原样投递。审核服务暂不可用时返回 HTTP 503（SMTP 451）。
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```

@@ -147,14 +147,16 @@ admin*@company.com
 
 ## AI 寄件審核 {#send-review}
 
-建議先用 `monitor` 記錄結果，不攔截。切換到 `block` 後，疑似網路釣魚、冒充第三方、詐騙或大量垃圾郵件會在投遞前被攔截，不走備援管道，不扣寄件餘額。管理員寄件和系統驗證碼豁免。
+啟用後，疑似網路釣魚、冒充第三方、詐騙或大量垃圾郵件會在投遞前被攔截，不走備援管道，不扣寄件餘額。管理員寄件和系統驗證碼豁免。
 
-所選服務會收到收寄雙方的顯示名稱、主旨和內文。Clef 分數 ≥ 0.8 視為高風險。`block` 模式下，審核失敗、逾時（15 秒）、觸發限流或輸入 JSON 超過 24,000 字元時也會阻止寄送。
+所選服務會收到收寄雙方的顯示名稱、主旨和內文。Clef 分數 ≥ 0.8 視為高風險。審核失敗、逾時（15 秒）、觸發限流或輸入 JSON 超過 24,000 字元時也會阻止寄送。
+
+僅審核使用者主動寄出的郵件，自動回覆不參與審核。Worker 先移除 HTML 圖片並保留連結網址，再檢查長度。移除後若沒有文字或連結，則拒絕寄送。通過後按原樣投遞。審核服務暫時無法使用時傳回 HTTP 503（SMTP 451）。
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```

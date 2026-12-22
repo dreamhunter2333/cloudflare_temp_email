@@ -30,7 +30,7 @@
 | `MAIL_PROCESSING_API_KEY`  | Secret      | 外部 API 必填 | 所选服务的 API 密钥 | 无 | 设置为 Worker Secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | 文本 | 否 | 自定义摘要指令 | 内置指令 | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | 文本 | 否 | 自定义翻译指令 | 内置指令 | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | 文本 | 否 | [AI 发件审核](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | 文本/JSON   | 否       | [AI 发件审核](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | 文本 | 否 | 审核服务 | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | 文本 | 外部 API 必填 | 审核模型 | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | 文本        | 否       | 外部服务的 HTTPS API 前缀 | 对应服务的默认地址 | `https://api.openai.com/v1` |

@@ -30,7 +30,7 @@
 | `MAIL_PROCESSING_API_KEY`  | السرية      | لأغراض التطبيقات الخارجية | API مفتاح مقدِّم الخدمات المزوَّد | لا شيء | المجموعة كمجموعة Worker سر سري |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | النص | لا | التعليمات العرفية للملخصات | تعليمات البناء | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | النص | لا | التعليمات العرفية للترجمة | تعليمات البناء | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | النص | لا | [مراجعة الرسائل الصادرة بالذكاء الاصطناعي](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | النص/الرمز JSON   | لا       | [مراجعة الرسائل الصادرة بالذكاء الاصطناعي](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | النص | لا | مزوّد المراجعة | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | النص | لأغراض التطبيقات الخارجية | نموذج المراجعة | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | النص        | لا       | الاختيـار HTTPS API prefix for the selected external provider | عجز مقدِّم الخدمات | `https://api.openai.com/v1` |

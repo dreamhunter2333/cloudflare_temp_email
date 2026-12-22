@@ -30,7 +30,7 @@
 | `MAIL_PROCESSING_API_KEY`  | Тайна      | Для внешних API | Ключ API для настроенного провайдера | Ни одного | Набор секретов Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Текст | Нет. | Инструкция по составлению резюме | Встроенные инструкции | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Текст | Нет. | Инструкции по переводу на заказ | Встроенные инструкции | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | Текст | Нет. | [Проверка исходящих писем с помощью ИИ](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | Текст: JSON   | Нет.       | [Проверка исходящих писем с помощью ИИ](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | Текст | Нет. | Сервис проверки | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | Текст | Для внешних API | Модель проверки | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | Текст        | Нет.       | Дополнительный префикс HTTPS API для выбранного внешнего провайдера | Дефолт поставщика | `https://api.openai.com/v1` |

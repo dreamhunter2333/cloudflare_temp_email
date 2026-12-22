@@ -19,7 +19,7 @@
 
 ### 新功能
 
-- feat: |Email| 支援用 AI 審核使用者寄件，可選擇僅觀察或攔截。
+- feat: |Email| 支援用 AI 審核並攔截使用者寄出的違規郵件。
 - feat: |Email| 支援可選的 Resend 或 SMTP 發信備援，並可透過多選下拉選單設定備用驗證碼寄件人。驗證碼郵件會使用使用者選擇的語言。
 - feat: |i18n| 前端介面、Worker 訊息、Telegram 及 AI 郵件摘要與翻譯支援越南語（`vi`）。
 - feat: |前端| 加入 miuix_frontend 前端。

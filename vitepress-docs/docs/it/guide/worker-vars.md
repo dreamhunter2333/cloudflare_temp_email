@@ -30,7 +30,7 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `MAIL_PROCESSING_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Testo | No. | Istruzioni personalizzate per i riassunti | Istruzioni integrate | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Testo | No. | Istruzioni personalizzate per le traduzioni | Istruzioni integrate | `Preserve paragraph breaks.` |
-| `AI_SEND_REVIEW_MODE` | Testo | No. | [Controllo IA della posta in uscita](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `ENABLE_AI_SEND_REVIEW` | Testo/JSON   | No.       | [Controllo IA della posta in uscita](./feature/ai-extract#send-review) | `false` | `true` |
 | `AI_SEND_REVIEW_PROVIDER` | Testo | No. | Fornitore del controllo | `workers-ai` | `openai-chat` |
 | `AI_SEND_REVIEW_MODEL` | Testo | Per le API esterne | Modello di controllo | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
 | `AI_SEND_REVIEW_BASE_URL` | Testo        | No.       | Prefisso HTTPS API opzionale per il fornitore esterno selezionato | Predefinizione del provider | `https://api.openai.com/v1` |

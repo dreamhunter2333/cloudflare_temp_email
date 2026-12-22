@@ -147,14 +147,16 @@ Geben Sie einen öffentlichen HTTPS-Hostnamen ein. Der Proxy unterstützt keine 
 
 ## KI-Prüfung ausgehender E-Mails {#send-review}
 
-`monitor` protokolliert nur die Entscheidung. `block` stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
+Der Worker stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
 
-Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Clef markiert Werte ab 0,8. Im Modus `block` verhindern auch Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON den Versand.
+Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
+
+Nur manuell versendete Nachrichten werden geprüft. Automatische Antworten sind ausgenommen. Vor der Längenprüfung entfernt der Worker HTML-Bilder und behält Linkziele bei. Bleiben weder Text noch Links übrig, wird die Nachricht abgelehnt. Freigegebene Nachrichten werden unverändert zugestellt. Vorübergehende Prüffehler ergeben HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```

@@ -147,14 +147,16 @@ Informe um nome de host HTTPS público. O proxy não aceita endereços IP litera
 
 ## Análise de saída por IA {#send-review}
 
-`monitor` só registra decisões. `block` impede o envio em caso de suspeita de phishing, falsidade ideológica, fraude ou spam, sem usar canais alternativos nem descontar saldo. Mensagens de administradores e códigos do sistema são isentos.
+O Worker impede o envio em caso de suspeita de phishing, falsidade ideológica, fraude ou spam, sem usar canais alternativos nem descontar saldo. Mensagens de administradores e códigos do sistema são isentos.
 
-O provedor recebe nomes de exibição, assunto e corpo. O Clef sinaliza pontuações ≥ 0,8. No modo `block`, falhas, tempo limite (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
+O provedor recebe nomes de exibição, assunto e corpo. O Clef sinaliza pontuações ≥ 0,8. Falhas, tempo limite (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
+
+A análise se aplica a envios iniciados por usuários e exclui respostas automáticas. O Worker remove imagens HTML e mantém os links antes de verificar o tamanho. Rejeita mensagens sem texto nem links e entrega as aprovadas sem alterações. Falhas temporárias retornam HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```

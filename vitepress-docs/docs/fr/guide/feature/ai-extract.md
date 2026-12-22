@@ -147,14 +147,16 @@ Indiquez un nom d’hôte HTTPS public pour le modèle. Le proxy refuse les adre
 
 ## Contrôle des envois par IA {#send-review}
 
-`monitor` journalise les décisions. `block` arrête les envois suspects d’hameçonnage, d’usurpation, de fraude ou de spam avant la remise, sans bascule ni débit du solde. Les messages des administrateurs et les codes du système sont exemptés.
+Le Worker arrête les envois suspects d’hameçonnage, d’usurpation, de fraude ou de spam avant la remise, sans bascule ni débit du solde. Les messages des administrateurs et les codes du système sont exemptés.
 
-Le fournisseur reçoit les noms affichés, l’objet et le corps. Clef signale les scores ≥ 0,8. En mode `block`, un échec, un délai dépassé (15 s), une limite de débit atteinte ou une entrée JSON de plus de 24 000 caractères empêchent aussi l’envoi.
+Le fournisseur reçoit les noms affichés, l’objet et le corps. Clef signale les scores ≥ 0,8. Un échec, un délai dépassé (15 s), une limite de débit atteinte ou une entrée JSON de plus de 24 000 caractères empêchent aussi l’envoi.
+
+Seuls les envois des utilisateurs sont contrôlés. Les réponses automatiques sont exclues. Le Worker retire les images HTML et conserve les liens avant de vérifier la longueur. Il refuse les messages sans texte ni lien et transmet les messages approuvés sans modification. Une panne temporaire renvoie HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 
 ```toml
-AI_SEND_REVIEW_MODE = "monitor"
+ENABLE_AI_SEND_REVIEW = true
 AI_SEND_REVIEW_PROVIDER = "workers-ai"
 AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
 ```
