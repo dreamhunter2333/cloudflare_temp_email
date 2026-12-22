@@ -71,6 +71,7 @@ const sendMailWithResendToken = async (
         })
     });
     if (error) {
+        console.warn("Resend send mail failed", error.statusCode, error);
         throw new Error(`Resend error: ${error.name} ${error.message}`);
     }
     console.log(`Resend success: ${JSON.stringify(data)}`);
