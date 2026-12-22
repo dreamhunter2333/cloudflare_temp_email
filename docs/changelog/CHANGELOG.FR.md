@@ -30,6 +30,7 @@
 
 ### Corrections des bugs
 
+- fix: |Email| Journaliser les codes d’erreur des envois directs et des tentatives infructueuses, même si le fournisseur de secours réussit.
 - fix: |Interface| Actualiser Turnstile en cas d’échec de la création d’une boîte mail et attendre un nouveau jeton avant de réessayer.
 - fix: |Proxy IMAP| Envoyer toute la chaîne de certificats de `imap_tls_cert` lors du STARTTLS, et plus seulement le certificat feuille, pour que les clients ne rejettent plus le certificat (« unable to get local issuer certificate ») avec un fichier fullchain.
 - fix: |Authentification| Appliquer la limite de requêtes par IP configurée aux connexions par mot de passe aux boîtes mail et aux comptes utilisateur, et comparer les mots de passe en temps constant. La comparaison en temps constant s’applique aussi aux mots de passe d’administration et d’accès au site.

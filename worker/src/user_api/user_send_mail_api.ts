@@ -2,6 +2,7 @@ import { Context } from "hono";
 
 import { handleListQuery } from "../common";
 import i18n from "../i18n";
+import { getSendErrorCode } from "../mails_api/send_mail_log";
 import { sendMail } from "../mails_api/send_mail_api";
 import {
     getSendBalanceState,
@@ -64,7 +65,7 @@ const send = async (c: Context<HonoCustomType>): Promise<Response> => {
         const reqJson = await c.req.json();
         await sendMail(c, address, reqJson);
     } catch (error) {
-        console.error("Failed to send user mail", error);
+        console.error("Failed to send user mail", getSendErrorCode(error));
         return c.text(`Failed to send mail ${(error as Error).message}`, 400);
     }
     return c.json({ status: "ok" });

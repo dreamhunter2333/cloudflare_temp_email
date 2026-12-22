@@ -8,6 +8,7 @@ import { GeoData } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
+import { getSendErrorCode } from './send_mail_log';
 import { sendMailWorkflow } from './send_mail_workflow';
 
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
@@ -122,7 +123,7 @@ api.post('/api/send_mail', async (c) => {
     try {
         await sendMail(c, address, reqJson);
     } catch (e) {
-        console.error("Failed to send mail", e);
+        console.error("Failed to send mail", getSendErrorCode(e));
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
     return c.json({ status: "ok" })
@@ -137,7 +138,7 @@ api.post('/external/api/send_mail', async (c) => {
         await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
-        console.error("Failed to send mail", e);
+        console.error("Failed to send mail", getSendErrorCode(e));
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
 })

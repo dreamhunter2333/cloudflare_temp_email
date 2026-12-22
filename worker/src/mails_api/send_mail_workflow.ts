@@ -3,6 +3,7 @@ import { createMimeMessage } from 'mimetext';
 import { Resend } from 'resend';
 import { WorkerMailer, type WorkerMailerOptions } from 'worker-mailer';
 
+import { mailFailureLog } from './send_mail_log';
 import { isSendMailBindingEnabled } from '../common';
 import { CONSTANTS } from '../constants';
 import i18n from '../i18n';
@@ -135,6 +136,7 @@ const sendMailByFallback = async (
             }
             return;
         } catch (fallbackError) {
+            console.warn(mailFailureLog('fallback', fallback.provider, mailDomain, fallbackError));
             lastError = fallbackError;
         }
     }
@@ -156,14 +158,17 @@ export const sendMailWorkflow = async (
     const sendByVerifiedAddressList = verifiedAddressList.includes(reqJson.to_mail);
     const sendMailBindingEnabled = isSendMailBindingEnabled(c, mailDomain);
 
+    let provider: 'cloudflare' | SendMailProvider = 'cloudflare';
     try {
         if (sendByVerifiedAddressList) {
             await sendMailToVerifyAddress(c, address, reqJson);
             return false;
         } else if (resendEnabled) {
+            provider = SendMailProvider.Resend;
             await sendMailByResend(c, address, reqJson);
             return true;
         } else if (smtpConfig) {
+            provider = SendMailProvider.Smtp;
             await sendMailBySmtp(c, address, reqJson, smtpConfig);
             return true;
         } else if (sendMailBindingEnabled) {
@@ -171,6 +176,7 @@ export const sendMailWorkflow = async (
             return true;
         }
     } catch (error) {
+        console.warn(mailFailureLog('primary', provider, mailDomain, error));
         await sendMailByFallback(c, address, reqJson, error, sendByVerifiedAddressList ? undefined : resendEnabled);
         return true;
     }
