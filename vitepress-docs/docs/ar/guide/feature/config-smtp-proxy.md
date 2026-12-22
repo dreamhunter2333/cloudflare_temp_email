@@ -1,6 +1,8 @@
 # وضع حد SMTP IMAP خدمات الادعاء {#setting-up-smtp-imap-proxy-service}
 
 ::: warning الإشعار
+إذا كنت تحتاج فقط إلى إرسال البريد الإلكتروني، يمكنك استخدام [REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/) أو [SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/) من Cloudflare مباشرةً دون نشر وكيل SMTP الخاص بالمشروع.
+
 إذا كنت تستخدم `resend`، يمكنك استخدام مباشرة `resend` 's `SMTP` الخدمة دون الحاجة إلى هذه الخدمة
 :::
 

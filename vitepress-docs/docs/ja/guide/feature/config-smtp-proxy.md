@@ -1,6 +1,8 @@
 # SMTP・IMAP プロキシを設定する {#setting-up-smtp-imap-proxy-service}
 
 ::: warning 注意
+メールの送信だけなら、本プロジェクトの SMTP プロキシをデプロイせずに、Cloudflare 公式の [REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/) または [SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/) を利用できます。
+
 `resend`を使用している場合、このサービスは不要で、`resend`の`SMTP`サービスを直接利用できます。
 :::
 
