@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
@@ -30,6 +30,18 @@ const userSettings = ref({
     enableEmailCheckRegex: false,
     emailCheckRegex: "",
 });
+
+const pendingSender = ref('')
+const senderOptions = computed(() => {
+    const value = pendingSender.value
+    if (!value || userSettings.value.fallbackEmailSenders.includes(value)) return []
+    return [{ label: value, value }]
+})
+
+const addSenderOnBlur = () => {
+    if (senderOptions.value.length) userSettings.value.fallbackEmailSenders.push(pendingSender.value)
+    pendingSender.value = ''
+}
 
 const fetchData = async () => {
     try {
@@ -80,7 +92,10 @@ onMounted(async () => {
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row v-if="userSettings.enableMailVerify" :label="t('fallbackEmailSenders')">
-                    <n-select v-model:value="userSettings.fallbackEmailSenders" filterable multiple tag
+                    <n-select v-model:value="userSettings.fallbackEmailSenders" filterable multiple remote
+                        :options="senderOptions" @search="pendingSender = $event.trim()"
+                        @update:value="pendingSender = ''" @keydown.esc="pendingSender = ''"
+                        @blur="addSenderOnBlur"
                         :placeholder="t('fallbackEmailSenders')">
                         <template #empty>
                             <n-text depth="3">{{ t('manualInputPrompt') }}</n-text>
