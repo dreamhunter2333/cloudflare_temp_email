@@ -39,8 +39,7 @@ export default {
                 console.error("Failed to check user email regex", e);
             }
         }
-        const sender = getStringValue(settings.verifyMailSender).trim();
-        if (!sender) {
+        if (!settings.verifyMailSender) {
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
         // check if code exists in KV
@@ -59,8 +58,7 @@ export default {
             content: `Your verify code is ${code}`,
             is_html: false,
         };
-        const fallbackSenders = settings.fallbackEmailSenders.map(address => getStringValue(address).trim()).filter(Boolean);
-        const senders = Array.from(new Set([sender, ...fallbackSenders]));
+        const senders = [...new Set([settings.verifyMailSender, ...settings.fallbackEmailSenders])];
         for (const [index, address] of senders.entries()) {
             try {
                 await sendMail(c, address, mail);

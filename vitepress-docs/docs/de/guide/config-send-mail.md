@@ -5,7 +5,7 @@ Die Empfang von E-Mails erfordert kein Sendungskanal. Um E-Mails aus diesem Proj
 
 | Methode | Am besten geeignet | Erforderliche Konfiguration | Eigenschaften |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` Bindung | Ausführungen, die bereits den Cloudflare Email Service verwenden und weniger Drittanbieterabhängigkeiten benötigen | `SEND_MAIL` Bindung und ein Absenderdomänen-Objekt, das dem Email Service hinzugefügt wurde; ein nicht-leerer `SEND_MAIL_DOMAINS` beschränkt die Absenderdomänen nur für den regulären Cloudflare-Versand | Integration mit Direct Worker; die Versendung an beliebige Empfänger erfordert Workers Paid |
+| Cloudflare `send_email` Bindung | Ausführungen, die bereits den Cloudflare Email Service verwenden und weniger Drittanbieterabhängigkeiten benötigen | `SEND_MAIL` Bindung und ein Absenderdomänen-Objekt, das dem Email Service hinzugefügt wurde; ein nicht-leerer `SEND_MAIL_DOMAINS` beschränkt die Absenderdomänen nur für den Fallback-Kanal | Integration mit Direct Worker; die Versendung an beliebige Empfänger erfordert Workers Paid |
 | API erneut senden | Schnell ein verwaltetes Versanddienstleistung übernehmen | `RESEND_TOKEN` oder ein domain-spezifisches `RESEND_TOKEN_<DOMAIN>`, sowie ein sendendes Domänen-Identifikator, das bei Resend verifiziert wurde | Einfache Einrichtung; Quoten und Beschränkungen hängen vom Resend-Plan ab |
 | SMTP | Bestehende SMTP-Dienste oder selbst verwaltete Versandinfrastruktur | `SMTP_CONFIG` | Am meisten anpassbar; Sie verwalten den Dienst, die Zugangsdaten und die Verbindung |
 
@@ -28,7 +28,7 @@ Jeder `/api/send_mail`-Anfrage passt die Kanäle in dieser Reihenfolge ab; **der
 | — | Keines der oben Genannten | Fehler auslösen | — |
 
 > [!NOTE]
-> Wählen Sie im Worker-Secret `SEND_MAIL_FALLBACK` genau einen Ausweichkanal: `{"resendToken":"re_..."}` für Resend oder `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}` für SMTP. Die SMTP-Einstellungen pro Absenderdomain entsprechen `SMTP_CONFIG`. Kontingent- oder Dienstfehler von Cloudflare oder Resend können den Ausweichkanal auslösen. Bei erfolgreichem Versand gilt die übliche Guthabenregel.
+> Hinterlegen Sie im Worker-Secret `SEND_MAIL_FALLBACK_PROVIDERS` eine geordnete JSON-Liste, etwa `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Jeder Eintrag verwendet ein eigenes Resend-Token oder SMTP-Einstellungen je Absenderdomain im Format von `SMTP_CONFIG`. Bei Kontingent- oder Dienstfehlern von Cloudflare oder Resend und bei SMTP-Verbindungsfehlern vor der Übergabe wird der nächste Eintrag versucht. Nach Erfolg endet der Versand.
 >
 > Behalten Sie in den Benutzereinstellungen der Administration den primären Absender bei und fügen Sie die Ersatzadressen unter **Ersatzabsender für Bestätigungsmails** in der gewünschten Reihenfolge hinzu. Jede Adresse muss eine eingerichtete Absenderdomain verwenden. Jeder Versuch nutzt denselben Bestätigungscode.
 
@@ -52,7 +52,7 @@ Nach den folgenden Schritten können Sie direkt an eine beliebige externe Adress
 2. Fügen Sie die oben gezeigte `send_email`-Bindung in `wrangler.toml` hinzu.
 3. Worker ausführen
 
-Es ist standardmäßig keine zusätzliche Umgebungsvariable erforderlich. Um den regulären Cloudflare-Versand einzuschränken, setzen Sie `SEND_MAIL_DOMAINS` auf einen gültigen JSON-Array wie `["example.com"]`. Eine nicht-leere Array erlaubt nur die aufgelisteten Sender-Domains; wenn sie nicht gesetzt oder leer bleibt, werden alle Domains zugelassen. Ein ungültiger JSON-Wert wird als leere Liste verarbeitet und erlaubt daher auch alle Domains – verwenden Sie daher kein einfaches Wert wie `example.com`.
+Es ist standardmäßig keine zusätzliche Umgebungsvariable erforderlich. Um den Fallback-Kanal einzuschränken, setzen Sie `SEND_MAIL_DOMAINS` auf einen gültigen JSON-Array wie `["example.com"]`. Eine nicht-leere Array erlaubt nur die aufgelisteten Sender-Domains; wenn sie nicht gesetzt oder leer bleibt, werden alle Domains zugelassen. Ein ungültiger JSON-Wert wird als leere Liste verarbeitet und erlaubt daher auch alle Domains – verwenden Sie daher kein einfaches Wert wie `example.com`.
 
 ## E-Mails versenden mit Resend {#send-emails-using-resend}
 

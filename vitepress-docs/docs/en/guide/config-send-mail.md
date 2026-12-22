@@ -5,7 +5,7 @@ Receiving mail does not require a sending channel. To send mail from this projec
 
 | Method | Best for | Required configuration | Characteristics |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` binding | Deployments already using Cloudflare Email Service that want fewer third-party dependencies | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for standard Cloudflare sending only | Direct Worker integration; arbitrary-recipient sending requires Workers Paid |
+| Cloudflare `send_email` binding | Deployments already using Cloudflare Email Service that want fewer third-party dependencies | `SEND_MAIL` binding and a sender domain onboarded to Email Service; a non-empty `SEND_MAIL_DOMAINS` restricts the sender domains for the fallback channel only | Direct Worker integration; arbitrary-recipient sending requires Workers Paid |
 | Resend API | Quickly adopting a managed sending service | `RESEND_TOKEN` or a domain-specific `RESEND_TOKEN_<DOMAIN>`, plus a sending domain verified in Resend | Simple setup; quotas and restrictions depend on the Resend plan |
 | SMTP | Existing SMTP services or self-managed sending infrastructure | `SMTP_CONFIG` | Most customizable; you maintain the service, credentials, and connectivity |
 
@@ -28,7 +28,7 @@ Each `/api/send_mail` request matches channels in order; **the first hit sends**
 | — | None of the above | Throws | — |
 
 > [!NOTE]
-> Choose one backup in the Worker secret `SEND_MAIL_FALLBACK`: Resend with `{"resendToken":"re_..."}` or SMTP with `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}`. The SMTP object maps sending domains to the same options as `SMTP_CONFIG`. Cloudflare or Resend quota and service errors can trigger the backup. A successful backup follows the normal balance rule.
+> Set the Worker secret `SEND_MAIL_FALLBACK_PROVIDERS` to an ordered JSON array, for example `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Each entry uses its own Resend token or the domain map format of `SMTP_CONFIG`. Cloudflare and Resend quota or service errors, and SMTP connection errors before submission, try the next entry. Sending stops on success.
 >
 > In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code.
 
@@ -52,7 +52,7 @@ After the following steps, you can send to any external address directly:
 2. Add the `send_email` binding shown above to `wrangler.toml`
 3. Deploy the Worker
 
-No additional env var is required by default. To restrict standard Cloudflare sending, set `SEND_MAIL_DOMAINS` to a valid JSON array such as `["example.com"]`. A non-empty array allows only the listed sender domains; leaving it unset or empty allows all domains. An invalid JSON value is parsed as an empty list and therefore also allows all domains, so do not use a bare value such as `example.com`.
+No additional env var is required by default. To restrict the fallback channel, set `SEND_MAIL_DOMAINS` to a valid JSON array such as `["example.com"]`. A non-empty array allows only the listed sender domains; leaving it unset or empty allows all domains. An invalid JSON value is parsed as an empty list and therefore also allows all domains, so do not use a bare value such as `example.com`.
 
 ## Send Emails Using Resend
 

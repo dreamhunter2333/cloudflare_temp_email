@@ -5,7 +5,7 @@
 
 | メソッド | 最適です | 必要な設定 | 特徴 |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email`バインディング | 既にCloudflare Email Serviceを使用している導入環境で、サードパーティの依存関係を減らしたい場合 | `SEND_MAIL`バインディングと、Email Serviceに登録された送信者ドメイン。空でない`SEND_MAIL_DOMAINS`は、Cloudflare の通常送信に使用する送信者ドメインを制限する。 | 直接ワーカー連携；任意受信者送信にはWorkers Paidが必要 |
+| Cloudflare `send_email`バインディング | 既にCloudflare Email Serviceを使用している導入環境で、サードパーティの依存関係を減らしたい場合 | `SEND_MAIL`バインディングと、Email Serviceに登録された送信者ドメイン。空でない`SEND_MAIL_DOMAINS`は、フォールバックチャネルの送信者ドメインを制限する。 | 直接ワーカー連携；任意受信者送信にはWorkers Paidが必要 |
 | APIの再送信 | 管理型送信サービスを迅速に導入する | `RESEND_TOKEN`、またはドメイン固有の`RESEND_TOKEN_<DOMAIN>`、およびResendで検証された送信ドメイン | 簡単な設定です。クォータや制限はResendプランに依存します |
 | SMTP | 既存のSMTPサービスや自己管理型送信インフラ | `SMTP_CONFIG` | 最もカスタマイズ可能。サービス、認証情報、接続性を自分で管理できます。 |
 
@@ -28,7 +28,7 @@ Workers Paidには月間3,000件のメッセージが含まれ、その後1,000�
 | — | 上記のどれもない | 例外を発生させる | — |
 
 > [!NOTE]
-> Worker の Secret `SEND_MAIL_FALLBACK` で予備の送信経路を 1 つ設定します。Resend には `{"resendToken":"re_..."}`、SMTP には `{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}` を指定します。SMTP は `SMTP_CONFIG` と同じ形式で送信元ドメインごとに設定します。Cloudflare または Resend の送信枠やサービスのエラー時に予備経路を試し、成功時は通常の残高ルールを適用します。
+> Worker の Secret `SEND_MAIL_FALLBACK_PROVIDERS` に `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]` のような順序付き JSON 配列を指定します。各項目は専用の Resend トークン、または `SMTP_CONFIG` と同じ形式のドメイン別 SMTP 設定を使用します。Cloudflare や Resend の送信枠・サービスのエラー、またはメッセージ送信前の SMTP 接続エラーでは次の項目を試し、成功した時点で終了します。
 >
 > 管理画面のユーザー設定で主送信元を残し、**予備の確認メール送信元**に使用順でアドレスを追加します。各アドレスには送信設定済みのドメインを使用します。すべての試行で同じ確認コードを使います。
 
@@ -52,7 +52,7 @@ send_email = [
 2. 上記の`send_email`バインディングを`wrangler.toml`に追加する
 3. Workerをデプロイする
 
-デフォルトでは、追加の環境変数は必要ありません。 Cloudflare の通常送信を制限するには、`SEND_MAIL_DOMAINS`を `["example.com"]`のような有効なJSON配列に設定してください。 空でない配列では、リストされた送信者ドメインのみが許可されます。設定を解除したり空の状態にしたりすると、すべてのドメインが許可されます。 有効でないJSON値は空リストとして解析されるため、すべてのドメインが許可されます。そのため、`example.com`のような単純な値は使用しないでください。
+デフォルトでは、追加の環境変数は必要ありません。 フォールバックチャンネルを制限するには、`SEND_MAIL_DOMAINS`を `["example.com"]`のような有効なJSON配列に設定してください。 空でない配列では、リストされた送信者ドメインのみが許可されます。設定を解除したり空の状態にしたりすると、すべてのドメインが許可されます。 有効でないJSON値は空リストとして解析されるため、すべてのドメインが許可されます。そのため、`example.com`のような単純な値は使用しないでください。
 
 ## Resendを使ったメール送信 {#send-emails-using-resend}
 

@@ -125,7 +125,6 @@ export class UserSettings {
         this.enableEmailCheckRegex = enableEmailCheckRegex;
         this.emailCheckRegex = emailCheckRegex;
     }
-
 }
 
 export class AddressCreationSettings {

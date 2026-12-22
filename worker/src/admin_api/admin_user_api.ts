@@ -20,16 +20,22 @@ export default {
         if (settings.enableMailVerify && !c.env.KV) {
             return c.text(msgs.EnableKVForMailVerifyMsg, 403)
         }
-        if (settings.enableMailVerify) {
-            if (typeof settings.verifyMailSender !== "string" || !settings.verifyMailSender.trim()) {
-                return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
-            }
-            const domains = getDomains(c);
-            const senders = [settings.verifyMailSender, ...settings.fallbackEmailSenders];
-            if (senders.some(sender => typeof sender !== "string"
-                || !includesDomain(domains, getMailDomain(sender)))) {
+        if (settings.enableMailVerify && !settings.verifyMailSender) {
+            return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
+        }
+        const domains = getDomains(c);
+        if (settings.enableMailVerify && !includesDomain(domains, getMailDomain(settings.verifyMailSender))) {
+            return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
+        }
+        const fallbackSenders = value?.fallbackEmailSenders;
+        if (fallbackSenders !== undefined) {
+            if (!Array.isArray(fallbackSenders) || fallbackSenders.some(sender =>
+                typeof sender !== "string" || !/^[^\s@<>,]+@[^\s@<>,]+$/.test(sender.trim())
+                || !includesDomain(domains, getMailDomain(sender))
+            )) {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
+            settings.fallbackEmailSenders = fallbackSenders.map(sender => sender.trim());
         }
         if (settings.maxAddressCount < 0) {
             return c.text(msgs.InvalidMaxAddressCountMsg, 400)

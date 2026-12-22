@@ -70,8 +70,7 @@ export const isAnySendMailEnabled = (c: Context<HonoCustomType>): boolean => {
 
 export function updateAddressUpdatedAt(
     c: Context<HonoCustomType>,
-    address: string | undefined | null,
-    addressId: number | null = null,
+    address: string | undefined | null
 ): void {
     if (!address) {
         return;
@@ -84,9 +83,8 @@ export function updateAddressUpdatedAt(
             await c.env.DB.prepare(
                 `UPDATE address SET updated_at = datetime('now')`
                 + ` WHERE name = ?`
-                + ` AND (? IS NULL OR id = ?)`
                 + ` AND (updated_at IS NULL OR updated_at < datetime('now', '-1 day'))`
-            ).bind(address, addressId, addressId).run();
+            ).bind(address).run();
         } catch (e) {
             const errorName = e instanceof Error ? e.name : "UnknownError";
             console.warn("[updateAddressUpdatedAt] failed:", errorName);
