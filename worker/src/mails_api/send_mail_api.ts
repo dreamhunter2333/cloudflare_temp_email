@@ -124,27 +124,12 @@ const sendMailBySmtp = async (
     )
 }
 
-const retryableMailErrors = new Set([
-    "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
-    "rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded", "internal_server_error",
-    "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN",
-]);
-
-const canTryFallback = (error: unknown): boolean => {
-    if (!(error instanceof Error)) return false;
-    if (error.message === "Socket timeout!" || error.message.startsWith("Failed to connect to SMTP server:")) {
-        return true;
-    }
-    const code = "code" in error ? error.code : error.cause;
-    return typeof code === "string" && retryableMailErrors.has(code);
-};
-
 const sendMailByFallback = async (
     c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
     error: unknown, primaryToken?: string,
 ): Promise<void> => {
     const secret = c.env.SEND_MAIL_FALLBACK_PROVIDERS;
-    if (!secret || !canTryFallback(error) || typeof reqJson.to_mail !== "string"
+    if (!secret || typeof reqJson.to_mail !== "string"
         || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(reqJson.to_mail)) throw error;
 
     let fallbacks: SendMailFallbackProviders;
@@ -162,6 +147,16 @@ const sendMailByFallback = async (
     const mailDomain = getMailDomain(address);
     let lastError = error;
     for (const fallback of fallbacks) {
+        if (!(lastError instanceof Error)) throw lastError;
+        const code = "code" in lastError ? lastError.code : lastError.cause;
+        const retryable = typeof code === "string" && [
+            "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
+            "rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded", "internal_server_error",
+            "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN",
+        ].includes(code);
+        if (!retryable && lastError.message !== "Socket timeout!"
+            && !lastError.message.startsWith("Failed to connect to SMTP server:")) throw lastError;
+
         try {
             if (fallback?.provider === SendMailProvider.Resend) {
                 const token = getStringValue(fallback.resendToken).trim();
@@ -177,7 +172,6 @@ const sendMailByFallback = async (
             }
             return;
         } catch (fallbackError) {
-            if (!canTryFallback(fallbackError)) throw fallbackError;
             lastError = fallbackError;
         }
     }
