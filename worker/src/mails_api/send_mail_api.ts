@@ -1,17 +1,16 @@
 import { Context, Hono } from 'hono'
 import { verifyAddressToken } from '../address_auth';
-import { createMimeMessage } from 'mimetext';
-import { Resend } from 'resend';
-import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
 
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
-import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, includesDomain } from '../utils';
+import { getJsonSetting, getDomains, getBooleanValue, getMailDomain, includesDomain } from '../utils';
 import { GeoData } from '../models'
-import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
+import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
+import { sendMailWorkflow } from './send_mail_workflow';
 
+export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
 
 export const api = new Hono<HonoCustomType>()
 
@@ -30,103 +29,6 @@ api.post('/api/request_send_mail_access', async (c) => {
     }
     return c.text(msgs.OperationFailedMsg, 500)
 })
-
-export const sendMailToVerifyAddress = async (
-    c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    }
-): Promise<void> => {
-    const {
-        from_name, to_mail, to_name,
-        subject, content, is_html
-    } = reqJson;
-    const msg = createMimeMessage();
-    msg.setSender(from_name ? { name: from_name, addr: address } : address);
-    msg.setRecipient(to_name ? { name: to_name, addr: to_mail } : to_mail);
-    msg.setSubject(subject);
-    msg.addMessage({
-        contentType: is_html ? 'text/html' : 'text/plain',
-        data: content
-    });
-    const { EmailMessage } = await import('cloudflare:email');
-    const message = new EmailMessage(address, to_mail, msg.asRaw());
-    await c.env.SEND_MAIL.send(message);
-}
-
-export const sendMailByBinding = async (
-    c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    }
-): Promise<void> => {
-    const {
-        from_name, to_mail, to_name,
-        subject, content, is_html
-    } = reqJson;
-    await c.env.SEND_MAIL.send({
-        from: from_name ? { email: address, name: from_name } : address,
-        to: to_name ? [`${to_name} <${to_mail}>`] : [to_mail],
-        subject,
-        ...(is_html ? { html: content } : { text: content }),
-    });
-}
-
-const sendMailByResend = async (
-    c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    }
-): Promise<void> => {
-    const mailDomain = getMailDomain(address);
-    const token = c.env[
-        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ] || c.env.RESEND_TOKEN;
-    const resend = new Resend(token);
-    const { data, error } = await resend.emails.send({
-        from: reqJson.from_name ? `${reqJson.from_name} <${address}>` : address,
-        to: reqJson.to_name ? `${reqJson.to_name} <${reqJson.to_mail}>` : reqJson.to_mail,
-        subject: reqJson.subject,
-        ...(reqJson.is_html ? {
-            html: reqJson.content,
-        } : {
-            text: reqJson.content,
-        })
-    });
-    if (error) {
-        throw new Error(`Resend error: ${error.name} ${error.message}`);
-    }
-    console.log(`Resend success: ${JSON.stringify(data)}`);
-}
-
-const sendMailBySmtp = async (
-    c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    },
-    smtpOptions: WorkerMailerOptions
-): Promise<void> => {
-    await WorkerMailer.send(
-        smtpOptions,
-        {
-            from: {
-                name: reqJson.from_name,
-                email: address
-            },
-            to: {
-                name: reqJson.to_name,
-                email: reqJson.to_mail
-            },
-            subject: reqJson.subject,
-            text: reqJson.is_html ? undefined : reqJson.content,
-            html: reqJson.is_html ? reqJson.content : undefined
-        }
-    )
-}
 
 export const sendMail = async (
     c: Context<HonoCustomType>, address: string,
@@ -176,45 +78,11 @@ export const sendMail = async (
     }
     await ensureSendMailLimit(c);
 
-    // send to verified address list, do not update balance
-    const resendEnabled = c.env.RESEND_TOKEN || c.env[
-        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ];
-    // send by smtp
-    const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
-    const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
-    // send by verified address list
-    let sendByVerifiedAddressList = false;
-    if (c.env.SEND_MAIL) {
-        const verifiedAddressList = await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || [];
-        if (verifiedAddressList.includes(to_mail)) {
-            await sendMailToVerifyAddress(c, address, reqJson);
-            sendByVerifiedAddressList = true;
-        }
-    }
-    const sendMailBindingEnabled = isSendMailBindingEnabled(c, mailDomain);
-
-    // send mail workflow
-    if (sendByVerifiedAddressList) {
-        // do not update balance
-    }
-    // send by resend
-    else if (resendEnabled) {
-        await sendMailByResend(c, address, reqJson);
-    }
-    else if (smtpConfig) {
-        await sendMailBySmtp(c, address, reqJson, smtpConfig);
-    }
-    else if (sendMailBindingEnabled) {
-        await sendMailByBinding(c, address, reqJson);
-    }
-    else {
-        throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
-    }
+    const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
 
     // update balance
-    if (!sendByVerifiedAddressList && sendBalanceState.needCheckBalance) {
+    if (deductBalance && sendBalanceState.needCheckBalance) {
         try {
             const { success } = await c.env.DB.prepare(
                 `UPDATE address_sender SET balance = balance - 1 where address = ?`

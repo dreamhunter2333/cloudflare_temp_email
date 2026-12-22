@@ -722,6 +722,7 @@ export const frMessages = {
   "views.admin.UserSettings.save": "Enregistrer",
   "views.admin.UserSettings.successTip": "Enregistrer le succès",
   "views.admin.UserSettings.verifyMailSender": "Vérifier l'expéditeur de courriel",
+  "views.admin.UserSettings.fallbackEmailSenders": "Expéditeurs de vérification de secours",
   "views.admin.RoleAddressConfig.maxAddressCount": "Nombre d'adresses max (0 = illimité)",
   "views.admin.RoleAddressConfig.noRolesAvailable": "Aucun rôle disponible dans la configuration du système",
   "views.admin.RoleAddressConfig.notConfigured": "Non configuré (utiliser les paramètres globaux)",

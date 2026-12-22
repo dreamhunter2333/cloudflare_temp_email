@@ -722,6 +722,7 @@ export const zhHantMessages = {
   "views.admin.UserSettings.save": "儲存",
   "views.admin.UserSettings.successTip": "儲存成功",
   "views.admin.UserSettings.verifyMailSender": "驗證郵件傳送地址",
+  "views.admin.UserSettings.fallbackEmailSenders": "備用驗證碼寄件人",
   "views.admin.RoleAddressConfig.maxAddressCount": "最大地址數量（0 為不限制）",
   "views.admin.RoleAddressConfig.noRolesAvailable": "系統配置中沒有可用的角色",
   "views.admin.RoleAddressConfig.notConfigured": "未配置（使用全域性設定）",

@@ -712,6 +712,7 @@ export const viMessages = {
   "views.user.UserLogin.verifyCodeSent": "Đã gửi mã xác minh, hết hạn sau {timeout} giây",
   "views.admin.AccountSettings.verified_address_list": "Danh sách địa chỉ đã xác minh (Có thể gửi email qua api nội bộ của cf)",
   "views.admin.UserSettings.verifyMailSender": "Xác minh người gửi thư",
+  "views.admin.UserSettings.fallbackEmailSenders": "Địa chỉ gửi mã xác minh dự phòng",
   "components.MailContentRenderer.attachments": "Tệp đính kèm",
   "views.admin.Account.viewMails": "Xem thư",
   "views.admin.Account.viewSendBox": "Xem hộp thư đã gửi",

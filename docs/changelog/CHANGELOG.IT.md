@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Email| Aggiunge un canale di riserva facoltativo tramite Resend o SMTP e un elenco separato di mittenti di verifica di riserva. Invia le email di verifica nella lingua dell’utente.
 - feat: |i18n| Aggiungere il vietnamita (`vi`) all’interfaccia, ai messaggi del Worker, a Telegram e ai riepiloghi e alle traduzioni delle email con IA.
 - feat: |Frontend| Aggiungere il frontend miuix_frontend.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.

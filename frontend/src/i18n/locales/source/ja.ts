@@ -712,6 +712,7 @@ export const jaMessages = {
   "views.user.UserLogin.verifyCodeSent": "認証コードを送信しました, 有効期限 {timeout} 秒",
   "views.admin.AccountSettings.verified_address_list": "検証済みアドレス一覧 (cf internal api でメール送信可能)",
   "views.admin.UserSettings.verifyMailSender": "メール送信元を検証",
+  "views.admin.UserSettings.fallbackEmailSenders": "予備の確認メール送信元",
   "components.MailContentRenderer.attachments": "添付ファイル",
   "views.admin.Account.viewMails": "メールを表示",
   "views.admin.Account.viewSendBox": "送信箱を表示",

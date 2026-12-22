@@ -30,6 +30,17 @@ export default {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
         }
+        const fallbackSenders = value?.fallbackEmailSenders;
+        if (fallbackSenders !== undefined) {
+            const domains = getDomains(c);
+            if (!Array.isArray(fallbackSenders) || fallbackSenders.some(sender =>
+                typeof sender !== "string" || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(sender.trim())
+                || (settings.enableMailVerify && !includesDomain(domains, getMailDomain(sender)))
+            )) {
+                return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
+            }
+            settings.fallbackEmailSenders = fallbackSenders.map(sender => sender.trim());
+        }
         if (settings.maxAddressCount < 0) {
             return c.text(msgs.InvalidMaxAddressCountMsg, 400)
         }

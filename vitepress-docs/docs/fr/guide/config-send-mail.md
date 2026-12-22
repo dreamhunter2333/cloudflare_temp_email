@@ -21,14 +21,16 @@ Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le pre
 
 | Ordre | État | Chaîne | Solde des retenues |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` liée **PAYS** receveur en `verifiedAddressList` | Reliure Cloudflare (mode compatible) | Non |
+| 1 | `SEND_MAIL` liée **PAYS** receveur en `verifiedAddressList` | Reliure Cloudflare (mode compatible) | Non en cas de succès direct |
 | 2 | Jeu `RESEND_TOKEN` ou `RESEND_TOKEN_<DOMAIN>` | Resend API | Oui |
 | 3 | `SMTP_CONFIG` a une entrée pour le domaine courant | expéditeur-travailleur SMTP | Oui |
 | 4 | `SEND_MAIL` domaine lié et expéditeur autorisé par `SEND_MAIL_DOMAINS` , ou la liste est non définie/vide (aucun de ces éléments) | **Cloudflare liant (primaire recommandé)** | Oui |
 | — | Aucune de ces mesures | Jetons | — |
 
 > [!NOTE]
-> Reliure envoyer les échecs renvoie une erreur directement.
+> Renseignez dans le secret Worker `SEND_MAIL_FALLBACK_PROVIDERS` un tableau JSON ordonné, par exemple `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Chaque entrée contient son propre jeton Resend ou une configuration SMTP par domaine au format `SMTP_CONFIG`. En cas d’échec, les entrées suivantes sont essayées dans l’ordre jusqu’au premier succès. Un délai de réponse dépassé après acceptation peut entraîner un double envoi. Les envois de secours réussis suivent les règles habituelles de débit du solde.
+>
+> Dans les paramètres utilisateur de l’administration, conservez l’expéditeur principal et ajoutez les adresses de secours dans l’ordre sous **Expéditeurs de vérification de secours**. Utilisez un domaine d’envoi configuré pour chaque adresse. Chaque tentative utilise le même code de vérification. Toute personne ayant accès aux messages envoyés de la boîte utilisée peut lire le code.
 
 ## Utilisation de la liaison Cloudflare `send_email` (Recommandé) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -196,7 +198,7 @@ Une adresse e-mail a besoin de son propre solde d'envoi pour envoyer des emails.
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` insère seulement un quota initial pour les adresses qui n'ont pas encore de ligne `address_sender` ( `ON CONFLICT DO NOTHING` ); les lignes existantes, y compris celles qui sont désactivées ou corrigées par admin, ne sont jamais modifiées par le chemin d'exécution. La restauration d'une adresse précédemment désactivée ou préexistante doit passer par la console d'administration (enable + set balance).
 >
-> Les adresses ou rôles autorisés à envoyer sans limite ne consomment pas de solde. Pour les autres expéditeurs, le canal de niveau 1 (`verifiedAddressList`) ne débite pas le solde, contrairement aux niveaux 2, 3 et 4. Les limites d’envoi s’appliquent à tous.
+> Un envoi direct réussi en mode de compatibilité compte dans les limites d’envoi sans débiter le solde. Pour les expéditeurs soumis au contrôle du solde, les envois réussis via les niveaux 2 à 4 ou un canal de secours sont débités.
 >
 > Les limites d'envoi s'appliquent à **Tous** envoyer des canaux, y compris admin envoyer des paramètres.
 >

@@ -21,14 +21,16 @@ Cada solicitud `/api/send_mail` coincide con los canales en orden; **el primer h
 
 | Pedido | Condición | Canal | Deduce el saldo |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` vincula **Y** el destinatario en `verifiedAddressList` | Vinculación con Cloudflare (modo compatible) | No |
+| 1 | `SEND_MAIL` vincula **Y** el destinatario en `verifiedAddressList` | Vinculación con Cloudflare (modo compatible) | No si se entrega directamente |
 | 2 | `RESEND_TOKEN` o `RESEND_TOKEN_<DOMAIN>` establecidos | Reenviar API | Sí |
 | 3 | `SMTP_CONFIG` tiene una entrada para el dominio actual | worker-mailer SMTP | Sí |
 | 4 | `SEND_MAIL` vinculado y dominio del remitente permitido por `SEND_MAIL_DOMAINS`, o la lista está desactivada/vacía (ninguno de los anteriores) | **Vinculación con Cloudflare (recomendada como principal)** | Sí |
 | — | Ninguno de los anteriores | Lanza excepción | — |
 
 > [!NOTE]
-> Si falla el envío a través del binding, se devuelve el error directamente.
+> Configura el secreto del Worker `SEND_MAIL_FALLBACK_PROVIDERS` con una lista JSON ordenada, por ejemplo `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa su propio token de Resend o la configuración SMTP por dominio con el formato de `SMTP_CONFIG`. Si el envío falla, se prueba la siguiente opción hasta que una tenga éxito. Si la respuesta tarda demasiado tras aceptar el mensaje, puede haber entregas duplicadas. Los envíos de respaldo exitosos siguen las reglas de saldo habituales.
+>
+> En la configuración de usuarios del panel de administración, conserva el remitente principal y añade las direcciones en orden en **Remitentes de verificación de respaldo**. Usa un dominio de envío configurado para cada dirección. Todos los intentos usan el mismo código de verificación. Quien tenga acceso a la carpeta de enviados del remitente podrá leer el código.
 
 ## Usar el enlace de binding `send_email` de Cloudflare (Recomendado) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -196,7 +198,7 @@ Un correo electrónico necesita su propio saldo de envío para enviar correos. E
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` solo inserta una cuota inicial para direcciones que aún no tienen una fila `address_sender` (`ON CONFLICT DO NOTHING`); las filas existentes —incluyendo las deshabilitadas por el administrador o editadas por él— nunca son modificadas por el camino de ejecución. Para restablecer una dirección que haya sido deshabilitada o existente previamente, es necesario acceder a la consola administrativa (habilitar + establecer saldo).
 >
-> Capa 1 (`verifiedAddressList` hit) no deduce saldo, pero sigue contando para los límites de envío; las capas 2/3/4 deducen todo el saldo.
+> El envío directo por el canal compatible cuenta para los límites sin consumir saldo. Para los remitentes sujetos al control de saldo, los envíos exitosos por los niveles 2 a 4 o un canal de respaldo consumen saldo.
 >
 > Los límites de envío se aplican a **todos** los canales de envío, incluyendo los rutas de envío administrativos.
 >

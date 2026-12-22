@@ -21,14 +21,16 @@ Jeder `/api/send_mail`-Anfrage passt die Kanäle in dieser Reihenfolge ab; **der
 
 | Bestellung | Bedingung | Kanal | Gesamtbetrag abziehen |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Kein |
+| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Nein bei direktem Erfolg |
 | 2 | `RESEND_TOKEN` oder `RESEND_TOKEN_<DOMAIN>` setzen | API erneut senden | Ja |
 | 3 | `SMTP_CONFIG` enthält einen Eintrag für den aktuellen Domainnamen | worker-mailer SMTP | Ja |
 | 4 | `SEND_MAIL` ist gebunden und der Absenderdomänenliste von `SEND_MAIL_DOMAINS` entspricht, oder die Liste ist nicht gesetzt/leer (keines der oben genannten) | **Cloudflare-Bindung (empfohlen als primäre Lösung)** | Ja |
 | — | Keines der oben Genannten | Fehler auslösen | — |
 
 > [!NOTE]
-> Fehler bei der Sendung der Bindung geben direkt einen Fehler zurück.
+> Hinterlegen Sie im Worker-Secret `SEND_MAIL_FALLBACK_PROVIDERS` eine geordnete JSON-Liste, etwa `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Jeder Eintrag verwendet ein eigenes Resend-Token oder SMTP-Einstellungen je Absenderdomain im Format von `SMTP_CONFIG`. Bei jedem Sendefehler wird der nächste Eintrag versucht, bis der Versand gelingt. Eine Zeitüberschreitung nach der Annahme kann zu doppelter Zustellung führen. Bei erfolgreichem Ersatzversand gelten die üblichen Guthabenregeln.
+>
+> Behalten Sie in den Benutzereinstellungen der Administration den primären Absender bei und fügen Sie die Ersatzadressen unter **Ersatzabsender für Bestätigungsmails** in der gewünschten Reihenfolge hinzu. Jede Adresse muss eine eingerichtete Absenderdomain verwenden. Jeder Versuch nutzt denselben Bestätigungscode. Wer den Ordner „Gesendet“ des verwendeten Postfachs einsehen kann, kann den Code lesen.
 
 ## Verwendung der Cloudflare `send_email`-Bindung (Empfohlen) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -196,7 +198,7 @@ Eine E-Mail-Adresse benötigt ihren eigenen Sendungsbestand, um E-Mails zu verse
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` fügt nur eine anfängliche Quoten für Adressen ein, die noch keine Zeile mit `address_sender` haben (`ON CONFLICT DO NOTHING`); bestehende Zeilen – einschließlich solcher, die von den Admins deaktiviert oder bearbeitet wurden – werden durch den Laufzeitpfad niemals verändert. Die Wiederherstellung einer zuvor deaktivierten oder vorhandenen Adresse muss über den Admin-Console erfolgen (aktivieren + Guthaben setzen).
 >
-> Schicht 1 (`verifiedAddressList` Hits) entzieht keinen Saldo ab, aber sie zählt dennoch zu den Sendungsbegrenzungen; Schichten 2/3/4 entziehen jedoch den Saldo ab.
+> Eine erfolgreiche Direktzustellung im Kompatibilitätsmodus zählt zum Sendelimit, verbraucht aber kein Guthaben. Bei Absendern mit Guthabenprüfung wird für erfolgreiche Sendungen über die Stufen 2 bis 4 oder einen Ersatzkanal Guthaben abgezogen.
 >
 > Die Sendenbeschränkungen gelten für **alle** Sendekanäle, einschließlich der Admin-Sendendestinationen.
 >

@@ -50,17 +50,24 @@ export default {
         // generate code 6 digits and convert to string
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         // send code to email
-        try {
-            await sendMail(c, settings.verifyMailSender, {
-                from_name: "Temp Mail Verify",
-                to_name: '',
-                to_mail: email as string,
-                subject: "Temp Mail Verify code",
-                content: `Your verify code is ${code}`,
-                is_html: false,
-            })
-        } catch (e) {
-            return c.text(`Failed to send verify code: ${(e as Error).message}`, 500)
+        const mail = {
+            from_name: msgs.VerifyMailSenderName,
+            to_name: '',
+            to_mail: email as string,
+            subject: msgs.VerifyMailSubject,
+            content: msgs.VerifyMailContent.replace("{code}", code),
+            is_html: false,
+        };
+        const senders = [...new Set([settings.verifyMailSender, ...settings.fallbackEmailSenders])];
+        for (const [index, address] of senders.entries()) {
+            try {
+                await sendMail(c, address, mail);
+                break;
+            } catch (error) {
+                if (index === senders.length - 1) {
+                    return c.text(`Failed to send verify code: ${(error as Error).message}`, 500);
+                }
+            }
         }
         // save to KV
         await c.env.KV.put(`temp-mail:${email}`, code, { expirationTtl: 300 });

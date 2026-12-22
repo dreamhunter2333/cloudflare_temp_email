@@ -21,14 +21,16 @@ Each `/api/send_mail` request matches channels in order; **the first hit sends**
 
 | Order | Condition | Channel | Deducts balance |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` bound **AND** recipient in `verifiedAddressList` | Cloudflare binding (compat mode) | No |
+| 1 | `SEND_MAIL` bound **AND** recipient in `verifiedAddressList` | Cloudflare binding (compat mode) | No if delivered directly |
 | 2 | `RESEND_TOKEN` or `RESEND_TOKEN_<DOMAIN>` set | Resend API | Yes |
 | 3 | `SMTP_CONFIG` has entry for current domain | worker-mailer SMTP | Yes |
 | 4 | `SEND_MAIL` bound and sender domain allowed by `SEND_MAIL_DOMAINS`, or the list is unset/empty (none of the above) | **Cloudflare binding (recommended primary)** | Yes |
 | — | None of the above | Throws | — |
 
 > [!NOTE]
-> Binding send failures return an error directly.
+> Set the Worker secret `SEND_MAIL_FALLBACK_PROVIDERS` to an ordered JSON array, for example `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Each entry uses its own Resend token or the domain map format of `SMTP_CONFIG`. After any send error, the next entry is tried until one succeeds. A timeout after acceptance can cause duplicate delivery. Successful backups use the normal balance rules.
+>
+> In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code. Anyone with access to the sending mailbox’s Sent folder can read the code.
 
 ## Using the Cloudflare `send_email` Binding (Recommended)
 
@@ -196,7 +198,7 @@ An email address needs its own send balance to send emails. The balance mechanis
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE` only inserts an initial quota for addresses that do not yet have an `address_sender` row (`ON CONFLICT DO NOTHING`); existing rows — including admin-disabled or admin-edited ones — are never modified by the runtime path. Restoring a previously disabled or pre-existing address must go through the admin console (enable + set balance).
 >
-> Layer 1 (`verifiedAddressList` hit) does not deduct balance, but it still counts toward send limits; layers 2/3/4 all deduct balance.
+> Delivery through the compatibility channel counts toward send limits and does not deduct balance. For senders subject to balance checks, successful delivery through layers 2–4 or a backup provider deducts balance.
 >
 > Send limits apply to **all** send channels, including admin send endpoints.
 >

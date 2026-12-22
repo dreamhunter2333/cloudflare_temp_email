@@ -3,6 +3,7 @@ import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
 import mailApi from './mail-api';
 import { mailProcessingTestEnv } from './mail-processing';
+import { testMailDelivery } from './mail-delivery';
 import { telegramMock } from './telegram-transport';
 
 const testApi = new Hono<HonoCustomType>();
@@ -138,6 +139,9 @@ app.all('*', async c => {
   const request = c.req.header('x-test-https') === 'true'
     ? new Request(c.req.url.replace(/^http:/, 'https:'), c.req.raw)
     : c.req.raw;
+  if (c.req.header('x-test-mail-delivery')) {
+    return testMailDelivery(request, bindings, c.executionCtx);
+  }
   if (!c.req.header('x-test-await-background')) return worker.fetch(request, bindings, c.executionCtx);
 
   const tasks: Promise<unknown>[] = [];

@@ -21,14 +21,16 @@ Workers Paidには月間3,000件のメッセージが含まれ、その後1,000�
 
 | 注文 | 状態 | チャンネル | 残高を差し引く |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL`は`verifiedAddressList`内の**AND**受信者を結びつける | Cloudflareバインディング（互換モード） | いいえ |
+| 1 | `SEND_MAIL`は`verifiedAddressList`内の**AND**受信者を結びつける | Cloudflareバインディング（互換モード） | 直接送信に成功した場合は消費しない |
 | 2 | `RESEND_TOKEN` または `RESEND_TOKEN_<DOMAIN>` を設定する | APIの再送信 | はい |
 | 3 | `SMTP_CONFIG`には現在のドメインに関する項目があります。 | worker-mailer SMTP | はい |
 | 4 | `SEND_MAIL`がバインドされ、送信者ドメインが`SEND_MAIL_DOMAINS`で許可されている、またはリストが未設定/空の場合（上記のいずれでもない） | **Cloudflareバインディング（推奨の主要方法）** | はい |
 | — | 上記のどれもない | 例外を発生させる | — |
 
 > [!NOTE]
-> バインド送信失敗時は、直接エラーが返される。
+> Worker の Secret `SEND_MAIL_FALLBACK_PROVIDERS` に `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]` のような順序付き JSON 配列を指定します。各項目は専用の Resend トークン、または `SMTP_CONFIG` と同じ形式のドメイン別 SMTP 設定を使用します。送信に失敗すると、成功するまで順に次の経路を試します。受け付け後にタイムアウトすると、重複して届く場合があります。予備経路での送信に成功すると、通常の残高引き落としルールが適用されます。
+>
+> 管理画面のユーザー設定で主送信元を残し、**予備の確認メール送信元**に使用順でアドレスを追加します。各アドレスには送信設定済みのドメインを使用します。すべての試行で同じ確認コードを使います。実際に送信したメールボックスの送信済みフォルダーを閲覧できる人は、認証コードも確認できます。
 
 ## Cloudflareの`send_email`バインディングを使用する（推奨） {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -196,7 +198,7 @@ wrangler secret put SMTP_CONFIG
 > [!NOTE]
 > `DEFAULT_SEND_BALANCE`は、`address_sender`行がまだ存在しないアドレスに対して初期のクォータを挿入するだけです（`ON CONFLICT DO NOTHING`）；管理者が無効にしたり編集したりした既存の行は、実行時パスによって変更されることはありません。 以前に無効化された、または既存のアドレスを復元するには、管理コンソールを通じて行う必要があります（有効化 + 残高設定）。
 >
-> レイヤー 1（`verifiedAddressList` に一致）は送信残高を減らしませんが、有効な送信制限には計上されます。レイヤー 2～4 では送信残高を消費します。
+> 互換モードでの送信に成功すると、送信数に計上されますが残高は減りません。残高チェックの対象となる送信者は、レイヤー 2～4 または予備経路で送信に成功すると残高を消費します。
 >
 > 送信制限は、管理用送信エンドポイントを含む、**すべて**の送信チャンネルに適用されます。
 >

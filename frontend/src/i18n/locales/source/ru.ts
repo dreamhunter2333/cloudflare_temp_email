@@ -722,6 +722,7 @@ export const ruMessages = {
   "views.admin.UserSettings.save": "Спасти",
   "views.admin.UserSettings.successTip": "Спасти успех",
   "views.admin.UserSettings.verifyMailSender": "Проверьте Mail Sender",
+  "views.admin.UserSettings.fallbackEmailSenders": "Резервные отправители писем с кодами",
   "views.admin.RoleAddressConfig.maxAddressCount": "Максимум адресов (0 — без ограничений)",
   "views.admin.RoleAddressConfig.noRolesAvailable": "Никаких ролей в конфигурировании системы",
   "views.admin.RoleAddressConfig.notConfigured": "Не настроены (используем глобальные настройки)",

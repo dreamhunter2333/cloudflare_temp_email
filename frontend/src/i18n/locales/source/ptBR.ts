@@ -712,6 +712,7 @@ export const ptBRMessages = {
   "views.user.UserLogin.verifyCodeSent": "Código de verificação enviado, expira em {timeout} segundos",
   "views.admin.AccountSettings.verified_address_list": "Lista de endereços verificados (pode enviar e-mail pela API interna do cf)",
   "views.admin.UserSettings.verifyMailSender": "Verificar remetente do e-mail",
+  "views.admin.UserSettings.fallbackEmailSenders": "Remetentes de verificação de reserva",
   "components.MailContentRenderer.attachments": "Anexos",
   "views.admin.Account.viewMails": "Ver e-mails",
   "views.admin.Account.viewSendBox": "Ver caixa de saída",

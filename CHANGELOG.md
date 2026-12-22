@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Email| Add opt-in Resend or SMTP fallback and a separate list of backup verification senders. Send verification emails in the user’s language.
 - feat: |i18n| Add Vietnamese (`vi`) to the interface, Worker messages, Telegram, and AI email summaries and translations.
 - feat: |Frontend| Add the miuix_frontend frontend.
 - feat: |Admin| Set the random letter count and a custom prefix when creating one or multiple mailboxes.

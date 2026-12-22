@@ -722,6 +722,7 @@ export const itMessages = {
   "views.admin.UserSettings.save": "Salva",
   "views.admin.UserSettings.successTip": "Salvare il successo",
   "views.admin.UserSettings.verifyMailSender": "Verificare il Sender Mail",
+  "views.admin.UserSettings.fallbackEmailSenders": "Mittenti di verifica di riserva",
   "views.admin.RoleAddressConfig.maxAddressCount": "Max Indirizzo Conta (0 = illimitato)",
   "views.admin.RoleAddressConfig.noRolesAvailable": "Nessun ruolo disponibile nella configurazione di sistema",
   "views.admin.RoleAddressConfig.notConfigured": "Non configurato (Usa Impostazioni Globali)",
