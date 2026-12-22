@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Posta| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — Consentire la lettura della posta in arrivo con un JWT valido della casella senza la password del sito.
 - feat: |i18n| Aggiungere il vietnamita (`vi`) all’interfaccia, ai messaggi del Worker, a Telegram e ai riepiloghi e alle traduzioni delle email con IA.
 - feat: |Frontend| Aggiungere il frontend miuix_frontend.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.

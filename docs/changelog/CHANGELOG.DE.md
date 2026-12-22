@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |Postfach| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — Mit einem gültigen Postfach-JWT den zugehörigen Posteingang ohne Website-Passwort öffnen.
 - feat: |i18n| Vietnamesisch (`vi`) für die Benutzeroberfläche, Worker-Meldungen, Telegram sowie KI-gestützte E-Mail-Zusammenfassungen und -Übersetzungen hinzufügen.
 - feat: |Frontend| Frontend miuix_frontend hinzufügen.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.

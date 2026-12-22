@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |邮箱| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — 允许持有效邮箱 JWT 的用户免站点密码查看对应收件箱。
 - feat: |i18n| 前端界面、Worker 提示、Telegram 以及 AI 邮件摘要和翻译支持越南语（`vi`）。
 - feat: |前端| 加入 miuix_frontend 前端。
 - feat: |管理后台| 单个和批量创建邮箱时均可设置随机字母位数和自定义前缀。

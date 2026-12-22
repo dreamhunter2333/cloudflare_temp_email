@@ -16,9 +16,9 @@ import i18n from './i18n';
 import { ErrorCode } from './error_codes';
 import { email } from './email';
 import { scheduled } from './scheduled';
-import { getPasswords, getBooleanValue, getDomains, checkIsAdmin, getEnvStringList } from './utils';
+import { getBooleanValue, getDomains, checkIsAdmin, getEnvStringList } from './utils';
 import { checkAccessControl } from './ip_blacklist';
-import { timingSafeEqualStrings } from './utils/crypto';
+import { getSiteAccess } from './site_auth';
 
 const API_PATHS = [
 	"/api/",
@@ -59,17 +59,11 @@ app.use('/*', async (c, next) => {
 	if (lang) { c.set("lang", lang); }
 	const msgs = i18n.getMessages(lang || c.env.DEFAULT_LANG);
 
-	// check header x-custom-auth
-	const passwords = getPasswords(c);
-	if (!c.req.path.startsWith("/open_api")
-		&& !c.req.path.startsWith("/telegram/")
-		&& passwords && passwords.length > 0
-	) {
-		const auth = c.req.raw.headers.get("x-custom-auth");
-		if (!auth || !passwords.some(p => timingSafeEqualStrings(p, auth))) {
-			return c.json({ code: ErrorCode.AUTH_SITE_PASSWORD_INVALID, message: msgs.CustomAuthPasswordMsg }, 401)
-		}
+	const access = await getSiteAccess(c);
+	if (access.mode === 'denied' && !c.req.path.startsWith("/open_api") && !c.req.path.startsWith("/telegram/")) {
+		return c.json({ code: ErrorCode.AUTH_SITE_PASSWORD_INVALID, message: msgs.CustomAuthPasswordMsg }, 401)
 	}
+	c.set('siteAccess', access);
 
 	// rate limit for specific endpoints
 	if (
@@ -163,6 +157,12 @@ const checkoutUserRolePayload = async (
 
 // api auth
 app.use('/api/*', async (c, next) => {
+	// Reuse the address verified for this request without a second D1 lookup.
+	const access = c.get('siteAccess');
+	if (access.mode === 'inbox') {
+		c.set('jwtPayload', access.inbox);
+		return next();
+	}
 	if (c.req.path.startsWith("/api/new_address")) {
 		await checkUserPayload(c);
 		await next();

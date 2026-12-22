@@ -43,6 +43,7 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | Nome da Variável                  | Tipo      | Obrigatório | Descrição                                             | Padrão / Quando não definido | Exemplo          |
 | ------------------------------ | --------- | -------- | ------------------------------------------------------- | -------------------- | ---------------- |
 | `PASSWORDS`                    | JSON      | Não       | Site com senhas privadas; deve ser um array de strings (também insira um array JSON para Segredos). Uma configuração inválida retorna `500 / Invalid PASSWORDS configuration` em vez de desativar a proteção de senhas. | Nenhum, string vazia, ou senhas não vazias: acesso público | `["123", "456"]` |
+| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` | Texto/JSON | Não | Permitir a leitura da caixa de entrada com um JWT válido da respectiva conta de e-mail sem a senha do site. Acesso somente para leitura. Criar caixas de e-mail, enviar, excluir e administrar ainda exige a senha do site. Mantenha em sigilo os links que contêm um JWT. | `false` | `true` |
 | `ADMIN_API_IP_WHITELIST`       | JSON      | Não       | Lista branca de IPs da API administrativa; quando configurada, apenas os IPs listados podem acessar `/admin/*` | `[]`; sem restrição de IP | `["203.0.113.10"]` |
 | `DISABLE_ADMIN_PASSWORD_CHECK` | Texto/JSON | Não       | Aviso: pule a verificação de senha ou usuário no console administrativo     | `false`              | `true`           |
 

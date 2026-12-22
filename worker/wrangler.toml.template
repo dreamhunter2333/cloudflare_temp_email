@@ -43,6 +43,8 @@ PREFIX = "tmp"
 # DISABLE_ADDRESS_UPDATED_AT = true
 # IF YOU WANT TO MAKE YOUR SITE PRIVATE, UNCOMMENT THE FOLLOWING LINES
 # PASSWORDS = ["123", "456"]
+# Let a valid mailbox JWT open its own inbox without the site password. Defaults to false.
+# ALLOW_JWT_WITHOUT_SITE_PASSWORD = true
 # For admin panel
 # ADMIN_PASSWORDS = ["123", "456"]
 # Restrict all /admin/* APIs to exact client IPv4 or IPv6 addresses

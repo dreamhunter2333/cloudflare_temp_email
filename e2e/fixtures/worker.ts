@@ -127,6 +127,7 @@ app.all('*', async c => {
       ? { limit: async ({ key }: { key: string }) => ({ success: key !== limitedKey }) }
       : env.RATE_LIMITER,
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
+    ALLOW_JWT_WITHOUT_SITE_PASSWORD: c.req.header('x-test-allow-inbox-jwt') ?? env.ALLOW_JWT_WITHOUT_SITE_PASSWORD,
     ...(c.req.header('x-test-s3') === 'true' ? {
       S3_ENDPOINT: `http://127.0.0.1:${new URL(c.req.url).port}/__test/s3`,
       S3_BUCKET: 'test-bucket',

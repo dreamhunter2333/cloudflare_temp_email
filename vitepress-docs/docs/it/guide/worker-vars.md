@@ -43,6 +43,7 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | Nome variabile                  | Tipologia      | Obbligatorio | Designazione                                             | Predefinito / Quando non impostato | Esempio          |
 | ------------------------------ | --------- | -------- | ------------------------------------------------------- | -------------------- | ---------------- |
 | `PASSWORDS`                    | JSON      | No.       | password private del sito web; deve essere un array di stringhe (anche inserire un JSON array for Secrets). Rientra la configurazione non valida `500 / Invalid PASSWORDS configuration` invece di disabilitare la protezione delle password | Non impostato, stringa vuota o elenco senza password non vuote: accesso pubblico | `["123", "456"]` |
+| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` | Testo/JSON | No. | Consentire la lettura della posta in arrivo con un JWT valido della casella senza la password del sito. Accesso in sola lettura. Per creare caselle, inviare, eliminare o amministrare il sito serve ancora la password del sito. Mantenere riservati i link contenenti un JWT. | `false` | `true` |
 | `ADMIN_API_IP_WHITELIST`       | JSON      | No.       | Elenco bianco IP di Admin API; quando configurato, solo gli IP elencati possono accedere a `/admin/*` | `[]`; nessuna restrizione IP | `["203.0.113.10"]` |
 | `DISABLE_ADMIN_PASSWORD_CHECK` | Testo/JSON | No.       | Avvertenza: saltare la password della console Admin o i controlli utente     | `false`              | `true`           |
 
