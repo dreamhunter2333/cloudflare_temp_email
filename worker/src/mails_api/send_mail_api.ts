@@ -49,13 +49,18 @@ export const sendMail = async (
     if (!includesDomain(domains, mailDomain)) {
         throw new Error(msgs.InvalidDomainMsg)
     }
-    const checkBalance = async (initializeDefaultBalance: boolean) => {
-        const state = await getSendBalanceState(c, address, { isAdmin: options?.isAdmin, initializeDefaultBalance });
-        if (state.needCheckBalance && (state.balance ?? 0) <= 0) throw new Error(msgs.NoBalanceMsg);
-        return state.needCheckBalance;
-    };
-    let needCheckBalance = await checkBalance(true);
-    const { to_mail, subject, content } = reqJson;
+    const sendBalanceState = await getSendBalanceState(c, address, {
+        isAdmin: options?.isAdmin,
+    });
+    if (sendBalanceState.needCheckBalance) {
+        if (!sendBalanceState.balance || sendBalanceState.balance <= 0) {
+            throw new Error(msgs.NoBalanceMsg)
+        }
+    }
+    const {
+        from_name, to_mail, to_name,
+        subject, content, is_html
+    } = reqJson;
     if (!to_mail) {
         throw new Error(msgs.InvalidToMailMsg)
     }
@@ -73,15 +78,13 @@ export const sendMail = async (
     await ensureSendMailLimit(c);
     if (!options?.isAdmin && !options?.isVerification && getBooleanValue(c.env.ENABLE_AI_SEND_REVIEW)) {
         await reviewOutgoingMail(c, address, reqJson);
-        needCheckBalance = await checkBalance(false);
-        await ensureSendMailLimit(c);
     }
 
     const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
 
     // update balance
-    if (deductBalance && needCheckBalance) {
+    if (deductBalance && sendBalanceState.needCheckBalance) {
         try {
             const { success } = await c.env.DB.prepare(
                 `UPDATE address_sender SET balance = balance - 1 where address = ?`
