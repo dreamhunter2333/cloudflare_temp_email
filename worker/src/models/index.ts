@@ -211,15 +211,16 @@ export type SendMailRequest = {
     is_html: boolean;
 };
 
-export enum SendMailFallbackProvider {
+export enum SendMailProvider {
     Resend = "resend",
     Smtp = "smtp",
 }
 
-export type SendMailFallbackProviders = (
-    | { provider: SendMailFallbackProvider.Resend; resendToken: string }
-    | { provider: SendMailFallbackProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> }
-)[];
+export type SendMailFallbackProvider =
+    | { provider: SendMailProvider.Resend; resendToken: string }
+    | { provider: SendMailProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> };
+
+export type SendMailFallbackProviders = SendMailFallbackProvider[];
 
 export type SendMailLimitConfig = {
     dailyEnabled: boolean;

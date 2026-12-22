@@ -7,7 +7,7 @@ import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
 import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, getStringValue, includesDomain } from '../utils';
-import { GeoData, SendMailFallbackProvider, type SendMailFallbackProviders, type SendMailRequest } from '../models'
+import { GeoData, SendMailProvider, type SendMailFallbackProviders, type SendMailRequest } from '../models'
 import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
@@ -162,12 +162,12 @@ const sendMailByFallback = async (
     let lastError = error;
     for (const fallback of fallbacks) {
         try {
-            if (fallback?.provider === SendMailFallbackProvider.Resend) {
+            if (fallback?.provider === SendMailProvider.Resend) {
                 const token = getStringValue(fallback.resendToken).trim();
                 if (!token || triedResendTokens.has(token)) continue;
                 triedResendTokens.add(token);
                 await sendMailByResend(c, address, fallbackRequest, token);
-            } else if (fallback?.provider === SendMailFallbackProvider.Smtp) {
+            } else if (fallback?.provider === SendMailProvider.Smtp) {
                 const smtp = getDomainMapValue(fallback.smtpConfig, mailDomain);
                 if (!smtp) continue;
                 await sendMailBySmtp(c, address, fallbackRequest, smtp);
