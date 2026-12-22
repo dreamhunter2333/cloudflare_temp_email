@@ -62,7 +62,7 @@ const send = async (c: Context<HonoCustomType>): Promise<Response> => {
     }
     try {
         const reqJson = await c.req.json();
-        await sendMail(c, address, reqJson, { addressId: Number(c.req.param("address_id")) });
+        await sendMail(c, address, reqJson);
     } catch (error) {
         console.error("Failed to send user mail", error);
         return c.text(`Failed to send mail ${(error as Error).message}`, 400);

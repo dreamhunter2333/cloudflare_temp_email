@@ -1,5 +1,5 @@
 import { Context, Hono } from 'hono'
-import { validateAddressPayload, verifyAddressToken } from '../address_auth';
+import { verifyAddressToken } from '../address_auth';
 import { createMimeMessage } from 'mimetext';
 import { Resend } from 'resend';
 import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
@@ -7,7 +7,7 @@ import { WorkerMailer, WorkerMailerOptions } from 'worker-mailer';
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
 import { getJsonSetting, getDomains, getBooleanValue, getJsonObjectValue, getDomainMapValue, getMailDomain, getStringValue, includesDomain } from '../utils';
-import { GeoData } from '../models'
+import { GeoData, SendMailFallbackProvider, type SendMailFallbackProviders, type SendMailRequest } from '../models'
 import { handleListQuery, isSendMailBindingEnabled, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
@@ -75,8 +75,12 @@ export const sendMailByBinding = async (
 }
 
 const sendMailByResend = async (
-    token: string, address: string, reqJson: SendMailRequest,
+    c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest, fallbackToken?: string,
 ): Promise<void> => {
+    const mailDomain = getMailDomain(address);
+    const token = fallbackToken || c.env[
+        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
+    ] || c.env.RESEND_TOKEN;
     const resend = new Resend(token);
     const { data, error } = await resend.emails.send({
         from: reqJson.from_name ? `${reqJson.from_name} <${address}>` : address,
@@ -95,7 +99,12 @@ const sendMailByResend = async (
 }
 
 const sendMailBySmtp = async (
-    address: string, reqJson: SendMailRequest, smtpOptions: WorkerMailerOptions,
+    c: Context<HonoCustomType>, address: string,
+    reqJson: {
+        from_name: string, to_mail: string, to_name: string,
+        subject: string, content: string, is_html: boolean
+    },
+    smtpOptions: WorkerMailerOptions
 ): Promise<void> => {
     const mailer = await WorkerMailer.connect(smtpOptions).catch(() => {
         throw Object.assign(new Error("SMTP connection failed"), { code: "SMTP_CONNECTION_FAILED" });
@@ -119,21 +128,6 @@ const sendMailBySmtp = async (
     }
 };
 
-type SendMailRequest = {
-    from_name: string, to_mail: string, to_name: string,
-    subject: string, content: string, is_html: boolean
-};
-
-enum SendMailFallbackProvider {
-    Resend = "resend",
-    Smtp = "smtp",
-}
-
-type SendMailFallbackProviders = (
-    | { provider: SendMailFallbackProvider.Resend; resendToken: string }
-    | { provider: SendMailFallbackProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> }
-)[];
-
 const retryableMailErrors = new Set([
     "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
     "rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded", "internal_server_error",
@@ -144,88 +138,97 @@ const canTryFallback = (error: unknown): boolean =>
     error instanceof Error && "code" in error && typeof error.code === "string"
     && retryableMailErrors.has(error.code);
 
-const sendMailWorkflow = async (
+const sendMailByFallback = async (
     c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
-    mailDomain: string, addressId?: number,
-): Promise<boolean> => {
-    const resendToken = c.env[
-        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
-    ] || c.env.RESEND_TOKEN;
-    const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
-    const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
-    const verifiedAddresses = c.env.SEND_MAIL
-        ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
-        : [];
-    const verifiedRecipient = verifiedAddresses.includes(reqJson.to_mail);
-    let lastError: unknown;
-    try {
-        if (verifiedRecipient) {
-            await sendMailToVerifyAddress(c, address, reqJson);
-            return false;
-        } else if (resendToken) {
-            await sendMailByResend(resendToken, address, reqJson);
-        } else if (smtpConfig) {
-            await sendMailBySmtp(address, reqJson, smtpConfig);
-        } else if (isSendMailBindingEnabled(c, mailDomain)) {
-            await sendMailByBinding(c, address, reqJson);
-        } else {
-            const msgs = i18n.getMessagesbyContext(c);
-            throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
-        }
-        return true;
-    } catch (error) {
-        if (!canTryFallback(error)) throw error;
-        lastError = error;
-    }
-
+    error: unknown, primaryToken?: string,
+): Promise<void> => {
     const secret = c.env.SEND_MAIL_FALLBACK_PROVIDERS;
-    if (!secret || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(reqJson.to_mail)) throw lastError;
+    if (!secret || !canTryFallback(error) || typeof reqJson.to_mail !== "string"
+        || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(reqJson.to_mail)) throw error;
+
     let fallbacks: SendMailFallbackProviders;
     try {
         fallbacks = JSON.parse(secret);
     } catch {
         console.warn("Invalid SEND_MAIL_FALLBACK_PROVIDERS JSON");
-        throw lastError;
+        throw error;
     }
-    if (!Array.isArray(fallbacks)) throw lastError;
+    if (!Array.isArray(fallbacks)) throw error;
 
-    const triedResendTokens = new Set<string>();
-    if (!verifiedRecipient && resendToken) triedResendTokens.add(resendToken);
     const fallbackRequest = { ...reqJson, to_name: "" };
+    const triedResendTokens = new Set<string>();
+    if (primaryToken) triedResendTokens.add(primaryToken);
+    const mailDomain = getMailDomain(address);
+    let lastError = error;
     for (const fallback of fallbacks) {
-        const fallbackToken = fallback?.provider === SendMailFallbackProvider.Resend
-            ? getStringValue(fallback.resendToken).trim()
-            : "";
-        const fallbackSmtp = fallback?.provider === SendMailFallbackProvider.Smtp
-            ? getDomainMapValue(fallback.smtpConfig, mailDomain)
-            : null;
-        if (!fallbackToken && !fallbackSmtp) continue;
-        if (fallbackToken && triedResendTokens.has(fallbackToken)) continue;
-        if (addressId !== undefined && !await validateAddressPayload(c, { address, address_id: addressId })) {
-            throw new Error(i18n.getMessagesbyContext(c).InvalidAddressCredentialMsg);
-        }
         try {
-            if (fallbackToken) {
-                triedResendTokens.add(fallbackToken);
-                await sendMailByResend(fallbackToken, address, fallbackRequest);
-            } else if (fallbackSmtp) {
-                await sendMailBySmtp(address, fallbackRequest, fallbackSmtp);
+            if (fallback?.provider === SendMailFallbackProvider.Resend) {
+                const token = getStringValue(fallback.resendToken).trim();
+                if (!token || triedResendTokens.has(token)) continue;
+                triedResendTokens.add(token);
+                await sendMailByResend(c, address, fallbackRequest, token);
+            } else if (fallback?.provider === SendMailFallbackProvider.Smtp) {
+                const smtp = getDomainMapValue(fallback.smtpConfig, mailDomain);
+                if (!smtp) continue;
+                await sendMailBySmtp(c, address, fallbackRequest, smtp);
+            } else {
+                continue;
             }
-            return true;
-        } catch (error) {
-            if (!canTryFallback(error)) throw error;
-            lastError = error;
+            return;
+        } catch (fallbackError) {
+            if (!canTryFallback(fallbackError)) throw fallbackError;
+            lastError = fallbackError;
         }
     }
     throw lastError;
 };
 
+const sendMailWorkflow = async (
+    c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
+    mailDomain: string,
+): Promise<boolean> => {
+    const resendEnabled = c.env[
+        `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
+    ] || c.env.RESEND_TOKEN;
+    const smtpConfigMap = getJsonObjectValue<Record<string, WorkerMailerOptions>>(c.env.SMTP_CONFIG);
+    const smtpConfig = getDomainMapValue(smtpConfigMap, mailDomain);
+    const verifiedAddressList = c.env.SEND_MAIL
+        ? await getJsonSetting(c, CONSTANTS.VERIFIED_ADDRESS_LIST_KEY) || []
+        : [];
+    const sendByVerifiedAddressList = verifiedAddressList.includes(reqJson.to_mail);
+    const sendMailBindingEnabled = isSendMailBindingEnabled(c, mailDomain);
+
+    try {
+        if (sendByVerifiedAddressList) {
+            await sendMailToVerifyAddress(c, address, reqJson);
+            return false;
+        } else if (resendEnabled) {
+            await sendMailByResend(c, address, reqJson);
+            return true;
+        } else if (smtpConfig) {
+            await sendMailBySmtp(c, address, reqJson, smtpConfig);
+            return true;
+        } else if (sendMailBindingEnabled) {
+            await sendMailByBinding(c, address, reqJson);
+            return true;
+        }
+    } catch (error) {
+        await sendMailByFallback(c, address, reqJson, error, sendByVerifiedAddressList ? undefined : resendEnabled);
+        return true;
+    }
+
+    const msgs = i18n.getMessagesbyContext(c);
+    throw new Error(`${msgs.EnableResendOrSmtpOrSendMailMsg} (${mailDomain})`);
+};
+
 export const sendMail = async (
     c: Context<HonoCustomType>, address: string,
-    reqJson: SendMailRequest,
+    reqJson: {
+        from_name: string, to_mail: string, to_name: string,
+        subject: string, content: string, is_html: boolean
+    },
     options?: {
         isAdmin?: boolean
-        addressId?: number
     }
 ): Promise<void> => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -246,8 +249,11 @@ export const sendMail = async (
             throw new Error(msgs.NoBalanceMsg)
         }
     }
-    const { to_mail, subject, content } = reqJson;
-    if (typeof to_mail !== "string" || !to_mail) {
+    const {
+        from_name, to_mail, to_name,
+        subject, content, is_html
+    } = reqJson;
+    if (!to_mail) {
         throw new Error(msgs.InvalidToMailMsg)
     }
     // check SEND_BLOCK_LIST_KEY
@@ -263,7 +269,7 @@ export const sendMail = async (
     }
     await ensureSendMailLimit(c);
 
-    const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain, options?.addressId);
+    const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
 
     // update balance
@@ -302,10 +308,10 @@ export const sendMail = async (
 }
 
 api.post('/api/send_mail', async (c) => {
-    const { address, address_id } = c.get("jwtPayload")
+    const { address } = c.get("jwtPayload")
     const reqJson = await c.req.json();
     try {
-        await sendMail(c, address, reqJson, { addressId: address_id });
+        await sendMail(c, address, reqJson);
     } catch (e) {
         console.error("Failed to send mail", e);
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
@@ -316,10 +322,10 @@ api.post('/api/send_mail', async (c) => {
 api.post('/external/api/send_mail', async (c) => {
     const body = await c.req.json();
     try {
-        const { address, address_id } = await verifyAddressToken(c, body?.token);
+        const { address } = await verifyAddressToken(c, body?.token);
         const { from_name, to_mail, to_name, subject, content, is_html } = body;
         const reqJson = { from_name, to_mail, to_name, subject, content, is_html };
-        await sendMail(c, address, reqJson, { addressId: address_id });
+        await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
         console.error("Failed to send mail", e);

@@ -3,6 +3,7 @@ import type {
     CredentialDeviceType,
     Base64URLString,
 } from '@simplewebauthn/server';
+import type { WorkerMailerOptions } from 'worker-mailer';
 import type { FilterExpression } from '../utils/filter';
 
 export type Passkey = {
@@ -200,6 +201,25 @@ export type AiExtractSettings = {
     enableAllowList: boolean;
     allowList: string[];
 }
+
+export type SendMailRequest = {
+    from_name: string;
+    to_mail: string;
+    to_name: string;
+    subject: string;
+    content: string;
+    is_html: boolean;
+};
+
+export enum SendMailFallbackProvider {
+    Resend = "resend",
+    Smtp = "smtp",
+}
+
+export type SendMailFallbackProviders = (
+    | { provider: SendMailFallbackProvider.Resend; resendToken: string }
+    | { provider: SendMailFallbackProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> }
+)[];
 
 export type SendMailLimitConfig = {
     dailyEnabled: boolean;
