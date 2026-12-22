@@ -4,10 +4,11 @@ import { verifyAddressToken } from '../address_auth';
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants'
 import { getJsonSetting, getDomains, getBooleanValue, getMailDomain, includesDomain } from '../utils';
-import { GeoData } from '../models'
+import { GeoData, type SendMailRequest } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
+import { reviewOutgoingMail } from '../mail_ai_processing/send_review';
 import { sendMailWorkflow } from './send_mail_workflow';
 
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
@@ -32,12 +33,10 @@ api.post('/api/request_send_mail_access', async (c) => {
 
 export const sendMail = async (
     c: Context<HonoCustomType>, address: string,
-    reqJson: {
-        from_name: string, to_mail: string, to_name: string,
-        subject: string, content: string, is_html: boolean
-    },
+    reqJson: SendMailRequest,
     options?: {
         isAdmin?: boolean
+        isVerification?: boolean
     }
 ): Promise<void> => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -77,6 +76,9 @@ export const sendMail = async (
         throw new Error(msgs.ContentEmptyMsg)
     }
     await ensureSendMailLimit(c);
+    if (!options?.isAdmin && !options?.isVerification) {
+        await reviewOutgoingMail(c, address, reqJson);
+    }
 
     const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);

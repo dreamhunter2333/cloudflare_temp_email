@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Email| Añade la revisión opcional con IA del correo saliente de usuarios, con modos de observación y bloqueo.
 - feat: |Email| Añade un canal de respaldo opcional con Resend o SMTP y una lista desplegable de selección múltiple para los remitentes de verificación de respaldo. Envía los correos de verificación en el idioma del usuario.
 - feat: |i18n| Añadir vietnamita (`vi`) a la interfaz, los mensajes del Worker, Telegram y los resúmenes y traducciones de correos con IA.
 - feat: |Frontend| Añadir el frontend miuix_frontend.

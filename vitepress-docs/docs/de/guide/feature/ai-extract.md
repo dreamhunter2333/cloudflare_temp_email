@@ -144,3 +144,17 @@ Standardmäßig senden **Zusammenfassen** und **Übersetzen** den Betreff und de
 Der Serverproxy setzt HTTPS voraus, aber kein zusätzliches Kompatibilitätsflag. Anfragen innerhalb derselben Cloudflare-Zone folgen dem bestehenden Routing des Workers und können direkt an den Ursprungsserver gehen.
 
 Geben Sie einen öffentlichen HTTPS-Hostnamen ein. Der Proxy unterstützt keine IP-Literale oder lokalen Hostnamen. Der Browser prüft die URL und die Verfügbarkeit des Proxys über `GET /api/mails/custom-model?baseUrl=...`, bevor er Inhalt und API-Schlüssel an `POST /api/mails/:mail_id/custom-model` sendet. Der Worker prüft die URL und die Postfachberechtigung. Er folgt keinen Weiterleitungen und speichert, puffert oder protokolliert Inhalt und Schlüssel nicht. Ist der Proxy nicht verfügbar, deaktivieren Sie ihn und speichern Sie die Einstellung, um sich direkt zu verbinden. Die Anwendung wechselt nicht automatisch.
+
+## KI-Prüfung ausgehender E-Mails {#send-review}
+
+`monitor` protokolliert nur die Entscheidung. `block` stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
+
+Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Clef markiert Werte ab 0,8. Im Modus `block` verhindern auch Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON den Versand.
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+```toml
+AI_SEND_REVIEW_MODE = "monitor"
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```

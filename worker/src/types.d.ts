@@ -125,6 +125,13 @@ type Bindings = {
     AI_EXTRACT_MODE: string | undefined
     AI_EXTRACT_MODEL: string | undefined
 
+    AI_SEND_REVIEW_MODE?: string
+    AI_SEND_REVIEW_PROVIDER?: string
+    AI_SEND_REVIEW_MODEL?: string
+    AI_SEND_REVIEW_BASE_URL?: string
+    AI_SEND_REVIEW_API_KEY?: string
+    AI_SEND_REVIEW_PROMPT?: string
+
     ENABLE_MAIL_PROCESSING?: string | boolean
     ENABLE_CUSTOM_MAIL_PROCESSING?: string | boolean
     ENABLE_MAIL_PROCESSING_READ_FROM_SERVER?: string | boolean

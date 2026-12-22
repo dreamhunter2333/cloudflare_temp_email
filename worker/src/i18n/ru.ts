@@ -78,6 +78,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "Недостаточно средств для отправки",
     AddressBlockedMsg: "Адрес заблокирован",
     SubjectEmptyMsg: "Тема пустая",
+    SendReviewBlockedMsg: "Письмо заблокировано правилами отправки",
+    SendReviewUnavailableMsg: "Не удалось проверить письмо. Проверьте его длину или повторите попытку позже.",
     ContentEmptyMsg: "Контент пустой",
     AlreadyRequestedMsg: "Уже запрошенный",
     EnableResendOrSmtpMsg: "Включите Resend или SMTP для этого домена.",

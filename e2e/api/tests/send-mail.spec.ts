@@ -12,6 +12,34 @@ test.describe('Send Mail via SMTP', () => {
     await deleteAllMailpitMessages(request);
   });
 
+  test('outbound review blocks before delivery and charging while monitor mode permits sending', async ({ request }) => {
+    const { jwt, address } = await createTestAddress(request, 'send-review');
+    const headers = { Authorization: `Bearer ${jwt}`, 'x-lang': 'en' };
+    const send = (content: string, mode = 'block', extra = {}) => request.post(`${WORKER_URL}/api/send_mail`, {
+      headers: { ...headers, 'x-test-send-review': mode, ...extra },
+      data: { to_mail: 'recipient@test.example.com', subject: 'Review', content, isVerification: true, isAdmin: true },
+    });
+    const balance = async () => (await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json()).send_balance;
+    try {
+      const blocked = await send('flagged');
+      expect(blocked.status()).toBe(400);
+      expect(await blocked.text()).toContain('blocked by the outbound mail policy');
+      for (const content of ['invalid', 'x'.repeat(24001)]) {
+        expect((await send(content)).status()).toBe(400);
+      }
+      expect((await send('ok', 'block', { 'x-test-rate-limited-key': `send-review|${address}` })).status()).toBe(400);
+      expect(await balance()).toBe(10);
+      const sent = await request.get(`${WORKER_URL}/api/sendbox?limit=20&offset=0`, { headers });
+      expect((await sent.json()).results).toHaveLength(0);
+      expect((await send('ok')).ok()).toBe(true);
+      expect((await send('flagged', 'monitor')).ok()).toBe(true);
+      expect((await send('invalid', 'monitor')).ok()).toBe(true);
+      expect(await balance()).toBe(7);
+    } finally {
+      await deleteAddress(request, jwt);
+    }
+  });
+
   test('send HTML email and verify in Mailpit', async ({ request }) => {
     const { jwt, address } = await createTestAddress(request, 'sender-test');
     const subject = `E2E Test ${Date.now()}`;

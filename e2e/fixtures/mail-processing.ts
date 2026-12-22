@@ -86,6 +86,18 @@ globalThis.fetch = async (input, init) => {
 };
 
 export function mailProcessingTestEnv(request: Request, env: Bindings): Partial<Bindings> {
+    const review = request.headers.get('x-test-send-review');
+    if (review) {
+        return {
+            AI_SEND_REVIEW_MODE: review,
+            AI: { run: async (model: string, input: { state: string; questions: { abuse: { type: string } } }) => {
+                if (model !== '@cf/cloudflare/clef-flash' || input.questions.abuse.type !== 'noul') return {};
+                const mail = JSON.parse(input.state);
+                if (mail.to_mail || mail.token || mail.content === 'invalid') return {};
+                return { answers: { abuse: { type: 'noul', noul: mail.content === 'flagged' ? 0.99 : 0.01 } } };
+            } } as unknown as Ai,
+        };
+    }
     const testProtocol = request.headers.get('x-test-mail-processing-provider');
     const protocol = testProtocol || env.MAIL_PROCESSING_PROVIDER;
     const settings = {

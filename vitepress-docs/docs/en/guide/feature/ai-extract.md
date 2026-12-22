@@ -144,3 +144,17 @@ By default, clicking **Summarize** or **Translate** sends the subject and body d
 The optional server-side proxy requires HTTPS but no extra compatibility flag. Same-zone requests follow the Worker’s existing routing rules and may go directly to the origin.
 
 Users enter a public HTTPS model hostname. IP literals and local hostnames are not supported for proxying. The browser checks proxy availability and the URL with `GET /api/mails/custom-model?baseUrl=...` before sending email content and the API key to `POST /api/mails/:mail_id/custom-model`. The Worker checks the URL and mailbox ownership before forwarding, and does not follow redirects or save, cache, or log the content or key. If proxying is unavailable, uncheck **Use server-side proxy** and save to connect directly; the app never switches automatically.
+
+## AI review of outgoing mail {#send-review}
+
+Use `monitor` to log decisions without blocking. In `block`, the Worker stops suspected phishing, impersonation, fraud and spam before delivery or fallback, without charging the sender. Admin mail and system verification codes are exempt.
+
+The selected provider receives display names, subject and body. Clef flags scores ≥ 0.8. In `block`, review failures, timeouts (15 s), rate limits and inputs over 24,000 JSON characters prevent sending.
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+```toml
+AI_SEND_REVIEW_MODE = "monitor"
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```

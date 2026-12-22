@@ -30,6 +30,12 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Chave API para o provedor configurado | Nenhum | Definido como um segredo do Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texto | Não | Instruções personalizadas para resumos | Instruções integradas | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Texto | Não | Instruções personalizadas para traduções | Instruções integradas | `Preserve paragraph breaks.` |
+| `AI_SEND_REVIEW_MODE` | Texto | Não | [Análise de saída por IA](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `AI_SEND_REVIEW_PROVIDER` | Texto | Não | Provedor de análise | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Texto | Para APIs externas | Modelo de análise | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Texto        | Não       | Prefixo opcional HTTPS API para o provedor externo selecionado | Fornecedor padrão | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secreto      | Para APIs externas | Chave API para o provedor configurado | Nenhum | Definido como um segredo do Worker |
+| `AI_SEND_REVIEW_PROMPT` | Texto | Não | Regras adicionais | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Texto/JSON   | Não       | Permite a expiração opcional por endereço (`expiresAt`), a aplicação da expiração e a limpeza via cron. Atualize o banco de dados para `v0.0.11` antes de ativar; desativar a aplicação de pausas e a limpeza sem apagar os prazos salvos | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Texto/JSON   | Não       | Permite a página de resgate, as APIs de resgate público e a gestão de resgate por administrador | `false` | `true` |
 | `REDEEM_CODE_URL`          | Texto        | Não       | URL externa para obter códigos de resgate                           | Vazio; link oculto   | `https://example.com/redeem-codes` |

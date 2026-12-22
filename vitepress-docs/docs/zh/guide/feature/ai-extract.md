@@ -144,3 +144,17 @@ admin*@company.com
 在 HTTPS 站点上使用服务端代理无需额外配置兼容性标志。同一 Cloudflare 区域内的请求沿用 Worker 现有路由，可能直接访问源站。
 
 由用户填写模型的公网 HTTPS 域名。服务端代理不支持直接填写 IP 或本地域名。浏览器先通过 `GET /api/mails/custom-model?baseUrl=...` 检查代理和地址，再通过 `POST /api/mails/:mail_id/custom-model` 提交邮件内容和密钥。Worker 代发前会校验地址和邮件归属，不跟随重定向，不存储、不缓存、不记录内容或密钥。代理不可用时，取消勾选「使用服务端代理」并保存即可改用直连，不会自动切换。
+
+## AI 发件审核 {#send-review}
+
+建议先用 `monitor` 记录结果，不拦截。切换到 `block` 后，疑似钓鱼、冒充第三方、诈骗或群发垃圾邮件会在投递前被拦截，不走备用通道，不扣发件余额。管理员发件和系统验证码豁免。
+
+所选服务会收到收发双方的显示名、主题和正文。Clef 分数 ≥ 0.8 视为高风险。`block` 模式下，审核失败、超时（15 秒）、触发限流或输入 JSON 超过 24,000 字符时也会阻止发送。
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+```toml
+AI_SEND_REVIEW_MODE = "monitor"
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```

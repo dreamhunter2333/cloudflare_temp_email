@@ -30,6 +30,12 @@ A menos que una entrada o sus notas describan un fallback diferente, un booleano
 | `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Clave de API para el proveedor configurado | Ninguno | Establecer como secreto API del Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texto | No | Instrucciones personalizadas para resúmenes | Instrucciones integradas | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Texto | No | Instrucciones personalizadas para las traducciones | Instrucciones integradas | `Preserve paragraph breaks.` |
+| `AI_SEND_REVIEW_MODE` | Texto | No | [Revisión del correo saliente con IA](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `AI_SEND_REVIEW_PROVIDER` | Texto | No | Proveedor de revisión | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Texto | Para APIs externas | Modelo de revisión | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Texto        | No       | Prefijo de API HTTPS opcional para el proveedor externo seleccionado | Proveedor por defecto | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secreto      | Para APIs externas | Clave de API para el proveedor configurado | Ninguno | Establecer como secreto API del Worker |
+| `AI_SEND_REVIEW_PROMPT` | Texto | No | Reglas adicionales | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Texto/JSON   | No       | Habilita la expiración opcional por dirección (`expiresAt`), la aplicación de la expiración y la limpieza con cron. Actualice la base de datos a `v0.0.11` antes de habilitarlo; deshabilitar pausa de la aplicación de la expiración y la limpieza sin borrar los plazos guardados. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Texto/JSON   | No       | Habilita la página de canje, las API de canje público y la gestión de canje para administradores | `false` | `true` |
 | `REDEEM_CODE_URL`          | Texto        | No       | URL externa para obtener códigos de canje                           | Vacio; enlace oculto   | `https://example.com/redeem-codes` |

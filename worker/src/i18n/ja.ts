@@ -81,6 +81,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "送信できる残数がありません",
     AddressBlockedMsg: "このアドレスはブロックされています",
     SubjectEmptyMsg: "件名が空です",
+    SendReviewBlockedMsg: "送信ポリシーによりメールがブロックされました",
+    SendReviewUnavailableMsg: "送信審査ができません。メールの長さを確認するか、後でもう一度お試しください。",
     ContentEmptyMsg: "本文が空です",
     AlreadyRequestedMsg: "すでに申請済みです",
     EnableResendOrSmtpMsg: "このドメインでResendまたはSMTPを有効にしてください",

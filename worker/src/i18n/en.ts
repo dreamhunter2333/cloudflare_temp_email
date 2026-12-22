@@ -90,6 +90,8 @@ const messages: LocaleMessages = {
     NoBalanceMsg: "No balance",
     AddressBlockedMsg: "Address is blocked",
     SubjectEmptyMsg: "Subject is empty",
+    SendReviewBlockedMsg: "Message blocked by the outbound mail policy",
+    SendReviewUnavailableMsg: "Unable to review this message. Check its length or try again later.",
     ContentEmptyMsg: "Content is empty",
     AlreadyRequestedMsg: "Already requested",
     EnableResendOrSmtpMsg: "Please enable resend or smtp for this domain",

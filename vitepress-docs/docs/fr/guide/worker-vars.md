@@ -30,6 +30,12 @@ A moins qu'une entrée ou ses notes ne décrivent un recul différent, `Text/JSO
 | `MAIL_PROCESSING_API_KEY`  | Secret      | Pour les API externes | Clé API pour le fournisseur configuré | Aucune | Définir comme un secret Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texte | Non | Instructions personnalisées pour les résumés | Instructions intégrées | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Texte | Non | Instructions personnalisées pour les traductions | Instructions intégrées | `Preserve paragraph breaks.` |
+| `AI_SEND_REVIEW_MODE` | Texte | Non | [Contrôle des envois par IA](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `AI_SEND_REVIEW_PROVIDER` | Texte | Non | Fournisseur du contrôle | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Texte | Pour les API externes | Modèle de contrôle | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Texte        | Non       | Préfixe HTTPS API optionnel pour le fournisseur externe sélectionné | Par défaut du fournisseur | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secret      | Pour les API externes | Clé API pour le fournisseur configuré | Aucune | Définir comme un secret Worker |
+| `AI_SEND_REVIEW_PROMPT` | Texte | Non | Règles supplémentaires | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Texte/ JSON   | Non       | Active l'expiration optionnelle par adresse ( `expiresAt` ), l'exécution d'expiration et le nettoyage de cron. Mettre à niveau la base de données vers `v0.0.11` avant d'activer; désactiver arrête l'exécution et le nettoyage sans effacer les délais enregistrés | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Texte/ JSON   | Non       | Active la page de rachat, les API de rachat public et la gestion de rachat Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Texte        | Non       | URL externe pour obtenir des codes de rachat                           | Vide; lien caché   | `https://example.com/redeem-codes` |

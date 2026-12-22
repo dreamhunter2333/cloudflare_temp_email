@@ -144,3 +144,17 @@ Por padrão, **Resumir** e **Traduzir** enviam o assunto e o corpo diretamente d
 O proxy do servidor exige HTTPS, mas não requer uma opção extra de compatibilidade. As solicitações dentro da mesma zona da Cloudflare seguem o roteamento atual do Worker e podem ir diretamente ao servidor de origem.
 
 Informe um nome de host HTTPS público. O proxy não aceita endereços IP literais nem nomes de host locais. O navegador verifica a URL e a disponibilidade do proxy com `GET /api/mails/custom-model?baseUrl=...` antes de enviar o conteúdo e a chave para `POST /api/mails/:mail_id/custom-model`. O Worker valida a URL e a titularidade da caixa postal. Ele não segue redirecionamentos nem salva, armazena em cache ou registra o conteúdo ou a chave. Se o proxy estiver indisponível, desative a opção e salve para usar a conexão direta. A aplicação não alterna de modo automaticamente.
+
+## Análise de saída por IA {#send-review}
+
+`monitor` só registra decisões. `block` impede o envio em caso de suspeita de phishing, falsidade ideológica, fraude ou spam, sem usar canais alternativos nem descontar saldo. Mensagens de administradores e códigos do sistema são isentos.
+
+O provedor recebe nomes de exibição, assunto e corpo. O Clef sinaliza pontuações ≥ 0,8. No modo `block`, falhas, tempo limite (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+```toml
+AI_SEND_REVIEW_MODE = "monitor"
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```

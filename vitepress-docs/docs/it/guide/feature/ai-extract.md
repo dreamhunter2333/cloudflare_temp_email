@@ -144,3 +144,17 @@ Per impostazione predefinita, fare clic **Summarize** o **Traduttore** L'accesso
 Il proxy lato server richiede HTTPS ma non necessita di altri flag di compatibilità. Le richieste nella stessa zona Cloudflare seguono le regole di instradamento del Worker e possono raggiungere direttamente il server di origine.
 
 Inserisci il nome host HTTPS pubblico del modello. Il proxy non accetta indirizzi IP né nomi host locali. Il browser verifica l’URL e la disponibilità del proxy tramite `GET /api/mails/custom-model?baseUrl=...` prima di inviare il contenuto del messaggio e la chiave API a `POST /api/mails/:mail_id/custom-model`. Il Worker verifica l’URL e l’appartenenza del messaggio alla casella, non segue i reindirizzamenti e non salva il contenuto o la chiave, nemmeno nella cache o nei log. Se il proxy non è disponibile, disattivalo e salva per connetterti direttamente. Il passaggio non è automatico.
+
+## Controllo IA della posta in uscita {#send-review}
+
+`monitor` registra solo le decisioni. `block` ferma i messaggi sospetti di phishing, impersonificazione, frode o spam prima della consegna, senza canali alternativi né addebiti. Sono esclusi i messaggi degli amministratori e i codici di sistema.
+
+Il fornitore riceve i nomi visualizzati, l’oggetto e il corpo. Clef segnala punteggi ≥ 0,8. In modalità `block`, anche errori, timeout (15 s), limiti di frequenza o un input JSON di oltre 24.000 caratteri impediscono l’invio.
+
+[`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
+
+```toml
+AI_SEND_REVIEW_MODE = "monitor"
+AI_SEND_REVIEW_PROVIDER = "workers-ai"
+AI_SEND_REVIEW_MODEL = "@cf/cloudflare/clef-flash"
+```

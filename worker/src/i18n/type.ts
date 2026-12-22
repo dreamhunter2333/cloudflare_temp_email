@@ -88,6 +88,8 @@ export type LocaleMessages = {
     NoBalanceMsg: string
     AddressBlockedMsg: string
     SubjectEmptyMsg: string
+    SendReviewBlockedMsg: string
+    SendReviewUnavailableMsg: string
     ContentEmptyMsg: string
     AlreadyRequestedMsg: string
     EnableResendOrSmtpMsg: string

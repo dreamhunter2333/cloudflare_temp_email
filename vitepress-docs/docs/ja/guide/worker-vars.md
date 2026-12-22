@@ -30,6 +30,12 @@
 | `MAIL_PROCESSING_API_KEY`  | 秘密      | 外部APIについて | 設定されたプロバイダーのAPIキー | なし | ワーカーシークレットとして設定 |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | テキスト | いいえ | 要約のためのカスタム指示 | 内蔵説明書 | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | テキスト | いいえ | 翻訳のためのカスタム指示 | 内蔵説明書 | `Preserve paragraph breaks.` |
+| `AI_SEND_REVIEW_MODE` | テキスト | いいえ | [AI による送信メール審査](./feature/ai-extract#send-review) (`off`, `monitor`, `block`) | `off` | `monitor` |
+| `AI_SEND_REVIEW_PROVIDER` | テキスト | いいえ | 審査プロバイダー | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | テキスト | 外部APIについて | 審査モデル | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | テキスト        | いいえ       | 選択した外部プロバイダ向けのオプション的なHTTPS APIプレフィックス | プロバイダーデフォルト | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | 秘密      | 外部APIについて | 設定されたプロバイダーのAPIキー | なし | ワーカーシークレットとして設定 |
+| `AI_SEND_REVIEW_PROMPT` | テキスト | いいえ | 追加の審査ルール | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | テキスト/JSON   | いいえ       | アドレスごとの選択可能な有効期限設定（`expiresAt`）、有効期限の厳格な適用、cronによるクリーンアップ機能を有効にできます。有効にする前にデータベースを`v0.0.11`にアップグレードしてください。保存された期限を削除せずに、厳格な適用やクリーンアップ機能を無効にすること | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | テキスト/JSON   | いいえ       | 還元ページ、公開還元API、および管理者による還元管理を有効にする | `false` | `true` |
 | `REDEEM_CODE_URL`          | テキスト        | いいえ       | 還元コードを取得するための外部URL                           | 空の状態；リンクは隠されている   | `https://example.com/redeem-codes` |
