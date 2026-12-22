@@ -1,4 +1,5 @@
 import { Context, Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception';
 import { verifyAddressToken } from '../address_auth';
 
 import i18n from '../i18n';
@@ -8,7 +9,7 @@ import { GeoData, type SendMailRequest } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
 import { getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
-import { reviewOutgoingMail, SendReviewError } from '../mail_ai_processing/send_review';
+import { reviewOutgoingMail } from '../mail_ai_processing/send_review';
 import { sendMailWorkflow } from './send_mail_workflow';
 
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
@@ -119,7 +120,7 @@ export const sendMail = async (
 }
 
 export function sendMailError(c: Context<HonoCustomType>, error: unknown) {
-    if (error instanceof SendReviewError) return c.text(error.message, error.status);
+    if (error instanceof HTTPException) return error.getResponse();
     console.error("Failed to send mail", error);
     return c.text(`Failed to send mail ${(error as Error).message}`, 400);
 }

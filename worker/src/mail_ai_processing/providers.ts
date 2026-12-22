@@ -1,3 +1,4 @@
+import { getStringValue } from '../utils';
 import { validateOutboundUrl } from '../utils/ssrf';
 
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
@@ -37,29 +38,23 @@ export function getCustomMailProxyProvider(
     return { protocol, model, url, apiKey, cache: 'no-store' };
 }
 
-export function getMailProcessingProvider(env: Bindings): Provider | null {
-    return resolveMailProvider({
-        protocol: env.MAIL_PROCESSING_PROVIDER, model: env.MAIL_PROCESSING_MODEL,
-        apiKey: env.MAIL_PROCESSING_API_KEY, baseUrl: env.MAIL_PROCESSING_BASE_URL,
-        ai: env.AI, defaultModel: DEFAULT_WORKERS_AI_MODEL,
-    });
-}
-
-export function resolveMailProvider(config: {
-    protocol?: string; model?: string; apiKey?: string; baseUrl?: string; ai: Ai; defaultModel: string;
-}): Provider | null {
-    const { protocol, ai } = config;
-    const model = typeof config.model === 'string' ? config.model.trim() : '';
-    if (protocol === 'workers-ai' && ai) {
-        return { protocol, model: model || config.defaultModel, ai };
+export function getMailProcessingProvider(
+    env: Bindings, prefix: 'MAIL_PROCESSING' | 'AI_SEND_REVIEW' = 'MAIL_PROCESSING',
+): Provider | null {
+    const review = prefix === 'AI_SEND_REVIEW';
+    const protocol = env[`${prefix}_PROVIDER`] ?? (review ? 'workers-ai' : undefined);
+    const model = getStringValue(env[`${prefix}_MODEL`]).trim();
+    if (protocol === 'workers-ai' && env.AI) {
+        const defaultModel = review ? '@cf/cloudflare/clef-flash' : DEFAULT_WORKERS_AI_MODEL;
+        return { protocol, model: model || defaultModel, ai: env.AI };
     }
     if (protocol !== 'openai-chat' && protocol !== 'openai-responses' && protocol !== 'claude-messages') {
         return null;
     }
-    const apiKey = typeof config.apiKey === 'string' ? config.apiKey.trim() : '';
+    const apiKey = getStringValue(env[`${prefix}_API_KEY`]).trim();
     if (!model || !apiKey) return null;
     const defaultBase = protocol === 'claude-messages' ? 'https://api.anthropic.com/v1' : 'https://api.openai.com/v1';
-    const base = typeof config.baseUrl === 'string' ? config.baseUrl.trim() : '';
+    const base = getStringValue(env[`${prefix}_BASE_URL`]).trim();
     const url = URL.parse(base || defaultBase);
     if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
     url.pathname = url.pathname.replace(/\/+$/, '') + PATHS[protocol];
