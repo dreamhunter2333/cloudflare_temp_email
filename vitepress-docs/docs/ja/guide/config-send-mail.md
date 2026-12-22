@@ -5,7 +5,7 @@
 
 | メソッド | 最適です | 必要な設定 | 特徴 |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email`バインディング | 既にCloudflare Email Serviceを使用している導入環境で、サードパーティの依存関係を減らしたい場合 | `SEND_MAIL`バインディングと、Email Serviceに登録された送信者ドメイン | 直接ワーカー連携；任意受信者送信にはWorkers Paidが必要 |
+| Cloudflare `send_email`バインディング | 既にCloudflare Email Serviceを使用している導入環境で、サードパーティの依存関係を減らしたい場合 | `SEND_MAIL`バインディングと、Email Serviceに登録された送信者ドメイン。空でない`SEND_MAIL_DOMAINS`は、Cloudflare バインディングの送信者ドメインを制限する。 | 直接ワーカー連携；任意受信者送信にはWorkers Paidが必要 |
 | APIの再送信 | 管理型送信サービスを迅速に導入する | `RESEND_TOKEN`、またはドメイン固有の`RESEND_TOKEN_<DOMAIN>`、およびResendで検証された送信ドメイン | 簡単な設定です。クォータや制限はResendプランに依存します |
 | SMTP | 既存のSMTPサービスや自己管理型送信インフラ | `SMTP_CONFIG` | 最もカスタマイズ可能。サービス、認証情報、接続性を自分で管理できます。 |
 
@@ -17,13 +17,18 @@ Workers Paidには月間3,000件のメッセージが含まれ、その後1,000�
 
 ## 送信チャンネル優先度 {#send-channel-priority}
 
-Worker は既定で Cloudflare → Resend → SMTP の順に試します。利用できない経路は飛ばし、送信エラーが発生したら次を試します。確認済みの宛先には先に Cloudflare の互換経路を使用し、この経路で成功した場合は残高を消費しません。
+Worker は利用できる送信経路を以下の順で試し、最初の成功で停止します。
 
-`SEND_MAIL_PROVIDER_ORDER` に `["resend", "cloudflare", "smtp"]` のような順序付き JSON 配列を指定できます。配列にない経路は既定の順で後ろに続きます。メールが受理された後に応答が失われると、切り替えにより重複配信されることがあります。
+| 注文 | 状態 | チャンネル | 残高を差し引く |
+|-------|-----------|---------|----------------|
+| 1 | `SEND_MAIL`は`verifiedAddressList`内の**AND**受信者を結びつける | Cloudflareバインディング（互換モード） | いいえ |
+| 2 | `SEND_MAIL`がバインドされ、送信者ドメインが`SEND_MAIL_DOMAINS`で許可されている、またはリストが未設定/空の場合 | **Cloudflareバインディング（推奨の主要方法）** | はい |
+| 3 | `RESEND_TOKEN` または `RESEND_TOKEN_<DOMAIN>` を設定する | APIの再送信 | はい |
+| 4 | `SMTP_CONFIG`には現在のドメインに関する項目があります。 | worker-mailer SMTP | はい |
+| — | 上記のどれもない | 例外を発生させる | — |
 
-### 確認コードの送信元 {#verification-email-senders}
-
-管理画面のユーザー設定で、確認メールの送信元に単一のアドレスまたは `no-reply@example.com, no-reply@example.net, no-reply@example.org` のようなカンマ区切りのリストを入力します。各ドメインで送信を設定してください。Worker は同じコードを使ってアドレスを順に試します。
+> [!NOTE]
+> 管理画面のユーザー設定で、確認メールの送信元に単一のアドレスまたは `no-reply@example.com, no-reply@example.net, no-reply@example.org` のようなカンマ区切りのリストを入力します。各ドメインで送信を設定してください。Worker は同じコードを使ってアドレスを順に試します。
 
 ## Cloudflareの`send_email`バインディングを使用する（推奨） {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -45,7 +50,7 @@ send_email = [
 2. 上記の`send_email`バインディングを`wrangler.toml`に追加する
 3. Workerをデプロイする
 
-Cloudflare バインディングで通常送信に使用できる送信元ドメインを制限します。 `SEND_MAIL_DOMAINS` (`["example.com"]`).
+デフォルトでは、追加の環境変数は必要ありません。 Cloudflare バインディングを制限するには、`SEND_MAIL_DOMAINS`を `["example.com"]`のような有効なJSON配列に設定してください。 空でない配列では、リストされた送信者ドメインのみが許可されます。設定を解除したり空の状態にしたりすると、すべてのドメインが許可されます。 有効でないJSON値は空リストとして解析されるため、すべてのドメインが許可されます。そのため、`example.com`のような単純な値は使用しないでください。
 
 ## Resendを使ったメール送信 {#send-emails-using-resend}
 

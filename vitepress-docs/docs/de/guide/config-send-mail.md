@@ -5,7 +5,7 @@ Die Empfang von E-Mails erfordert kein Sendungskanal. Um E-Mails aus diesem Proj
 
 | Methode | Am besten geeignet | Erforderliche Konfiguration | Eigenschaften |
 |--------|----------|------------------------|-----------------|
-| Cloudflare `send_email` Bindung | Ausführungen, die bereits den Cloudflare Email Service verwenden und weniger Drittanbieterabhängigkeiten benötigen | `SEND_MAIL` Bindung und ein Absenderdomänen-Objekt, das dem Email Service hinzugefügt wurde | Integration mit Direct Worker; die Versendung an beliebige Empfänger erfordert Workers Paid |
+| Cloudflare `send_email` Bindung | Ausführungen, die bereits den Cloudflare Email Service verwenden und weniger Drittanbieterabhängigkeiten benötigen | `SEND_MAIL` Bindung und ein Absenderdomänen-Objekt, das dem Email Service hinzugefügt wurde; ein nicht-leerer `SEND_MAIL_DOMAINS` beschränkt die Absenderdomänen nur für den Cloudflare-Bindung | Integration mit Direct Worker; die Versendung an beliebige Empfänger erfordert Workers Paid |
 | API erneut senden | Schnell ein verwaltetes Versanddienstleistung übernehmen | `RESEND_TOKEN` oder ein domain-spezifisches `RESEND_TOKEN_<DOMAIN>`, sowie ein sendendes Domänen-Identifikator, das bei Resend verifiziert wurde | Einfache Einrichtung; Quoten und Beschränkungen hängen vom Resend-Plan ab |
 | SMTP | Bestehende SMTP-Dienste oder selbst verwaltete Versandinfrastruktur | `SMTP_CONFIG` | Am meisten anpassbar; Sie verwalten den Dienst, die Zugangsdaten und die Verbindung |
 
@@ -17,13 +17,18 @@ Workers Paid beinhaltet 3.000 Nachrichten pro Monat, anschließend 0,35 $ pro 1.
 
 ## Kanalpriorität senden {#send-channel-priority}
 
-Der Worker versucht standardmäßig Cloudflare → Resend → SMTP. Er überspringt nicht verfügbare Kanäle und versucht nach einem Sendefehler den nächsten. Verifizierte Empfänger nutzen zuerst den Cloudflare-Kompatibilitätspfad, bei Erfolg ohne Abzug vom Postfachguthaben.
+Der Worker versucht die verfügbaren Kanäle in dieser Reihenfolge und stoppt beim ersten Erfolg.
 
-`SEND_MAIL_PROVIDER_ORDER` legt die bevorzugte Reihenfolge fest, etwa `["resend", "cloudflare", "smtp"]`. Nicht aufgeführte Kanäle folgen in der Standardreihenfolge. Geht die Antwort nach Annahme der Nachricht verloren, kann der Wechsel zur doppelten Zustellung führen.
+| Bestellung | Bedingung | Kanal | Gesamtbetrag abziehen |
+|-------|-----------|---------|----------------|
+| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Kein |
+| 2 | `SEND_MAIL` ist gebunden und der Absenderdomänenliste von `SEND_MAIL_DOMAINS` entspricht, oder die Liste ist nicht gesetzt/leer | **Cloudflare-Bindung (empfohlen als primäre Lösung)** | Ja |
+| 3 | `RESEND_TOKEN` oder `RESEND_TOKEN_<DOMAIN>` setzen | API erneut senden | Ja |
+| 4 | `SMTP_CONFIG` enthält einen Eintrag für den aktuellen Domainnamen | worker-mailer SMTP | Ja |
+| — | Keines der oben Genannten | Fehler auslösen | — |
 
-### Absender für Bestätigungscodes {#verification-email-senders}
-
-Geben Sie in den Admin-Benutzereinstellungen einen Absender oder eine kommaseparierte Liste ein, etwa `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Jede Domain muss für den Versand konfiguriert sein. Der Worker versucht die Adressen in Reihenfolge mit demselben Code.
+> [!NOTE]
+> Geben Sie in den Admin-Benutzereinstellungen einen Absender oder eine kommaseparierte Liste ein, etwa `no-reply@example.com, no-reply@example.net, no-reply@example.org`. Jede Domain muss für den Versand konfiguriert sein. Der Worker versucht die Adressen in Reihenfolge mit demselben Code.
 
 ## Verwendung der Cloudflare `send_email`-Bindung (Empfohlen) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -45,7 +50,7 @@ Nach den folgenden Schritten können Sie direkt an eine beliebige externe Adress
 2. Fügen Sie die oben gezeigte `send_email`-Bindung in `wrangler.toml` hinzu.
 3. Worker ausführen
 
-Beschränkt den Standardversand der Cloudflare-Bindung auf diese Absenderdomains. `SEND_MAIL_DOMAINS` (`["example.com"]`).
+Es ist standardmäßig keine zusätzliche Umgebungsvariable erforderlich. Um den Cloudflare-Bindung einzuschränken, setzen Sie `SEND_MAIL_DOMAINS` auf einen gültigen JSON-Array wie `["example.com"]`. Eine nicht-leere Array erlaubt nur die aufgelisteten Sender-Domains; wenn sie nicht gesetzt oder leer bleibt, werden alle Domains zugelassen. Ein ungültiger JSON-Wert wird als leere Liste verarbeitet und erlaubt daher auch alle Domains – verwenden Sie daher kein einfaches Wert wie `example.com`.
 
 ## E-Mails versenden mit Resend {#send-emails-using-resend}
 

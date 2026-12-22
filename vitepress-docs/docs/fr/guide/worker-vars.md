@@ -72,7 +72,6 @@ Lorsque `ADMIN_API_IP_WHITELIST` est déconnecté ou vide, les IP source ne sont
 | `ENABLE_AGENT_EMAIL_INFO`             | Texte/ JSON | Non       | Afficher les informations d'accès à l'Agent AI dans la boîte de dialogue "Adresses & Méthodes de connexion" (Adresse JWT , APIs parsed-mail, lien de compétence)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | Non       | Afficher les informations de connexion proxy SMTP / IMAP dans la boîte de dialogue "Address Identities & Connection Methods" ; afficher uniquement, ne démarre pas le service proxy, qui doit être déployé séparément                         | Vide; caché        | Voir exemple ci-dessous.                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | Non       | Restreindre les domaines de l'expéditeur peut utiliser la liaison `SEND_MAIL`                                                                                                                                                     | `[]` ; tous les domaines autorisés | `["example.com", "mail.example.com"]` |
-| `SEND_MAIL_PROVIDER_ORDER` | JSON | Non | Ordre des canaux d’envoi standard | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > Lorsque `DEFAULT_DOMAINS` est déconnecté ou configuré comme un tableau vide, il revient à `DOMAINS` .
@@ -103,7 +102,8 @@ Lorsque `ADMIN_API_IP_WHITELIST` est déconnecté ou vide, les IP source ne sont
 > et **Désactiver la force**. Sauver **Suivre la variable d'environnement** efface la redéfinition d'administrateur et renvoie
 > la fonctionnalité du comportement de repli "unset".
 >
-> `SEND_MAIL_DOMAINS` s’applique à l’envoi standard via le binding Cloudflare et à `/admin/send_mail_by_binding`.
+> `SEND_MAIL_DOMAINS` n'affecte que le chemin de repli de la liaison `SEND_MAIL` et
+> `/admin/send_mail_by_binding` . Il n'affecte pas Resend , SMTP , ou `verifiedAddressList` .
 >
 > Exemple de `SMTP_IMAP_PROXY_CONFIG` :
 >

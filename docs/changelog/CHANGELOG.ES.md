@@ -19,7 +19,7 @@
 
 ### Novedades
 
-- feat: |Email| Añade canales de respaldo configurables y remitentes de verificación en orden.
+- feat: |Email| Añade canales de respaldo automáticos y remitentes de verificación en orden.
 - feat: |i18n| Añadir vietnamita (`vi`) a la interfaz, los mensajes del Worker, Telegram y los resúmenes y traducciones de correos con IA.
 - feat: |Frontend| Añadir el frontend miuix_frontend.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.

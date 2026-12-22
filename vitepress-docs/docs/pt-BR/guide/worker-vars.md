@@ -72,7 +72,6 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 | `ENABLE_AGENT_EMAIL_INFO`             | Texto/JSON | Não       | Exibir informações de acesso ao Agente de IA na caixa de diálogo "Credenciais de Endereço e Métodos de Conexão" do frontend (Endereço JWT, APIs de e-mail parseado, link de habilidade)                                                                           | `false`              | `true`                                    |
 | `SMTP_IMAP_PROXY_CONFIG`              | JSON      | Não       | Exiba informações de conexão de proxy SMTP/IMAP na caixa de diálogo "Credenciais de Endereço e Métodos de Conexão" no frontend; é apenas visual, não inicia o serviço de proxy, que deve ser implantado separadamente.                         | Vazio; oculto        | Veja o exemplo abaixo                         |
 | `SEND_MAIL_DOMAINS`                   | JSON      | Não       | Restringir quais domínios de remetente podem usar a assinatura `SEND_MAIL`                                                                                                                                                     | `[]`; todos os domínios permitidos | `["example.com", "mail.example.com"]` |
-| `SEND_MAIL_PROVIDER_ORDER` | JSON | Não | Ordem dos canais de envio padrão | `["cloudflare", "resend", "smtp"]` | `["resend", "cloudflare", "smtp"]` |
 
 > [!NOTE]
 > Quando `DEFAULT_DOMAINS` não está definido ou configurado como um array vazio, ele recorre a `DOMAINS`.
@@ -103,7 +102,8 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 > Ao salvar **Seguir variável de ambiente**, a configuração específica do painel é removida
 > e o recurso volta ao comportamento de uma opção ainda não configurada.
 >
-> `SEND_MAIL_DOMAINS` se aplica ao envio padrão pelo binding da Cloudflare e a `/admin/send_mail_by_binding`.
+> `SEND_MAIL_DOMAINS` afeta apenas o caminho de fallback da associação `SEND_MAIL`
+> `/admin/send_mail_by_binding`. Isso não afeta o Resend, o SMTP ou a `verifiedAddressList`.
 >
 > Exemplo `SMTP_IMAP_PROXY_CONFIG`:
 >

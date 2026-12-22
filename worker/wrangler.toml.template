@@ -22,7 +22,6 @@ keep_vars = true
 #    { name = "SEND_MAIL" },
 # ]
 # SEND_MAIL_DOMAINS = ["example.com", "mail.example.com"]
-# SEND_MAIL_PROVIDER_ORDER = ["cloudflare", "resend", "smtp"]
 
 [vars]
 # DEFAULT_LANG = "zh"
