@@ -92,8 +92,8 @@ export const sendMailByBindingAdmin = async (c: Context<HonoCustomType>) => {
             ...(headers ? { headers } : {}),
         });
         await increaseSendMailLimitCount(c);
-    } catch (e) {
-        console.error("Admin raw send_mail failed", e);
+    } catch (e: any) {
+        console.error("Admin raw send_mail failed", e?.code, e?.message, e);
         return c.text(getAdminSendMailErrorMessage(msgs, e), 400)
     }
     return c.json({ status: "ok" });

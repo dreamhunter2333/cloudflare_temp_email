@@ -71,6 +71,7 @@ const sendMailWithResendToken = async (
         })
     });
     if (error) {
+        console.warn("Resend send mail failed", error.statusCode, error);
         throw new Error(`Resend error: ${error.name} ${error.message}`);
     }
     console.log(`Resend success: ${JSON.stringify(data)}`);
@@ -134,7 +135,8 @@ const sendMailByFallback = async (
                 continue;
             }
             return;
-        } catch (fallbackError) {
+        } catch (fallbackError: any) {
+            console.warn("Fallback send mail failed", fallbackError?.code, fallbackError?.message, fallbackError);
             lastError = fallbackError;
         }
     }
@@ -170,7 +172,8 @@ export const sendMailWorkflow = async (
             await sendMailByBinding(c, address, reqJson);
             return true;
         }
-    } catch (error) {
+    } catch (error: any) {
+        console.warn("Send mail failed", error?.code, error?.message, error);
         await sendMailByFallback(c, address, reqJson, error, sendByVerifiedAddressList ? undefined : resendEnabled);
         return true;
     }
