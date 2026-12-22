@@ -106,11 +106,9 @@ const sendMailBySmtp = async (
     },
     smtpOptions: WorkerMailerOptions
 ): Promise<void> => {
-    const mailer = await WorkerMailer.connect(smtpOptions).catch(() => {
-        throw new Error("SMTP connection failed", { cause: "SMTP_CONNECTION_FAILED" });
-    });
-    try {
-        await mailer.send({
+    await WorkerMailer.send(
+        smtpOptions,
+        {
             from: {
                 name: reqJson.from_name,
                 email: address
@@ -122,20 +120,21 @@ const sendMailBySmtp = async (
             subject: reqJson.subject,
             text: reqJson.is_html ? undefined : reqJson.content,
             html: reqJson.is_html ? reqJson.content : undefined
-        });
-    } finally {
-        await mailer.close().catch(() => console.warn("Failed to close SMTP connection"));
-    }
-};
+        }
+    )
+}
 
 const retryableMailErrors = new Set([
     "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
     "rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded", "internal_server_error",
-    "SMTP_CONNECTION_FAILED",
+    "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN",
 ]);
 
 const canTryFallback = (error: unknown): boolean => {
     if (!(error instanceof Error)) return false;
+    if (error.message === "Socket timeout!" || error.message.startsWith("Failed to connect to SMTP server:")) {
+        return true;
+    }
     const code = "code" in error ? error.code : error.cause;
     return typeof code === "string" && retryableMailErrors.has(code);
 };
