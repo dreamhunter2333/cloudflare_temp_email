@@ -1,5 +1,5 @@
 import { Context, Hono } from 'hono'
-import { HTTPException } from 'hono/http-exception';
+import { BusinessException } from '../business_exception';
 import { verifyAddressToken } from '../address_auth';
 
 import i18n from '../i18n';
@@ -124,7 +124,7 @@ api.post('/api/send_mail', async (c) => {
     try {
         await sendMail(c, address, reqJson);
     } catch (e) {
-        if (e instanceof HTTPException) return e.getResponse();
+        if (e instanceof BusinessException) return c.text(e.message, e.status);
         console.error("Failed to send mail", e);
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }
@@ -140,7 +140,7 @@ api.post('/external/api/send_mail', async (c) => {
         await sendMail(c, address as string, reqJson);
         return c.json({ status: "ok" })
     } catch (e) {
-        if (e instanceof HTTPException) return e.getResponse();
+        if (e instanceof BusinessException) return c.text(e.message, e.status);
         console.error("Failed to send mail", e);
         return c.text(`Failed to send mail ${(e as Error).message}`, 400)
     }

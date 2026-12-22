@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import { HTTPException } from 'hono/http-exception';
+import { BusinessException } from '../business_exception';
 import i18n from '../i18n';
 import type { SendMailRequest } from '../models';
 import { generateMailText, getMailProcessingProvider } from './providers';
@@ -71,7 +71,7 @@ export async function reviewOutgoingMail(c: Context<HonoCustomType>, address: st
 
     console.warn('Outgoing mail review rejected', verdict);
     const msgs = i18n.getMessagesbyContext(c);
-    if (verdict === 'block') throw new HTTPException(400, { message: msgs.SendReviewBlockedMsg });
-    if (verdict === 'too_long') throw new HTTPException(400, { message: msgs.MailProcessingTooLongMsg });
-    throw new HTTPException(verdict === 'invalid_input' ? 400 : 503, { message: msgs.SendReviewUnavailableMsg });
+    if (verdict === 'block') throw new BusinessException(msgs.SendReviewBlockedMsg);
+    if (verdict === 'too_long') throw new BusinessException(msgs.MailProcessingTooLongMsg);
+    throw new BusinessException(msgs.SendReviewUnavailableMsg, verdict === 'invalid_input' ? 400 : 503);
 }
