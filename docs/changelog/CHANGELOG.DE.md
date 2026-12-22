@@ -19,7 +19,7 @@
 
 ### Neue Funktionen
 
-- feat: |Email| Optionalen Ausweichkanal über Resend oder SMTP und eine separate Liste für Ersatzabsender von Bestätigungscodes hinzufügen. Bestätigungsmails in der Sprache des Nutzers versenden.
+- feat: |Email| Optionalen Ausweichkanal über Resend oder SMTP und eine Dropdown-Liste mit Mehrfachauswahl für Ersatzabsender von Bestätigungscodes hinzufügen. Bestätigungsmails in der Sprache des Nutzers versenden.
 - feat: |i18n| Vietnamesisch (`vi`) für die Benutzeroberfläche, Worker-Meldungen, Telegram sowie KI-gestützte E-Mail-Zusammenfassungen und -Übersetzungen hinzufügen.
 - feat: |Frontend| Frontend miuix_frontend hinzufügen.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.

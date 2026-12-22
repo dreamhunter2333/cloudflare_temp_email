@@ -80,7 +80,12 @@ onMounted(async () => {
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row v-if="userSettings.enableMailVerify" :label="t('fallbackEmailSenders')">
-                    <n-dynamic-tags v-model:value="userSettings.fallbackEmailSenders" />
+                    <n-select v-model:value="userSettings.fallbackEmailSenders" filterable multiple tag
+                        :placeholder="t('fallbackEmailSenders')">
+                        <template #empty>
+                            <n-text depth="3">{{ t('manualInputPrompt') }}</n-text>
+                        </template>
+                    </n-select>
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailAllowList')">
                     <n-input-group>
