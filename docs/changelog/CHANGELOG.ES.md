@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Correo| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — Permitir la consulta de la bandeja de entrada con un JWT válido del buzón sin la contraseña del sitio.
 - feat: |i18n| Añadir vietnamita (`vi`) a la interfaz, los mensajes del Worker, Telegram y los resúmenes y traducciones de correos con IA.
 - feat: |Frontend| Añadir el frontend miuix_frontend.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.

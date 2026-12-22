@@ -67,6 +67,8 @@ const getSettings = async (c: Context<HonoCustomType>) => {
     const { address } = c.get("jwtPayload")
 
     updateAddressUpdatedAt(c, address);
+    // Inbox-only access must not renew the session or grant additional capabilities.
+    if (c.get('siteAccess').mode === 'inbox') return c.json({ address });
 
     const { balance } = await getSendBalanceState(c, address);
     const mailProcessingProvider = await getMailProcessingProviderForAddress(c, address);

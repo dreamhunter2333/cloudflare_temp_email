@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |E-mail| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — Permitir a leitura da caixa de entrada com um JWT válido da respectiva conta de e-mail sem a senha do site.
 - feat: |i18n| Adicionar suporte ao vietnamita (`vi`) na interface, nas mensagens do Worker, no Telegram e nos resumos e traduções de e-mails com IA.
 - feat: |Frontend| Adicionar o frontend miuix_frontend.
 - feat: |Administração| Defina a quantidade de letras aleatórias e um prefixo personalizado ao criar uma ou várias caixas de correio.

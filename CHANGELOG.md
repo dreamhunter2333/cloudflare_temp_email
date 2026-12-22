@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Mailbox| `ALLOW_JWT_WITHOUT_SITE_PASSWORD` — Allow a valid mailbox JWT to open its inbox without the site password.
 - feat: |i18n| Add Vietnamese (`vi`) to the interface, Worker messages, Telegram, and AI email summaries and translations.
 - feat: |Frontend| Add the miuix_frontend frontend.
 - feat: |Admin| Set the random letter count and a custom prefix when creating one or multiple mailboxes.
