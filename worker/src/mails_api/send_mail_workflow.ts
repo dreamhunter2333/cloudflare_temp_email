@@ -8,7 +8,6 @@ import { CONSTANTS } from '../constants';
 import i18n from '../i18n';
 import { SendMailProvider, type SendMailFallbackProviders, type SendMailRequest } from '../models';
 import { getDomainMapValue, getJsonObjectValue, getJsonSetting, getMailDomain, getStringValue } from '../utils';
-import { getEnabledSendBalance } from './send_balance';
 
 export const sendMailToVerifyAddress = async (
     c: Context<HonoCustomType>, address: string,
@@ -39,10 +38,9 @@ export const sendMailByBinding = async (
         from_name, to_mail, to_name,
         subject, content, is_html
     } = reqJson;
-    if (typeof to_mail !== "string") throw new Error(i18n.getMessagesbyContext(c).InvalidToMailMsg);
     await c.env.SEND_MAIL.send({
         from: from_name ? { email: address, name: from_name } : address,
-        to: to_name ? { email: to_mail, name: to_name } : to_mail,
+        to: to_name ? [{ email: to_mail, name: to_name }] : [to_mail],
         subject,
         ...(is_html ? { html: content } : { text: content }),
     });
@@ -103,11 +101,10 @@ const sendMailBySmtp = async (
 
 const sendMailByFallback = async (
     c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
-    error: unknown, needCheckBalance: boolean, primaryToken?: string,
+    error: unknown, primaryToken?: string,
 ): Promise<void> => {
     const secret = c.env.SEND_MAIL_FALLBACK_PROVIDERS;
-    if (!secret || typeof reqJson.to_mail !== "string"
-        || !/^(?:[^\s@<>,;:"\\]+|"(?:[^"\\\r\n]|\\[^\r\n])*")@[^\s@<>,;:"\\]+$/.test(reqJson.to_mail)) throw error;
+    if (!secret) throw error;
 
     let fallbacks: SendMailFallbackProviders;
     try {
@@ -123,9 +120,6 @@ const sendMailByFallback = async (
     const mailDomain = getMailDomain(address);
     let lastError = error;
     for (const fallback of fallbacks) {
-        if (needCheckBalance && (await getEnabledSendBalance(c, address) ?? 0) <= 0) {
-            throw new Error(i18n.getMessagesbyContext(c).NoBalanceMsg);
-        }
         try {
             if (fallback?.provider === SendMailProvider.Resend) {
                 const token = getStringValue(fallback.resendToken).trim();
@@ -149,7 +143,7 @@ const sendMailByFallback = async (
 
 export const sendMailWorkflow = async (
     c: Context<HonoCustomType>, address: string, reqJson: SendMailRequest,
-    mailDomain: string, needCheckBalance: boolean,
+    mailDomain: string,
 ): Promise<boolean> => {
     const resendEnabled = c.env[
         `RESEND_TOKEN_${mailDomain.replace(/\./g, "_").toUpperCase()}`
@@ -177,7 +171,7 @@ export const sendMailWorkflow = async (
             return true;
         }
     } catch (error) {
-        await sendMailByFallback(c, address, reqJson, error, needCheckBalance, sendByVerifiedAddressList ? undefined : resendEnabled);
+        await sendMailByFallback(c, address, reqJson, error, sendByVerifiedAddressList ? undefined : resendEnabled);
         return true;
     }
 

@@ -78,7 +78,7 @@ export const sendMail = async (
     }
     await ensureSendMailLimit(c);
 
-    const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain, sendBalanceState.needCheckBalance);
+    const deductBalance = await sendMailWorkflow(c, address, reqJson, mailDomain);
     await increaseSendMailLimitCount(c);
 
     // update balance

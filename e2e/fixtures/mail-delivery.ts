@@ -38,9 +38,6 @@ export async function testMailDelivery(request: Request, env: Bindings, ctx: Exe
       const from = typeof message.from === 'string' ? message.from : message.from.email;
       attempts.push(('raw' in message ? 'verified:' : 'binding:') + from);
       if (mode === 'ok') return { messageId: 'test-message' };
-      if (mode === 'disabled') {
-        await env.DB.prepare('UPDATE address_sender SET enabled = 0 WHERE address = ?').bind(from).run();
-      }
       const code = mode === 'denied' ? 'E_RECIPIENT_NOT_ALLOWED' : 'E_DAILY_LIMIT_EXCEEDED';
       throw Object.assign(new Error(code), { code });
     },

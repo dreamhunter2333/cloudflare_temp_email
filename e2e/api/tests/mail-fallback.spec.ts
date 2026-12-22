@@ -44,12 +44,6 @@ test.describe('Mail provider fallback', () => {
     { name: 'Cloudflare rejection uses the next provider', mode: 'denied', backups: [working],
       calls: ['binding', 'resend-ok'], ok: true },
     { name: 'no secret preserves the original failure', mode: 'limited', calls: ['binding'], ok: false },
-    { name: 'disabling the sender during delivery stops fallback', mode: 'disabled',
-      backups: [working], calls: ['binding'], ok: false },
-    { name: 'a quoted local part can use fallback', mode: 'limited', to: '"a.b"@example.test',
-      backups: [working], calls: ['binding', 'resend-ok'], ok: true },
-    { name: 'a recipient list cannot use fallback', mode: 'limited', to: '"a.b"@example.test,b@example.test',
-      backups: [working], calls: ['binding'], ok: false },
     { name: 'invalid JSON preserves the original failure', mode: 'limited', backups: '{', calls: ['binding'], ok: false },
     { name: 'unusable entries are skipped', mode: 'limited',
       backups: [null, {}, { provider: 'smtp', smtpConfig: {} }, working], calls: ['binding', 'resend-ok'], ok: true },
@@ -61,7 +55,7 @@ test.describe('Mail provider fallback', () => {
       try {
         const result = await request.post('/api/send_mail', {
           headers: { Authorization: `Bearer ${jwt}`, ...delivery(scenario.mode, scenario.backups) },
-          data: { ...mail, to_mail: scenario.to ?? mail.to_mail },
+          data: mail,
         });
         expect(result.status(), await result.text()).toBe(scenario.ok ? 200 : 400);
         const expected = scenario.calls.map(call => call === 'binding' ? 'binding:' + address : call);
