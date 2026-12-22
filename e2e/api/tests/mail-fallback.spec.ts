@@ -132,11 +132,11 @@ test.describe('Verification sender fallback', () => {
 
   test('validates the optional list separately from the primary sender', async ({ request }) => {
     const primary = { enable: true, enableMailVerify: true, verifyMailSender: 'verify@' + TEST_DOMAIN };
-    for (const fallbackEmailSenders of [[], ['backup@' + TEST_DOMAIN], undefined, []]) {
+    for (const fallbackEmailSenders of [undefined, [], ['backup@' + TEST_DOMAIN]]) {
       const saved = await request.post('/admin/user_settings', { data: { ...primary, fallbackEmailSenders } });
       expect(saved.ok()).toBe(true);
       const result = await request.get('/admin/user_settings');
-      expect(await result.json()).toMatchObject({ ...primary, fallbackEmailSenders: fallbackEmailSenders ?? ['backup@' + TEST_DOMAIN] });
+      expect(await result.json()).toMatchObject({ ...primary, fallbackEmailSenders: fallbackEmailSenders ?? [] });
     }
     for (const fallbackEmailSenders of ['invalid', ['bad@other.example'], ['"backup@' + TEST_DOMAIN], [null]]) {
       const result = await request.post('/admin/user_settings', { data: { ...primary, fallbackEmailSenders } });

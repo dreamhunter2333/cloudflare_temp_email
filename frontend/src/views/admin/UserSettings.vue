@@ -31,12 +31,10 @@ const userSettings = ref({
     emailCheckRegex: "",
 });
 
-let savedFallbackSenders = '[]'
 const fetchData = async () => {
     try {
         const res = await api.fetch(`/admin/user_settings`)
         Object.assign(userSettings.value, res)
-        savedFallbackSenders = JSON.stringify(userSettings.value.fallbackEmailSenders)
     } catch (error) {
         message.error(error.message || "error");
     }
@@ -44,14 +42,10 @@ const fetchData = async () => {
 
 const save = async () => {
     try {
-        const settings = { ...userSettings.value }
-        const senders = JSON.stringify(settings.fallbackEmailSenders)
-        if (senders === savedFallbackSenders) delete settings.fallbackEmailSenders
         await api.fetch(`/admin/user_settings`, {
             method: 'POST',
-            body: JSON.stringify(settings)
+            body: JSON.stringify(userSettings.value)
         })
-        savedFallbackSenders = senders
         message.success(t('successTip'))
     } catch (error) {
         message.error(error.message || "error");
