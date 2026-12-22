@@ -28,7 +28,7 @@ Ciascuno `/api/send_mail` richiesta corrisponde ai canali in ordine; **il primo 
 | — | Nessuna delle suddette | Potenziamenti | — |
 
 > [!NOTE]
-> Imposta il segreto Worker `SEND_MAIL_FALLBACK_PROVIDERS` con un array JSON ordinato, per esempio `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Ogni voce usa un token Resend dedicato o la configurazione SMTP per dominio nel formato di `SMTP_CONFIG`. Gli errori di quota o di servizio di Cloudflare o Resend e gli errori di connessione SMTP prima dell’invio attivano la voce successiva. I tentativi terminano al primo successo.
+> Imposta il segreto Worker `SEND_MAIL_FALLBACK_PROVIDERS` con un array JSON ordinato, per esempio `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Ogni voce usa un token Resend dedicato o la configurazione SMTP per dominio nel formato di `SMTP_CONFIG`. Gli errori di quota o di servizio di Cloudflare o Resend e gli errori di connessione SMTP prima dell’invio attivano la voce successiva. I tentativi terminano al primo successo.
 >
 > Nelle impostazioni utente dell’amministrazione, conserva il mittente principale e aggiungi gli indirizzi nell’ordine desiderato in **Mittenti di verifica di riserva**. Usa un dominio di invio configurato per ciascun indirizzo. Ogni tentativo usa lo stesso codice di verifica.
 

@@ -124,9 +124,15 @@ type SendMailRequest = {
     subject: string, content: string, is_html: boolean
 };
 
-type SendMailFallbackConfig =
-    | { resendToken: string; smtpConfig?: never }
-    | { resendToken?: never; smtpConfig: Record<string, WorkerMailerOptions> };
+enum SendMailFallbackProvider {
+    Resend = "resend",
+    Smtp = "smtp",
+}
+
+type SendMailFallbackProviders = (
+    | { provider: SendMailFallbackProvider.Resend; resendToken: string }
+    | { provider: SendMailFallbackProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> }
+)[];
 
 const retryableMailErrors = new Set([
     "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
@@ -174,7 +180,7 @@ const sendMailWorkflow = async (
 
     const secret = c.env.SEND_MAIL_FALLBACK_PROVIDERS;
     if (!secret || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(reqJson.to_mail)) throw lastError;
-    let fallbacks: (SendMailFallbackConfig | null)[];
+    let fallbacks: SendMailFallbackProviders;
     try {
         fallbacks = JSON.parse(secret);
     } catch {
@@ -187,9 +193,13 @@ const sendMailWorkflow = async (
     if (!verifiedRecipient && resendToken) triedResendTokens.add(resendToken);
     const fallbackRequest = { ...reqJson, to_name: "" };
     for (const fallback of fallbacks) {
-        const fallbackToken = getStringValue(fallback?.resendToken).trim();
-        const fallbackSmtp = getDomainMapValue(fallback?.smtpConfig, mailDomain);
-        if ((fallbackToken && fallback?.smtpConfig) || (!fallbackToken && !fallbackSmtp)) continue;
+        const fallbackToken = fallback?.provider === SendMailFallbackProvider.Resend
+            ? getStringValue(fallback.resendToken).trim()
+            : "";
+        const fallbackSmtp = fallback?.provider === SendMailFallbackProvider.Smtp
+            ? getDomainMapValue(fallback.smtpConfig, mailDomain)
+            : null;
+        if (!fallbackToken && !fallbackSmtp) continue;
         if (fallbackToken && triedResendTokens.has(fallbackToken)) continue;
         if (addressId !== undefined && !await validateAddressPayload(c, { address, address_id: addressId })) {
             throw new Error(i18n.getMessagesbyContext(c).InvalidAddressCredentialMsg);

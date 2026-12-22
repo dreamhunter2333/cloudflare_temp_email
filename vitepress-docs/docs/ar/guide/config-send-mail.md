@@ -28,7 +28,7 @@
 | — | لا شيء مما سبق | رميات | — |
 
 > [!NOTE]
-> اضبط سر Worker المسمى `SEND_MAIL_FALLBACK_PROVIDERS` على مصفوفة JSON مرتبة، مثل `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. يحتوي كل عنصر على رمز Resend مستقل أو إعداد نطاقات بتنسيق `SMTP_CONFIG`. تُجرّب القناة التالية عند خطأ في حصة أو خدمة Cloudflare أو Resend، أو عند تعذر اتصال SMTP قبل تسليم الرسالة. تتوقف المحاولات عند النجاح.
+> اضبط سر Worker المسمى `SEND_MAIL_FALLBACK_PROVIDERS` على مصفوفة JSON مرتبة، مثل `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. يحتوي كل عنصر على رمز Resend مستقل أو إعداد نطاقات بتنسيق `SMTP_CONFIG`. تُجرّب القناة التالية عند خطأ في حصة أو خدمة Cloudflare أو Resend، أو عند تعذر اتصال SMTP قبل تسليم الرسالة. تتوقف المحاولات عند النجاح.
 >
 > في إعدادات المستخدم بلوحة الإدارة، احتفظ بعنوان المرسل الأساسي وأضف العناوين الاحتياطية بالترتيب في **مرسلو بريد التحقق الاحتياطيون**. استخدم نطاق إرسال لكل عنوان. تُستخدم نفس شفرة التحقق في كل محاولة.
 

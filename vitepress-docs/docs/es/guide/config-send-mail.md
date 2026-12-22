@@ -28,7 +28,7 @@ Cada solicitud `/api/send_mail` coincide con los canales en orden; **el primer h
 | — | Ninguno de los anteriores | Lanza excepción | — |
 
 > [!NOTE]
-> Configura el secreto del Worker `SEND_MAIL_FALLBACK_PROVIDERS` con una lista JSON ordenada, por ejemplo `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa su propio token de Resend o la configuración SMTP por dominio con el formato de `SMTP_CONFIG`. Los errores de cuota o servicio de Cloudflare o Resend y los errores de conexión SMTP previos al envío activan la siguiente entrada. El primer éxito termina los intentos.
+> Configura el secreto del Worker `SEND_MAIL_FALLBACK_PROVIDERS` con una lista JSON ordenada, por ejemplo `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa su propio token de Resend o la configuración SMTP por dominio con el formato de `SMTP_CONFIG`. Los errores de cuota o servicio de Cloudflare o Resend y los errores de conexión SMTP previos al envío activan la siguiente entrada. El primer éxito termina los intentos.
 >
 > En la configuración de usuarios del panel de administración, conserva el remitente principal y añade las direcciones en orden en **Remitentes de verificación de respaldo**. Usa un dominio de envío configurado para cada dirección. Todos los intentos usan el mismo código de verificación.
 

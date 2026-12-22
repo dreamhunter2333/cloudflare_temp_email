@@ -28,7 +28,7 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 | — | 以上均未命中 | 拋錯 | — |
 
 > [!NOTE]
-> 將 Worker Secret `SEND_MAIL_FALLBACK_PROVIDERS` 設為有序 JSON 陣列，例如 `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`。每項使用自己的 Resend Token，或採用與 `SMTP_CONFIG` 相同的網域設定格式。遇到 Cloudflare 或 Resend 的額度或服務錯誤，或 SMTP 在提交前連線失敗時，會依序嘗試並在成功後停止。
+> 將 Worker Secret `SEND_MAIL_FALLBACK_PROVIDERS` 設為有序 JSON 陣列，例如 `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`。每項使用自己的 Resend Token，或採用與 `SMTP_CONFIG` 相同的網域設定格式。遇到 Cloudflare 或 Resend 的額度或服務錯誤，或 SMTP 在提交前連線失敗時，會依序嘗試並在成功後停止。
 >
 > 在管理後台的使用者設定中保留原驗證碼寄件人，並在 **備用驗證碼寄件人** 中依序加入地址。每個地址都應使用已設定寄信的網域，每次嘗試使用同一組驗證碼。
 

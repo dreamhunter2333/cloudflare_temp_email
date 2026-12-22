@@ -28,7 +28,7 @@ Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le pre
 | — | Aucune de ces mesures | Jetons | — |
 
 > [!NOTE]
-> Renseignez dans le secret Worker `SEND_MAIL_FALLBACK_PROVIDERS` un tableau JSON ordonné, par exemple `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Chaque entrée contient son propre jeton Resend ou une configuration SMTP par domaine au format `SMTP_CONFIG`. Les erreurs de quota ou de service de Cloudflare ou Resend et les échecs de connexion SMTP avant la soumission déclenchent l’entrée suivante. Les tentatives s’arrêtent au premier succès.
+> Renseignez dans le secret Worker `SEND_MAIL_FALLBACK_PROVIDERS` un tableau JSON ordonné, par exemple `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Chaque entrée contient son propre jeton Resend ou une configuration SMTP par domaine au format `SMTP_CONFIG`. Les erreurs de quota ou de service de Cloudflare ou Resend et les échecs de connexion SMTP avant la soumission déclenchent l’entrée suivante. Les tentatives s’arrêtent au premier succès.
 >
 > Dans les paramètres utilisateur de l’administration, conservez l’expéditeur principal et ajoutez les adresses de secours dans l’ordre sous **Expéditeurs de vérification de secours**. Utilisez un domaine d’envoi configuré pour chaque adresse. Chaque tentative utilise le même code de vérification.
 

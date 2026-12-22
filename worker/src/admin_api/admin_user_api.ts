@@ -23,12 +23,16 @@ export default {
         if (settings.enableMailVerify && !settings.verifyMailSender) {
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
-        const domains = getDomains(c);
-        if (settings.enableMailVerify && !includesDomain(domains, getMailDomain(settings.verifyMailSender))) {
-            return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
+        if (settings.enableMailVerify && settings.verifyMailSender) {
+            const mailDomain = getMailDomain(settings.verifyMailSender);
+            const domains = getDomains(c);
+            if (!includesDomain(domains, mailDomain)) {
+                return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
+            }
         }
         const fallbackSenders = value?.fallbackEmailSenders;
         if (fallbackSenders !== undefined) {
+            const domains = getDomains(c);
             if (!Array.isArray(fallbackSenders) || fallbackSenders.some(sender =>
                 typeof sender !== "string" || !/^[^\s@<>,]+@[^\s@<>,]+$/.test(sender.trim())
                 || !includesDomain(domains, getMailDomain(sender))

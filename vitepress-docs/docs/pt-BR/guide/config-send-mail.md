@@ -28,7 +28,7 @@ Cada solicitação `/api/send_mail` corresponde a canais em ordem; **o primeiro 
 | — | Nenhum dos acima | Lança exceção | — |
 
 > [!NOTE]
-> Defina o segredo `SEND_MAIL_FALLBACK_PROVIDERS` do Worker como um array JSON ordenado, por exemplo `[{"resendToken":"re_..."},{"smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa um token próprio do Resend ou a configuração SMTP por domínio no formato de `SMTP_CONFIG`. Erros de cota ou serviço da Cloudflare ou do Resend e falhas de conexão SMTP antes da submissão acionam a próxima entrada. As tentativas param após o primeiro sucesso.
+> Defina o segredo `SEND_MAIL_FALLBACK_PROVIDERS` do Worker como um array JSON ordenado, por exemplo `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Cada entrada usa um token próprio do Resend ou a configuração SMTP por domínio no formato de `SMTP_CONFIG`. Erros de cota ou serviço da Cloudflare ou do Resend e falhas de conexão SMTP antes da submissão acionam a próxima entrada. As tentativas param após o primeiro sucesso.
 >
 > Nas configurações de usuário da administração, mantenha o remetente principal e adicione os endereços em ordem em **Remetentes de verificação de reserva**. Use um domínio de envio configurado para cada endereço. Todas as tentativas usam o mesmo código de verificação.
 
