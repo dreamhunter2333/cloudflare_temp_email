@@ -65,8 +65,11 @@ export default {
                 break;
             } catch (error) {
                 if (index === senders.length - 1
-                    || (error instanceof Error && "code" in error && typeof error.code === "string"
-                        && error.code.startsWith("E_RECIPIENT_"))) {
+                    || (error instanceof Error && (
+                        error.message.startsWith("Invalid RCPT TO:")
+                        || error.message === "Timeout while waiting for smtp server response"
+                        || ("code" in error && typeof error.code === "string" && error.code.startsWith("E_RECIPIENT_"))
+                    ))) {
                     return c.text(`Failed to send verify code: ${(error as Error).message}`, 500);
                 }
             }

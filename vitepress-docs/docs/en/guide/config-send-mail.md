@@ -28,9 +28,9 @@ Each `/api/send_mail` request matches channels in order; **the first hit sends**
 | — | None of the above | Throws | — |
 
 > [!NOTE]
-> Set the Worker secret `SEND_MAIL_FALLBACK_PROVIDERS` to an ordered JSON array, for example `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"credentials":{"username":"...","password":"..."}}}}]`. Each entry uses its own Resend token or the domain map format of `SMTP_CONFIG`. Cloudflare and Resend quota or service errors, and SMTP connection errors before submission, try the next entry. Sending stops on success.
+> Set the Worker secret `SEND_MAIL_FALLBACK_PROVIDERS` to an ordered JSON array, for example `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Each entry uses its own Resend token or the domain map format of `SMTP_CONFIG`. Cloudflare and Resend quota or service errors, and SMTP connection errors before submission, try the next entry. Sending stops on success. Successful backups use the normal balance rules.
 >
-> In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code.
+> In Admin → User Settings, keep the primary verification sender and add backup addresses under **Fallback email senders** in the order they should be tried. Use a sending domain for each address. Every attempt uses the same verification code. Anyone with access to the sending mailbox’s Sent folder can read the code.
 
 ## Using the Cloudflare `send_email` Binding (Recommended)
 

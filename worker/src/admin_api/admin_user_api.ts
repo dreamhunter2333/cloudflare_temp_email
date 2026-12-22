@@ -34,8 +34,8 @@ export default {
         if (fallbackSenders !== undefined) {
             const domains = getDomains(c);
             if (!Array.isArray(fallbackSenders) || fallbackSenders.some(sender =>
-                typeof sender !== "string" || !/^[^\s@<>,]+@[^\s@<>,]+$/.test(sender.trim())
-                || !includesDomain(domains, getMailDomain(sender))
+                typeof sender !== "string" || !/^[^\s@<>,;:"]+@[^\s@<>,;:"]+$/.test(sender.trim())
+                || (settings.enableMailVerify && !includesDomain(domains, getMailDomain(sender)))
             )) {
                 return c.text(`${msgs.VerifyMailDomainInvalidMsg} ${JSON.stringify(domains, null, 2)}`, 400)
             }
