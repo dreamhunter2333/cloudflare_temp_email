@@ -51,11 +51,11 @@ export default {
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         // send code to email
         const mail = {
-            from_name: "Temp Mail Verify",
+            from_name: msgs.VerifyMailSenderName,
             to_name: '',
             to_mail: email as string,
-            subject: "Temp Mail Verify code",
-            content: `Your verify code is ${code}`,
+            subject: msgs.VerifyMailSubject,
+            content: msgs.VerifyMailContent.replace("{code}", code),
             is_html: false,
         };
         const senders = [...new Set([settings.verifyMailSender, ...settings.fallbackEmailSenders])];
@@ -64,12 +64,7 @@ export default {
                 await sendMail(c, address, mail);
                 break;
             } catch (error) {
-                if (index === senders.length - 1
-                    || (error instanceof Error && (
-                        error.message.startsWith("Invalid RCPT TO:")
-                        || error.message === "Timeout while waiting for smtp server response"
-                        || ("code" in error && typeof error.code === "string" && error.code.startsWith("E_RECIPIENT_"))
-                    ))) {
+                if (index === senders.length - 1) {
                     return c.text(`Failed to send verify code: ${(error as Error).message}`, 500);
                 }
             }

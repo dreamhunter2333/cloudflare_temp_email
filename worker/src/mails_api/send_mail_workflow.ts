@@ -72,8 +72,7 @@ const sendMailWithResendToken = async (
         })
     });
     if (error) {
-        const cause = error.name === "application_error" ? error.statusCode : error.name;
-        throw new Error(`Resend error: ${error.name} ${error.message}`, { cause });
+        throw new Error(`Resend error: ${error.name} ${error.message}`);
     }
     console.log(`Resend success: ${JSON.stringify(data)}`);
 }
@@ -124,17 +123,6 @@ const sendMailByFallback = async (
     const mailDomain = getMailDomain(address);
     let lastError = error;
     for (const fallback of fallbacks) {
-        if (!(lastError instanceof Error)) throw lastError;
-        const code = "code" in lastError ? lastError.code : lastError.cause;
-        const retryable = typeof code === "string" && [
-            "E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_INTERNAL_SERVER_ERROR",
-            "rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded", "internal_server_error",
-            "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN",
-        ].includes(code);
-        const serviceUnavailable = typeof code === "number" && [500, 502, 503, 504].includes(code);
-        if (!retryable && !serviceUnavailable && lastError.message !== "Socket timeout!"
-            && !lastError.message.startsWith("Failed to connect to SMTP server:")) throw lastError;
-
         try {
             if (fallback?.provider === SendMailProvider.Resend) {
                 const token = getStringValue(fallback.resendToken).trim();

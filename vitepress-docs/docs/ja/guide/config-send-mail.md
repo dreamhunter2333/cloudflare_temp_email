@@ -28,7 +28,7 @@ Workers Paidには月間3,000件のメッセージが含まれ、その後1,000�
 | — | 上記のどれもない | 例外を発生させる | — |
 
 > [!NOTE]
-> Worker の Secret `SEND_MAIL_FALLBACK_PROVIDERS` に `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]` のような順序付き JSON 配列を指定します。各項目は専用の Resend トークン、または `SMTP_CONFIG` と同じ形式のドメイン別 SMTP 設定を使用します。Cloudflare や Resend の送信枠・サービスのエラー、またはメッセージ送信前の SMTP 接続エラーでは次の項目を試し、成功した時点で終了します。予備経路での送信に成功すると、通常の残高引き落としルールが適用されます。
+> Worker の Secret `SEND_MAIL_FALLBACK_PROVIDERS` に `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]` のような順序付き JSON 配列を指定します。各項目は専用の Resend トークン、または `SMTP_CONFIG` と同じ形式のドメイン別 SMTP 設定を使用します。送信に失敗すると、成功するまで順に次の経路を試します。受け付け後にタイムアウトすると、重複して届く場合があります。予備経路での送信に成功すると、通常の残高引き落としルールが適用されます。
 >
 > 管理画面のユーザー設定で主送信元を残し、**予備の確認メール送信元**に使用順でアドレスを追加します。各アドレスには送信設定済みのドメインを使用します。すべての試行で同じ確認コードを使います。実際に送信したメールボックスの送信済みフォルダーを閲覧できる人は、認証コードも確認できます。
 

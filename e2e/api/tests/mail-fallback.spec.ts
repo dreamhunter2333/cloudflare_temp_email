@@ -38,10 +38,11 @@ test.describe('Mail provider fallback', () => {
     { name: 'a non-JSON Resend 503 allows the next provider', mode: 'limited',
       backups: [{ provider: 'resend', resendToken: 're_test_503' }, working],
       calls: ['binding', 'resend-503', 'resend-ok'], ok: true },
-    { name: 'a non-JSON Resend 403 stops the chain', mode: 'limited',
+    { name: 'a non-JSON Resend 403 also tries the next provider', mode: 'limited',
       backups: [{ provider: 'resend', resendToken: 're_test_403' }, working],
-      calls: ['binding', 'resend-403'], ok: false },
-    { name: 'recipient policy stops delivery', mode: 'denied', backups: [working], calls: ['binding'], ok: false },
+      calls: ['binding', 'resend-403', 'resend-ok'], ok: true },
+    { name: 'Cloudflare rejection uses the next provider', mode: 'denied', backups: [working],
+      calls: ['binding', 'resend-ok'], ok: true },
     { name: 'no secret preserves the original failure', mode: 'limited', calls: ['binding'], ok: false },
     { name: 'invalid JSON preserves the original failure', mode: 'limited', backups: '{', calls: ['binding'], ok: false },
     { name: 'unusable entries are skipped', mode: 'limited',
@@ -141,7 +142,7 @@ test.describe('Verification sender fallback', () => {
     expect(disabled.ok()).toBe(true);
   });
 
-  test('recipient rejection stops both chains and failed attempts leave no archive or cooldown', async ({ request }) => {
+  test('failed attempts try every sender and leave no archive or cooldown', async ({ request }) => {
     const main = await createTestAddress(request, 'verify');
     const backup = await createTestAddress(request, 'backup');
     const email = `retry-${Date.now()}@example.test`;
@@ -154,11 +155,9 @@ test.describe('Verification sender fallback', () => {
       const send = (mode: string) => request.post('/user_api/verify_code', {
         headers: delivery(mode, [limited]), data: { email },
       });
-      const denied = await send('denied');
-      expect(denied.status()).toBe(500);
-      expect(JSON.parse(denied.headers()['x-test-mail-attempts'])).toEqual(['binding:' + main.address]);
-      const failed = await send('limited');
+      const failed = await send('denied');
       expect(failed.status()).toBe(500);
+      expect(await failed.text()).toContain('Resend limited');
       expect(JSON.parse(failed.headers()['x-test-mail-attempts'])).toEqual([
         'binding:' + main.address, 'resend-limited', 'binding:' + backup.address, 'resend-limited',
       ]);
@@ -167,7 +166,11 @@ test.describe('Verification sender fallback', () => {
       const retry = await send('ok');
       expect(retry.ok(), await retry.text()).toBe(true);
       expect(JSON.parse(retry.headers()['x-test-mail-attempts'])).toEqual(['binding:' + main.address]);
-      expect(await sent(request, main.jwt)).toHaveLength(1);
+      const archived = await sent(request, main.jwt);
+      expect(archived).toHaveLength(1);
+      expect(JSON.parse(archived[0].raw)).toMatchObject({
+        subject: 'Temp Mail verification code', content: expect.stringMatching(/^Your verification code is \d{6}\.$/),
+      });
     } finally {
       await deleteAddress(request, main.jwt);
       await deleteAddress(request, backup.jwt);
@@ -216,7 +219,7 @@ test.describe('Verification sender fallback', () => {
           fallbackEmailSenders: [main.address, backup.address, 'unused@' + TEST_DOMAIN] },
       });
       expect(saved.ok(), await saved.text()).toBe(true);
-      const headers = delivery('limited', [limited, smtp]);
+      const headers = { ...delivery('limited', [limited, smtp]), 'x-lang': 'zh' };
       const listener = onMailpitMessage(message => message.From.Address === backup.address);
       await listener.ready;
       const result = await request.post('/user_api/verify_code', { headers, data: { email } });
@@ -224,11 +227,16 @@ test.describe('Verification sender fallback', () => {
       expect(JSON.parse(result.headers()['x-test-mail-attempts'])).toEqual([
         'binding:' + main.address, 'resend-limited', 'binding:' + backup.address, 'resend-limited',
       ]);
-      expect((await listener.message).To[0].Address).toBe(email);
+      const delivered = await listener.message;
+      expect(delivered.To[0].Address).toBe(email);
+      expect(delivered.Subject).toBe('Temp Mail 注册验证码');
+      expect(delivered.From.Name).toBe('Temp Mail 注册验证');
       expect(await sent(request, main.jwt)).toHaveLength(0);
       const archived = await sent(request, backup.jwt);
       expect(archived).toHaveLength(1);
-      const code = JSON.parse(archived[0].raw).content.match(/\d{6}/)[0];
+      const stored = JSON.parse(archived[0].raw);
+      expect(stored.subject).toBe(delivered.Subject);
+      const code = stored.content.match(/^你的注册验证码是 (\d{6})。$/)[1];
       const repeated = await request.post('/user_api/verify_code', { headers, data: { email } });
       expect(repeated.status()).toBe(400);
       expect(JSON.parse(repeated.headers()['x-test-mail-attempts'])).toEqual([]);
