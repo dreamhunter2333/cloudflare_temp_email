@@ -149,7 +149,7 @@ Informe um nome de host HTTPS público. O proxy não aceita endereços IP litera
 
 O Worker impede o envio em caso de suspeita de phishing, falsidade ideológica, fraude ou spam, sem usar canais alternativos nem descontar saldo. Mensagens de administradores e códigos do sistema são isentos.
 
-O provedor recebe nomes de exibição, assunto e corpo. O provedor também recebe o texto oculto por atributos HTML ou CSS. O Clef sinaliza pontuações ≥ 0,8. Falhas, tempo limite (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
+O provedor recebe nomes de exibição, assunto e corpo. A análise inclui o texto HTML oculto que permanece após a remoção das imagens. O texto dentro das imagens SVG é removido com elas. O Clef sinaliza pontuações ≥ 0,8. Falhas, tempo limite da solicitação ao modelo (15 s), excesso de solicitações ou JSON com mais de 24.000 caracteres também impedem o envio.
 
 A análise se aplica a envios iniciados por usuários e exclui respostas automáticas. O Worker remove imagens HTML e mantém os links antes de verificar o tamanho. Rejeita mensagens sem texto nem links e entrega as aprovadas sem alterações. Falhas temporárias retornam HTTP 503 (SMTP 451).
 

@@ -149,7 +149,7 @@ Inserisci il nome host HTTPS pubblico del modello. Il proxy non accetta indirizz
 
 Il Worker ferma i messaggi sospetti di phishing, impersonificazione, frode o spam prima della consegna, senza canali alternativi né addebiti. Sono esclusi i messaggi degli amministratori e i codici di sistema.
 
-Il fornitore riceve i nomi visualizzati, l’oggetto e il corpo. Il fornitore riceve anche il testo nascosto tramite attributi HTML o CSS. Clef segnala punteggi ≥ 0,8. Anche errori, timeout (15 s), limiti di frequenza o un input JSON di oltre 24.000 caratteri impediscono l’invio.
+Il fornitore riceve i nomi visualizzati, l’oggetto e il corpo. Il controllo include il testo HTML nascosto che rimane dopo la rimozione delle immagini. Il testo nelle immagini SVG viene rimosso insieme alle immagini. Clef segnala punteggi ≥ 0,8. Anche errori, timeout della richiesta al modello (15 s), limiti di frequenza o un input JSON di oltre 24.000 caratteri impediscono l’invio.
 
 Il controllo riguarda gli invii degli utenti ed esclude le risposte automatiche. Il Worker rimuove le immagini HTML e conserva i link prima di verificare la lunghezza. Rifiuta i messaggi senza testo né link e consegna quelli approvati senza modifiche. Gli errori temporanei restituiscono HTTP 503 (SMTP 451).
 

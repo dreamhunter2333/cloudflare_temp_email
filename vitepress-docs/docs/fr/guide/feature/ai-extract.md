@@ -149,7 +149,7 @@ Indiquez un nom d’hôte HTTPS public pour le modèle. Le proxy refuse les adre
 
 Le Worker arrête les envois suspects d’hameçonnage, d’usurpation, de fraude ou de spam avant la remise, sans bascule ni débit du solde. Les messages des administrateurs et les codes du système sont exemptés.
 
-Le fournisseur reçoit les noms affichés, l’objet et le corps. Le fournisseur reçoit aussi le texte masqué par des attributs HTML ou par des règles CSS. Clef signale les scores ≥ 0,8. Un échec, un délai dépassé (15 s), une limite de débit atteinte ou une entrée JSON de plus de 24 000 caractères empêchent aussi l’envoi.
+Le fournisseur reçoit les noms affichés, l’objet et le corps. Le contrôle inclut le texte HTML masqué qui subsiste après le retrait des images. Le texte des images SVG est retiré avec elles. Clef signale les scores ≥ 0,8. Un échec, un appel au modèle dépassant 15 s, une limite de débit atteinte ou une entrée JSON de plus de 24 000 caractères empêchent aussi l’envoi.
 
 Seuls les envois des utilisateurs sont contrôlés. Les réponses automatiques sont exclues. Le Worker retire les images HTML et conserve les liens avant de vérifier la longueur. Il refuse les messages sans texte ni lien et transmet les messages approuvés sans modification. Une panne temporaire renvoie HTTP 503 (SMTP 451).
 

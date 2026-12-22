@@ -149,9 +149,9 @@ Geben Sie einen öffentlichen HTTPS-Hostnamen ein. Der Proxy unterstützt keine 
 
 Der Worker stoppt bei Verdacht auf Phishing, Identitätsmissbrauch, Betrug oder Spam den Versand vor der Zustellung, ohne Ersatzkanal oder Guthabenabzug. Admin-Mails und Bestätigungscodes des Systems sind ausgenommen.
 
-Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Der Anbieter erhält auch Text, der durch HTML-Attribute oder CSS ausgeblendet ist. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
+Der Anbieter erhält Anzeigenamen, Betreff und Inhalt. Auch ausgeblendeter HTML-Text, der nach dem Entfernen der Bilder übrig bleibt, wird geprüft. Text in SVG-Bildern wird mit den Bildern entfernt. Clef markiert Werte ab 0,8. Prüffehler, Zeitüberschreitung beim Modellaufruf (15 s), ein überschrittenes Anfragelimit oder mehr als 24.000 Zeichen im Eingabe-JSON verhindern ebenfalls den Versand.
 
-Nur manuell versendete Nachrichten werden geprüft. Automatische Antworten sind ausgenommen. Vor der Längenprüfung entfernt der Worker HTML-Bilder und behält Linkziele bei. Bleiben weder Text noch Links übrig, wird die Nachricht abgelehnt. Freigegebene Nachrichten werden unverändert zugestellt. Vorübergehende Prüffehler ergeben HTTP 503 (SMTP 451).
+Geprüft werden Nachrichten, die Nutzer über die Weboberfläche, die API oder den SMTP-Proxy versenden. Automatische Antworten sind ausgenommen. Vor der Längenprüfung entfernt der Worker HTML-Bilder und behält Linkziele bei. Bleiben weder Text noch Links übrig, wird die Nachricht abgelehnt. Freigegebene Nachrichten werden unverändert zugestellt. Vorübergehende Prüffehler ergeben HTTP 503 (SMTP 451).
 
 [`AI_SEND_REVIEW_*`](../worker-vars) · `workers-ai` (`AI`) · `openai-chat` · `openai-responses` · `claude-messages`
 

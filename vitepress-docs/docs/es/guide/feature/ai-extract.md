@@ -149,7 +149,7 @@ Introduce un nombre de host HTTPS público. El proxy no admite direcciones IP li
 
 El Worker detiene el phishing, la suplantación, el fraude y el spam sospechosos antes del envío, sin usar canales alternativos ni descontar saldo. Se excluyen los mensajes de administradores y los códigos del sistema.
 
-El proveedor recibe nombres visibles, asunto y cuerpo. El proveedor también recibe el texto oculto mediante atributos HTML o CSS. Clef marca puntuaciones ≥ 0,8. También se impide el envío si falla la revisión, se agotan los 15 s, se supera el límite de solicitudes o el JSON supera los 24 000 caracteres.
+El proveedor recibe nombres visibles, asunto y cuerpo. La revisión incluye el texto HTML oculto que queda al eliminar las imágenes. El texto dentro de las imágenes SVG se elimina con ellas. Clef marca puntuaciones ≥ 0,8. También se impide el envío si falla la revisión, la solicitud al modelo supera los 15 s, se supera el límite de solicitudes o el JSON supera los 24 000 caracteres.
 
 Solo se revisan envíos iniciados por usuarios. Las respuestas automáticas quedan excluidas. El Worker elimina imágenes HTML y conserva los enlaces antes de comprobar la longitud. Rechaza los mensajes sin texto ni enlaces y entrega los aprobados sin cambios. Los fallos temporales devuelven HTTP 503 (SMTP 451).
 
