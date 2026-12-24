@@ -77,9 +77,9 @@ export function clearSentDraft(scope, submitted) {
         const draft = active ? sendMailModel.value : cache?.inactive?.[scope]
         if (!draft || Object.keys(submitted).some(key => draft[key] !== submitted[key])) return false
         if (cache.unconfirmed === scope) delete cache.unconfirmed
-        if (active) sendMailModel.value = blankDraft()
-        else delete cache.inactive[scope]
+        if (!active) delete cache.inactive[scope]
         sessionStorage.setItem(cacheKey, JSON.stringify(cache))
+        if (active) sendMailModel.value = blankDraft()
         return active
     } catch {
         // The message was sent. Leave the editor untouched if ownership is unavailable.

@@ -111,8 +111,7 @@ test.describe('User send mail page', () => {
       await closeTemplates.click();
       await draftBody.fill('New unsaved text');
 
-      // A failed draft switch must leave the address picker available for recovery.
-      await page.evaluate(() => {
+      const failNextDraftWrite = () => page.evaluate(() => {
         const write = Storage.prototype.setItem;
         Storage.prototype.setItem = function (key, value) {
           if (this === sessionStorage && key === 'sendMailDraftCache') {
@@ -122,8 +121,14 @@ test.describe('User send mail page', () => {
           write.call(this, key, value);
         };
       });
+
+      // Access requests and switching addresses do not need a writable draft.
+      await page.route(`**/user_api/address/${address.address_id}/settings`, route =>
+        route.fulfill({ json: { address: address.address, send_balance: 0 } }), { times: 1 });
+      await failNextDraftWrite();
       await selectAddress(address.address);
       await expect(page.getByText('Draft not saved.', { exact: false })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Request send access' })).toBeEnabled();
       await expect(draftBody).toHaveCount(0);
       await expect(templates).toHaveCount(0);
       await selectAddress(secondAddress.address);
@@ -169,11 +174,14 @@ test.describe('User send mail page', () => {
         response.request().method() === 'GET'
         && new URL(response.url()).pathname === '/user_api/sendbox'
       ));
+      // Once sent, show Sent even if we cannot safely clear the local draft.
+      await failNextDraftWrite();
       await page.getByRole('button', { name: 'Send', exact: true }).click();
       expect((await sendResponse).ok()).toBe(true);
       expect((await sendboxResponse).ok()).toBe(true);
 
       await expect(page.locator('.n-tabs-tab--active')).toHaveText('Sent');
+      expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sendMailModel')!).subject)).toBe(subject);
       await expect(page.locator('.n-thing-header__title').filter({ hasText: subject }))
         .toHaveText(subject, { timeout: 15_000 });
     } finally {

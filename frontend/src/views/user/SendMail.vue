@@ -18,6 +18,7 @@ const message = useMessage()
 const isPreview = ref(false)
 const editorRef = shallowRef()
 const sending = ref(false)
+let disposed = false
 const settings = ref({
     address: '',
     send_balance: 0,
@@ -136,7 +137,8 @@ const send = async () => {
                 body: JSON.stringify(payload)
             })
         message.success(t("successSend"));
-        if (!clearSentDraft(sendingScope, draft)) return
+        clearSentDraft(sendingScope, draft)
+        if (disposed || scope.value !== sendingScope) return
         isPreview.value = false
         emit('sent')
     } catch (error) {
@@ -178,6 +180,7 @@ const editorConfig = {
 }
 
 onBeforeUnmount(() => {
+    disposed = true
     const editor = editorRef.value
     if (editor == null) return
     editor.destroy()
@@ -233,7 +236,7 @@ onMounted(async () => {
                 <n-alert v-if="!draftReady" type="warning">
                     {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
                 </n-alert>
-                <div v-else-if="!settings.send_balance || settings.send_balance <= 0">
+                <div v-if="scope && !(settings.send_balance > 0)">
                     <div class="access-state">
                         <div class="access-copy">
                             <h3>{{ t('balanceUnavailable') }}</h3>
@@ -244,7 +247,7 @@ onMounted(async () => {
                     <div class="admin-contact"><AdminContact /></div>
                 </div>
 
-                <template v-else>
+                <template v-else-if="draftReady">
                     <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
                         <n-grid-item>
                             <n-form-item :label="t('recipientAddress')" required

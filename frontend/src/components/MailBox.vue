@@ -221,7 +221,7 @@ watch([page, pageSize], async ([page, pageSize]) => {
 const refresh = async () => {
   const pagination = {
     page: page.value, pageSize: pageSize.value,
-    scope: props.showReply ? currentMailboxScope() : null,
+    scope: currentMailboxScope(),
   }
   requestedPage = pagination
   try {

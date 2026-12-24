@@ -214,7 +214,19 @@ test.describe('Send mail composer', () => {
       await expect(page.locator('.template-list')).toHaveCount(0);
       await expect(page.locator('#send-mail-subject')).toHaveValue(draft.subject);
       await save.click();
-      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
+      await expect(confirm).toBeVisible();
+      // A newly visible name requires a separate overwrite confirmation.
+      await page.evaluate(key => {
+        const newValue = JSON.stringify([{ name: 'Preserved', subject: 'Existing', content: '', contentType: 'text' }]);
+        localStorage.setItem(key, newValue);
+        window.dispatchEvent(new StorageEvent('storage', { key, newValue, storageArea: localStorage }));
+      }, `sendMailTemplates:mailbox:${mailbox.address_id}`);
+      await expect(page.locator('.template-list')).toContainText('Existing');
+      await confirm.click();
+      await expect(page.getByText('Replace the saved template with this draft?', { exact: false })).toBeVisible();
+      await expect(page.locator('.template-list')).toContainText('Existing');
+      await confirm.click();
       await expect(page.locator('.template-list')).toContainText(draft.subject);
       expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sendMailModel')!))).toEqual(draft);
     } finally {
@@ -242,16 +254,20 @@ test.describe('Send mail composer', () => {
       await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
       await page.getByText('Send Mail', { exact: true }).click();
       await subject.fill('First draft');
+      const sender = await getAddressSender(request, second.address);
+      await updateAddressSender(request, { address: second.address, address_id: sender.id, balance: 0, enabled: false });
       for (const key of ['sendMailDraftCache', 'sendMailModel']) {
         await block(key);
         await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
         await expect(page.getByText('Draft not saved.', { exact: false })).toBeVisible();
         await expect(subject).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Request send access' })).toBeEnabled();
         await expect(page.getByRole('button', { name: 'Templates', exact: true })).toHaveCount(0);
         await block('');
         await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
         await expect(subject).toHaveValue('First draft');
       }
+      await updateAddressSender(request, { address: second.address, address_id: sender.id, balance: 1, enabled: true });
       await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
       await expect(subject).toHaveValue('');
     } finally {
@@ -273,6 +289,11 @@ test.describe('Send mail composer', () => {
       const otherTab = await context.newPage();
       await otherTab.goto(`${FRONTEND_URL}/en/`);
       const changeMailbox = (jwt: string) => otherTab.evaluate(token => localStorage.setItem('jwt', token), jwt);
+      // The inbox can finish loading before the public send setting arrives.
+      await page.route('**/open_api/settings', async route => {
+        await page.getByRole('listitem').getByText('Draft source').waitFor();
+        await route.continue();
+      }, { times: 1 });
       for (const action of ['Reply', 'Forward']) {
         await page.getByText('Inbox', { exact: true }).click();
         await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);

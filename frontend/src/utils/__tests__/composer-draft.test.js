@@ -37,6 +37,21 @@ describe('sending a mailbox draft', () => {
         }
     })
 
+    it('preserves the active draft when the cache write fails after sending', () => {
+        const scope = 'mailbox:5'
+        const draft = activateDraft(scope)
+        draft.subject = 'Already sent'
+        const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+            throw new DOMException('Full', 'QuotaExceededError')
+        })
+        try {
+            expect(clearSentDraft(scope, { ...draft })).toBe(false)
+            expect(activateDraft(scope).subject).toBe('Already sent')
+        } finally {
+            write.mockRestore()
+        }
+    })
+
     it('keeps edits made while the request was pending', () => {
         const scope = 'mailbox:3'
         const draft = activateDraft(scope)

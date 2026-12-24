@@ -18,6 +18,7 @@ const message = useMessage()
 const isPreview = ref(false)
 const editorRef = shallowRef()
 const sending = ref(false)
+let disposed = false
 
 
 const {
@@ -111,7 +112,8 @@ const send = async () => {
                 body: JSON.stringify(payload)
             })
         message.success(t("successSend"));
-        if (!clearSentDraft(sendingScope, draft)) return
+        clearSentDraft(sendingScope, draft)
+        if (disposed || scope.value !== sendingScope) return
         isPreview.value = false
         indexTab.value = 'sendbox'
     } catch (error) {
@@ -153,6 +155,7 @@ const editorConfig = {
 }
 
 onBeforeUnmount(() => {
+    disposed = true
     const editor = editorRef.value
     if (editor == null) return
     editor.destroy()
@@ -170,16 +173,13 @@ onMounted(async () => {
 </script>
 
 <template>
-    <n-alert v-if="settings.address && !draftReady" type="warning">
-        {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
-    </n-alert>
-    <div class="composer-page" v-else-if="settings.address">
+    <div class="composer-page" v-if="settings.address">
         <n-card class="composer-card" :bordered="false" embedded>
             <template #header>
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ settings.address }}</n-text>
-                    <MailTemplates v-if="scope" :key="`${scope}:${settings.send_balance > 0}`"
+                    <MailTemplates v-if="draftReady" :key="`${scope}:${settings.send_balance > 0}`"
                         :scope="scope" v-model="sendMailModel" :disabled="sending"
                         :delete-only="!(settings.send_balance > 0)"
                         @applied="isPreview = false" />
@@ -191,7 +191,10 @@ onMounted(async () => {
                 </n-tag>
             </template>
 
-            <div v-if="!settings.send_balance || settings.send_balance <= 0">
+            <n-alert v-if="!draftReady" type="warning">
+                {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
+            </n-alert>
+            <div v-if="scope && !(settings.send_balance > 0)">
                 <div class="access-state">
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
@@ -202,7 +205,7 @@ onMounted(async () => {
                 <div class="admin-contact"><AdminContact /></div>
             </div>
 
-            <template v-else>
+            <template v-else-if="draftReady">
                 <n-form class="composer-form" :model="sendMailModel" label-placement="top">
                     <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
                         <n-grid-item>
