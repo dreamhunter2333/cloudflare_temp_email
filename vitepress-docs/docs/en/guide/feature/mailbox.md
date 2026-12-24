@@ -28,6 +28,9 @@ Bindings last up to 180 days, capped by mailbox and browser expiry. Returning in
 ## Compose, reply and forward {#compose-reply-and-forward}
 
 - Use **Send Mail** to choose the sender, enter the recipient and subject, then write in plain text or HTML.
+- Open **Templates**, enter a name and select **Save template**. Use the same name to update a template. Applying one keeps the sender and recipient.
+  - Each mailbox has its own templates. The subject, message and format stay in this browser only. Reusing a deleted mailbox’s address won’t restore its templates. Admin templates are separate.
+  - Signing out or deleting the mailbox on the server leaves local copies behind. Use **Delete template** to remove one. Clearing this site’s data in your browser removes all copies, including those from deleted mailboxes, and other local site data.
 - Use **Reply** or **Forward** in the reader to start with the selected message.
 - Check **Sent** after sending.
 - The site needs a configured sending method and the mailbox needs sending access.

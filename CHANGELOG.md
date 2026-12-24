@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).
 - feat: |Web Push| Enable new mail notifications even when the mailbox page is closed.
 - feat: |Email| Add optional AI screening to block abusive outgoing user mail. System verification emails count toward site-wide send limits without using the sender’s address balance.
 - feat: |Email| Add opt-in Resend or SMTP fallback and a multi-select dropdown for backup verification senders. Send verification emails in the user’s language.

@@ -89,6 +89,19 @@ test.describe('User send mail page', () => {
       expect((await initialSettingsResponse).ok()).toBe(true);
       await expect(page.locator('.composer-title h2')).toHaveText('Compose email');
 
+      const templates = page.getByRole('button', { name: 'Templates', exact: true });
+      const closeTemplates = page.getByRole('button', { name: 'close' });
+      await page.locator('#send-mail-subject').fill('Second mailbox only');
+      await templates.click();
+      await expect(page.getByRole('dialog')).toContainText(secondAddress.address);
+      await page.getByPlaceholder('Template name').fill('Reminder');
+      const saveTemplate = page.getByRole('button', { name: 'Save template' });
+      await saveTemplate.click();
+      await expect(page.locator('.template-confirm')).toContainText(secondAddress.address);
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(page.locator('.template-list')).toContainText('Reminder');
+      await closeTemplates.click();
+
       const settingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname
           === `/user_api/address/${address.address_id}/settings`
@@ -97,6 +110,18 @@ test.describe('User send mail page', () => {
       await page.locator('.n-base-select-option').filter({ hasText: address.address }).click();
       expect((await settingsResponse).ok()).toBe(true);
       await expect(page.locator('.address-picker-select')).toContainText(address.address);
+      await templates.click();
+      await expect(page.getByRole('dialog')).toContainText(address.address);
+      await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
+      await page.getByPlaceholder('Template name').fill('New name');
+      await saveTemplate.click();
+      await expect(page.locator('.template-confirm')).toContainText(address.address);
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(page.locator('.template-list')).toHaveCount(0);
+      expect(await page.evaluate(key => localStorage.getItem(key), `sendMailTemplates:mailbox:${address.address_id}`))
+        .toBeNull();
+      await closeTemplates.click();
+      await expect(page.locator('#send-mail-subject')).toHaveValue('Second mailbox only');
 
       const subject = `Browser user send ${Date.now()}`;
       await page.getByRole('textbox', { name: /^Recipient address/ })

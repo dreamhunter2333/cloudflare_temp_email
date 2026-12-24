@@ -1394,6 +1394,20 @@ export const MESSAGE_REGISTRY = {
       "zh": "成功"
     }
   },
+  "components.MailTemplates": {
+    "title": { "en": "Templates", "zh": "邮件模板" },
+    "localOnly": { "en": "Templates save the subject, message and format only in this browser.", "zh": "仅在当前浏览器保存邮件主题、正文和格式。" },
+    "name": { "en": "Template name", "zh": "模板名称" },
+    "save": { "en": "Save template", "zh": "保存模板" },
+    "saved": { "en": "Template saved", "zh": "模板已保存" },
+    "overwrite": { "en": "Replace the saved template with this draft?", "zh": "用当前草稿覆盖同名模板？" },
+    "use": { "en": "Use", "zh": "使用" },
+    "replaceDraft": { "en": "Replace the draft’s subject, message and format?", "zh": "替换当前草稿的主题、正文和格式？" },
+    "delete": { "en": "Delete template", "zh": "删除模板" },
+    "confirmDelete": { "en": "Delete this template?", "zh": "删除这个模板？" },
+    "emptyDraft": { "en": "Enter a subject or message to save a template.", "zh": "填写主题或正文后即可保存为模板。" },
+    "storageError": { "en": "Could not access templates. Check your browser storage.", "zh": "无法读写模板，请检查浏览器存储空间。" },
+  },
   "views.index.SendMail": {
     "balanceUnavailable": {
       "en": "No send balance for this address",

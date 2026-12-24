@@ -5,9 +5,11 @@ import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
+import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
 import { useGlobalState } from '../../store'
+import { decodeAddressToken } from '../../utils/local-address-cache'
 import { api } from '../../api'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -19,9 +21,15 @@ const sending = ref(false)
 
 
 const {
-    settings, sendMailModel, indexTab, userSettings,
+    settings, sendMailModel, indexTab, userSettings, jwt,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
+
+const templateMailboxId = computed(() => {
+    const mailbox = decodeAddressToken(jwt.value)
+    const id = Number(mailbox?.address_id)
+    return mailbox?.address === settings.value.address && Number.isSafeInteger(id) && id > 0 ? id : null
+})
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -177,6 +185,9 @@ onMounted(async () => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ settings.address }}</n-text>
+                    <MailTemplates v-if="templateMailboxId" :key="templateMailboxId" :scope="`mailbox:${templateMailboxId}`"
+                        :address="settings.address" v-model="sendMailModel" :disabled="sending"
+                        :delete-only="!(settings.send_balance > 0)" @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>
