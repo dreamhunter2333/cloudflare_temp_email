@@ -34,6 +34,7 @@
 
 ### Correções de erros
 
+- fix: |E-mail| Consultar os créditos de envio separadamente para permitir o acesso à caixa de entrada antes da migração do status de aprovação.
 - fix: |Web Push| Uma falha ao cancelar as notificações não impede mais a saída da caixa de correio. O miniaplicativo do Telegram oculta as configurações do Web Push e mantém as inscrições do navegador ao desvincular uma caixa de correio.
 - fix: |Frontend| Atualizar o Turnstile se a criação da caixa de correio falhar e aguardar um novo token antes de tentar novamente.
 - fix: |Proxy IMAP| Enviar no STARTTLS a cadeia de certificados completa de `imap_tls_cert` e não apenas o certificado final, para que os clientes não falhem mais com "unable to get local issuer certificate" ao usar um PEM fullchain.

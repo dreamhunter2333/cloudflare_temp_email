@@ -36,7 +36,8 @@ Pour laisser les agents consommer la boîte aux lettres directement, le projet a
 
 | Tâche                    | Méthode | Voie                                 | Retourne                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Adresse info            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Adresse info            | GET    | `/api/settings`                      | `{ address }`               |
+| Crédits d’envoi | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | Liste des courriels analysés       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | Obtenir un courrier analysé     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@ Passez un mot de passe optionnel sur le site aux exemples via la variable d'envi
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 Un `401` avec une erreur JSON de mot de passe du site indique qu’il faut vérifier `x-custom-auth`. Sinon, vérifiez le JWT de l’adresse et `BASE`, puis demandez un nouveau JWT si l’ancien a expiré.
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. Envoi du courrier {#_3-send-mail}
 
-Nécessite `send_balance > 0` (vérifier via `/api/settings`Le déploiement doit avoir une méthode d'envoi configurée (Resend / SMTP / Cloudflare Email Routing (reliure).
+Nécessite `send_balance > 0` (vérifier via `/api/send_balance`Le déploiement doit avoir une méthode d'envoi configurée (Resend / SMTP / Cloudflare Email Routing (reliure).
 
 | Tâche                    | Méthode | Voie                            | Corps / Retours                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

@@ -34,6 +34,7 @@
 
 ### Corrections des bugs
 
+- fix: |E-mail| Charger les crédits d’envoi séparément pour que la boîte de réception reste accessible avant la migration du statut de validation.
 - fix: |Web Push| L’échec de la révocation ne bloque plus la déconnexion de la boîte mail. La mini-app Telegram masque les paramètres Web Push et conserve les abonnements du navigateur lors de la dissociation d’une boîte mail.
 - fix: |Interface| Actualiser Turnstile en cas d’échec de la création d’une boîte mail et attendre un nouveau jeton avant de réessayer.
 - fix: |Proxy IMAP| Envoyer toute la chaîne de certificats de `imap_tls_cert` lors du STARTTLS, et plus seulement le certificat feuille, pour que les clients ne rejettent plus le certificat (« unable to get local issuer certificate ») avec un fichier fullchain.

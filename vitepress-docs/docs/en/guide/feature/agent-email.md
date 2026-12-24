@@ -36,7 +36,8 @@ To let agents consume the mailbox directly, the project adds **server-parsed** r
 
 | Task                    | Method | Path                                 | Returns                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Address info            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Address info            | GET    | `/api/settings`                      | `{ address }`               |
+| Send credits | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | List parsed mails       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | Get one parsed mail     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@ Pass an optional site password to the examples via the `SITE_PASSWORD` environme
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 If this returns `401` with a JSON site-password error, check `x-custom-auth`. Otherwise check the Address JWT and `BASE`, and ask for a new JWT if it is expired.
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. Send mail
 
-Requires `send_balance > 0` (check via `/api/settings`). The deployment must have a send method configured (Resend / SMTP / Cloudflare Email Routing binding).
+Requires `send_balance > 0` (check via `/api/send_balance`). The deployment must have a send method configured (Resend / SMTP / Cloudflare Email Routing binding).
 
 | Task                    | Method | Path                            | Body / Returns                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

@@ -34,6 +34,7 @@
 
 ### 问题修复
 
+- fix: |邮件| 单独查询发件额度，避免审核状态迁移前打开收件箱报错。
 - fix: |Web Push| 撤销推送失败不再阻止退出邮箱。Telegram 小程序隐藏推送设置，解绑邮箱不影响浏览器订阅。
 - fix: |前端| 创建邮箱失败后自动刷新 Turnstile，获取新令牌后才能重试。
 - fix: |IMAP 代理| STARTTLS 时发送 `imap_tls_cert` 中的完整证书链，而不是只发送叶子证书，修复使用 fullchain 证书时客户端无法验证证书（unable to get local issuer certificate）的问题。

@@ -34,6 +34,7 @@
 
 ### Correzioni di bug
 
+- fix: |Email| Caricamento separato dei crediti di invio per mantenere accessibile la posta in arrivo prima della migrazione dello stato di approvazione.
 - fix: |Web Push| La mancata revoca delle notifiche non impedisce più di uscire dalla casella. La mini app di Telegram nasconde le impostazioni Web Push e mantiene gli abbonamenti del browser quando si scollega una casella.
 - fix: |Frontend| Aggiornare Turnstile se la creazione della casella di posta non riesce e attendere un nuovo token prima di riprovare.
 - fix: |IMAP Proxy| Inviare durante STARTTLS l'intera catena di certificati di `imap_tls_cert` e non solo il certificato foglia, così i client non falliscono più con "unable to get local issuer certificate" quando si usa un PEM fullchain.
