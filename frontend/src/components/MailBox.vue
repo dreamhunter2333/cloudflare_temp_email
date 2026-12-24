@@ -219,8 +219,10 @@ watch([page, pageSize], async ([page, pageSize]) => {
 })
 
 const refresh = async () => {
-  const pagination = { page: page.value, pageSize: pageSize.value }
-  const scope = props.showReply ? currentMailboxScope() : null
+  const pagination = {
+    page: page.value, pageSize: pageSize.value,
+    scope: props.showReply ? currentMailboxScope() : null,
+  }
   requestedPage = pagination
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
@@ -239,7 +241,7 @@ const refresh = async () => {
     if (requestedPage !== pagination) return false
     rawData.value = rows
     hasMore.value = typeof more === 'boolean' ? more : undefined
-    loadedPage = { ...pagination, scope }
+    loadedPage = pagination
     if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
       count.value = totalCount;
     }
