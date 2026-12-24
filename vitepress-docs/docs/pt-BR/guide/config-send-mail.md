@@ -191,7 +191,7 @@ Um endereço de e-mail precisa de seu próprio saldo de envio para enviar e-mail
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Cada caixa vinculada recebe 5 créditos uma única vez. Os créditos automáticos aparecem como analisados e as solicitações manuais como pendentes. Excluir a caixa mantém o registro, desativa os envios e zera o saldo. Só um administrador pode restaurar o direito aos créditos excluindo o registro.
+Com essa configuração, uma caixa vinculada recebe 5 créditos uma única vez se não houver registro de permissão de envio. Solicitações pendentes também impedem a concessão. Créditos automáticos constam como revisados e solicitações manuais ficam pendentes. Ao excluir a caixa, o registro é mantido como revogado, o envio é desativado e o saldo é zerado. Depois de recriar a caixa, um código libera apenas os créditos resgatados. Só a exclusão do registro por um administrador restabelece o direito aos créditos iniciais.
 
 1. **Auto-inicializa Quota Padrão**: Quando `DEFAULT_SEND_BALANCE > 0`, o sistema inicializa automaticamente a quota padrão quando o usuário abre a página de envio ou chama a API send-mail pela primeira vez.
 2. **Solicitação de Manual**: Se `DEFAULT_SEND_BALANCE = 0`, altere para o endereço de e-mail de destino no frontend e clique em **Request Access** para criar um registro de acesso pendente para o endereço atual.

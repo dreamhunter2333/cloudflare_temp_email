@@ -589,6 +589,7 @@ export const frMessages = {
   "views.admin.SenderAccess.reviewStatus": "État de la vérification",
   "views.admin.SenderAccess.pending": "En attente",
   "views.admin.SenderAccess.reviewed": "Vérifié",
+  "views.admin.SenderAccess.revoked": "Révoqué",
   "views.admin.SenderAccess.is_enabled": "Est activé",
   "views.admin.SenderAccess.itemCount": "Numéro d ' inventaire",
   "views.admin.SenderAccess.modalTip": "Veuillez saisir le solde de l'expéditeur",

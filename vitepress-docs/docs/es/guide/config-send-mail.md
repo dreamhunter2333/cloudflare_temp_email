@@ -191,7 +191,7 @@ Un correo electrónico necesita su propio saldo de envío para enviar correos. E
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Cada buzón vinculado recibe 5 créditos una sola vez. Las asignaciones automáticas figuran como revisadas y las solicitudes manuales como pendientes. Eliminar el buzón conserva el registro, desactiva el envío y deja el saldo en cero. Solo el administrador puede restablecer el derecho eliminando el registro.
+Con esta configuración, un buzón vinculado recibe 5 créditos una sola vez si no tiene registro de permiso de envío. Las solicitudes pendientes también impiden la asignación. Las asignaciones automáticas figuran como revisadas y las solicitudes manuales como pendientes. Al eliminar el buzón, el registro queda revocado, se desactiva el envío y se borra el saldo. Si se vuelve a crear el buzón, un código solo habilita los créditos canjeados. Solo un administrador puede restablecer la asignación inicial eliminando el registro.
 
 1. **Auto-inicialización del límite por defecto**: Cuando `DEFAULT_SEND_BALANCE > 0`, el sistema inicializa automáticamente el límite por defecto cuando el usuario abre la página de envío o llama a la API send-mail por primera vez.
 2. **Solicitud de Manual**: Si `DEFAULT_SEND_BALANCE = 0`, cambie a la dirección de correo electrónico objetivo en la interfaz y haga clic en **Solicitar Acceso** para crear un registro pendiente de acceso de envío para la dirección actual.

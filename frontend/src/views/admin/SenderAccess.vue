@@ -30,6 +30,7 @@ const updateData = async () => {
       body: JSON.stringify({
         address: curRow.value.address,
         address_id: curRow.value.id,
+        review_status: curRow.value.review_status,
         balance: senderBalance.value,
         enabled: senderEnabled.value ? 1 : 0
       })
@@ -86,6 +87,7 @@ const columns = [
     key: 'review_status',
     render(row) {
       if (!row.review_status) return '—';
+      if (row.review_status === 'revoked') return t('revoked');
       const pending = row.review_status === 'pending';
       return h(NTag, { type: pending ? 'warning' : 'success', size: 'small', bordered: false },
         { default: () => t(pending ? 'pending' : 'reviewed') });
@@ -108,6 +110,7 @@ const columns = [
         h(NButton,
           {
             type: 'success',
+            disabled: row.review_status === 'revoked',
             tertiary: true,
             onClick: () => {
               showModal.value = true;

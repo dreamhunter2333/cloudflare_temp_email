@@ -418,6 +418,7 @@ export const ptBRMessages = {
   "views.admin.SenderAccess.reviewStatus": "Estado da análise",
   "views.admin.SenderAccess.pending": "Pendente",
   "views.admin.SenderAccess.reviewed": "Analisado",
+  "views.admin.SenderAccess.revoked": "Revogado",
   "views.admin.SenderAccess.is_enabled": "Ativado",
   "views.admin.Account.itemCount": "itemCount",
   "views.admin.SenderAccess.itemCount": "itemCount",

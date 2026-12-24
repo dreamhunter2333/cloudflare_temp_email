@@ -418,6 +418,7 @@ export const jaMessages = {
   "views.admin.SenderAccess.reviewStatus": "審査状況",
   "views.admin.SenderAccess.pending": "審査待ち",
   "views.admin.SenderAccess.reviewed": "審査済み",
+  "views.admin.SenderAccess.revoked": "無効",
   "views.admin.SenderAccess.is_enabled": "有効",
   "views.admin.Account.itemCount": "itemCount",
   "views.admin.SenderAccess.itemCount": "itemCount",

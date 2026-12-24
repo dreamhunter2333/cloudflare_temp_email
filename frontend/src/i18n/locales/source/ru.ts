@@ -589,6 +589,7 @@ export const ruMessages = {
   "views.admin.SenderAccess.reviewStatus": "Статус проверки",
   "views.admin.SenderAccess.pending": "На проверке",
   "views.admin.SenderAccess.reviewed": "Проверено",
+  "views.admin.SenderAccess.revoked": "Отозвано",
   "views.admin.SenderAccess.is_enabled": "Включается",
   "views.admin.SenderAccess.itemCount": "пункт Счет",
   "views.admin.SenderAccess.modalTip": "Пожалуйста, введите баланс отправителя",

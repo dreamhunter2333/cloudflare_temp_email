@@ -589,6 +589,7 @@ export const itMessages = {
   "views.admin.SenderAccess.reviewStatus": "Stato della verifica",
   "views.admin.SenderAccess.pending": "In attesa",
   "views.admin.SenderAccess.reviewed": "Verificato",
+  "views.admin.SenderAccess.revoked": "Revocato",
   "views.admin.SenderAccess.is_enabled": "È abilitato",
   "views.admin.SenderAccess.itemCount": "Articolo",
   "views.admin.SenderAccess.modalTip": "Si prega di inserire il saldo del mittente",

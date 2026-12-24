@@ -2080,6 +2080,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Reviewed",
       "zh": "已审核"
     },
+    "revoked": {
+      "en": "Revoked",
+      "zh": "已失效"
+    },
     "action": {
       "en": "Action",
       "zh": "操作"

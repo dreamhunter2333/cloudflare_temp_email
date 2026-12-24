@@ -418,6 +418,7 @@ export const deMessages = {
   "views.admin.SenderAccess.reviewStatus": "Prüfstatus",
   "views.admin.SenderAccess.pending": "Ausstehend",
   "views.admin.SenderAccess.reviewed": "Geprüft",
+  "views.admin.SenderAccess.revoked": "Widerrufen",
   "views.admin.SenderAccess.is_enabled": "Aktiviert",
   "views.admin.Account.itemCount": "itemCount",
   "views.admin.SenderAccess.itemCount": "itemCount",

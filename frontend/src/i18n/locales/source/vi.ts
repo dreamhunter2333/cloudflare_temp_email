@@ -418,6 +418,7 @@ export const viMessages = {
   "views.admin.SenderAccess.reviewStatus": "Trạng thái xét duyệt",
   "views.admin.SenderAccess.pending": "Chờ xét duyệt",
   "views.admin.SenderAccess.reviewed": "Đã xét duyệt",
+  "views.admin.SenderAccess.revoked": "Đã thu hồi",
   "views.admin.SenderAccess.is_enabled": "Đã bật",
   "views.admin.Account.itemCount": "itemCount",
   "views.admin.SenderAccess.itemCount": "itemCount",

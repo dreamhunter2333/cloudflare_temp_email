@@ -191,7 +191,7 @@ An email address needs its own send balance to send emails. The balance mechanis
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Each linked mailbox can receive 5 send credits once. Automatic grants are marked Reviewed. Manual requests start as Pending. Deleting a mailbox retains the record, disables sending and clears the balance. Only an administrator deleting the record resets eligibility.
+With these settings, a linked mailbox gets 5 credits once if it has no send-access record. Pending requests also block the grant. Automatic grants are marked Reviewed and manual requests start as Pending. Deleting a mailbox marks the record Revoked, disables sending and clears the balance. Redeeming a code on a recreated mailbox enables only the redeemed credits. Only an administrator deleting the record resets eligibility for default credits.
 
 1. **Auto-initialize Default Quota**: When `DEFAULT_SEND_BALANCE > 0`, the system automatically initializes the default quota when the user opens the send page or calls the send-mail API for the first time
 2. **Manual Request**: If `DEFAULT_SEND_BALANCE = 0`, switch to the target email address in the frontend and click **Request Access** to create a pending send-access record for the current address

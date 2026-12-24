@@ -89,7 +89,7 @@ const deleteAddress = async (c: Context<HonoCustomType>) => {
             + ` (select name from address where id = ?) `
         ).bind(id),
         c.env.DB.prepare(
-            `UPDATE address_sender SET balance = 0, enabled = 0 WHERE address IN`
+            `UPDATE address_sender SET balance = 0, enabled = 0, review_status = 'revoked' WHERE address IN`
             + ` (select name from address where id = ?) `
         ).bind(id),
         c.env.DB.prepare(

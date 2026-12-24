@@ -589,6 +589,7 @@ export const zhHantMessages = {
   "views.admin.SenderAccess.reviewStatus": "審核狀態",
   "views.admin.SenderAccess.pending": "待審核",
   "views.admin.SenderAccess.reviewed": "已審核",
+  "views.admin.SenderAccess.revoked": "已失效",
   "views.admin.SenderAccess.is_enabled": "是否啟用",
   "views.admin.SenderAccess.itemCount": "總數",
   "views.admin.SenderAccess.modalTip": "請輸入發件額度",

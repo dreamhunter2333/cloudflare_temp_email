@@ -191,7 +191,7 @@ Eine E-Mail-Adresse benötigt ihren eigenen Sendungsbestand, um E-Mails zu verse
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Jedes verknüpfte Postfach erhält einmalig Guthaben für 5 E-Mails. Automatische Zuteilungen gelten als geprüft, manuelle Anträge als ausstehend. Beim Löschen bleibt der Eintrag erhalten. Der Versand wird deaktiviert und das Guthaben auf null gesetzt. Nur das Löschen des Eintrags durch einen Administrator setzt den Anspruch zurück.
+Mit diesen Einstellungen erhalten verknüpfte Postfächer einmalig 5 Guthabenpunkte, sofern noch kein Eintrag zur Sendeberechtigung vorliegt. Auch offene Anträge verhindern die Gutschrift. Automatische Zuteilungen gelten als geprüft, manuelle Anträge als ausstehend. Beim Löschen wird der Eintrag widerrufen, der Versand deaktiviert und das Guthaben auf null gesetzt. Nach Neuanlage unter demselben Namen gibt ein Code nur das eingelöste Guthaben frei. Nur das Löschen des Eintrags durch einen Administrator setzt den Anspruch zurück.
 
 1. **Automatische Initialisierung des Standardquotums**: Wenn `DEFAULT_SEND_BALANCE > 0` ist, initialisiert das System automatisch das Standardquotum, sobald der Benutzer die Sendepage öffnet oder zum ersten Mal die send-mail API aufruft.
 2. **Manuelles Anforderungsformular**: Wenn `DEFAULT_SEND_BALANCE = 0` ist, wechseln Sie im Frontend zur Ziel-E-Mail-Adresse und klicken Sie auf **Request Access**, um ein offenes Senden-Anmeldungsverzeichnis für die aktuelle Adresse zu erstellen.

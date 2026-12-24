@@ -446,15 +446,7 @@ const deleteAddressChunk = async (
 ): Promise<void> => {
     const safeIds = ids.filter((id) => Number.isSafeInteger(id) && id > 0);
     if (safeIds.length === 0) return;
-    const condition = `id IN (${safeIds.join(',')})`;
-    await c.env.DB.batch([
-        c.env.DB.prepare(`DELETE FROM raw_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`DELETE FROM sendbox WHERE address IN (SELECT name FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`DELETE FROM auto_reply_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`UPDATE address_sender SET balance = 0, enabled = 0 WHERE address IN (SELECT name FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`DELETE FROM users_address WHERE address_id IN (SELECT id FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`DELETE FROM address WHERE ${condition}`),
-    ]);
+    await batchDeleteAddressWithData(c, `id IN (${safeIds.join(',')})`);
 };
 
 const cleanupExpiredAddresses = async (
@@ -524,35 +516,19 @@ const cleanupExpiredAddresses = async (
 
 const batchDeleteAddressWithData = async (
     c: Context<HonoCustomType>,
-    addressQueryCondition: string,
+    condition: string,
+    params: (string | number)[] = [],
 ): Promise<boolean> => {
-    await c.env.DB.prepare(
-        `DELETE FROM raw_mails WHERE address IN ( ` +
-        `SELECT name FROM address WHERE ${addressQueryCondition})`
-    ).run();
-    await c.env.DB.prepare(
-        `DELETE FROM sendbox WHERE address IN ( ` +
-        `SELECT name FROM address WHERE ${addressQueryCondition})`
-    ).run();
-    await c.env.DB.prepare(
-        `DELETE FROM auto_reply_mails WHERE address IN ( ` +
-        `SELECT name FROM address WHERE ${addressQueryCondition})`
-    ).run();
-    await c.env.DB.prepare(
-        `UPDATE address_sender SET balance = 0, enabled = 0 WHERE address IN ( ` +
-        `SELECT name FROM address WHERE ${addressQueryCondition})`
-    ).run();
-    await c.env.DB.prepare(
-        `DELETE FROM users_address WHERE address_id IN ( ` +
-        `SELECT id FROM address WHERE ${addressQueryCondition})`
-    ).run();
-    // delete address
-    await c.env.DB.prepare(`
-        DELETE FROM address WHERE ${addressQueryCondition}`
-    ).run();
-    return true;
+    const results = await c.env.DB.batch([
+        c.env.DB.prepare(`DELETE FROM raw_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
+        c.env.DB.prepare(`DELETE FROM sendbox WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
+        c.env.DB.prepare(`DELETE FROM auto_reply_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
+        c.env.DB.prepare(`UPDATE address_sender SET balance = 0, enabled = 0, review_status = 'revoked' WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
+        c.env.DB.prepare(`DELETE FROM users_address WHERE address_id IN (SELECT id FROM address WHERE ${condition})`).bind(...params),
+        c.env.DB.prepare(`DELETE FROM address WHERE ${condition}`).bind(...params),
+    ]);
+    return results.every(result => result.success);
 }
-
 
 export const deleteAddressWithData = async (
     c: Context<HonoCustomType>,
@@ -582,26 +558,8 @@ export const deleteAddressWithData = async (
     }
     // unbind telegram
     await unbindTelegramByAddress(c, address);
-    // delete address and related data
-    const { success: mailSuccess } = await c.env.DB.prepare(
-        `DELETE FROM raw_mails WHERE address = ? `
-    ).bind(address).run();
-    const { success: sendAccess } = await c.env.DB.prepare(
-        `UPDATE address_sender SET balance = 0, enabled = 0 WHERE address = ? `
-    ).bind(address).run();
-    const { success: sendboxSuccess } = await c.env.DB.prepare(
-        `DELETE FROM sendbox WHERE address = ? `
-    ).bind(address).run();
-    const { success: addressSuccess } = await c.env.DB.prepare(
-        `DELETE FROM users_address WHERE address_id = ? `
-    ).bind(address_id).run();
-    const { success: autoReplySuccess } = await c.env.DB.prepare(
-        `DELETE FROM auto_reply_mails WHERE address = ? `
-    ).bind(address).run();
-    const { success } = await c.env.DB.prepare(
-        `DELETE FROM address WHERE name = ? `
-    ).bind(address).run();
-    if (!success || !mailSuccess || !sendboxSuccess || !addressSuccess || !sendAccess || !autoReplySuccess) {
+    const success = await batchDeleteAddressWithData(c, 'id = ? AND name = ?', [address_id, address]);
+    if (!success) {
         throw new Error(msgs.OperationFailedMsg)
     }
     return true;

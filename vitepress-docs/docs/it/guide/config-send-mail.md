@@ -191,7 +191,7 @@ Un indirizzo e-mail ha bisogno di un proprio equilibrio di invio per inviare e-m
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Ogni casella collegata riceve 5 crediti una sola volta. Le assegnazioni automatiche risultano verificate, le richieste manuali in attesa. Eliminare la casella conserva il record, disattiva l’invio e azzera il saldo. Solo la rimozione del record da parte di un amministratore ripristina il diritto ai crediti.
+Con queste impostazioni, una casella collegata riceve 5 crediti una sola volta se non esiste alcun record di autorizzazione all’invio. Anche una richiesta in sospeso blocca l’accredito. Gli accrediti automatici risultano verificati e le richieste manuali restano in sospeso. Eliminando la casella, il record viene conservato come revocato, l’invio disabilitato e il saldo azzerato. Dopo la ricreazione, il codice abilita solo i crediti riscattati. Solo un amministratore può ripristinare il diritto ai crediti iniziali eliminando il record.
 
 1. **Auto-initialize Predefinito Quota**Quando `DEFAULT_SEND_BALANCE > 0`, il sistema inizializza automaticamente la quota di default quando l'utente apre la pagina di invio o chiama la mail di invio API per la prima volta
 2. **Richiesta manuale**: Se `DEFAULT_SEND_BALANCE = 0`, passare all'indirizzo email di destinazione nel frontend e fare clic **Richiesta di accesso** per creare un record di accesso in attesa per l'indirizzo corrente

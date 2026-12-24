@@ -589,6 +589,7 @@ export const arMessages = {
   "views.admin.SenderAccess.reviewStatus": "حالة المراجعة",
   "views.admin.SenderAccess.pending": "بانتظار المراجعة",
   "views.admin.SenderAccess.reviewed": "تمت المراجعة",
+  "views.admin.SenderAccess.revoked": "ملغى",
   "views.admin.SenderAccess.is_enabled": "مفعّل",
   "views.admin.SenderAccess.itemCount": "الإجمالي",
   "views.admin.SenderAccess.modalTip": "أدخل رصيد الإرسال",

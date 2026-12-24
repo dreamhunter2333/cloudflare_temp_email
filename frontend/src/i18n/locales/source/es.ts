@@ -418,6 +418,7 @@ export const esMessages = {
   "views.admin.SenderAccess.reviewStatus": "Estado de revisión",
   "views.admin.SenderAccess.pending": "Pendiente",
   "views.admin.SenderAccess.reviewed": "Revisado",
+  "views.admin.SenderAccess.revoked": "Revocado",
   "views.admin.SenderAccess.is_enabled": "Habilitado",
   "views.admin.Account.itemCount": "itemCount",
   "views.admin.SenderAccess.itemCount": "itemCount",
