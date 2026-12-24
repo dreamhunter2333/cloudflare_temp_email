@@ -111,6 +111,7 @@ const loadCommonModule = async ({ unbindTelegramByAddress = async () => true, ge
   const msgs = createTestMessages();
   return loadTsModule('../../../worker/src/common.ts', {
     CONSTANTS,
+    prepareRevokeSender: sendBalance.prepareRevokeSender,
     isAddressExpiryEnabled,
     normalizeAddressExpiresAt,
     shouldRejectExpiryInput,
@@ -139,7 +140,10 @@ const loadCommonModule = async ({ unbindTelegramByAddress = async () => true, ge
   });
 };
 
-const { getBooleanValue } = await loadTsModule('../../../worker/src/utils.ts', { CONSTANTS });
+const { getBooleanValue, getIntValue, getSplitStringListValue } = await loadTsModule('../../../worker/src/utils.ts', { CONSTANTS });
+const sendBalance = await loadTsModule('../../../worker/src/mails_api/send_balance.ts', {
+  CONSTANTS, getBooleanValue, getIntValue, getSplitStringListValue, getJsonSetting: async () => null,
+});
 const { isAddressExpiryEnabled, isAddressExpired, normalizeAddressExpiresAt, shouldRejectExpiryInput } =
   await loadTsModule('../../../worker/src/utils/address_expiry.ts', { getBooleanValue });
 
@@ -214,6 +218,40 @@ for (const value of [
     assert.throws(() => normalizeAddressExpiresAt(value, messages), /Invalid expiry/);
   });
 }
+
+test('send credits work before and after adding review_status without regranting revoked credits', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(`
+    CREATE TABLE address_sender (id INTEGER PRIMARY KEY, address TEXT UNIQUE, balance INTEGER, enabled INTEGER);
+    CREATE TABLE address (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+    CREATE TABLE users (id INTEGER PRIMARY KEY);
+    CREATE TABLE users_address (user_id INTEGER, address_id INTEGER);
+    INSERT INTO address VALUES (1, 'linked'), (2, 'anonymous');
+    INSERT INTO users VALUES (1);
+    INSERT INTO users_address VALUES (1, 1);
+  `);
+  const c = createContext(db, { envOverrides: { DEFAULT_SEND_BALANCE: 5, DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE: true } });
+  const balance = async address => (await sendBalance.getSendBalanceState(c, address)).balance;
+  assert.equal(await balance('linked'), 5);
+  assert.equal(await balance('anonymous'), null);
+  assert.equal((await sendBalance.requestSendMailAccess(c, 'anonymous')).status, 'ok');
+  const id = db.prepare("SELECT id FROM address_sender WHERE address = 'anonymous'").get().id;
+  await sendBalance.updateSenderAccess(c, id, 2, true);
+  assert.equal(await balance('anonymous'), 2);
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE address_sender SET balance = 2 WHERE address = 'anonymous'"),
+    await sendBalance.prepareSendBalanceRedemption(c, 'anonymous', 3),
+  ]);
+  assert.equal(await balance('anonymous'), 5);
+  await (await sendBalance.prepareRevokeSender(c, 'id = ?', [1])).run();
+  assert.equal(await balance('linked'), null);
+  db.exec(readFileSync(new URL('../../../db/2026-12-24-sender-review.sql', import.meta.url), 'utf8'));
+  assert.equal(await balance('linked'), null);
+  assert.equal(await balance('anonymous'), 5);
+  await sendBalance.updateSenderAccess(c, id, 1, true);
+  assert.equal(db.prepare('SELECT review_status FROM address_sender WHERE id = ?').get(id).review_status, 'reviewed');
+});
 
 test('sender review migration preserves existing balances and tolerates a pre-applied patch', async (t) => {
   for (const patched of [false, true]) {

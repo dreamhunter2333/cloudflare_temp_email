@@ -5,6 +5,7 @@ import i18n from '../i18n'
 import { getBooleanValue } from '../utils'
 import { newAddress, handleListQuery } from '../common'
 import { shouldRejectExpiryInput } from '../utils/address_expiry'
+import { prepareRevokeSender } from '../mails_api/send_balance'
 import { unbindTelegramByAddress } from '../telegram_api/common'
 
 const listAddresses = async (c: Context<HonoCustomType>) => {
@@ -88,10 +89,7 @@ const deleteAddress = async (c: Context<HonoCustomType>) => {
             `DELETE FROM raw_mails WHERE address IN`
             + ` (select name from address where id = ?) `
         ).bind(id),
-        c.env.DB.prepare(
-            `UPDATE address_sender SET balance = 0, enabled = 0, review_status = 'revoked' WHERE address IN`
-            + ` (select name from address where id = ?) `
-        ).bind(id),
+        await prepareRevokeSender(c, "id = ?", [id]),
         c.env.DB.prepare(
             `DELETE FROM sendbox WHERE address IN`
             + ` (select name from address where id = ?) `

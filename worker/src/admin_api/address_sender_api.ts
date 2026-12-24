@@ -2,6 +2,7 @@ import { Context } from 'hono'
 
 import i18n from '../i18n'
 import { sendAdminInternalMail } from '../email/storage'
+import { updateSenderAccess } from '../mails_api/send_balance'
 import { handleListQuery } from '../common'
 
 const list = async (c: Context<HonoCustomType>) => {
@@ -26,15 +27,11 @@ const update = async (c: Context<HonoCustomType>) => {
     if (!address_id) {
         return c.text(msgs.InvalidAddressIdMsg, 400)
     }
-    const address = await c.env.DB.prepare(
-        `SELECT address FROM address_sender WHERE id = ? AND review_status IS NOT 'revoked'`
-    ).bind(address_id).first<string>('address');
-    if (!address) {
+    const result = await updateSenderAccess(c, address_id, balance, enabled);
+    if (!result) {
         return c.text(msgs.InvalidAddressIdMsg, 409)
     }
-    const { success } = await c.env.DB.prepare(
-        `UPDATE address_sender SET enabled = ?, balance = ?, review_status = 'reviewed' WHERE id = ?`
-    ).bind(enabled ? 1 : 0, balance, address_id).run();
+    const { address, success } = result;
     if (!success) {
         return c.text(msgs.OperationFailedMsg, 500)
     }
