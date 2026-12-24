@@ -22,7 +22,7 @@ const sending = ref(false)
 
 
 const {
-    settings, sendMailModel, indexTab, userSettings, jwt,
+    settings, sendMailModel, indexTab, userSettings, userJwt, jwt,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
 
@@ -133,6 +133,7 @@ const send = async () => {
 
 const showLogin = ref(false)
 const canClaim = computed(() => !!settings.value.can_claim_send_balance)
+const canBind = computed(() => !!userJwt.value && !!userSettings.value.user_id)
 
 const bindForBalance = async () => {
     try {
@@ -213,12 +214,12 @@ onMounted(async () => {
                 <div class="access-state">
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
-                        <p v-if="canClaim">{{ t(userSettings.user_id ? 'bindTip' : 'claimTip') }}</p>
+                        <p v-if="canClaim">{{ t(canBind ? 'bindTip' : 'claimTip') }}</p>
                         <p v-else-if="settings.send_access_pending">{{ t('requestSuccess') }}</p>
                         <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
                     <n-flex>
-                        <n-button v-if="canClaim && !userSettings.user_id" type="primary" @click="showLogin = true">
+                        <n-button v-if="canClaim && !canBind" type="primary" @click="showLogin = true">
                             {{ t('loginForBalance') }}
                         </n-button>
                         <n-button v-else-if="canClaim" type="primary" @click="bindForBalance">
