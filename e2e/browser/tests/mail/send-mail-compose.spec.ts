@@ -251,6 +251,16 @@ test.describe('Send mail composer', () => {
       await expect(button('Delete template')).toBeVisible();
       await expect(button('Use')).toHaveCount(0);
       await expect(button('Save template')).toHaveCount(0);
+
+      await page.route('**/open_api/settings', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), enableSendMail: false } });
+      });
+      await page.goto(`${FRONTEND_URL}/en/`);
+      await page.getByText('Mailbox Settings', { exact: true }).click();
+      await expect(page.getByText('Send Mail', { exact: true })).toHaveCount(0);
+      await button('Templates').click();
+      await expect(button('Use')).toHaveCount(0);
       await button('Delete template').click();
       await button('Confirm').click();
       await expect(button('Delete template')).toHaveCount(0);
@@ -387,5 +397,11 @@ test.describe('Send mail composer', () => {
     );
     expect(fieldIds.filter((id) => expectedFieldOrder.includes(id))).toEqual(expectedFieldOrder);
     await expectEditorOriginsToAlign(page);
+
+    await page.route('**/admin/user_roles', route => route.fulfill({ status: 403, body: 'Admin access revoked' }));
+    await page.getByRole('button', { name: 'Templates', exact: true }).click();
+    await expect(page.getByText(/Admin access revoked/)).toBeVisible();
+    await expect(page.locator('.n-modal .template-list')).toHaveCount(0);
+    await expect(page.getByText('Enter a subject or message to save a template.')).toHaveCount(0);
   });
 });

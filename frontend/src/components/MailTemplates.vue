@@ -1,15 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { api } from '../api'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 import { mailTemplates } from '../utils/mail-templates'
 
 const props = defineProps({
     scope: { type: String, required: true },
+    accessPath: { type: String, required: true },
     disabled: Boolean,
     deleteOnly: Boolean,
 })
-const draft = defineModel({ type: Object, required: true })
+const draft = defineModel({ type: Object })
 const emit = defineEmits(['applied'])
 const { t } = useScopedI18n('components.MailTemplates')
 const { t: formatLabel } = useScopedI18n('views.index.SendMail')
@@ -19,11 +21,32 @@ const name = ref('')
 const overwrite = ref(null)
 const busy = ref(false)
 const templates = ref([])
-const hasDraft = computed(() => Boolean(draft.value.subject?.trim() || draft.value.content?.trim()))
+const hasDraft = computed(() => Boolean(draft.value?.subject?.trim() || draft.value?.content?.trim()))
+
+let disposed = false
+onBeforeUnmount(() => { disposed = true })
+
+// Bindings and admin credentials can be revoked while a composer stays open.
+// Validate access without sending any draft or template data to the Worker.
+const checkAccess = async () => {
+    const scope = props.scope
+    try {
+        const result = await api.fetch(props.accessPath, { showLoading: false })
+        if (disposed || scope !== props.scope) return false
+        if (scope === 'admin' || (result?.address && scope.endsWith(`:${result.address}`))) return true
+        message.error(t('changed'))
+    } catch (error) {
+        if (!disposed) message.error(error.message)
+    }
+    show.value = false
+    templates.value = []
+    return false
+}
 
 const open = async () => {
     busy.value = true
     try {
+        if (!await checkAccess()) return
         templates.value = (await mailTemplates(props.scope)).items
         name.value = ''
         overwrite.value = null
@@ -38,9 +61,10 @@ const open = async () => {
 const update = async (action, target) => {
     if (busy.value || !target) return
     const save = action === 'save'
-    const { subject, content, contentType } = draft.value
+    const { subject, content, contentType } = draft.value ?? {}
     busy.value = true
     try {
+        if (!await checkAccess()) return
         const { items, conflict } = await mailTemplates(props.scope, {
             name: target.name,
             revision: target.revision,
@@ -71,10 +95,17 @@ const requestSave = (visible) => {
     if (visible && name.value.trim()) update('save', { name: name.value.trim() })
 }
 
-const apply = ({ subject, content, contentType }) => {
-    draft.value = { ...draft.value, subject, content, contentType }
-    emit('applied')
-    show.value = false
+const apply = async ({ subject, content, contentType }) => {
+    if (busy.value) return
+    busy.value = true
+    try {
+        if (!await checkAccess() || !show.value) return
+        draft.value = { ...draft.value, subject, content, contentType }
+        emit('applied')
+        show.value = false
+    } finally {
+        busy.value = false
+    }
 }
 </script>
 

@@ -167,7 +167,7 @@ const handleCreated = (editor) => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ t('adminComposeTip') }}</n-text>
-                    <MailTemplates scope="admin"
+                    <MailTemplates access-path="/admin/user_roles" scope="admin"
                         v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
                 </div>
             </template>

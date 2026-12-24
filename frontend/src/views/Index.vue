@@ -1,5 +1,5 @@
 <script setup>
-import { defineAsyncComponent, provide, watch } from 'vue'
+import { computed, defineAsyncComponent, provide, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -30,6 +30,12 @@ provide('webPush', useWebPush())
 watch(jwt, () => {
   if (!settings.value.fetched) return api.getSettings()
 })
+
+// Keep the reader while a replacement token is being validated. A confirmed
+// mailbox change remounts it, cancelling the previous reader's pending page.
+const simpleMailbox = computed(previous => settings.value.fetched
+  ? `${settings.value.addressId}:${settings.value.address}`
+  : previous)
 
 const SendMail = defineAsyncComponent(() => {
   loading.value = true;
@@ -124,7 +130,7 @@ watch(() => route.query.mail_id, () => {
 <template>
   <div>
     <div v-if="useSimpleIndex && !showMailIdQuery">
-      <SimpleIndex :key="Number(inboxShowTotal)" />
+      <SimpleIndex :key="`${simpleMailbox}:${inboxShowTotal}`" />
     </div>
     <div v-else>
       <AddressBar />

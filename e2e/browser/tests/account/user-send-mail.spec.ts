@@ -133,6 +133,18 @@ test.describe('User send mail page', () => {
       await closeTemplates.click();
       await expect(draftBody).toHaveValue('New unsaved text');
 
+      // Losing a binding does not change the account token in this tab.
+      await templates.click();
+      await expect(page.locator('.template-list')).toBeVisible();
+      const unbind = await request.post(`${WORKER_URL}/user_api/unbind_address`, {
+        headers: { 'x-user-token': user.jwt }, data: { address_id: secondAddress.address_id },
+      });
+      expect(unbind.ok()).toBe(true);
+      await page.getByRole('button', { name: 'Use', exact: true }).click();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(page.locator('.template-list')).toBeHidden();
+      await expect(draftBody).toHaveValue('New unsaved text');
+
       await selectAddress(address.address);
       await expect(draftBody).toHaveValue('');
 

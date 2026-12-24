@@ -161,7 +161,7 @@ onMounted(async () => {
             await refreshMails()
         }
     }, 1000)
-    await api.getSettings()
+    if (!settings.value.fetched) await api.getSettings()
     if (timer.value !== null) await fetchMails()
 })
 
