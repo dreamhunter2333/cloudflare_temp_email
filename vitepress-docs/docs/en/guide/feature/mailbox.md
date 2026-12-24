@@ -27,6 +27,7 @@ Bindings last up to 180 days, capped by mailbox and browser expiry. Returning in
 
 ## Compose, reply and forward {#compose-reply-and-forward}
 
+- Before upgrading, copy any unsent draft you want to keep. Earlier versions did not record which mailbox it belonged to, so the editor cannot safely restore it automatically.
 - Use **Send Mail** to choose the sender, enter the recipient and subject, then write in plain text or HTML.
 - Open **Templates**, enter a name and select **Save template**. Use the same name to update a template. Applying one keeps the sender and recipient.
   - Each mailbox has its own templates. The subject, message and format stay in this browser only. Reusing a deleted mailbox’s address won’t restore its templates. Admin templates are separate.

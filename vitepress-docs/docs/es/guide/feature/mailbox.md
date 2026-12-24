@@ -27,6 +27,7 @@ El vínculo dura hasta 180 días, limitado por la vigencia del buzón y de la su
 
 ## Redactar, responder y reenviar {#compose-reply-and-forward}
 
+- Antes de actualizar, copia los borradores que quieras conservar. Las versiones anteriores no registraban a qué buzón pertenecían, por lo que el editor no puede recuperarlos automáticamente de forma segura.
 - Usa **Enviar correo** para elegir el remitente, escribir el destinatario y el asunto, y luego escribir en texto plano o HTML.
 - Abre **Plantillas**, escribe un nombre y selecciona **Guardar plantilla**. Usa el mismo nombre para actualizar una plantilla. Al aplicarla se conservan el remitente y el destinatario.
   - El asunto, el mensaje y el formato se guardan solo en este navegador, por separado para cada buzón. Si vuelves a crear un buzón con la misma dirección, no hereda las plantillas anteriores. Las plantillas de administración se guardan aparte.

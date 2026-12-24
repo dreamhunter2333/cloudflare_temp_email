@@ -27,6 +27,7 @@ Die Bindung gilt bis zu 180 Tage, begrenzt durch die Laufzeit des Postfachs und 
 
 ## Komponieren, antworten und versenden {#compose-reply-and-forward}
 
+- Kopieren Sie vor dem Update die Entwürfe, die Sie behalten möchten. Frühere Versionen speicherten die Zuordnung zum Postfach nicht. Daher stellt der Editor alte Entwürfe aus Sicherheitsgründen nicht automatisch wieder her.
 - Verwenden Sie **E-Mail senden**, um den Absender auszuwählen, den Empfänger und den Betreff einzugeben, und dann in Text oder HTML zu schreiben.
 - Öffnen Sie **Vorlagen**, geben Sie einen Namen ein und wählen Sie **Vorlage speichern**. Verwenden Sie zum Aktualisieren denselben Namen. Beim Anwenden bleiben Absender und Empfänger erhalten.
   - Betreff, Nachricht und Format werden nur in diesem Browser und für jedes Postfach getrennt gespeichert. Ein neu angelegtes Postfach mit derselben Adresse übernimmt keine alten Vorlagen. Admin-Vorlagen sind separat gespeichert.

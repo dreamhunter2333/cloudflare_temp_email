@@ -27,6 +27,7 @@ Il collegamento dura fino a 180 giorni, entro la scadenza della casella e dell�
 
 ## Compose, risposta e avanti {#compose-reply-and-forward}
 
+- Prima di aggiornare, copia le bozze che vuoi conservare. Le versioni precedenti non indicavano a quale casella appartenessero, quindi l’editor non può ripristinarle automaticamente in modo sicuro.
 - Uso **Invia la mail** per scegliere il mittente, inserire il destinatario e il soggetto, quindi scrivere in testo normale o HTML.
 - Apri **Modelli**, inserisci un nome e seleziona **Salva modello**. Usa lo stesso nome per aggiornare un modello. Quando lo applichi, il mittente e il destinatario rimangono invariati.
   - Oggetto, messaggio e formato vengono salvati solo in questo browser, separatamente per ogni casella. Una casella ricreata con lo stesso indirizzo non eredita i vecchi modelli. I modelli della console di amministrazione sono separati.

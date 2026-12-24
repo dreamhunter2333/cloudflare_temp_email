@@ -27,6 +27,7 @@ O vínculo dura até 180 dias, limitado pela validade da caixa e da assinatura d
 
 ## Escrever, responder e enviar {#compose-reply-and-forward}
 
+- Antes de atualizar, copie os rascunhos que deseja manter. As versões anteriores não registravam a qual caixa de correio pertenciam, por isso o editor não pode restaurá-los automaticamente com segurança.
 - Use **Enviar e-mail** para escolher o remetente, inserir o destinatário e o assunto, e depois escreva em texto simples ou HTML.
 - Abra **Modelos**, digite um nome e selecione **Salvar modelo**. Use o mesmo nome para atualizar um modelo. Ao aplicá-lo, o remetente e o destinatário são mantidos.
   - O assunto, a mensagem e o formato são salvos apenas neste navegador, separadamente para cada caixa de correio. Uma caixa recriada com o mesmo endereço não herda os modelos antigos. Os modelos do painel administrativo ficam separados.
