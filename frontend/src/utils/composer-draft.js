@@ -22,12 +22,15 @@ export function activateDraft(scope) {
     const { sendMailModel } = useGlobalState()
     try {
         const previous = sessionStorage.getItem(cacheKey)
-        const { current, inactive } = JSON.parse(previous) ?? { inactive: {} }
+        const cache = JSON.parse(previous) ?? { inactive: {} }
+        const { current, inactive } = cache
         if (current === scope) return sendMailModel.value
         const next = current ? inactive[scope] ?? blankDraft() : sendMailModel.value
         if (current) inactive[current] = sendMailModel.value
+        else if (next.subject || next.content) cache.unconfirmed = scope
         delete inactive[scope]
-        sessionStorage.setItem(cacheKey, JSON.stringify({ current: scope, inactive }))
+        cache.current = scope
+        sessionStorage.setItem(cacheKey, JSON.stringify(cache))
         try {
             sessionStorage.setItem('sendMailModel', JSON.stringify(next))
         } catch {
@@ -39,6 +42,22 @@ export function activateDraft(scope) {
         return sendMailModel.value
     } catch {
         return null
+    }
+}
+
+// Older drafts have no mailbox ID. Keep them editable, but require consent
+// before saving their contents in the selected mailbox's template library.
+export function hasDraftOwner(scope, confirm = false) {
+    if (scope === 'admin') return true
+    try {
+        const cache = JSON.parse(sessionStorage.getItem(cacheKey))
+        if (cache?.unconfirmed !== scope) return true
+        if (!confirm) return false
+        delete cache.unconfirmed
+        sessionStorage.setItem(cacheKey, JSON.stringify(cache))
+        return true
+    } catch {
+        return false
     }
 }
 
@@ -57,12 +76,10 @@ export function clearSentDraft(scope, submitted) {
         const active = cache?.current === scope
         const draft = active ? sendMailModel.value : cache?.inactive?.[scope]
         if (!draft || Object.keys(submitted).some(key => draft[key] !== submitted[key])) return false
-        if (active) {
-            sendMailModel.value = blankDraft()
-        } else {
-            delete cache.inactive[scope]
-            sessionStorage.setItem(cacheKey, JSON.stringify(cache))
-        }
+        if (cache.unconfirmed === scope) delete cache.unconfirmed
+        if (active) sendMailModel.value = blankDraft()
+        else delete cache.inactive[scope]
+        sessionStorage.setItem(cacheKey, JSON.stringify(cache))
         return active
     } catch {
         // The message was sent. Leave the editor untouched if ownership is unavailable.

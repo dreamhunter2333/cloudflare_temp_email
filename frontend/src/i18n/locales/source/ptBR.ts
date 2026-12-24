@@ -114,6 +114,7 @@ export const ptBRMessages = {
   "components.MailTemplates.name": "Nome do modelo",
   "components.MailTemplates.save": "Salvar modelo",
   "components.MailTemplates.saved": "Modelo salvo",
+  "components.MailTemplates.confirmLegacy": "Este rascunho antigo não tem uma caixa de correio associada. Salvar como modelo da caixa atual?",
   "components.MailTemplates.overwrite": "Substituir o modelo salvo por este rascunho?",
   "components.MailTemplates.use": "Usar",
   "components.MailTemplates.replaceDraft": "Substituir o assunto, a mensagem e o formato do rascunho?",

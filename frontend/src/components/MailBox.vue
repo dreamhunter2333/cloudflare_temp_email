@@ -220,6 +220,7 @@ watch([page, pageSize], async ([page, pageSize]) => {
 
 const refresh = async () => {
   const pagination = { page: page.value, pageSize: pageSize.value }
+  const scope = props.showReply ? currentMailboxScope() : null
   requestedPage = pagination
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
@@ -238,7 +239,7 @@ const refresh = async () => {
     if (requestedPage !== pagination) return false
     rawData.value = rows
     hasMore.value = typeof more === 'boolean' ? more : undefined
-    loadedPage = pagination
+    loadedPage = { ...pagination, scope }
     if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
       count.value = totalCount;
     }
@@ -298,7 +299,7 @@ const deleteMail = async () => {
 };
 
 const startDraft = (fields) => {
-  const scope = currentMailboxScope();
+  const scope = loadedPage.scope === currentMailboxScope() ? loadedPage.scope : null;
   const draft = activateDraft(scope);
   if (!draft) {
     message.warning(composeT(scope ? 'draftUnsaved' : 'mailboxChanged'));

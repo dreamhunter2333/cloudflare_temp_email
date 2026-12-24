@@ -114,6 +114,7 @@ export const esMessages = {
   "components.MailTemplates.name": "Nombre de la plantilla",
   "components.MailTemplates.save": "Guardar plantilla",
   "components.MailTemplates.saved": "Plantilla guardada",
+  "components.MailTemplates.confirmLegacy": "Este borrador anterior no tiene un buzón asociado. ¿Quieres guardarlo como plantilla del buzón actual?",
   "components.MailTemplates.overwrite": "¿Reemplazar la plantilla guardada con este borrador?",
   "components.MailTemplates.use": "Usar",
   "components.MailTemplates.replaceDraft": "¿Reemplazar el asunto, el mensaje y el formato del borrador?",

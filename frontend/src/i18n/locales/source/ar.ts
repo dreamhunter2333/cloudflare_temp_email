@@ -394,6 +394,7 @@ export const arMessages = {
   "components.MailTemplates.name": "اسم القالب",
   "components.MailTemplates.save": "حفظ القالب",
   "components.MailTemplates.saved": "تم حفظ القالب",
+  "components.MailTemplates.confirmLegacy": "صندوق البريد الأصلي لهذه المسودة القديمة غير معروف. هل تريد حفظها كقالب لصندوق البريد الحالي؟",
   "components.MailTemplates.overwrite": "هل تريد استبدال القالب المحفوظ بهذه المسودة؟",
   "components.MailTemplates.use": "استخدام",
   "components.MailTemplates.replaceDraft": "هل تريد استبدال موضوع المسودة ونصها وتنسيقها؟",

@@ -394,6 +394,7 @@ export const ruMessages = {
   "components.MailTemplates.name": "Название шаблона",
   "components.MailTemplates.save": "Сохранить шаблон",
   "components.MailTemplates.saved": "Шаблон сохранён",
+  "components.MailTemplates.confirmLegacy": "Для этого старого черновика не указан почтовый ящик. Сохранить его как шаблон для текущего ящика?",
   "components.MailTemplates.overwrite": "Заменить сохранённый шаблон этим черновиком?",
   "components.MailTemplates.use": "Применить",
   "components.MailTemplates.replaceDraft": "Заменить тему, текст и формат черновика?",

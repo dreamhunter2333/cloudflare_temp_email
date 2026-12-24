@@ -114,6 +114,7 @@ export const jaMessages = {
   "components.MailTemplates.name": "テンプレート名",
   "components.MailTemplates.save": "テンプレートを保存",
   "components.MailTemplates.saved": "テンプレートを保存しました",
+  "components.MailTemplates.confirmLegacy": "この古い下書きには元のメールボックスが記録されていません。現在のメールボックスにテンプレートとして保存しますか？",
   "components.MailTemplates.overwrite": "同じ名前のテンプレートをこの下書きで上書きしますか？",
   "components.MailTemplates.use": "使用",
   "components.MailTemplates.replaceDraft": "下書きの件名、本文、書式を置き換えますか？",

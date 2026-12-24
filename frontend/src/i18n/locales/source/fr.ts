@@ -394,6 +394,7 @@ export const frMessages = {
   "components.MailTemplates.name": "Nom du modèle",
   "components.MailTemplates.save": "Enregistrer le modèle",
   "components.MailTemplates.saved": "Modèle enregistré",
+  "components.MailTemplates.confirmLegacy": "Aucune boîte mail n’est associée à cet ancien brouillon. L’enregistrer comme modèle pour la boîte actuelle ?",
   "components.MailTemplates.overwrite": "Remplacer le modèle enregistré par ce brouillon ?",
   "components.MailTemplates.use": "Utiliser",
   "components.MailTemplates.replaceDraft": "Remplacer l’objet, le message et le format du brouillon ?",

@@ -394,6 +394,7 @@ export const itMessages = {
   "components.MailTemplates.name": "Nome del modello",
   "components.MailTemplates.save": "Salva modello",
   "components.MailTemplates.saved": "Modello salvato",
+  "components.MailTemplates.confirmLegacy": "Questa vecchia bozza non è associata ad alcuna casella. Salvarla come modello per la casella corrente?",
   "components.MailTemplates.overwrite": "Sostituire il modello salvato con questa bozza?",
   "components.MailTemplates.use": "Usa",
   "components.MailTemplates.replaceDraft": "Sostituire oggetto, messaggio e formato della bozza?",

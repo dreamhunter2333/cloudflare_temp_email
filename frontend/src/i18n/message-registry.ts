@@ -1400,6 +1400,7 @@ export const MESSAGE_REGISTRY = {
     "name": { "en": "Template name", "zh": "模板名称" },
     "save": { "en": "Save template", "zh": "保存模板" },
     "saved": { "en": "Template saved", "zh": "模板已保存" },
+    "confirmLegacy": { "en": "This older draft has no recorded mailbox. Save it as a template for the current mailbox?", "zh": "这份旧草稿没有记录所属邮箱。要将它保存为当前邮箱的模板吗？" },
     "overwrite": { "en": "Replace the saved template with this draft?", "zh": "用当前草稿覆盖同名模板？" },
     "use": { "en": "Use", "zh": "使用" },
     "replaceDraft": { "en": "Replace the draft’s subject, message and format?", "zh": "替换当前草稿的主题、正文和格式？" },

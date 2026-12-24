@@ -114,6 +114,7 @@ export const viMessages = {
   "components.MailTemplates.name": "Tên mẫu",
   "components.MailTemplates.save": "Lưu mẫu",
   "components.MailTemplates.saved": "Đã lưu mẫu",
+  "components.MailTemplates.confirmLegacy": "Bản nháp cũ này không ghi rõ hộp thư gốc. Bạn có muốn lưu làm mẫu cho hộp thư hiện tại không?",
   "components.MailTemplates.overwrite": "Thay thế mẫu đã lưu bằng bản nháp này?",
   "components.MailTemplates.use": "Sử dụng",
   "components.MailTemplates.replaceDraft": "Thay thế chủ đề, nội dung và định dạng của bản nháp?",

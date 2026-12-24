@@ -114,6 +114,7 @@ export const deMessages = {
   "components.MailTemplates.name": "Name der Vorlage",
   "components.MailTemplates.save": "Vorlage speichern",
   "components.MailTemplates.saved": "Vorlage gespeichert",
+  "components.MailTemplates.confirmLegacy": "Für diesen älteren Entwurf ist kein Postfach hinterlegt. Als Vorlage für das aktuelle Postfach speichern?",
   "components.MailTemplates.overwrite": "Die gespeicherte Vorlage durch diesen Entwurf ersetzen?",
   "components.MailTemplates.use": "Verwenden",
   "components.MailTemplates.replaceDraft": "Betreff, Nachricht und Format des Entwurfs ersetzen?",

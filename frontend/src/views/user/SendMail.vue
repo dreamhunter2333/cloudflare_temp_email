@@ -195,15 +195,12 @@ onMounted(async () => {
 </script>
 
 <template>
-    <n-alert v-if="settings.address && !draftReady" type="warning">
-        {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
-    </n-alert>
-    <div class="composer-page" v-else-if="settings.address">
+    <div class="composer-page" v-if="settings.address">
         <n-card class="composer-card" :bordered="false" embedded>
             <template #header>
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
-                    <MailTemplates v-if="scope" :key="`${scope}:${settings.send_balance > 0}`"
+                    <MailTemplates v-if="draftReady" :key="`${scope}:${settings.send_balance > 0}`"
                         :scope="scope" v-model="sendMailModel" :disabled="sending"
                         :delete-only="!(settings.send_balance > 0)"
                         @applied="isPreview = false" />
@@ -225,7 +222,7 @@ onMounted(async () => {
                                 @update:value="emit('update:addressId', $event)" />
                         </n-form-item>
                     </n-grid-item>
-                    <n-grid-item>
+                    <n-grid-item v-if="draftReady">
                         <n-form-item :label="t('senderName')" :label-props="{ for: 'send-mail-sender-name' }">
                             <n-input v-model:value="sendMailModel.fromName"
                                 :input-props="{ id: 'send-mail-sender-name' }" />
@@ -233,7 +230,10 @@ onMounted(async () => {
                     </n-grid-item>
                 </n-grid>
 
-                <div v-if="!settings.send_balance || settings.send_balance <= 0">
+                <n-alert v-if="!draftReady" type="warning">
+                    {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
+                </n-alert>
+                <div v-else-if="!settings.send_balance || settings.send_balance <= 0">
                     <div class="access-state">
                         <div class="access-copy">
                             <h3>{{ t('balanceUnavailable') }}</h3>

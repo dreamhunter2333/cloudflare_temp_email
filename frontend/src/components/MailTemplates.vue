@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
+import { hasDraftOwner } from '../utils/composer-draft'
 import { useScopedI18n } from '@/i18n/app'
 
 const props = defineProps({
@@ -16,7 +17,7 @@ const { t: formatLabel } = useScopedI18n('views.index.SendMail')
 const message = useMessage()
 const show = ref(false)
 const name = ref('')
-const overwrite = ref(false)
+const confirmation = ref('')
 const hasDraft = computed(() => Boolean(draft.value?.subject?.trim() || draft.value?.content?.trim()))
 const storageError = ref(false)
 const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, {
@@ -28,7 +29,7 @@ const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, 
 const open = () => {
     if (storageError.value || !Array.isArray(templates.value)) return message.error(t('storageError'))
     name.value = ''
-    overwrite.value = false
+    confirmation.value = ''
     show.value = true
 }
 
@@ -50,14 +51,20 @@ const save = () => {
     const { subject, content, contentType } = draft.value
     const others = templates.value.filter(item => item.name !== target)
     if (update([...others, { name: target, subject, content, contentType }])) {
+        if (confirmation.value) hasDraftOwner(props.scope, true)
         name.value = ''
         message.success(t('saved'))
     }
 }
 
 const requestSave = (visible) => {
-    overwrite.value = visible && templates.value.some(item => item.name === name.value.trim())
-    if (visible && !overwrite.value) save()
+    confirmation.value = ''
+    if (!visible) return
+    if (!hasDraftOwner(props.scope)) confirmation.value = t('confirmLegacy')
+    if (templates.value.some(item => item.name === name.value.trim())) {
+        confirmation.value += ' ' + t('overwrite')
+    }
+    if (!confirmation.value) save()
 }
 
 const apply = ({ subject, content, contentType }) => {
@@ -79,14 +86,14 @@ const apply = ({ subject, content, contentType }) => {
             <n-empty v-if="deleteOnly && !templates.length" />
             <n-flex v-if="!deleteOnly && hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
-                    @update:value="overwrite = false"
+                    @update:value="confirmation = ''"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm :show="overwrite" @update:show="requestSave"
+                <n-popconfirm :show="Boolean(confirmation)" @update:show="requestSave"
                     @positive-click="save">
                     <template #trigger>
                         <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
                     </template>
-                    <span class="template-confirm">{{ t('overwrite') }}</span>
+                    <span class="template-confirm">{{ confirmation }}</span>
                 </n-popconfirm>
             </n-flex>
             <n-text v-else-if="!deleteOnly">{{ t('emptyDraft') }}</n-text>

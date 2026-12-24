@@ -207,7 +207,14 @@ test.describe('Send mail composer', () => {
       await expect(page.locator('#send-mail-recipient-address')).toHaveValue(draft.toMail);
       await page.getByRole('button', { name: 'Templates', exact: true }).click();
       await page.getByPlaceholder('Template name').fill('Preserved');
-      await page.getByRole('button', { name: 'Save template' }).click();
+      const save = page.getByRole('button', { name: 'Save template' });
+      await save.click();
+      await expect(page.getByText('This older draft has no recorded mailbox.', { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(page.locator('.template-list')).toHaveCount(0);
+      await expect(page.locator('#send-mail-subject')).toHaveValue(draft.subject);
+      await save.click();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect(page.locator('.template-list')).toContainText(draft.subject);
       expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sendMailModel')!))).toEqual(draft);
     } finally {
@@ -340,7 +347,7 @@ test.describe('Send mail composer', () => {
     }
   });
 
-  test('a recreated address cannot inherit drafts or templates', async ({ page, request }) => {
+  test('a recreated address cannot inherit drafts or templates', async ({ page, context, request }) => {
     const name = `template${Date.now()}`;
     const create = async () => {
       const response = await request.post(`${WORKER_URL}/api/new_address`, { data: { name, domain: TEST_DOMAIN } });
@@ -350,9 +357,13 @@ test.describe('Send mail composer', () => {
       return mailbox;
     };
     const original = await create();
+    const reader = await context.newPage();
     const subject = page.locator('#send-mail-subject');
     const templates = page.getByRole('button', { name: 'Templates', exact: true });
     try {
+      await seedTestMail(request, original.address, { subject: 'Original message', html: '<p>Old mailbox</p>' });
+      await reader.goto(`${FRONTEND_URL}/en/?jwt=${original.jwt}`);
+      await reader.getByRole('listitem').getByText('Original message').click();
       await page.goto(`${FRONTEND_URL}/en/?jwt=${original.jwt}`);
       await page.getByText('Send Mail', { exact: true }).click();
       await subject.fill('Original mailbox draft');
@@ -369,6 +380,11 @@ test.describe('Send mail composer', () => {
       expect(recreated.address_id).not.toBe(original.address_id);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${recreated.jwt}`);
       await expect(subject).toHaveValue('');
+      for (const action of ['Reply', 'Forward']) {
+        await reader.getByRole('button', { name: action, exact: true }).click();
+        await expect(reader.getByText('Mailbox changed.', { exact: false }).first()).toBeVisible();
+        await expect(reader.locator('#send-mail-subject')).toHaveCount(0);
+      }
       await templates.click();
       await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);

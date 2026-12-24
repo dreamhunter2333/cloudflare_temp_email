@@ -111,6 +111,24 @@ test.describe('User send mail page', () => {
       await closeTemplates.click();
       await draftBody.fill('New unsaved text');
 
+      // A failed draft switch must leave the address picker available for recovery.
+      await page.evaluate(() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === sessionStorage && key === 'sendMailDraftCache') {
+            Storage.prototype.setItem = write;
+            throw new DOMException('Full', 'QuotaExceededError');
+          }
+          write.call(this, key, value);
+        };
+      });
+      await selectAddress(address.address);
+      await expect(page.getByText('Draft not saved.', { exact: false })).toBeVisible();
+      await expect(draftBody).toHaveCount(0);
+      await expect(templates).toHaveCount(0);
+      await selectAddress(secondAddress.address);
+      await expect(draftBody).toHaveValue('New unsaved text');
+
       const settingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname
           === `/user_api/address/${address.address_id}/settings`

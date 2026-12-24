@@ -394,6 +394,7 @@ export const zhHantMessages = {
   "components.MailTemplates.name": "範本名稱",
   "components.MailTemplates.save": "儲存範本",
   "components.MailTemplates.saved": "已儲存範本",
+  "components.MailTemplates.confirmLegacy": "這份舊草稿未記錄所屬信箱。要將它儲存為目前信箱的範本嗎？",
   "components.MailTemplates.overwrite": "要用目前的草稿覆寫同名範本嗎？",
   "components.MailTemplates.use": "使用",
   "components.MailTemplates.replaceDraft": "要取代目前草稿的主旨、內文和格式嗎？",
