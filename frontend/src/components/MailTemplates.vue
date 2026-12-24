@@ -14,10 +14,10 @@ const { t: formatLabel } = useScopedI18n('views.index.SendMail')
 const message = useMessage()
 const show = ref(false)
 const name = ref('')
+const overwriteName = ref('')
 const templates = ref([])
 const storageKey = computed(() => `sendMailTemplates:${props.scope}`)
 const hasDraft = computed(() => Boolean(draft.value.subject?.trim() || draft.value.content?.trim()))
-const existing = computed(() => templates.value.some(item => item.name === name.value.trim()))
 
 const readTemplates = () => {
     const items = JSON.parse(localStorage.getItem(storageKey.value) ?? '[]')
@@ -30,16 +30,23 @@ const open = () => {
     try {
         templates.value = readTemplates()
         name.value = ''
+        overwriteName.value = ''
         show.value = true
     } catch {
         message.error(t('storageError'))
     }
 }
 
-const update = (action, templateName) => {
+const update = (action, templateName, confirmed = false) => {
     try {
-        // Read again so a change in another tab doesn't discard unrelated templates.
-        const next = readTemplates().filter(item => item.name !== templateName)
+        // Another tab may have saved a template since this dialog opened.
+        const current = readTemplates()
+        if (action === 'save' && !confirmed && current.some(item => item.name === templateName)) {
+            templates.value = current
+            overwriteName.value = templateName
+            return
+        }
+        const next = current.filter(item => item.name !== templateName)
         if (action === 'save') {
             const { subject, content, contentType } = draft.value
             next.unshift({ name: templateName, subject, content, contentType })
@@ -54,6 +61,11 @@ const update = (action, templateName) => {
     } catch {
         message.error(t('storageError'))
     }
+}
+
+const requestSave = (visible) => {
+    overwriteName.value = ''
+    if (visible && name.value.trim()) update('save', name.value.trim())
 }
 
 const apply = ({ subject, content, contentType }) => {
@@ -74,16 +86,15 @@ const apply = ({ subject, content, contentType }) => {
             <n-text depth="3">{{ t('localOnly') }}</n-text>
             <n-flex v-if="hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
+                    @update:value="overwriteName = ''"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm v-if="existing" @positive-click="update('save', name.trim())">
+                <n-popconfirm :show="Boolean(overwriteName)" @update:show="requestSave"
+                    @positive-click="update('save', overwriteName, true)">
                     <template #trigger>
-                        <n-button type="primary">{{ t('save') }}</n-button>
+                        <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
                     </template>
                     <span class="template-confirm">{{ t('overwrite') }}</span>
                 </n-popconfirm>
-                <n-button v-else type="primary" :disabled="!name.trim()" @click="update('save', name.trim())">
-                    {{ t('save') }}
-                </n-button>
             </n-flex>
             <n-text v-else>{{ t('emptyDraft') }}</n-text>
             <n-scrollbar v-if="templates.length" style="max-height: 45vh">

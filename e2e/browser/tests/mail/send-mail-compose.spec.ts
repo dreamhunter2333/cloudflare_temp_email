@@ -152,6 +152,7 @@ test.describe('Send mail composer', () => {
       await button('Templates').click();
       await button('Use').click();
       await button('Cancel').click();
+      await expect(button('Cancel')).toBeHidden();
       await expect(subject).toHaveValue('Unfinished');
       await expect(body).toHaveValue('Keep this draft');
 
@@ -171,6 +172,7 @@ test.describe('Send mail composer', () => {
       await templateName.fill('Onboarding');
       await button('Save template').click();
       await button('Confirm').click();
+      await expect(button('Confirm')).toBeHidden();
       await expect(button('Use')).toHaveCount(1);
       await expect(button('Delete template')).toBeInViewport({ ratio: 1 });
       await button('Use').click();
@@ -185,6 +187,36 @@ test.describe('Send mail composer', () => {
     } finally {
       await deleteAddress(request, mailbox.jwt);
     }
+  });
+
+  test('asks before overwriting a template saved in another tab', async ({ page, context }) => {
+    await context.addInitScript(() => {
+      localStorage.setItem('adminAuth', 'e2e-admin-pass');
+      sessionStorage.setItem('adminTab', 'mails');
+    });
+    const otherTab = await context.newPage();
+    const prepare = async (tab: Page, subject: string) => {
+      await tab.goto(`${FRONTEND_URL}/en/admin`);
+      await tab.getByText('Send Mail', { exact: true }).click();
+      await tab.locator('#admin-send-mail-subject').fill(subject);
+      await tab.getByRole('button', { name: 'Templates', exact: true }).click();
+      await tab.getByRole('textbox', { name: 'Template name' }).fill('Reminder');
+    };
+    await Promise.all([prepare(page, 'First draft'), prepare(otherTab, 'Second draft')]);
+
+    const save = (tab: Page) => tab.getByRole('button', { name: 'Save template' }).click();
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sendMailTemplates:admin') ?? '[]'));
+    await save(page);
+    await expect(page.getByText('Reminder', { exact: true })).toBeVisible();
+    await save(otherTab);
+    const cancel = otherTab.getByRole('button', { name: 'Cancel', exact: true });
+    await cancel.click();
+    await expect(cancel).toBeHidden();
+    expect(await saved()).toEqual([expect.objectContaining({ name: 'Reminder', subject: 'First draft' })]);
+
+    await save(otherTab);
+    await otherTab.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect.poll(saved).toEqual([expect.objectContaining({ name: 'Reminder', subject: 'Second draft' })]);
   });
 
   test('keeps the Admin field order and editor placeholder aligned', async ({ page }) => {
