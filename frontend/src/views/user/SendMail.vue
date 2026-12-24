@@ -204,8 +204,9 @@ onMounted(async () => {
             <template #header>
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
-                    <MailTemplates v-if="settings.send_balance > 0 && scope" :scope="scope"
-                        v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
+                    <MailTemplates v-if="scope" :key="settings.send_balance > 0" :scope="scope"
+                        v-model="sendMailModel" :disabled="sending" :delete-only="!(settings.send_balance > 0)"
+                        @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>

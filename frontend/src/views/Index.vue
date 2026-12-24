@@ -20,12 +20,16 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
+const { loading, jwt, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 provide('webPush', useWebPush())
+
+watch(jwt, () => {
+  if (!settings.value.fetched) return api.getSettings()
+})
 
 const SendMail = defineAsyncComponent(() => {
   loading.value = true;

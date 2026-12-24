@@ -6,6 +6,9 @@ import {
   createTestAddress,
   deleteAddress,
   requestSendAccess,
+  getAddressSender,
+  updateAddressSender,
+  seedTestMail,
 } from '../../../fixtures/test-helpers';
 
 const expectEditorOriginsToAlign = async (page: Page) => {
@@ -184,6 +187,79 @@ test.describe('Send mail composer', () => {
       await expect(body).toHaveValue(html);
     } finally {
       await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
+  test('keeps replies and forwards in memory when storing the draft fails', async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'draft-quota');
+    try {
+      await requestSendAccess(request, mailbox.jwt);
+      await seedTestMail(request, mailbox.address, { subject: 'Draft source', html: '<p>Original message</p>' });
+      await page.addInitScript(() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === sessionStorage && key.startsWith('sendMailModel:')) {
+            throw new DOMException('Full', 'QuotaExceededError');
+          }
+          write.call(this, key, value);
+        };
+      });
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+      for (const action of ['Reply', 'Forward']) {
+        await page.getByRole('listitem').getByText('Draft source').click();
+        await page.getByRole('button', { name: action, exact: true }).click();
+        await expect(page.locator('#send-mail-subject')).toHaveValue(`${action}: Draft source`);
+        await expect(page.locator('.compose-textarea textarea')).toHaveValue(/Original message/);
+        await page.getByText('Inbox', { exact: true }).click();
+      }
+    } finally {
+      await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
+  test('closes templates on credential changes and allows deletion without send access', async ({ page, context, request }) => {
+    const first = await createTestAddress(request, 'draft-first');
+    const second = await createTestAddress(request, 'draft-second');
+    try {
+      await requestSendAccess(request, first.jwt);
+      await requestSendAccess(request, second.jwt);
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      await page.locator('#send-mail-subject').fill('Private draft');
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      await button('Templates').click();
+      await page.getByPlaceholder('Template name').fill('Private template');
+      await button('Save template').click();
+      await expect(page.getByText('Private template', { exact: true })).toBeVisible();
+
+      const otherTab = await context.newPage();
+      await otherTab.goto(`${FRONTEND_URL}/en/`);
+      const changeMailbox = (jwt: string) => otherTab.evaluate(token => localStorage.setItem('jwt', token), jwt);
+      await changeMailbox(second.jwt);
+      await expect(page.locator('#send-mail-sender-address')).toHaveValue(second.address);
+      await expect(page.locator('.template-list')).toBeHidden();
+      await expect(page.locator('#send-mail-subject')).toHaveValue('');
+      await button('Templates').click();
+      await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
+      await expect(button('Use')).toHaveCount(0);
+
+      const sender = await getAddressSender(request, first.address);
+      await updateAddressSender(request, { address: first.address, address_id: sender.id, balance: 0, enabled: false });
+      await changeMailbox(first.jwt);
+      await expect(page.locator('.composer-title')).toContainText(first.address);
+      await button('Templates').click();
+      await expect(button('Delete template')).toBeVisible();
+      await expect(button('Use')).toHaveCount(0);
+      await expect(button('Save template')).toHaveCount(0);
+      await button('Delete template').click();
+      await button('Confirm').click();
+      await expect(button('Delete template')).toHaveCount(0);
+
+      await otherTab.evaluate(() => localStorage.removeItem('jwt'));
+      await expect(page.locator('.n-modal')).toBeHidden();
+      await expect(button('Templates')).toHaveCount(0);
+    } finally {
+      await Promise.all([deleteAddress(request, first.jwt), deleteAddress(request, second.jwt)]);
     }
   });
 

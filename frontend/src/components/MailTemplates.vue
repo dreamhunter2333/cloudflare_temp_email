@@ -7,6 +7,7 @@ import { mailTemplates } from '../utils/mail-templates'
 const props = defineProps({
     scope: { type: String, required: true },
     disabled: Boolean,
+    deleteOnly: Boolean,
 })
 const draft = defineModel({ type: Object, required: true })
 const emit = defineEmits(['applied'])
@@ -86,7 +87,8 @@ const apply = ({ subject, content, contentType }) => {
         style="width: min(540px, calc(100vw - 32px))">
         <n-flex vertical :size="16">
             <n-text depth="3">{{ t('localOnly') }}</n-text>
-            <n-flex v-if="hasDraft">
+            <n-empty v-if="deleteOnly && !templates.length" />
+            <n-flex v-if="!deleteOnly && hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
                     @update:value="overwrite = null" :disabled="busy"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
@@ -98,7 +100,7 @@ const apply = ({ subject, content, contentType }) => {
                     <span class="template-confirm">{{ t('overwrite') }}</span>
                 </n-popconfirm>
             </n-flex>
-            <n-text v-else>{{ t('emptyDraft') }}</n-text>
+            <n-text v-else-if="!deleteOnly">{{ t('emptyDraft') }}</n-text>
             <n-scrollbar v-if="templates.length" style="max-height: 45vh">
                 <n-list class="template-list">
                     <n-list-item v-for="item in templates" :key="item.revision">
@@ -110,13 +112,13 @@ const apply = ({ subject, content, contentType }) => {
                                     <template v-if="item.subject"> · {{ item.subject }}</template>
                                 </n-text>
                             </div>
-                            <n-popconfirm v-if="hasDraft" @positive-click="apply(item)">
+                            <n-popconfirm v-if="!deleteOnly && hasDraft" @positive-click="apply(item)">
                                 <template #trigger>
                                     <n-button size="small" type="primary" secondary>{{ t('use') }}</n-button>
                                 </template>
                                 <span class="template-confirm">{{ t('replaceDraft') }}</span>
                             </n-popconfirm>
-                            <n-button v-else size="small" type="primary" secondary @click="apply(item)">
+                            <n-button v-else-if="!deleteOnly" size="small" type="primary" secondary @click="apply(item)">
                                 {{ t('use') }}
                             </n-button>
                             <n-popconfirm @positive-click="update('delete', item)">

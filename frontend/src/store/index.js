@@ -8,10 +8,18 @@ const blankDraft = () => ({ fromName: '', toName: '', toMail: '', subject: '', c
 
 export const mailboxScope = (id, address) => id && address ? `mailbox:${id}:${address}` : null
 
+// Keep the same ref when switching between the reader and composer, even if
+// session storage is unavailable. Its watcher must outlive either component.
+const drafts = new Map()
 export const useMailDraft = (scope) => {
     // Older Workers without an instance ID can still pass replies to the composer in memory.
     if (!scope) return useGlobalState().temporaryDraft
-    return useSessionStorage(`sendMailModel:${scope}`, blankDraft(), { writeDefaults: false, flush: 'sync' })
+    if (!drafts.has(scope)) {
+        drafts.set(scope, createGlobalState(() => useSessionStorage(`sendMailModel:${scope}`, blankDraft(), {
+            writeDefaults: false, listenToStorageChanges: false,
+        })))
+    }
+    return drafts.get(scope)()
 }
 
 export const useGlobalState = createGlobalState(
@@ -95,7 +103,13 @@ export const useGlobalState = createGlobalState(
         const adminAuth = useStorage('adminAuth', '');
         const jwt = useStorage('jwt', '');
         const temporaryDraft = ref(blankDraft());
-        watch(jwt, () => { temporaryDraft.value = blankDraft() });
+        watch(jwt, (token) => {
+            temporaryDraft.value = blankDraft();
+            if (settings.value.address) {
+                // Invalidate the old composer and its open dialogs before revalidating a new token.
+                settings.value = { ...settings.value, address: '', addressId: null, send_balance: 0, fetched: !token };
+            }
+        }, { flush: 'sync' });
         const addressPassword = useSessionStorage('addressPassword', '');
         const adminTab = useSessionStorage('adminTab', "account");
         const adminMailTabAddress = ref("");

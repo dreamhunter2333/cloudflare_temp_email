@@ -11,7 +11,7 @@ import UserMailBox from './user/UserMailBox.vue';
 import UserSendBox from './user/UserSendBox.vue';
 
 const {
-    userTab, globalTabplacement, userSettings, openSettings, showUserSystem
+    userTab, globalTabplacement, userJwt, userSettings, openSettings, showUserSystem
 } = useGlobalState()
 
 const { t } = useScopedI18n('views.User')
@@ -33,7 +33,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
                 <UserSendBox mode="sendbox" />
             </n-tab-pane>
             <n-tab-pane v-if="openSettings.enableSendMail" name="user_send_mail" :tab="t('send_mail')">
-                <UserSendBox mode="send_mail" @sent="userTab = 'user_sendbox'" />
+                <UserSendBox v-if="userJwt" :key="userJwt" mode="send_mail" @sent="userTab = 'user_sendbox'" />
             </n-tab-pane>
             <n-tab-pane name="user_settings" :tab="t('user_settings')">
                 <UserSettingsPage />
