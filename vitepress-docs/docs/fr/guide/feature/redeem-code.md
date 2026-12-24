@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-Cela ajoute à `address_sender.balance` pour l'adresse cible inscrite sur la page de rachat. Les boîtes aux lettres sans enregistrement d'expéditeur reçoivent d'abord `DEFAULT_SEND_BALANCE` , puis les crédits rachetés ; les enregistrements existants ne reçoivent pas de crédits par défaut à nouveau. Les crédits appartiennent à une adresse email.
+Le code ajoute des crédits à la boîte cible. Une boîte admissible sans fiche reçoit d’abord les crédits initiaux. Si la suppression a révoqué une fiche existante, seuls les crédits échangés sont activés après recréation. Seul un administrateur peut lever une suspension administrative.
 
 ### Boîte aux lettres personnalisée {#custom-mailbox}
 

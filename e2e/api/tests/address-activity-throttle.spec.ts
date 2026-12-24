@@ -175,6 +175,7 @@ for (const { base, disabled } of [
       const sender = await list(request, '/admin/address_sender', { address: mailbox.address });
       let replyMailbox = mailbox;
       if (!address) {
+        expect(sender.results[0]).toMatchObject({ enabled: 0, balance: 0 });
         await call(request, '/api/auto_reply', { headers: addressAuth(mailbox) }, 401);
         // A new credential lets us check that no old auto-reply data survived cleanup.
         const [name, domain] = mailbox.address.split('@');
@@ -342,7 +343,7 @@ for (const { base, disabled } of [
           ? '清理失败，请检查清理配置；禁用地址活跃时间更新时，无法按不活跃时间清理。'
           : 'Cleanup failed. Check your cleanup settings; inactive-address cleanup is unavailable when address activity updates are disabled.');
         else expect(await response.json()).toEqual({ success: true });
-        expect(await relatedCounts(request, mailbox, user)).toEqual(disabled ? [1, 1, 1, 1, 1, 1] : [0, 0, 0, 0, 0, 0]);
+        expect(await relatedCounts(request, mailbox, user)).toEqual(disabled ? [1, 1, 1, 1, 1, 1] : [0, 0, 0, 1, 0, 0]);
       }
     });
 
@@ -357,7 +358,7 @@ for (const { base, disabled } of [
           enableAddressAutoCleanup: true, cleanAddressDays: 1,
         } });
         await call(request, '/__scheduled');
-        expect(await relatedCounts(request, mailbox, user)).toEqual(disabled ? [1, 1, 1, 1, 1, 1] : [0, 0, 0, 0, 0, 0]);
+        expect(await relatedCounts(request, mailbox, user)).toEqual(disabled ? [1, 1, 1, 1, 1, 1] : [0, 0, 0, 1, 0, 0]);
         expect(await addressRow(request, created)).toBeUndefined();
       } finally {
         await call(request, '/admin/auto_cleanup', { method: 'POST', data: original || {} });

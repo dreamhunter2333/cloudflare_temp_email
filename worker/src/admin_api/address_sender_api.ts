@@ -22,16 +22,19 @@ const list = async (c: Context<HonoCustomType>) => {
 
 const update = async (c: Context<HonoCustomType>) => {
     const msgs = i18n.getMessagesbyContext(c);
-    /* eslint-disable prefer-const */
-    let { address, address_id, balance, enabled } = await c.req.json();
-    /* eslint-enable prefer-const */
+    const { address_id, balance, enabled } = await c.req.json();
     if (!address_id) {
         return c.text(msgs.InvalidAddressIdMsg, 400)
     }
-    enabled = enabled ? 1 : 0;
+    const address = await c.env.DB.prepare(
+        `SELECT address FROM address_sender WHERE id = ? AND review_status IS NOT 'revoked'`
+    ).bind(address_id).first<string>('address');
+    if (!address) {
+        return c.text(msgs.InvalidAddressIdMsg, 409)
+    }
     const { success } = await c.env.DB.prepare(
-        `UPDATE address_sender SET enabled = ?, balance = ? WHERE id = ? `
-    ).bind(enabled, balance, address_id).run();
+        `UPDATE address_sender SET enabled = ?, balance = ?, review_status = 'reviewed' WHERE id = ?`
+    ).bind(enabled ? 1 : 0, balance, address_id).run();
     if (!success) {
         return c.text(msgs.OperationFailedMsg, 500)
     }

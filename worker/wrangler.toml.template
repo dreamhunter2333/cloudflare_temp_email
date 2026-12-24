@@ -119,6 +119,8 @@ ENABLE_AUTO_REPLY = false
 # STATUS_URL = "https://status.example.com"
 # default send balance, auto initialized when users open settings or send mail; if not set, it will be 0
 # DEFAULT_SEND_BALANCE = 1
+# Only grant the default balance to addresses linked to registered users
+# DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true
 # the role which can send emails without limit, multiple roles can be separated by ,
 # NO_LIMIT_SEND_ROLE = "vip"
 # Turnstile verification

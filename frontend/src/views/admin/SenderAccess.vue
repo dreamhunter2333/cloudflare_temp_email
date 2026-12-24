@@ -1,5 +1,6 @@
 <script setup>
 import { ref, h, onMounted, watch } from 'vue';
+import { NTag } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
@@ -81,6 +82,17 @@ const columns = [
     key: "balance"
   },
   {
+    title: t('reviewStatus'),
+    key: 'review_status',
+    render(row) {
+      if (!row.review_status) return '—';
+      if (row.review_status === 'revoked') return t('revoked');
+      const pending = row.review_status === 'pending';
+      return h(NTag, { type: pending ? 'warning' : 'success', size: 'small', bordered: false },
+        { default: () => t(pending ? 'pending' : 'reviewed') });
+    }
+  },
+  {
     title: t('is_enabled'),
     key: "enabled",
     render(row) {
@@ -97,6 +109,7 @@ const columns = [
         h(NButton,
           {
             type: 'success',
+            disabled: row.review_status === 'revoked',
             tertiary: true,
             onClick: () => {
               showModal.value = true;

@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-Isso adiciona ao `address_sender.balance` para o endereço de destino inserido na página de resgate. Caixas postais sem registro do remetente recebem primeiro `DEFAULT_SEND_BALANCE`, seguido pelos créditos resgatados; registros existentes não recebem créditos padrão novamente. Os créditos pertencem a um endereço de e-mail. O resgate não reativa um endereço desativado por um administrador.
+O código adiciona créditos à caixa de destino. Uma caixa elegível sem registro recebe primeiro os créditos iniciais. Se a exclusão revogou um registro existente, após a recriação apenas os créditos resgatados são ativados. Somente um administrador pode reativar uma caixa desativada manualmente.
 
 ### Caixa postal personalizada {#custom-mailbox}
 

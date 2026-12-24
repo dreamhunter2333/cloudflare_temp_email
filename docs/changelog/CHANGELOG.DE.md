@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |E-Mail| Das Startguthaben lässt sich auf verknüpfte Postfächer beschränken. Der Prüfstatus ist sichtbar. Beim Löschen bleibt der Antrag erhalten und der Versand wird deaktiviert.
 - feat: |E-Mail| Eigene E-Mail-Vorlagen pro Postfach in diesem Browser speichern und wiederverwenden (#790).
 - feat: |Web Push| Benachrichtigungen über neue E-Mails auch bei geschlossener Seite empfangen.
 - feat: |Email| Optionale KI-Prüfung zum Blockieren missbräuchlicher Nutzermails hinzugefügt. Bestätigungsmails des Systems zählen zum globalen Versandlimit, ohne das Guthaben der Absenderadresse zu belasten.

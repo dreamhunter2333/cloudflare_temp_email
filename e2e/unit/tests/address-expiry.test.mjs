@@ -215,6 +215,31 @@ for (const value of [
   });
 }
 
+test('sender review migration preserves existing balances and tolerates a pre-applied patch', async (t) => {
+  for (const patched of [false, true]) {
+    const db = new DatabaseSync(':memory:');
+    t.after(() => db.close());
+    db.exec(`
+      CREATE TABLE address_sender (id INTEGER PRIMARY KEY, address TEXT UNIQUE, balance INTEGER, enabled INTEGER);
+      INSERT INTO address_sender VALUES (1, 'active@example.com', 3, 1), (2, 'disabled@example.com', 7, 0);
+    `);
+    if (patched) db.exec(readFileSync(new URL('../../../db/2026-12-24-sender-review.sql', import.meta.url), 'utf8'));
+    let version = 'v0.0.13';
+    const dbApi = (await loadTsModule('../../../worker/src/admin_api/db_api.ts', {
+      CONSTANTS, compareVersions,
+      utils: {
+        getSetting: async () => version,
+        saveSetting: async (_c, _key, value) => { version = value; },
+      },
+    })).default;
+    await dbApi.migrate(createContext(db));
+    await dbApi.migrate(createContext(db));
+    assert.equal(version, CONSTANTS.DB_VERSION);
+    const rows = db.prepare('SELECT id, balance, enabled, review_status FROM address_sender ORDER BY id').all();
+    assert.deepEqual(rows.map(Object.values), [[1, 3, 1, null], [2, 7, 0, null]]);
+  }
+});
+
 test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column and index', async (t) => {
   const settingsMap = new Map();
   const utilsMock = {
@@ -405,6 +430,26 @@ test('shared-auth, single-address user APIs, and transferAddress respect ENABLE_
   assert.equal(ownerRow?.user_id, 2);
 });
 
+test('inactive cleanup rolls back sender revocation if deleting the mailbox fails', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(readFileSync(new URL('../../../db/schema.sql', import.meta.url), 'utf8'));
+  db.exec(`
+    INSERT INTO address (name, updated_at) VALUES ('old@example.com', '2020-01-01');
+    INSERT INTO address_sender (address, balance, enabled, review_status) VALUES ('old@example.com', 3, 1, 'reviewed');
+    CREATE TRIGGER stop_delete BEFORE DELETE ON address BEGIN SELECT RAISE(ABORT, 'stop cleanup'); END;
+  `);
+  const common = await loadCommonModule();
+  const cleanup = () => common.cleanup(createContext(db), 'inactiveAddress', 1);
+  const sender = db.prepare('SELECT balance, enabled, review_status FROM address_sender');
+  await assert.rejects(cleanup, /stop cleanup/);
+  assert.deepEqual(Object.values(sender.get()), [3, 1, 'reviewed']);
+  db.exec('DROP TRIGGER stop_delete');
+  await cleanup();
+  assert.equal(db.prepare('SELECT count(*) AS n FROM address').get().n, 0);
+  assert.deepEqual(Object.values(sender.get()), [0, 0, 'revoked']);
+});
+
 test('expiredAddress cleanup unbinds >10 Telegram addresses, retries failures, and respects KV budget', async (t) => {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
@@ -422,6 +467,9 @@ test('expiredAddress cleanup unbinds >10 Telegram addresses, retries failures, a
   }
   db.prepare(`INSERT INTO address(name, expires_at) VALUES ('future@example.com', '2099-01-01 00:00:00'), ('perm@example.com', NULL)`).run();
 
+  db.exec(`INSERT INTO address_sender(address, balance, enabled, review_status)
+    VALUES ('exp1@example.com', 3, 1, 'reviewed'), ('exp5@example.com', 2, 1, 'reviewed')`);
+  const senders = db.prepare('SELECT balance, enabled, review_status FROM address_sender ORDER BY id');
   const unbound = [];
   let failOnceFor = 'exp5@example.com';
   const common = await loadCommonModule({
@@ -440,12 +488,14 @@ test('expiredAddress cleanup unbinds >10 Telegram addresses, retries failures, a
 
   // 10 succeeded addresses were unbound and deleted; exp5@example.com stays in D1 for retry
   assert.equal(unbound.length, 10);
+  assert.deepEqual(senders.all().map(Object.values), [[0, 0, 'revoked'], [2, 1, 'reviewed']]);
   const remainingExpired = db.prepare(`SELECT name FROM address WHERE expires_at = '2020-01-01 00:00:00'`).all();
   assert.deepEqual(remainingExpired.map((r) => r.name), ['exp5@example.com']);
 
   // Retry succeeds and deletes the 11th address while leaving future & permanent addresses intact
   await common.cleanup(ctx, 'expiredAddress', 0);
   assert.equal(unbound.length, 11);
+  assert.deepEqual(senders.all().map(Object.values), [[0, 0, 'revoked'], [0, 0, 'revoked']]);
   assert.ok(unbound.includes('exp5@example.com'));
   const remaining = db.prepare(`SELECT name FROM address ORDER BY id`).all().map((r) => r.name);
   assert.deepEqual(remaining, ['future@example.com', 'perm@example.com']);

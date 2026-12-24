@@ -300,13 +300,17 @@ const redeemSendBalance = async (
              SET redeemed = 1, redeemed_at = datetime('now'), result = ?, updated_at = datetime('now')
              WHERE id = ? AND code = ? AND redeem_type = ? AND value = ?
              AND enabled = 1 AND redeemed = 0
-             AND datetime(expires_at) > datetime('now')`
-        ).bind(encryptedResult, row.id, row.code, row.redeem_type, row.value),
+             AND datetime(expires_at) > datetime('now')
+             AND EXISTS (SELECT 1 FROM address WHERE id = ? AND name = ?)`
+        ).bind(encryptedResult, row.id, row.code, row.redeem_type, row.value, addressExists, address),
         c.env.DB.prepare(
             `INSERT INTO address_sender(address, balance, enabled)
              SELECT ?, ?, 1 WHERE changes() = 1
              ON CONFLICT(address) DO UPDATE SET
-             balance = COALESCE(address_sender.balance, 0) + excluded.balance`
+             balance = CASE WHEN review_status = 'revoked' THEN excluded.balance
+                            ELSE COALESCE(address_sender.balance, 0) + excluded.balance END,
+             enabled = CASE WHEN review_status IN ('revoked', 'pending') THEN 1 ELSE enabled END,
+             review_status = CASE WHEN review_status IN ('revoked', 'pending') THEN 'reviewed' ELSE review_status END`
         ).bind(address, redeemValue.amount),
     ]);
     if ((results[0].meta.changes ?? 0) !== 1 || (results[1].meta.changes ?? 0) !== 1) {

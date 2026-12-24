@@ -29,7 +29,7 @@ onMounted(async () => {
         <n-card :bordered="false" embedded v-if="!userSettings.fetched">
             <n-skeleton style="height: 50vh" />
         </n-card>
-        <div v-else-if="userSettings.user_email">
+        <div v-else-if="userJwt && userSettings.user_email">
             <n-alert type="success" :show-icon="false" :bordered="false">
                 <span>
                     <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>

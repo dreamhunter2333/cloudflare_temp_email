@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Email| Limita il saldo iniziale alle caselle collegate e mostra lo stato delle richieste. Eliminando la casella si conserva la richiesta e si disattiva l’invio.
 - feat: |Email| Salva e riutilizza modelli di email personalizzati in questo browser per ciascuna casella di posta (#790).
 - feat: |Web Push| Ricevi notifiche per le nuove email anche a pagina chiusa.
 - feat: |Email| Aggiunge un controllo IA facoltativo per bloccare gli invii abusivi. Le email di verifica del sistema rientrano nel limite globale senza scalare il saldo dell’indirizzo mittente.

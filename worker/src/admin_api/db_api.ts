@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS address_sender (
     address TEXT UNIQUE,
     balance INTEGER DEFAULT 0,
     enabled INTEGER DEFAULT 1,
+    review_status TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -277,6 +278,12 @@ export default {
             if (tableInfo.results && tableInfo.results.length > 0
                 && !tableInfo.results.some((col: any) => col.name === 'raw_chunk_key')) {
                 await c.env.DB.exec(`ALTER TABLE raw_mails ADD COLUMN raw_chunk_key TEXT;`);
+            }
+        }
+        if (!version || compareVersions(version, "v0.0.14") < 0) {
+            const tableInfo = await c.env.DB.prepare(`PRAGMA table_info(address_sender)`).all();
+            if (tableInfo.results.length && !tableInfo.results.some(col => col.name === 'review_status')) {
+                await c.env.DB.exec(`ALTER TABLE address_sender ADD COLUMN review_status TEXT;`);
             }
         }
         if (!version || compareVersions(version, CONSTANTS.DB_VERSION) < 0) {

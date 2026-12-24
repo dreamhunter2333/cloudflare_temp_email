@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-Dies fügt zu `address_sender.balance` für die auf der Einlöseseite eingegebene Adresse hinzu. Postfächer ohne bestehenden Versandeintrag erhalten zuerst `DEFAULT_SEND_BALANCE`, anschließend die eingelöste Guthaben; bestehende Versandeinträge erhalten die Standard-Credits nicht erneut. Die Credits gehören einer E-Mail-Adresse. Die Einlösung aktiviert keine von einem Administrator deaktivierte Adresse erneut.
+Ein Code erhöht das Sendeguthaben. Berechtigte Postfächer ohne Eintrag erhalten zuerst das Startguthaben. Wurde ein Eintrag beim Löschen widerrufen, wird nach Neuanlage nur das eingelöste Guthaben freigeschaltet. Eine administrative Sperre kann nur ein Administrator aufheben.
 
 ### Individuelles Postfach {#custom-mailbox}
 

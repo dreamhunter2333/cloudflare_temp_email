@@ -5,6 +5,7 @@ import {
   WORKER_URL,
   createTestAddress,
   deleteAddress,
+  hashPassword,
   requestSendAccess,
 } from '../../../fixtures/test-helpers';
 
@@ -197,13 +198,12 @@ test.describe('Send mail composer', () => {
     const create = async () => {
       const response = await request.post(`${WORKER_URL}/api/new_address`, { data: { name, domain: TEST_DOMAIN } });
       expect(response.ok()).toBe(true);
-      const mailbox = await response.json();
-      await requestSendAccess(request, mailbox.jwt);
-      return mailbox;
+      return response.json();
     };
     const original = await create();
     const templates = page.getByRole('button', { name: 'Templates', exact: true });
     try {
+      await requestSendAccess(request, original.jwt);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${original.jwt}`);
       await page.getByText('Send Mail', { exact: true }).click();
       await page.locator('#send-mail-subject').fill('Original subject');
@@ -220,8 +220,12 @@ test.describe('Send mail composer', () => {
       expect(recreated.address).toBe(original.address);
       expect(recreated.address_id).not.toBe(original.address_id);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${recreated.jwt}`);
+      await expect(page.getByText('The previous mailbox was deleted.', { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: 'Request send access' }).click();
+      await expect(page.getByRole('button', { name: 'Pending review' })).toBeDisabled();
       await templates.click();
       await expect(page.getByRole('dialog')).toContainText(recreated.address);
+      await expect(page.getByRole('dialog')).not.toContainText('Original template');
       await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
     } finally {
       await deleteAddress(request, recreated.jwt);
@@ -256,5 +260,80 @@ test.describe('Send mail composer', () => {
     await expect(page.locator('.template-list')).toContainText('Admin only');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sendMailTemplates:admin')!)))
       .toEqual([{ name: 'Reminder', subject: 'Admin only', contentType: 'text', content: '' }]);
+  });
+});
+
+test.describe('Send access for an unlinked mailbox', () => {
+  test.use({ extraHTTPHeaders: { 'x-test-bound-send-balance': 'true' } });
+
+  test('keeps manual requests available and shows pending review after reload', async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'pending-ui');
+    try {
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      const login = page.getByRole('button', { name: 'Log in to claim credits' });
+      await expect(login).toBeVisible();
+      await page.getByRole('button', { name: 'Request send access' }).click();
+      const pending = page.getByRole('button', { name: 'Pending review' });
+      await expect(pending).toBeDisabled();
+      await page.reload();
+      await expect(pending).toBeDisabled();
+      await expect(login).toHaveCount(0);
+    } finally {
+      await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
+  test('offers login, then linking, and grants the balance once', { lock: 'user-settings' }, async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'claim-ui');
+    const email = `claim-${Date.now()}@${TEST_DOMAIN}`;
+    const password = crypto.randomUUID();
+    let userId: number | undefined;
+    try {
+      const created = await request.post(`${WORKER_URL}/admin/users`, {
+        data: { email, password: hashPassword(password) },
+      });
+      expect(created.ok()).toBe(true);
+      const users = await request.get(`${WORKER_URL}/admin/users`, {
+        params: { query: email, limit: 1, offset: 0 },
+      });
+      userId = (await users.json()).results[0].id;
+      const cleared = await request.post(`${WORKER_URL}/admin/user_roles`, {
+        data: { user_id: userId, role_text: null },
+      });
+      expect(cleared.ok()).toBe(true);
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      const login = page.getByRole('button', { name: 'Log in to claim credits' });
+      const link = page.getByRole('button', { name: 'Link this mailbox' });
+      const signIn = async () => {
+        await login.click();
+        const modal = page.locator('.n-modal');
+        await modal.locator('input').first().fill(email);
+        await modal.locator('input[type=password]').fill(password);
+        await modal.locator('input[type=password]').press('Enter');
+        await expect(link).toBeVisible();
+      };
+      await signIn();
+      await expect(login).toHaveCount(0);
+      await expect(page.locator('.access-copy')).not.toContainText('Log in');
+      await expect(page.getByRole('button', { name: 'Request send access' })).toBeVisible();
+      const otherTab = await page.context().newPage();
+      await otherTab.goto(`${FRONTEND_URL}/open_api/settings`);
+      await otherTab.evaluate(() => localStorage.setItem('userJwt', ''));
+      await otherTab.close();
+      await expect(login).toBeVisible();
+      await expect(link).toHaveCount(0);
+      await signIn();
+      await link.click();
+      const balance = page.locator('.composer-card .n-tag');
+      await expect(balance).toContainText('· 5');
+      await page.reload();
+      await expect(balance).toContainText('· 5');
+      await expect(link).toHaveCount(0);
+    } finally {
+      await deleteAddress(request, mailbox.jwt);
+      if (userId) await request.delete(`${WORKER_URL}/admin/users/${userId}`);
+    }
   });
 });

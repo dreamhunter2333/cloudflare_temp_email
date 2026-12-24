@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-Questo aggiunge a `address_sender.balance` per l'indirizzo di destinazione inserito nella pagina di redenzione. Le caselle di posta senza un record di mittente prima ricevono `DEFAULT_SEND_BALANCE` , poi i crediti riscattati; i record esistenti non ricevono di nuovo crediti predefiniti. I crediti appartengono a un indirizzo e-mail. Redemption non riattiva un indirizzo disabilitato da un amministratore.
+Il codice aggiunge crediti alla casella di destinazione. Una casella idonea senza record riceve prima i crediti iniziali. Se l’eliminazione ha revocato un record esistente, dopo la ricreazione si attivano solo i crediti riscattati. Solo un amministratore può riattivare una casella disabilitata manualmente.
 
 ### casella di posta personalizzata {#custom-mailbox}
 

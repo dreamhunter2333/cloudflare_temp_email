@@ -1409,6 +1409,12 @@ export const MESSAGE_REGISTRY = {
     "storageError": { "en": "Could not access templates. Check your browser storage.", "zh": "无法读写模板，请检查浏览器存储空间。" },
   },
   "views.index.SendMail": {
+    "loginForBalance": {"en": "Log in to claim credits", "zh": "登录获取额度"},
+    "bindForBalance": {"en": "Link this mailbox", "zh": "绑定当前邮箱"},
+    "bindTip": {"en": "Link this mailbox to claim send credits.", "zh": "绑定当前邮箱，可领取发件额度。"},
+    "claimTip": {"en": "Log in and link this mailbox to claim send credits.", "zh": "登录并绑定邮箱，可领取发件额度。"},
+    "pending": {"en": "Pending review", "zh": "待审核"},
+    "revokedTip": {"en": "The previous mailbox was deleted. You can request approval again, but default credits are not granted twice.", "zh": "原邮箱已删除，可重新申请人工审核，默认额度不会重复发放。"},
     "balanceUnavailable": {
       "en": "No send balance for this address",
       "zh": "当前地址暂无发信额度"
@@ -2063,6 +2069,22 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.SenderAccess": {
+    "reviewStatus": {
+      "en": "Review status",
+      "zh": "审核状态"
+    },
+    "pending": {
+      "en": "Pending",
+      "zh": "待审核"
+    },
+    "reviewed": {
+      "en": "Reviewed",
+      "zh": "已审核"
+    },
+    "revoked": {
+      "en": "Revoked",
+      "zh": "已失效"
+    },
     "action": {
       "en": "Action",
       "zh": "操作"
