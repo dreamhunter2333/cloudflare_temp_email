@@ -169,6 +169,7 @@ app.use('/api/*', async (c, next) => {
 		return;
 	}
 	if (c.req.path.startsWith("/api/settings")
+		|| c.req.path === "/api/send_balance"
 		|| c.req.path.startsWith("/api/send_mail")
 	) {
 		const response = await checkoutUserRolePayload(c);

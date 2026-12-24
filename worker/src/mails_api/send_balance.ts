@@ -8,6 +8,18 @@ const hasReviewStatus = async (c: Context<HonoCustomType>) => {
     return results.some(column => column.name === 'review_status');
 }
 
+export const getSendBalance = async (c: Context<HonoCustomType>) => {
+    const { address } = c.get("jwtPayload");
+    const { balance, reviewStatus, uninitialized } = await getSendBalanceState(c, address);
+    return c.json({
+        address,
+        send_balance: balance || 0,
+        send_access_status: reviewStatus,
+        can_claim_send_balance: (uninitialized && getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE)
+            && getIntValue(c.env.DEFAULT_SEND_BALANCE, 0) > 0 && !getBooleanValue(c.env.DISABLE_USER_SYSTEM)) || undefined,
+    });
+}
+
 export const ensureDefaultSendBalance = async (
     c: Context<HonoCustomType>,
     address: string

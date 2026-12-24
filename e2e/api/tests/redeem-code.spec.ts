@@ -335,7 +335,7 @@ test.describe('Sending-credit redemption', () => {
       expect(response.ok()).toBe(true);
       expect(await response.json()).toMatchObject({ amount: 7, balance: 17 });
       for (let index = 0; index < 2; index++) {
-        const settings = await request.get(`${WORKER_URL}/api/settings`, {
+        const settings = await request.get(`${WORKER_URL}/api/send_balance`, {
           headers: { Authorization: `Bearer ${address.jwt}` },
         });
         expect(settings.ok()).toBe(true);
@@ -354,7 +354,7 @@ test.describe('Sending-credit redemption', () => {
     let jwt = original.jwt;
     try {
       const balance = async () => {
-        const res = await request.get(`${WORKER_URL}/api/settings`, { headers: { Authorization: `Bearer ${jwt}` } });
+        const res = await request.get(`${WORKER_URL}/api/send_balance`, { headers: { Authorization: `Bearer ${jwt}` } });
         expect(res.ok()).toBe(true);
         return (await res.json()).send_balance;
       };
@@ -420,7 +420,7 @@ test.describe('Sending-credit redemption', () => {
     const address = await createTestAddress(request, 'rcnull');
     const code = await createCode(request, 'send_balance', '7');
     try {
-      const settingsResponse = await request.get(`${WORKER_URL}/api/settings`, {
+      const settingsResponse = await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${address.jwt}` },
       });
       expect(settingsResponse.ok()).toBe(true);
@@ -493,7 +493,7 @@ test.describe('Sending-credit redemption', () => {
     const address = await createTestAddress(request, 'rcrace');
     const code = await createCode(request, 'send_balance', '5');
     try {
-      await request.get(`${WORKER_URL}/api/settings`, {
+      await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${address.jwt}` },
       });
       const before = await getAddressSender(request, address.address);

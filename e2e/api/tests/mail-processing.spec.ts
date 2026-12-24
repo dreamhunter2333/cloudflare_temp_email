@@ -517,7 +517,7 @@ test('unreadable or invalid allowlist settings disable new AI actions without br
       const settings = await request.get(url, { headers: failingHeaders });
       expect(settings.status(), await settings.text()).toBe(200);
       expect(await settings.json()).toEqual({
-        address, send_balance: normal.send_balance, new_address_token: null, enableMailProcessing: false,
+        address, new_address_token: null, enableMailProcessing: false,
         enableMailProcessingReadFromServer: false, enableCustomMailProcessing: false,
       });
       const action = await request.post(endpoint(mail.id), {

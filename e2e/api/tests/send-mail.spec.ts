@@ -20,7 +20,7 @@ test.describe('Send Mail via SMTP', () => {
       headers: { ...headers, 'x-test-send-review': enabled, ...extra },
       data: { to_mail: 'recipient@test.example.com', subject: 'Review', content, isAdmin: true },
     });
-    const balance = async () => (await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json()).send_balance;
+    const balance = async () => (await (await request.get(`${WORKER_URL}/api/send_balance`, { headers })).json()).send_balance;
     try {
       const blocked = await send('flagged');
       expect(blocked.status()).toBe(400);
@@ -90,7 +90,7 @@ test.describe('Send Mail via SMTP', () => {
     expect(mail.To[0].Address).toBe('recipient@test.example.com');
 
     // Balance should auto-initialize to 10 and then decrement to 9 after sending.
-    const settingsRes = await request.get(`${WORKER_URL}/api/settings`, {
+    const settingsRes = await request.get(`${WORKER_URL}/api/send_balance`, {
       headers: { Authorization: `Bearer ${jwt}` },
     });
     expect(settingsRes.ok()).toBe(true);
