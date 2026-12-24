@@ -1228,6 +1228,7 @@ export const MESSAGE_REGISTRY = {
     pushPermission: { zh: "请在浏览器或系统设置中允许通知。", en: "Allow notifications in your browser or device settings." },
     pushKeyChanged: { zh: "推送密钥已更换。请先关闭此浏览器中其他邮箱的通知，再重新开启。", en: "The push key changed. Turn off notifications for other mailboxes in this browser before enabling them again." },
     pushError: { zh: "无法更新通知设置，请重试。", en: "Could not update notifications. Try again." },
+    pushRevokeFailed: { zh: "此设备仍可能收到通知，请重新登录邮箱后关闭通知。", en: "Notifications may still arrive on this device. Sign back in to turn them off." },
     customAiModel: { zh: "自定义模型", en: "Custom model" },
     customAiDescription: { zh: "使用自己的模型生成邮件摘要和翻译，需要模型地址和 API Key。", en: "Summarize and translate emails with your own model. Requires an API URL and key." },
     customAiConfigure: { zh: "配置模型", en: "Configure model" },

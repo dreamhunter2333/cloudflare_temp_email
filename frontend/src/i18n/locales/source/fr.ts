@@ -11,6 +11,7 @@ export const frMessages = {
   "views.index.AccountSettings.pushPermission": "Autorisez les notifications dans les réglages du navigateur ou de l’appareil.",
   "views.index.AccountSettings.pushKeyChanged": "La clé de notification a changé. Désactivez les notifications des autres boîtes mail dans ce navigateur avant de les réactiver.",
   "views.index.AccountSettings.pushError": "Impossible de mettre à jour les notifications. Réessayez.",
+  "views.index.AccountSettings.pushRevokeFailed": "Cet appareil peut encore recevoir des notifications. Reconnectez-vous pour les désactiver.",
   "components.FilterEditor.hint": "Pas de conditions: tout correspond",
   "components.FilterEditor.visual": "Visuel",
   "components.FilterEditor.invalid": "Règle non valide : contrôle de la structure, des opérateurs, des options et du régex. Maximum 8 niveaux et 100 nœuds.",

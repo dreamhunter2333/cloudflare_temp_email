@@ -11,7 +11,7 @@ import { getRouterPathWithLang } from '../../utils'
 import MailboxAiSettings from '../../components/mail-ai-processing/MailboxAiSettings.vue'
 
 const {
-    jwt, settings, showAddressCredential, loading, openSettings
+    jwt, settings, showAddressCredential, loading, openSettings, isTelegram
 } = useGlobalState()
 const router = useRouter()
 const message = useMessage()
@@ -97,7 +97,7 @@ const changePassword = async () => {
 <template>
     <div class="center" v-if="settings.address">
         <n-card :bordered="false" embedded class="account-card">
-            <WebPushSettings v-if="openSettings.webPushPublicKey || enabled" />
+            <WebPushSettings v-if="!isTelegram && (openSettings.webPushPublicKey || enabled)" />
             <n-button @click="showAddressCredential = true" type="primary" secondary block strong>
                 {{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}
             </n-button>

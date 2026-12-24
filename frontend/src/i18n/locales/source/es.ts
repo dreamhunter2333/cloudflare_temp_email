@@ -11,6 +11,7 @@ export const esMessages = {
   "views.index.AccountSettings.pushPermission": "Permite las notificaciones en los ajustes del navegador o del dispositivo.",
   "views.index.AccountSettings.pushKeyChanged": "La clave de notificaciones ha cambiado. Desactiva las notificaciones de los demás buzones en este navegador antes de volver a activarlas.",
   "views.index.AccountSettings.pushError": "No se pudieron actualizar las notificaciones. Inténtalo de nuevo.",
+  "views.index.AccountSettings.pushRevokeFailed": "Este dispositivo podría seguir recibiendo notificaciones. Vuelve a iniciar sesión para desactivarlas.",
   "views.index.AccountSettings.customAiUseProxy": "Usar el proxy del servidor",
   "views.index.AccountSettings.customAiDescription": "Resume y traduce correos con tu propio modelo. Necesitas una URL y una clave de API.",
   "views.index.AccountSettings.customAiConfigure": "Configurar modelo",

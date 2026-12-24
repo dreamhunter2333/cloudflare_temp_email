@@ -11,6 +11,7 @@ export const itMessages = {
   "views.index.AccountSettings.pushPermission": "Consenti le notifiche nelle impostazioni del browser o del dispositivo.",
   "views.index.AccountSettings.pushKeyChanged": "La chiave delle notifiche push è cambiata. Disattiva le notifiche delle altre caselle in questo browser prima di riattivarle.",
   "views.index.AccountSettings.pushError": "Impossibile aggiornare le notifiche. Riprova.",
+  "views.index.AccountSettings.pushRevokeFailed": "Questo dispositivo potrebbe ancora ricevere notifiche. Accedi di nuovo per disattivarle.",
   "components.FilterEditor.hint": "Nessuna condizione: abbinare tutto",
   "components.FilterEditor.visual": "Visuale",
   "components.FilterEditor.invalid": "Regola non valida: struttura di controllo, operatori, opzioni e regex. Massimo 8 livelli e 100 nodi.",

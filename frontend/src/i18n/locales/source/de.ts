@@ -11,6 +11,7 @@ export const deMessages = {
   "views.index.AccountSettings.pushPermission": "Erlaube Benachrichtigungen in den Browser- oder Geräteeinstellungen.",
   "views.index.AccountSettings.pushKeyChanged": "Der Push-Schlüssel hat sich geändert. Deaktiviere zuerst die Benachrichtigungen für andere Postfächer in diesem Browser und aktiviere sie danach erneut.",
   "views.index.AccountSettings.pushError": "Benachrichtigungen konnten nicht aktualisiert werden. Versuche es erneut.",
+  "views.index.AccountSettings.pushRevokeFailed": "Auf diesem Gerät können weiterhin Benachrichtigungen eingehen. Melde dich erneut an, um sie zu deaktivieren.",
   "views.index.AccountSettings.customAiUseProxy": "Serverseitigen Proxy verwenden",
   "views.index.AccountSettings.customAiDescription": "Fasse E-Mails mit deinem eigenen Modell zusammen und übersetze sie. API-Adresse und Schlüssel sind erforderlich.",
   "views.index.AccountSettings.customAiConfigure": "Modell konfigurieren",

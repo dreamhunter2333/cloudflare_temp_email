@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref, h, inject, onMounted } from 'vue';
+import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { NPopconfirm, NButton } from 'naive-ui'
-import type { useWebPush } from './useWebPush'
 
 // @ts-ignore
 import { useGlobalState } from '../../store'
@@ -12,7 +11,6 @@ import { api } from '../../api'
 import Login from '../common/Login.vue';
 
 const { jwt, settings, telegramApp } = useGlobalState()
-const { revokeBeforeLogout } = inject<ReturnType<typeof useWebPush>>('webPush')!
 // @ts-ignore
 const message = useMessage()
 
@@ -98,7 +96,6 @@ const columns = [
                         onPositiveClick: async () => {
                             const current = row.address === settings.value.address
                             const token = jwt.value
-                            if (current && !await revokeBeforeLogout()) return
                             try {
                                 await api.fetch(`/telegram/unbind_address`, {
                                     method: 'POST',
