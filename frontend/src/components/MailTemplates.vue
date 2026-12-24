@@ -1,13 +1,11 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useStorage } from '@vueuse/core'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
-import { api } from '../api'
 import { useScopedI18n } from '@/i18n/app'
-import { mailTemplates } from '../utils/mail-templates'
 
 const props = defineProps({
     scope: { type: String, required: true },
-    accessPath: { type: String, required: true },
     disabled: Boolean,
     deleteOnly: Boolean,
 })
@@ -18,99 +16,59 @@ const { t: formatLabel } = useScopedI18n('views.index.SendMail')
 const message = useMessage()
 const show = ref(false)
 const name = ref('')
-const overwrite = ref(null)
-const busy = ref(false)
-const templates = ref([])
+const overwrite = ref(false)
 const hasDraft = computed(() => Boolean(draft.value?.subject?.trim() || draft.value?.content?.trim()))
+const storageError = ref(false)
+const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, {
+    writeDefaults: false,
+    flush: 'sync',
+    onError: () => { storageError.value = true },
+})
 
-let disposed = false
-onBeforeUnmount(() => { disposed = true })
+const open = () => {
+    if (storageError.value || !Array.isArray(templates.value)) return message.error(t('storageError'))
+    name.value = ''
+    overwrite.value = false
+    show.value = true
+}
 
-// Bindings and admin credentials can be revoked while a composer stays open.
-// Validate access without sending any draft or template data to the Worker.
-const checkAccess = async () => {
-    const scope = props.scope
-    try {
-        const result = await api.fetch(props.accessPath, { showLoading: false })
-        if (disposed || scope !== props.scope) return false
-        if (scope === 'admin' || (result?.address && scope.endsWith(`:${result.address}`))) return true
-        message.error(t('changed'))
-    } catch (error) {
-        if (!disposed) message.error(error.message)
-    }
-    show.value = false
-    templates.value = []
+const update = (items) => {
+    const previous = templates.value
+    templates.value = items
+    if (!storageError.value) return true
+    templates.value = previous
+    storageError.value = false
+    message.error(t('storageError'))
     return false
 }
 
-const open = async () => {
-    busy.value = true
-    try {
-        if (!await checkAccess()) return
-        templates.value = (await mailTemplates(props.scope)).items
-        name.value = ''
-        overwrite.value = null
-        show.value = true
-    } catch {
-        message.error(t('storageError'))
-    } finally {
-        busy.value = false
-    }
-}
+const remove = (target) => update(templates.value.filter(item => item.name !== target))
 
-const update = async (action, target) => {
-    if (busy.value || !target) return
-    const save = action === 'save'
-    const { subject, content, contentType } = draft.value ?? {}
-    busy.value = true
-    try {
-        if (!await checkAccess()) return
-        const { items, conflict } = await mailTemplates(props.scope, {
-            name: target.name,
-            revision: target.revision,
-            draft: save ? { subject, content, contentType } : null,
-        })
-        templates.value = items
-        if (conflict) {
-            // An unconfirmed save is a create. Ask about the version actually in storage.
-            const existing = items.find(item => item.name === target.name)
-            if (save && !target.revision && existing && name.value.trim() === target.name) {
-                overwrite.value = existing
-            } else {
-                message.warning(t('changed'))
-            }
-        } else if (save) {
-            name.value = ''
-            message.success(t('saved'))
-        }
-    } catch {
-        message.error(t('storageError'))
-    } finally {
-        busy.value = false
+const save = () => {
+    const target = name.value.trim()
+    if (!target || !hasDraft.value) return
+    const { subject, content, contentType } = draft.value
+    const others = templates.value.filter(item => item.name !== target)
+    if (update([...others, { name: target, subject, content, contentType }])) {
+        name.value = ''
+        message.success(t('saved'))
     }
 }
 
 const requestSave = (visible) => {
-    overwrite.value = null
-    if (visible && name.value.trim()) update('save', { name: name.value.trim() })
+    overwrite.value = visible && templates.value.some(item => item.name === name.value.trim())
+    if (visible && !overwrite.value) save()
 }
 
-const apply = async ({ subject, content, contentType }) => {
-    if (busy.value) return
-    busy.value = true
-    try {
-        if (!await checkAccess() || !show.value) return
-        draft.value = { ...draft.value, subject, content, contentType }
-        emit('applied')
-        show.value = false
-    } finally {
-        busy.value = false
-    }
+const apply = ({ subject, content, contentType }) => {
+    draft.value = { ...draft.value, subject, content, contentType }
+    emit('applied')
+    show.value = false
 }
 </script>
 
 <template>
-    <n-button tertiary size="small" :disabled="disabled || busy" @click="open">
+    <n-button tertiary size="small" :disabled="disabled" @click="open">
         <template #icon><n-icon :component="DescriptionOutlined" /></template>
         {{ t('title') }}
     </n-button>
@@ -121,12 +79,12 @@ const apply = async ({ subject, content, contentType }) => {
             <n-empty v-if="deleteOnly && !templates.length" />
             <n-flex v-if="!deleteOnly && hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
-                    @update:value="overwrite = null" :disabled="busy"
+                    @update:value="overwrite = false"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm :show="Boolean(overwrite)" @update:show="requestSave"
-                    @positive-click="update('save', overwrite)">
+                <n-popconfirm :show="overwrite" @update:show="requestSave"
+                    @positive-click="save">
                     <template #trigger>
-                        <n-button type="primary" :disabled="busy || !name.trim()">{{ t('save') }}</n-button>
+                        <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
                     </template>
                     <span class="template-confirm">{{ t('overwrite') }}</span>
                 </n-popconfirm>
@@ -134,7 +92,7 @@ const apply = async ({ subject, content, contentType }) => {
             <n-text v-else-if="!deleteOnly">{{ t('emptyDraft') }}</n-text>
             <n-scrollbar v-if="templates.length" style="max-height: 45vh">
                 <n-list class="template-list">
-                    <n-list-item v-for="item in templates" :key="item.revision">
+                    <n-list-item v-for="item in templates" :key="item.name">
                         <n-flex align="center" :wrap="false">
                             <div class="template-info">
                                 <n-text strong :title="item.name">{{ item.name }}</n-text>
@@ -152,7 +110,7 @@ const apply = async ({ subject, content, contentType }) => {
                             <n-button v-else-if="!deleteOnly" size="small" type="primary" secondary @click="apply(item)">
                                 {{ t('use') }}
                             </n-button>
-                            <n-popconfirm @positive-click="update('delete', item)">
+                            <n-popconfirm @positive-click="remove(item.name)">
                                 <template #trigger>
                                     <n-button size="small" tertiary type="error" :aria-label="t('delete')" :title="t('delete')">
                                         <template #icon><n-icon :component="DeleteOutlineOutlined" /></template>

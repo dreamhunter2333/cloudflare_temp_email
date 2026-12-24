@@ -139,6 +139,9 @@ test.describe('Send mail composer', () => {
       await templateName.fill('  Onboarding  ');
       await button('Save template').click();
       await expect(page.getByText('Onboarding', { exact: true })).toBeVisible();
+      const key = `sendMailTemplates:mailbox:${mailbox.address_id}`;
+      expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key))
+        .toEqual([{ name: 'Onboarding', subject: 'Welcome', contentType: 'html', content: html }]);
 
       // Start a fresh draft and verify the saved template outlives the draft.
       await page.evaluate(() => sessionStorage.removeItem('sendMailModel'));
@@ -212,7 +215,44 @@ test.describe('Send mail composer', () => {
     }
   });
 
-  test('starts a reply or forward in its own mailbox before the composer opens', async ({ page, request }) => {
+  test('keeps mailbox drafts isolated when either session storage write fails', async ({ page, request }) => {
+    const first = await createTestAddress(request, 'draft-a');
+    const second = await createTestAddress(request, 'draft-b');
+    try {
+      await requestSendAccess(request, first.jwt);
+      await requestSendAccess(request, second.jwt);
+      await page.addInitScript(() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === sessionStorage && key === sessionStorage.getItem('blockedKey')) {
+            throw new DOMException('Full', 'QuotaExceededError');
+          }
+          write.call(this, key, value);
+        };
+      });
+      const subject = page.locator('#send-mail-subject');
+      const block = (key: string) => page.evaluate(value => sessionStorage.setItem('blockedKey', value), key);
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      await subject.fill('First draft');
+      for (const key of ['sendMailDraftCache', 'sendMailModel']) {
+        await block(key);
+        await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
+        await expect(page.getByText('Draft not saved.', { exact: false })).toBeVisible();
+        await expect(subject).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Templates', exact: true })).toHaveCount(0);
+        await block('');
+        await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+        await expect(subject).toHaveValue('First draft');
+      }
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
+      await expect(subject).toHaveValue('');
+    } finally {
+      await Promise.all([deleteAddress(request, first.jwt), deleteAddress(request, second.jwt)]);
+    }
+  });
+
+  test('starts a reply or forward in its own mailbox before the composer opens', async ({ page, context, request }) => {
     const first = await createTestAddress(request, 'draft-compose');
     const second = await createTestAddress(request, 'draft-reply');
     try {
@@ -223,11 +263,22 @@ test.describe('Send mail composer', () => {
       await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
       await page.getByText('Send Mail', { exact: true }).click();
       await subject.fill('Unsent in first mailbox');
+      const otherTab = await context.newPage();
+      await otherTab.goto(`${FRONTEND_URL}/en/`);
+      const changeMailbox = (jwt: string) => otherTab.evaluate(token => localStorage.setItem('jwt', token), jwt);
       for (const action of ['Reply', 'Forward']) {
         await page.getByText('Inbox', { exact: true }).click();
         await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
         await page.getByRole('listitem').getByText('Draft source').click();
-        await page.getByRole('button', { name: action, exact: true }).click();
+        const start = page.getByRole('button', { name: action, exact: true });
+        await changeMailbox(first.jwt);
+        await expect(page.locator('.address-select')).toContainText(first.address);
+        await start.click();
+        await expect(page.getByText('Mailbox changed.', { exact: false }).first()).toBeVisible();
+        await expect(subject).not.toBeVisible();
+        await changeMailbox(second.jwt);
+        await expect(page.locator('.address-select')).toContainText(second.address);
+        await start.click();
         await expect(subject).toHaveValue(`${action}: Draft source`);
         await expect(page.locator('.compose-textarea textarea')).toHaveValue(/Original message/);
         await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
@@ -326,68 +377,6 @@ test.describe('Send mail composer', () => {
     }
   });
 
-  test('requires a fresh confirmation if another tab changes a template', async ({ page, context }) => {
-    await context.addInitScript(() => {
-      localStorage.setItem('adminAuth', 'e2e-admin-pass');
-      sessionStorage.setItem('adminTab', 'mails');
-    });
-    const otherTab = await context.newPage();
-    const name = (tab: Page) => tab.getByRole('textbox', { name: 'Template name' });
-    const save = (tab: Page) => tab.getByRole('button', { name: 'Save template' }).click();
-    const confirm = (tab: Page) => tab.getByRole('button', { name: 'Confirm', exact: true });
-    const changed = (tab: Page) => tab.getByText('Templates changed in another tab.', { exact: false });
-    const prepare = async (tab: Page, subject: string) => {
-      await tab.goto(`${FRONTEND_URL}/en/admin`);
-      await tab.getByText('Send Mail', { exact: true }).click();
-      await tab.locator('#admin-send-mail-subject').fill(subject);
-      await tab.getByRole('button', { name: 'Templates', exact: true }).click();
-      await name(tab).fill('Reminder');
-    };
-    await Promise.all([prepare(page, 'First draft'), prepare(otherTab, 'Second draft')]);
-
-    await save(page);
-    await expect(page.getByText('Reminder', { exact: true })).toBeVisible();
-    await save(otherTab);
-    const cancel = otherTab.getByRole('button', { name: 'Cancel', exact: true });
-    await cancel.click();
-    await expect(cancel).toBeHidden();
-    await expect(otherTab.locator('.template-list')).toContainText('First draft');
-
-    // Overwriting with identical content still issues a fresh revision.
-    await save(otherTab);
-    await expect(confirm(otherTab)).toBeVisible();
-    await name(page).fill('Reminder');
-    await save(page);
-    await confirm(page).click();
-    await expect(name(page)).toHaveValue('');
-    await confirm(otherTab).click();
-    await expect(changed(otherTab)).toBeVisible();
-    await expect(otherTab.locator('.template-list')).toContainText('First draft');
-
-    // A deletion confirmed against an older revision must leave the new one intact.
-    await expect(confirm(page)).toBeHidden();
-    await page.getByRole('button', { name: 'Delete template' }).click();
-    await expect(confirm(page)).toBeVisible();
-    await expect(confirm(otherTab)).toBeHidden();
-    await save(otherTab);
-    await confirm(otherTab).click();
-    await expect(otherTab.locator('.template-list')).toContainText('Second draft');
-    await confirm(page).click();
-    await expect(changed(page)).toBeVisible();
-    await expect(page.locator('.template-list')).toContainText('Second draft');
-
-    // Independent writes to the same collection must both survive a reload.
-    await name(page).fill('First note');
-    await name(otherTab).fill('Second note');
-    await Promise.all([save(page), save(otherTab)]);
-    await expect(name(page)).toHaveValue('');
-    await expect(name(otherTab)).toHaveValue('');
-    await page.reload();
-    await page.getByText('Send Mail', { exact: true }).click();
-    await page.getByRole('button', { name: 'Templates', exact: true }).click();
-    await expect(page.locator('.template-list .n-list-item')).toHaveCount(3);
-  });
-
   test('keeps the Admin field order and editor placeholder aligned', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('adminAuth', 'e2e-admin-pass');
@@ -409,10 +398,12 @@ test.describe('Send mail composer', () => {
     expect(fieldIds.filter((id) => expectedFieldOrder.includes(id))).toEqual(expectedFieldOrder);
     await expectEditorOriginsToAlign(page);
 
-    await page.route('**/admin/user_roles', route => route.fulfill({ status: 403, body: 'Admin access revoked' }));
+    await page.locator('#admin-send-mail-subject').fill('Admin only');
     await page.getByRole('button', { name: 'Templates', exact: true }).click();
-    await expect(page.getByText(/Admin access revoked/)).toBeVisible();
-    await expect(page.locator('.n-modal .template-list')).toHaveCount(0);
-    await expect(page.getByText('Enter a subject or message to save a template.')).toHaveCount(0);
+    await page.getByPlaceholder('Template name').fill('Reminder');
+    await page.getByRole('button', { name: 'Save template' }).click();
+    await expect(page.locator('.template-list')).toContainText('Admin only');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sendMailTemplates:admin')!)))
+      .toEqual([{ name: 'Reminder', subject: 'Admin only', contentType: 'text', content: '' }]);
   });
 });

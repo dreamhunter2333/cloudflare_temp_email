@@ -1,9 +1,9 @@
-import { createGlobalState, useSessionStorage } from '@vueuse/core'
+import { ref, watch } from 'vue'
 import { useGlobalState } from '../store'
 import { decodeAddressToken } from './local-address-cache'
 
 export const mailboxScope = (id, address) => Number.isSafeInteger(Number(id)) && Number(id) > 0 && address
-    ? `mailbox:${Number(id)}:${address}` : null
+    ? `mailbox:${Number(id)}` : null
 
 export function currentMailboxScope() {
     const { jwt, settings } = useGlobalState()
@@ -12,25 +12,60 @@ export function currentMailboxScope() {
         ? mailboxScope(mailbox.address_id, mailbox.address) : null
 }
 
-// Keep the active draft in the original sendMailModel, including on upgrade.
-// Only park it when the composer, a reply or a forward changes mailboxes.
-const useDraftCache = createGlobalState(() => useSessionStorage('sendMailDraftCache', {
-    current: '', inactive: {},
-}))
+const cacheKey = 'sendMailDraftCache'
+const blankDraft = () => ({ fromName: '', toName: '', toMail: '', subject: '', contentType: 'text', content: '' })
 
-export function activateDraft(next = currentMailboxScope()) {
+// Keep sendMailModel as the active draft, including on upgrade. Park the
+// previous mailbox only if both writes succeed, before changing the editor.
+export function activateDraft(scope) {
+    if (!scope) return null
     const { sendMailModel } = useGlobalState()
-    const cache = useDraftCache()
-    const { current, inactive } = cache.value
-    if (next && next !== current) {
-        if (current) {
-            inactive[current] = sendMailModel.value
-            sendMailModel.value = inactive[next] ?? {
-                fromName: '', toName: '', toMail: '', subject: '', contentType: 'text', content: '',
-            }
-            delete inactive[next]
+    try {
+        const previous = sessionStorage.getItem(cacheKey)
+        const { current, inactive } = JSON.parse(previous) ?? { inactive: {} }
+        if (current === scope) return sendMailModel.value
+        const next = current ? inactive[scope] ?? blankDraft() : sendMailModel.value
+        if (current) inactive[current] = sendMailModel.value
+        delete inactive[scope]
+        sessionStorage.setItem(cacheKey, JSON.stringify({ current: scope, inactive }))
+        try {
+            sessionStorage.setItem('sendMailModel', JSON.stringify(next))
+        } catch {
+            if (previous === null) sessionStorage.removeItem(cacheKey)
+            else sessionStorage.setItem(cacheKey, previous)
+            return null
         }
-        cache.value.current = next
+        sendMailModel.value = next
+        return sendMailModel.value
+    } catch {
+        return null
     }
-    return sendMailModel.value
+}
+
+export function useComposerDraft(scope) {
+    const { sendMailModel } = useGlobalState()
+    const draftReady = ref(false)
+    watch(scope, value => { draftReady.value = Boolean(activateDraft(value)) }, { immediate: true })
+    return { sendMailModel, draftReady }
+}
+
+// A send may complete after switching mailboxes or editing the draft again.
+export function clearSentDraft(scope, submitted) {
+    const { sendMailModel } = useGlobalState()
+    try {
+        const cache = JSON.parse(sessionStorage.getItem(cacheKey))
+        const active = cache?.current === scope
+        const draft = active ? sendMailModel.value : cache?.inactive?.[scope]
+        if (!draft || Object.keys(submitted).some(key => draft[key] !== submitted[key])) return false
+        if (active) {
+            sendMailModel.value = blankDraft()
+        } else {
+            delete cache.inactive[scope]
+            sessionStorage.setItem(cacheKey, JSON.stringify(cache))
+        }
+        return active
+    } catch {
+        // The message was sent. Leave the editor untouched if ownership is unavailable.
+        return false
+    }
 }

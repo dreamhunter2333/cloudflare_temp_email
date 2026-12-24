@@ -6,7 +6,7 @@ import { useGlobalState } from '../store'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
-import { activateDraft } from '../utils/composer-draft'
+import { activateDraft, currentMailboxScope } from '../utils/composer-draft'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { useMailboxSplit } from '../utils/mailbox-split'
 import MailContentRenderer from "./MailContentRenderer.vue";
@@ -184,6 +184,7 @@ const multiActionDownloadZip = ref({})
 const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
+const { t: composeT } = useScopedI18n('views.index.SendMail')
 
 const setupAutoRefresh = async (autoRefresh) => {
   // auto refresh every configAutoRefreshInterval seconds
@@ -296,15 +297,19 @@ const deleteMail = async () => {
   }
 };
 
-const replyMail = async () => {
-  Object.assign(activateDraft(), buildReplyModel(curMail.value, t('reply')));
+const startDraft = (fields) => {
+  const scope = currentMailboxScope();
+  const draft = activateDraft(scope);
+  if (!draft) {
+    message.warning(composeT(scope ? 'draftUnsaved' : 'mailboxChanged'));
+    return;
+  }
+  Object.assign(draft, fields);
   indexTab.value = 'sendmail';
 };
 
-const forwardMail = async () => {
-  Object.assign(activateDraft(), buildForwardModel(curMail.value, t('forwardMail')));
-  indexTab.value = 'sendmail';
-};
+const replyMail = () => startDraft(buildReplyModel(curMail.value, t('reply')));
+const forwardMail = () => startDraft(buildForwardModel(curMail.value, t('forwardMail')));
 
 const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 

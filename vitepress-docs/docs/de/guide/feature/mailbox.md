@@ -30,7 +30,6 @@ Die Bindung gilt bis zu 180 Tage, begrenzt durch die Laufzeit des Postfachs und 
 - Verwenden Sie **E-Mail senden**, um den Absender auszuwählen, den Empfänger und den Betreff einzugeben, und dann in Text oder HTML zu schreiben.
 - Öffnen Sie **Vorlagen**, geben Sie einen Namen ein und wählen Sie **Vorlage speichern**. Verwenden Sie zum Aktualisieren denselben Namen. Beim Anwenden bleiben Absender und Empfänger erhalten.
   - Betreff, Nachricht und Format werden nur in diesem Browser und für jedes Postfach getrennt gespeichert. Ein neu angelegtes Postfach mit derselben Adresse übernimmt keine alten Vorlagen. Admin-Vorlagen sind separat gespeichert.
-  - Ändert sich die Vorlage in einem anderen Tab, während Sie das Überschreiben oder Löschen bestätigen, prüfen Sie die aktualisierte Liste und versuchen Sie es erneut.
   - Beim Abmelden oder Löschen des Postfachs auf dem Server bleiben lokale Kopien erhalten. Mit **Vorlage löschen** entfernen Sie eine einzelne Vorlage. Wenn Sie im Browser die Daten dieser Website löschen, entfernen Sie alle Vorlagen, auch die gelöschter Postfächer, und alle weiteren lokalen Daten dieser Website.
 - Verwenden Sie **Antworten** oder **Weiterleiten** im Leser, um mit der ausgewählten Nachricht zu beginnen.
 - Prüfen Sie **Postausgang** nach der Versendung.
