@@ -183,7 +183,7 @@ test.describe('Default send balance for bound addresses only', () => {
       const bound = await request.post(`${WORKER_URL}/user_api/bind_address`, { headers });
       expect(bound.ok()).toBe(true);
       const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
-      expect(await settings.json()).toMatchObject({ send_balance: 0, send_access_pending: true });
+      expect(await settings.json()).toMatchObject({ send_balance: 0, send_access_status: 'pending' });
       const sender = await getAddressSender(request, address);
       expect(sender.review_status).toBe('pending');
       const approve = () => request.post(`${WORKER_URL}/admin/address_sender`, {
@@ -226,7 +226,7 @@ test.describe('Default send balance for bound addresses only', () => {
       const sender = await getAddressSender(request, address);
       expect(sender).toMatchObject({ enabled: 0, balance: 0, review_status: 'pending' });
       const pending = await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json();
-      expect(pending.send_access_pending).toBe(true);
+      expect(pending.send_access_status).toBe('pending');
       expect(pending.can_claim_send_balance).toBeUndefined();
       await updateAddressSender(request, { address, address_id: sender.id, balance: 2, enabled: true });
       const approved = await request.get(`${WORKER_URL}/api/settings`, { headers });
@@ -292,7 +292,11 @@ test.describe('Default send balance for bound addresses only', () => {
       const after = await request.get(`${WORKER_URL}/api/settings`, {
         headers: { Authorization: `Bearer ${mailbox.jwt}` },
       });
-      expect((await after.json()).send_balance).toBe(0);
+      expect(await after.json()).toMatchObject({ send_balance: 0, send_access_status: 'revoked' });
+      const userSettings = await request.get(`${WORKER_URL}/user_api/address/${mailbox.address_id}/settings`, {
+        headers: user.headers,
+      });
+      expect(await userSettings.json()).toMatchObject({ send_balance: 0, send_access_status: 'revoked' });
       await deleteAddressSender(request, sender.id);
       await requestSendAccess(request, mailbox.jwt);
       expect(await getAddressSender(request, address)).toMatchObject({ balance: 5, review_status: 'reviewed' });

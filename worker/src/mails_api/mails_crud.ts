@@ -68,12 +68,12 @@ const getSettings = async (c: Context<HonoCustomType>) => {
 
     updateAddressUpdatedAt(c, address);
 
-    const { balance, pending, uninitialized } = await getSendBalanceState(c, address);
+    const { balance, reviewStatus, uninitialized } = await getSendBalanceState(c, address);
     const mailProcessingProvider = await getMailProcessingProviderForAddress(c, address);
     return c.json({
         address: address,
         send_balance: balance || 0,
-        send_access_pending: pending || undefined,
+        send_access_status: reviewStatus,
         can_claim_send_balance: (uninitialized && getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE)
             && getIntValue(c.env.DEFAULT_SEND_BALANCE, 0) > 0 && !getBooleanValue(c.env.DISABLE_USER_SYSTEM)) || undefined,
         new_address_token: await renewAddressPasswordLoginToken(c, c.get("jwtPayload")),

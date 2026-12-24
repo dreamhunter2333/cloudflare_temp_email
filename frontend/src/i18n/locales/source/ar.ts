@@ -418,6 +418,7 @@ export const arMessages = {
   "views.index.SendMail.bindTip": "اربط هذا الصندوق للحصول على رصيد الإرسال.",
   "views.index.SendMail.claimTip": "سجّل الدخول واربط هذا الصندوق للحصول على رصيد الإرسال.",
   "views.index.SendMail.pending": "بانتظار المراجعة",
+  "views.index.SendMail.revokedTip": "حُذف الصندوق السابق. استخدم رمزًا أو تواصل مع المسؤول لإرسال البريد.",
   "views.index.SendMail.requestAccessTip": "تُدار صلاحية الإرسال والرصيد بشكل منفصل لكل عنوان بريد إلكتروني. العنوان الحالي {address} لا يملك رصيدًا متاحًا. اطلب صلاحية الإرسال لهذا العنوان أو تواصل مع المسؤول.",
   "views.index.SendMail.requestSuccess": "تم طلب صلاحية الإرسال للعنوان الحالي",
   "views.index.SendMail.recipientAddress": "عنوان المستلم",

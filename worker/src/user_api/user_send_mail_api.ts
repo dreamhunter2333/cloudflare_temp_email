@@ -33,11 +33,11 @@ const settings = async (c: Context<HonoCustomType>): Promise<Response> => {
     if (address instanceof Response) {
         return address;
     }
-    const { balance, pending } = await getSendBalanceState(c, address);
+    const { balance, reviewStatus } = await getSendBalanceState(c, address);
     return c.json({
         address,
         send_balance: balance || 0,
-        send_access_pending: pending || undefined,
+        send_access_status: reviewStatus,
     });
 }
 

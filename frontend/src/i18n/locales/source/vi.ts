@@ -507,6 +507,7 @@ export const viMessages = {
   "views.index.SendMail.bindTip": "Liên kết hộp thư này để nhận lượt gửi.",
   "views.index.SendMail.claimTip": "Đăng nhập và liên kết hộp thư này để nhận lượt gửi.",
   "views.index.SendMail.pending": "Chờ xét duyệt",
+  "views.index.SendMail.revokedTip": "Hộp thư trước đã bị xóa. Hãy đổi mã hoặc liên hệ quản trị viên để gửi thư.",
   "views.index.SendMail.requestAccessTip": "Quyền gửi và số dư được quản lý riêng cho từng địa chỉ email. Địa chỉ hiện tại, {address}, không còn số dư khả dụng. Hãy yêu cầu quyền cho địa chỉ này hoặc liên hệ quản trị viên.",
   "views.index.SendMail.requestSuccess": "Đã yêu cầu quyền gửi cho địa chỉ hiện tại",
   "components.SendBox.emptySent": "Không có thư đã gửi",

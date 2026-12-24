@@ -44,7 +44,7 @@ export const getSendBalanceState = async (
     isNoLimitSender: boolean,
     needCheckBalance: boolean,
     balance: number | null
-    pending?: boolean
+    reviewStatus?: 'pending' | 'revoked'
     uninitialized?: boolean
 }> => {
     const user_role = c.get("userRolePayload");
@@ -73,7 +73,8 @@ export const getSendBalanceState = async (
         isNoLimitSender: false,
         needCheckBalance: needCheckBalance,
         balance: sender?.enabled === 1 ? sender.balance : null,
-        pending: sender?.review_status === 'pending',
+        reviewStatus: sender?.review_status === 'pending' || sender?.review_status === 'revoked'
+            ? sender.review_status : undefined,
         uninitialized: !sender,
     };
 }

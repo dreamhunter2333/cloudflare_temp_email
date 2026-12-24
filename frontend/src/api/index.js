@@ -190,7 +190,7 @@ const getSettings = async () => {
             address: res["address"],
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
-            send_access_pending: res.send_access_pending,
+            send_access_status: res.send_access_status,
             can_claim_send_balance: res.can_claim_send_balance,
             enableMailProcessing: res["enableMailProcessing"],
             enableCustomMailProcessing: res["enableCustomMailProcessing"],

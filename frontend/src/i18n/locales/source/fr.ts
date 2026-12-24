@@ -418,6 +418,7 @@ export const frMessages = {
   "views.index.SendMail.bindTip": "Associez cette boîte pour obtenir des crédits d’envoi.",
   "views.index.SendMail.claimTip": "Connectez-vous et associez cette boîte pour obtenir des crédits d’envoi.",
   "views.index.SendMail.pending": "En attente de vérification",
+  "views.index.SendMail.revokedTip": "L’ancienne boîte a été supprimée. Pour envoyer des messages, utilisez un code ou contactez l’administrateur.",
   "views.index.SendMail.requestAccessTip": "L'adresse actuelle, {address} , n'a pas de solde disponible. Demandez l'autorisation pour cette adresse ou contactez l'administrateur.",
   "views.index.SendMail.requestSuccess": "Envoyer l'autorisation demandée pour l'adresse actuelle",
   "views.index.SendMail.recipientAddress": "Adresse du bénéficiaire",

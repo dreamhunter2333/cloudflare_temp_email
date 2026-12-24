@@ -507,6 +507,7 @@ export const deMessages = {
   "views.index.SendMail.bindTip": "Verknüpfe dieses Postfach, um Versandguthaben zu erhalten.",
   "views.index.SendMail.claimTip": "Melde dich an und verknüpfe dieses Postfach, um Versandguthaben zu erhalten.",
   "views.index.SendMail.pending": "Prüfung ausstehend",
+  "views.index.SendMail.revokedTip": "Das frühere Postfach wurde gelöscht. Zum Senden einen Code einlösen oder den Administrator kontaktieren.",
   "views.index.SendMail.requestAccessTip": "Sendeberechtigung und Guthaben werden für jede E-Mail-Adresse separat verwaltet. Die aktuelle Adresse {address} hat kein verfügbares Guthaben. Fordere die Berechtigung für diese Adresse an oder kontaktiere den Administrator.",
   "views.index.SendMail.requestSuccess": "Sendeberechtigung für die aktuelle Adresse angefordert",
   "components.SendBox.emptySent": "Keine gesendeten E-Mails",

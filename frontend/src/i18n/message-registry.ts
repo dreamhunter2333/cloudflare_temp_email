@@ -1414,6 +1414,7 @@ export const MESSAGE_REGISTRY = {
     "bindTip": {"en": "Link this mailbox to claim send credits.", "zh": "绑定当前邮箱，可领取发件额度。"},
     "claimTip": {"en": "Log in and link this mailbox to claim send credits.", "zh": "登录并绑定邮箱，可领取发件额度。"},
     "pending": {"en": "Pending review", "zh": "待审核"},
+    "revokedTip": {"en": "The previous mailbox was deleted. Redeem a code or contact the administrator to send mail.", "zh": "原邮箱已删除。如需发件，请使用兑换码或联系管理员。"},
     "balanceUnavailable": {
       "en": "No send balance for this address",
       "zh": "当前地址暂无发信额度"

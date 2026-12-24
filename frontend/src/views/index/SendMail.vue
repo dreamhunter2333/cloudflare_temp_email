@@ -215,7 +215,8 @@ onMounted(async () => {
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
                         <p v-if="canClaim">{{ t(canBind ? 'bindTip' : 'claimTip') }}</p>
-                        <p v-else-if="settings.send_access_pending">{{ t('requestSuccess') }}</p>
+                        <p v-else-if="settings.send_access_status === 'pending'">{{ t('requestSuccess') }}</p>
+                        <p v-else-if="settings.send_access_status === 'revoked'">{{ t('revokedTip') }}</p>
                         <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
                     <n-flex>
@@ -225,9 +226,10 @@ onMounted(async () => {
                         <n-button v-else-if="canClaim" type="primary" @click="bindForBalance">
                             {{ t('bindForBalance') }}
                         </n-button>
-                        <n-button type="primary" :secondary="canClaim" :disabled="settings.send_access_pending"
+                        <n-button type="primary" :secondary="canClaim"
+                            :disabled="['pending', 'revoked'].includes(settings.send_access_status)"
                             @click="requestAccess">
-                            {{ settings.send_access_pending ? t('pending') : t('requestAccess') }}
+                            {{ settings.send_access_status === 'pending' ? t('pending') : t('requestAccess') }}
                         </n-button>
                     </n-flex>
                 </div>
