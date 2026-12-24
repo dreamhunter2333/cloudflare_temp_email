@@ -135,6 +135,8 @@ test.describe('Send mail composer', () => {
       await button('Templates').click();
       await templateName.fill('  Onboarding  ');
       await button('Save template').click();
+      await expect(page.locator('.template-confirm')).toContainText(mailbox.address);
+      await button('Confirm').click();
       await expect(page.getByText('Onboarding', { exact: true })).toBeVisible();
       const key = `sendMailTemplates:mailbox:${mailbox.address_id}`;
       expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key))
@@ -171,6 +173,7 @@ test.describe('Send mail composer', () => {
       await button('Templates').click();
       await templateName.fill('Onboarding');
       await button('Save template').click();
+      await expect(page.locator('.template-confirm')).toContainText(mailbox.address);
       await button('Confirm').click();
       await expect(button('Confirm')).toBeHidden();
       await expect(button('Use')).toHaveCount(1);
@@ -207,6 +210,7 @@ test.describe('Send mail composer', () => {
       await templates.click();
       await page.getByPlaceholder('Template name').fill('Original template');
       await page.getByRole('button', { name: 'Save template' }).click();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect(page.getByText('Original template', { exact: true })).toBeVisible();
     } finally {
       await deleteAddress(request, original.jwt);

@@ -95,7 +95,10 @@ test.describe('User send mail page', () => {
       await templates.click();
       await expect(page.getByRole('dialog')).toContainText(secondAddress.address);
       await page.getByPlaceholder('Template name').fill('Reminder');
-      await page.getByRole('button', { name: 'Save template' }).click();
+      const saveTemplate = page.getByRole('button', { name: 'Save template' });
+      await saveTemplate.click();
+      await expect(page.locator('.template-confirm')).toContainText(secondAddress.address);
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect(page.locator('.template-list')).toContainText('Reminder');
       await closeTemplates.click();
 
@@ -110,7 +113,15 @@ test.describe('User send mail page', () => {
       await templates.click();
       await expect(page.getByRole('dialog')).toContainText(address.address);
       await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
+      await page.getByPlaceholder('Template name').fill('New name');
+      await saveTemplate.click();
+      await expect(page.locator('.template-confirm')).toContainText(address.address);
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(page.locator('.template-list')).toHaveCount(0);
+      expect(await page.evaluate(key => localStorage.getItem(key), `sendMailTemplates:mailbox:${address.address_id}`))
+        .toBeNull();
       await closeTemplates.click();
+      await expect(page.locator('#send-mail-subject')).toHaveValue('Second mailbox only');
 
       const subject = `Browser user send ${Date.now()}`;
       await page.getByRole('textbox', { name: /^Recipient address/ })

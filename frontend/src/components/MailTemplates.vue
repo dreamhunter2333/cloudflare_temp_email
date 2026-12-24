@@ -77,11 +77,14 @@ const apply = ({ subject, content, contentType }) => {
             <n-flex v-if="!deleteOnly && hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm v-if="sameName" @positive-click="save">
+                <n-popconfirm v-if="address || sameName" @positive-click="save">
                     <template #trigger>
-                        <n-button type="primary">{{ t('save') }}</n-button>
+                        <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
                     </template>
-                    <span class="template-confirm">{{ t('overwrite') }}</span>
+                    <span class="template-confirm">
+                        {{ sameName ? t('overwrite') : t('save') }}
+                        <template v-if="address"> · <bdi>{{ address }}</bdi></template>
+                    </span>
                 </n-popconfirm>
                 <n-button v-else type="primary" :disabled="!name.trim()" @click="save">{{ t('save') }}</n-button>
             </n-flex>
@@ -125,6 +128,7 @@ const apply = ({ subject, content, contentType }) => {
 <style scoped>
 .template-confirm {
     max-width: calc(100vw - 96px);
+    overflow-wrap: anywhere;
 }
 
 .template-list :deep(.n-list-item__main) {
