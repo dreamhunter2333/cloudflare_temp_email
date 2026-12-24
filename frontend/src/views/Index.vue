@@ -27,8 +27,14 @@ const router = useRouter()
 const isMobile = useIsMobile()
 provide('webPush', useWebPush())
 
-watch(jwt, () => {
-  if (!settings.value.fetched) return api.getSettings()
+watch(jwt, async token => {
+  // A failed switch leaves fetched=true but no verified mailbox. Try the next token.
+  if (!token || (settings.value.fetched && settings.value.address)) return
+  try {
+    await api.getSettings()
+  } catch (error) {
+    if (jwt.value === token) message.error(error.message)
+  }
 })
 
 // Keep the reader while a replacement token is being validated. A confirmed

@@ -150,3 +150,33 @@ test('Simple Mode keeps the page on renewal and drops pending mail after a cross
     await Promise.all([deleteAddress(request, first.jwt), deleteAddress(request, second.jwt)]);
   }
 });
+
+test('Simple Mode recovers on the next cross-tab switch after settings fail', async ({ page, context, request }) => {
+  const first = await createTestAddress(request, 'retry-first');
+  const next = await createTestAddress(request, 'retry-next');
+  try {
+    await seedTestMail(request, first.address, { subject: 'Original private message' });
+    await seedTestMail(request, next.address, { subject: 'Recovered mailbox' });
+    await page.addInitScript(() => localStorage.setItem('useSimpleIndex', 'true'));
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+    const original = page.getByText('Original private message', { exact: true });
+    await expect(original).toBeVisible();
+    const peer = await context.newPage();
+    await peer.goto(`${FRONTEND_URL}/en/`);
+    const switchTo = (token: string) => peer.evaluate(value => localStorage.setItem('jwt', value), token);
+    await page.route('**/api/settings', route => route.request().headers().authorization === 'Bearer unavailable'
+      ? route.fulfill({ status: 503, body: 'Temporarily unavailable' }) : route.continue());
+    await switchTo('unavailable');
+    await expect(page.getByRole('button', { name: 'Create Email Address', exact: true })).toBeVisible();
+    await expect(original).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Exit Simple', exact: true })).toBeVisible();
+    await page.locator('.address-select').click();
+    await expect(page.locator('.n-base-select-option').filter({ hasText: first.address })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await switchTo(next.jwt);
+    await expect(page.getByText('Recovered mailbox', { exact: true })).toBeVisible();
+    await expect(original).toBeHidden();
+  } finally {
+    await Promise.all([deleteAddress(request, first.jwt), deleteAddress(request, next.jwt)]);
+  }
+});

@@ -1,6 +1,5 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { User, ExchangeAlt } from '@vicons/fa'
@@ -25,7 +24,6 @@ const {
 const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
-const localAddressCache = useStorage('LocalAddressCache', [], undefined, { writeDefaults: false })
 
 const onUserLogin = async () => {
     await router.push(getRouterPathWithLang("/user", locale.value))
@@ -66,7 +64,7 @@ onMounted(async () => {
             <n-card :bordered="false" embedded style="max-width: 600px;">
                 <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
-                    <AddressSelect v-if="localAddressCache.includes(jwt)" :show-copy="false" />
+                    <AddressSelect cached-only :show-copy="false" />
                 </n-alert>
                 <Login />
                 <n-divider v-if="showUserSystem" />
