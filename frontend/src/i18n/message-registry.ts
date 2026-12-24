@@ -1409,6 +1409,7 @@ export const MESSAGE_REGISTRY = {
     "storageError": { "en": "Could not access templates. Check your browser storage.", "zh": "无法读写模板，请检查浏览器存储空间。" },
   },
   "views.index.SendMail": {
+    "retryBalance": {"en": "Retry loading credits", "zh": "重新获取额度"},
     "loginForBalance": {"en": "Log in to claim credits", "zh": "登录获取额度"},
     "bindForBalance": {"en": "Link this mailbox", "zh": "绑定当前邮箱"},
     "bindTip": {"en": "Link this mailbox to claim send credits.", "zh": "绑定当前邮箱，可领取发件额度。"},

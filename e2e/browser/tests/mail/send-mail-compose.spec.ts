@@ -269,6 +269,11 @@ test.describe('Send access for an unlinked mailbox', () => {
   test('only loads send credits when composing and keeps the inbox usable on failure', async ({ page, request }) => {
     const mailbox = await createTestAddress(request, 'quota-ui');
     try {
+      await page.addInitScript(id => {
+        localStorage.setItem(`sendMailTemplates:mailbox:${id}`, JSON.stringify([
+          { name: 'Saved draft', subject: 'Demo', content: '', contentType: 'text' },
+        ]));
+      }, mailbox.address_id);
       let calls = 0;
       await page.route('**/api/send_balance', route => {
         calls++;
@@ -281,10 +286,20 @@ test.describe('Send access for an unlinked mailbox', () => {
       await compose.click();
       await expect(page.getByText(/Quota unavailable/)).toBeVisible();
       await expect(page.getByRole('button', { name: 'Request send access' })).toHaveCount(0);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      await button('Templates').click();
+      await expect(button('Use')).toHaveCount(0);
+      await button('Delete template').click();
+      await button('Confirm').click();
+      await expect(button('Delete template')).toHaveCount(0);
+      await page.keyboard.press('Escape');
       await page.getByText('Inbox', { exact: true }).click();
-      await page.unroute('**/api/send_balance');
+      await expect(button('Retry loading credits')).toBeHidden();
       await compose.click();
-      await expect(page.getByRole('button', { name: 'Log in to claim credits' })).toBeVisible();
+      await expect(button('Retry loading credits')).toBeVisible();
+      await page.unroute('**/api/send_balance');
+      await button('Retry loading credits').click();
+      await expect(button('Log in to claim credits')).toBeVisible();
     } finally {
       await deleteAddress(request, mailbox.jwt);
     }

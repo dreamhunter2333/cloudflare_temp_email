@@ -502,6 +502,7 @@ export const deMessages = {
   "views.admin.AccountSettings.noLimitSendAddressList": "Adressliste ohne Guthabenlimit",
   "views.index.SimpleIndex.noMails": "Keine E-Mails gefunden",
   "views.admin.RoleAddressConfig.noRolesAvailable": "In der Systemkonfiguration sind keine Rollen verfügbar",
+  "views.index.SendMail.retryBalance": "Guthaben erneut laden",
   "views.index.SendMail.loginForBalance": "Anmelden und Guthaben erhalten",
   "views.index.SendMail.bindForBalance": "Postfach verknüpfen",
   "views.index.SendMail.bindTip": "Verknüpfe dieses Postfach, um Versandguthaben zu erhalten.",

@@ -413,6 +413,7 @@ export const arMessages = {
   "views.index.SendMail.options": "الخيارات",
   "views.index.SendMail.preview": "معاينة",
   "views.index.SendMail.requestAccess": "طلب صلاحية الإرسال",
+  "views.index.SendMail.retryBalance": "إعادة محاولة تحميل الرصيد",
   "views.index.SendMail.loginForBalance": "سجّل الدخول للحصول على الرصيد",
   "views.index.SendMail.bindForBalance": "ربط هذا الصندوق",
   "views.index.SendMail.bindTip": "اربط هذا الصندوق للحصول على رصيد الإرسال.",

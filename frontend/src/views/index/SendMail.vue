@@ -22,24 +22,28 @@ const sending = ref(false)
 
 
 const {
-    sendMailModel, indexTab, userSettings, userJwt, jwt,
+    settings, sendMailModel, indexTab, userSettings, userJwt, jwt,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
 
-const settings = ref({})
+const balance = ref(null)
+const balanceError = ref("")
 const loadSendBalance = async () => {
+    balanceError.value = ""
     const token = jwt.value
     if (!token) return
     try {
         const result = await api.fetch('/api/send_balance')
-        if (jwt.value === token) settings.value = result
+        if (jwt.value === token) balance.value = result
     } catch (error) {
-        if (jwt.value === token) message.error(error.message || 'error')
+        if (jwt.value !== token) return
+        balance.value = null
+        balanceError.value = error.message || 'error'
     }
 }
 
 watch(jwt, () => {
-    settings.value = {}
+    balance.value = null
     loadSendBalance()
 })
 
@@ -149,7 +153,7 @@ const send = async () => {
 }
 
 const showLogin = ref(false)
-const canClaim = computed(() => !!settings.value.can_claim_send_balance)
+const canClaim = computed(() => !!balance.value?.can_claim_send_balance)
 const canBind = computed(() => !!userJwt.value && !!userSettings.value.user_id)
 
 const bindForBalance = async () => {
@@ -218,22 +222,27 @@ onMounted(async () => {
                     <n-text depth="3">{{ settings.address }}</n-text>
                     <MailTemplates v-if="templateMailboxId" :key="templateMailboxId" :scope="`mailbox:${templateMailboxId}`"
                         :address="settings.address" v-model="sendMailModel" :disabled="sending"
-                        :delete-only="!(settings.send_balance > 0)" @applied="isPreview = false" />
+                        :delete-only="!(balance?.send_balance > 0)" @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>
-                <n-tag v-if="settings.send_balance > 0" type="success" round :bordered="false">
-                    {{ t('send_balance') }} · {{ settings.send_balance }}
+                <n-tag v-if="balance?.send_balance > 0" type="success" round :bordered="false">
+                    {{ t('send_balance') }} · {{ balance?.send_balance }}
                 </n-tag>
             </template>
 
-            <div v-if="!settings.send_balance || settings.send_balance <= 0">
+            <n-flex v-if="balanceError" align="center">
+                <n-text type="error" role="alert">{{ balanceError }}</n-text>
+                <n-button size="small" @click="loadSendBalance">{{ t('retryBalance') }}</n-button>
+            </n-flex>
+            <n-spin v-else-if="!balance" size="small" />
+            <div v-else-if="!balance.send_balance || balance.send_balance <= 0">
                 <div class="access-state">
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
                         <p v-if="canClaim">{{ t(canBind ? 'bindTip' : 'claimTip') }}</p>
-                        <p v-else-if="settings.send_access_status === 'pending'">{{ t('requestSuccess') }}</p>
-                        <p v-else-if="settings.send_access_status === 'revoked'">{{ t('revokedTip') }}</p>
+                        <p v-else-if="balance.send_access_status === 'pending'">{{ t('requestSuccess') }}</p>
+                        <p v-else-if="balance.send_access_status === 'revoked'">{{ t('revokedTip') }}</p>
                         <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
                     <n-flex>
@@ -244,9 +253,9 @@ onMounted(async () => {
                             {{ t('bindForBalance') }}
                         </n-button>
                         <n-button type="primary" :secondary="canClaim"
-                            :disabled="settings.send_access_status === 'pending'"
+                            :disabled="balance.send_access_status === 'pending'"
                             @click="requestAccess">
-                            {{ settings.send_access_status === 'pending' ? t('pending') : t('requestAccess') }}
+                            {{ balance.send_access_status === 'pending' ? t('pending') : t('requestAccess') }}
                         </n-button>
                     </n-flex>
                 </div>

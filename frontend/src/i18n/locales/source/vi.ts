@@ -502,6 +502,7 @@ export const viMessages = {
   "views.admin.AccountSettings.noLimitSendAddressList": "Danh sách địa chỉ gửi không giới hạn số dư",
   "views.index.SimpleIndex.noMails": "Không tìm thấy thư nào",
   "views.admin.RoleAddressConfig.noRolesAvailable": "Không có vai trò nào trong cấu hình hệ thống",
+  "views.index.SendMail.retryBalance": "Tải lại hạn mức",
   "views.index.SendMail.loginForBalance": "Đăng nhập để nhận lượt gửi",
   "views.index.SendMail.bindForBalance": "Liên kết hộp thư này",
   "views.index.SendMail.bindTip": "Liên kết hộp thư này để nhận lượt gửi.",

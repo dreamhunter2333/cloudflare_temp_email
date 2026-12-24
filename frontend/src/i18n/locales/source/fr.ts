@@ -413,6 +413,7 @@ export const frMessages = {
   "views.index.SendMail.options": "Options",
   "views.index.SendMail.preview": "Aperçu",
   "views.index.SendMail.requestAccess": "Demande d'accès",
+  "views.index.SendMail.retryBalance": "Recharger les crédits",
   "views.index.SendMail.loginForBalance": "Se connecter pour obtenir des crédits",
   "views.index.SendMail.bindForBalance": "Associer cette boîte",
   "views.index.SendMail.bindTip": "Associez cette boîte pour obtenir des crédits d’envoi.",

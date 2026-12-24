@@ -413,6 +413,7 @@ export const itMessages = {
   "views.index.SendMail.options": "Opzioni",
   "views.index.SendMail.preview": "Anteprima",
   "views.index.SendMail.requestAccess": "Richiedi l'accesso",
+  "views.index.SendMail.retryBalance": "Riprova a caricare i crediti",
   "views.index.SendMail.loginForBalance": "Accedi per ottenere crediti",
   "views.index.SendMail.bindForBalance": "Collega questa casella",
   "views.index.SendMail.bindTip": "Collega questa casella per ottenere crediti di invio.",

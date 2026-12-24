@@ -413,6 +413,7 @@ export const ruMessages = {
   "views.index.SendMail.options": "Варианты",
   "views.index.SendMail.preview": "Предварительный просмотр",
   "views.index.SendMail.requestAccess": "Запросить отправку доступа",
+  "views.index.SendMail.retryBalance": "Повторить загрузку лимита",
   "views.index.SendMail.loginForBalance": "Войти и получить лимит",
   "views.index.SendMail.bindForBalance": "Привязать этот ящик",
   "views.index.SendMail.bindTip": "Привяжите этот ящик, чтобы получить лимит на отправку писем.",

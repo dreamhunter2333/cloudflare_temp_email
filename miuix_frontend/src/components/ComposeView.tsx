@@ -32,16 +32,17 @@ export function ComposeView({
   onToast: (msg: string) => void;
 }) {
   const [preview, setPreview] = useState(false);
-  const [sendBalance, setSendBalance] = useState<number | null>(null);
+  const [sendBalance, setSendBalance] = useState<number | 'error' | null>(null);
+  const [balanceRetry, setBalanceRetry] = useState(0);
   useEffect(() => {
     let active = true;
     setSendBalance(null);
     tempMailApi.getSendBalance(apiCfg).then(
       ({ send_balance }) => { if (active) setSendBalance(send_balance); },
-      () => { if (active) setSendBalance(null); },
+      () => { if (active) setSendBalance('error'); },
     );
     return () => { active = false; };
-  }, [apiCfg, address]);
+  }, [apiCfg, address, balanceRetry]);
   const latestVersionRef = useRef(draftVersion);
   latestVersionRef.current = draftVersion;
 
@@ -93,7 +94,16 @@ export function ComposeView({
             <h2 style={{ fontSize: 22, fontWeight: 700 }}>{lang === 'zh' ? '撰写邮件' : 'Compose Mail'}</h2>
             <div style={{ fontSize: 14, color: 'var(--miuix-on-surface-summary)', marginTop: 4 }}>
               <span style={{ fontWeight: 500 }}>{address}</span> ·{' '}
-              {lang === 'zh' ? '发件额度' : 'Quota'}: <span className="miuix-tabular">{sendBalance == null ? '—' : sendBalance < 0 ? '∞' : sendBalance}</span>
+              {lang === 'zh' ? '发件额度' : 'Quota'}: {sendBalance === 'error' ? (
+                <>
+                  <span role="alert">{lang === 'zh' ? '加载失败' : 'Failed to load'}</span>{' '}
+                  <button type="button" className="miuix-btn miuix-btn-outline miuix-btn-sm" onClick={() => setBalanceRetry(n => n + 1)}>
+                    {lang === 'zh' ? '重试' : 'Retry'}
+                  </button>
+                </>
+              ) : (
+                <span className="miuix-tabular">{sendBalance == null ? '…' : sendBalance < 0 ? '∞' : sendBalance}</span>
+              )}
             </div>
           </div>
 
