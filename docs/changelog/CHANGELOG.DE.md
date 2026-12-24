@@ -35,6 +35,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |E-Mail-Weiterleitung| Schlägt ein Ziel in `FORWARD_ADDRESS_LIST` fehl (etwa weil es nicht verifiziert ist), wird weiterhin an die übrigen Adressen weitergeleitet.
 - fix: |Frontend| Die Sprachauswahl bleibt auch bei eingeblendeter Website-Mitteilung bedienbar.
 - fix: |Frontend| Lange, von der KI extrahierte Linktexte und URLs werden in der mobilen Mailansicht umgebrochen.
 - fix: |Frontend| Wenn ein Frontend-Modul nach der Bereitstellung nicht geladen werden kann, wird die aktuelle Seite 1, 3 und 8 Sekunden nach dem ersten Fehler neu geladen, höchstens dreimal pro Minute.

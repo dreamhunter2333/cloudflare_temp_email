@@ -35,6 +35,7 @@
 
 ### Bug Fixes
 
+- fix: |Mail Forwarding| Keep forwarding to the remaining `FORWARD_ADDRESS_LIST` addresses when one destination fails, for example because it is not verified.
 - fix: |Frontend| Keep the language menu accessible while a site announcement is open.
 - fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
 - fix: |Frontend| If a frontend module fails to load after deployment, retry by reloading the current page after 1, 3 and 8 seconds, up to three times per minute.
