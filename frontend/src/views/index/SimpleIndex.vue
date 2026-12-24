@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
         <div v-if="!settings.address">
             <n-card :bordered="false" embedded>
                 <n-flex v-if="settings.fetched" align="center" justify="center">
-                    <AddressSelect v-if="jwt" cached-only :show-copy="false" />
+                    <AddressSelect v-if="jwt" :show-copy="false" />
                     <n-button @click="useSimpleIndex = false" tertiary size="small">
                         {{ t('exitSimpleIndex') }}
                     </n-button>

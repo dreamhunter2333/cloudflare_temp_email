@@ -156,6 +156,12 @@ test('Simple Mode recovers on the next cross-tab switch after settings fail', as
   const next = await createTestAddress(request, 'retry-next');
   try {
     await seedTestMail(request, first.address, { subject: 'Original private message' });
+    // The independent user binding must stay available even without a cached JWT.
+    await page.route('**/user_api/settings', route => route.fulfill({ json: { user_id: 1 } }));
+    await page.route('**/user_api/bind_address?*', route => route.fulfill({
+      json: { results: [{ id: next.address_id, name: next.address }], count: 1 },
+    }));
+    await page.addInitScript(() => localStorage.setItem('userJwt', 'bound-user'));
     await seedTestMail(request, next.address, { subject: 'Recovered mailbox' });
     await page.addInitScript(() => localStorage.setItem('useSimpleIndex', 'true'));
     await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
@@ -172,6 +178,8 @@ test('Simple Mode recovers on the next cross-tab switch after settings fail', as
     await expect(page.getByRole('button', { name: 'Exit Simple', exact: true })).toBeVisible();
     await page.locator('.address-select').click();
     await expect(page.locator('.n-base-select-option').filter({ hasText: first.address })).toBeVisible();
+    await expect(page.locator('.n-base-select-option').filter({ hasText: next.address })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('LocalAddressCache'))).not.toContain('unavailable');
     await page.keyboard.press('Escape');
     await switchTo(next.jwt);
     await expect(page.getByText('Recovered mailbox', { exact: true })).toBeVisible();

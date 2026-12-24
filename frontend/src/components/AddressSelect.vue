@@ -11,7 +11,6 @@ import { api } from '../api'
 import { decodeAddressToken } from '../utils/local-address-cache'
 
 const props = defineProps({
-    cachedOnly: Boolean,
     showCopy: {
         type: Boolean,
         default: true,
@@ -80,7 +79,8 @@ const getOptionValue = (key, scope, payload, address) => {
 }
 
 const buildLocalOptions = (excludeAddresses = new Set()) => {
-    if (!props.cachedOnly && typeof jwt.value === 'string' && jwt.value && !localAddressCache.value.includes(jwt.value)) {
+    // Failed credentials must not enter the cache while showing recovery options.
+    if (settings.value.address && typeof jwt.value === 'string' && jwt.value && !localAddressCache.value.includes(jwt.value)) {
         localAddressCache.value.push(jwt.value)
     }
     const children = localAddressCache.value
@@ -153,13 +153,12 @@ const refreshAddressOptions = async () => {
     addressLoading.value = true;
     addressValue.value = null;
     try {
-        if (props.cachedOnly) {
-            addressOptions.value = buildLocalOptions()
-            return
-        }
         if (isTelegram.value) {
             const telegramChildren = await buildTelegramOptions();
-            addressOptions.value = telegramChildren;
+            addressOptions.value = settings.value.address ? telegramChildren : [
+                ...telegramChildren,
+                ...buildLocalOptions(new Set(telegramChildren.map(item => item.address))),
+            ];
             return;
         }
         const groups = [];
@@ -226,7 +225,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 </script>
 
 <template>
-    <n-flex v-if="!cachedOnly || addressOptions.length" class="address-row" align="center" justify="center" :wrap="true">
+    <n-flex v-if="settings.address || addressOptions.length" class="address-row" align="center" justify="center" :wrap="true">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
