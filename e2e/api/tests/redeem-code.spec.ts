@@ -346,6 +346,53 @@ test.describe('Sending-credit redemption', () => {
     }
   });
 
+  test('a recreated mailbox can spend the redeemed credits without a new default grant', async ({ request }) => {
+    const original = await createTestAddress(request, 'rcrebuilt');
+    const { address } = original;
+    const code = await createCode(request, 'send_balance', '7');
+    let jwt = original.jwt;
+    try {
+      const balance = async () => {
+        const res = await request.get(`${WORKER_URL}/api/settings`, { headers: { Authorization: `Bearer ${jwt}` } });
+        expect(res.ok()).toBe(true);
+        return (await res.json()).send_balance;
+      };
+      expect(await balance()).toBe(10);
+      const sender = await getAddressSender(request, address);
+      await deleteAddress(request, jwt);
+      jwt = '';
+      const [name, domain] = address.split('@');
+      const recreated = await request.post(`${WORKER_URL}/admin/new_address`, {
+        headers: ADMIN_HEADERS, data: { name, domain, enablePrefix: false },
+      });
+      expect(recreated.ok()).toBe(true);
+      jwt = (await recreated.json()).jwt;
+      expect(await balance()).toBe(0);
+      const redeem = () => request.post(`${WORKER_URL}/redeem_api/redeem`, { data: { code, address } });
+      const result = await redeem();
+      expect(result.ok()).toBe(true);
+      expect(await result.json()).toMatchObject({ amount: 7, balance: 7 });
+      expect(await balance()).toBe(7);
+      expect((await redeem()).ok()).toBe(false);
+      const stale = await request.post(`${WORKER_URL}/admin/address_sender`, {
+        data: { address, address_id: sender.id, review_status: 'pending', enabled: true, balance: 20 },
+      });
+      expect(stale.status()).toBe(409);
+      expect(await getAddressSender(request, address)).toMatchObject({
+        id: sender.id, enabled: 1, balance: 7, review_status: 'reviewed',
+      });
+      const sent = await request.post(`${WORKER_URL}/api/send_mail`, {
+        headers: { Authorization: `Bearer ${jwt}` },
+        data: { to_mail: 'recipient@test.example.com', subject: 'Redeemed balance', content: 'test' },
+      });
+      expect(sent.ok()).toBe(true);
+      expect(await balance()).toBe(6);
+    } finally {
+      await deleteCode(request, 'send_balance', code);
+      if (jwt) await deleteAddress(request, jwt);
+    }
+  });
+
   test('coalesces NULL balance, preserves disabled state, records result, and consumes once', async ({ request }) => {
     const address = await createTestAddress(request, 'rcnull');
     const code = await createCode(request, 'send_balance', '7');

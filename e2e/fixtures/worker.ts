@@ -135,10 +135,11 @@ app.all('*', async c => {
   }) : c.env.KV;
   const sitePasswords = c.req.header('x-test-site-passwords');
   const limitedKey = c.req.header('x-test-rate-limited-key');
+  const boundBalance = c.req.header('x-test-bound-send-balance');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
-    ...(c.req.header('x-test-bound-send-balance') === 'true' ? {
-      DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE: true, DEFAULT_SEND_BALANCE: 5,
+    ...(boundBalance === 'true' || boundBalance === '0' ? {
+      DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE: true, DEFAULT_SEND_BALANCE: boundBalance === '0' ? 0 : 5,
     } : {}),
     RATE_LIMITER: limitedKey
       ? { limit: async ({ key }: { key: string }) => ({ success: key !== limitedKey }) }
