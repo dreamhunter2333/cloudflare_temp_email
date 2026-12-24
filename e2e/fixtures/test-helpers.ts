@@ -245,6 +245,7 @@ export async function updateAddressSender(
   opts: {
     address: string;
     address_id: number;
+    mailbox_id: number;
     balance: number;
     enabled: boolean;
   },
@@ -263,10 +264,10 @@ export async function updateAddressSender(
  */
 export async function deleteAddressSender(
   ctx: APIRequestContext,
-  id: number,
+  sender: { id: number; mailbox_id: number },
   workerUrl: string = WORKER_URL
 ): Promise<void> {
-  const res = await ctx.delete(`${workerUrl}/admin/address_sender/${id}`);
+  const res = await ctx.delete(`${workerUrl}/admin/address_sender/${sender.id}?mailbox_id=${sender.mailbox_id}`);
   if (!res.ok()) {
     throw new Error(`Failed to delete address sender: ${res.status()} ${await res.text()}`);
   }

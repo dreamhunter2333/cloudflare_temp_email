@@ -148,6 +148,7 @@ test.describe('User send mail API', () => {
       await updateAddressSender(request, {
         address: accessRequest.address,
         address_id: accessSender.id,
+        mailbox_id: accessSender.mailbox_id,
         balance: 0,
         enabled: true,
       });
@@ -233,6 +234,7 @@ test.describe('User send mail API', () => {
       await updateAddressSender(request, {
         address: bound.address,
         address_id: sender.id,
+        mailbox_id: sender.mailbox_id,
         balance: 0,
         enabled: true,
       });
@@ -343,6 +345,7 @@ test.describe('User send mail API', () => {
       await updateAddressSender(request, {
         address: address.address,
         address_id: sender.id,
+        mailbox_id: sender.mailbox_id,
         balance: 0,
         enabled: true,
       });
@@ -394,6 +397,7 @@ test.describe('User send mail API', () => {
       await updateAddressSender(request, {
         address: otherAddress.address,
         address_id: otherSender.id,
+        mailbox_id: otherSender.mailbox_id,
         balance: 0,
         enabled: true,
       });

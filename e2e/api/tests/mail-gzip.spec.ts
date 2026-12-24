@@ -217,11 +217,11 @@ test.describe('Mail Gzip Storage', () => {
       expect(senderListRes.ok()).toBe(true);
       const senderList = await senderListRes.json();
       expect(senderList.results.length).toBeGreaterThanOrEqual(1);
-      const senderId = senderList.results[0].id;
+      const sender = senderList.results[0];
 
       // 3. Update send access via admin API → triggers sendAdminInternalMail
       const updateRes = await request.post(`${WORKER_GZIP_URL}/admin/address_sender`, {
-        data: { address, address_id: senderId, balance: 99, enabled: true },
+        data: { address, address_id: sender.id, mailbox_id: sender.mailbox_id, balance: 99, enabled: true },
       });
       expect(updateRes.ok()).toBe(true);
 

@@ -220,8 +220,9 @@ test.describe('Send mail composer', () => {
       expect(recreated.address).toBe(original.address);
       expect(recreated.address_id).not.toBe(original.address_id);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${recreated.jwt}`);
-      await expect(page.getByRole('button', { name: 'Request send access' })).toBeDisabled();
       await expect(page.getByText('The previous mailbox was deleted.', { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: 'Request send access' }).click();
+      await expect(page.getByRole('button', { name: 'Pending review' })).toBeDisabled();
       await templates.click();
       await expect(page.getByRole('dialog')).toContainText(recreated.address);
       await expect(page.getByRole('dialog')).not.toContainText('Original template');
