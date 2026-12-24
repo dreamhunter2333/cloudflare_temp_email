@@ -4,7 +4,7 @@ import { safeBearerHeader, safeHeaderValue } from '../utils/headers';
 import { ErrorCode } from './error-codes';
 
 const { userJwt, userSettings, jwt } = useGlobalState();
-const mailboxPaths = new Set(['/api/settings', '/api/send_mail']);
+const mailboxPaths = new Set(['/api/settings', '/api/send_balance', '/api/send_mail']);
 const paths = ['/admin/', ...mailboxPaths, '/user_api/bind_address', '/user_api/address/'];
 const getPathname = (url) => new URL(url, window.location.origin).pathname;
 

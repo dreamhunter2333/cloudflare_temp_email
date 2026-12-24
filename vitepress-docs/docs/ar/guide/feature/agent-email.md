@@ -36,7 +36,8 @@
 
 | المهام                    | المنهجية | Path                                 | العودة                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| معلومات عن العنوان            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| معلومات عن العنوان            | GET    | `/api/settings`                      | `{ address }`               |
+| رصيد الإرسال | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | بالبريد المدرج في القائمة       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | أحضر بريداً واحداً     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 وإذا عاد هذا الرقم إلى `401`، فإن JWT هو خطأ/انهاء / غير متطابق مع `BASE` - يطلب من المستخدم الحصول على وظيفة جديدة.
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3 - إرسال البريد {#_3-send-mail}
 
-الاحتياجات `send_balance > 0` (تحقق من خلال) `/api/settings`يجب أن يكون للنشر طريقة للإرسال مهيأة ()Resend / SMTP / Cloudflare Email Routing -ملزمة
+الاحتياجات `send_balance > 0` (تحقق من خلال) `/api/send_balance`يجب أن يكون للنشر طريقة للإرسال مهيأة ()Resend / SMTP / Cloudflare Email Routing -ملزمة
 
 | المهام                    | المنهجية | Path                            | الجسم/العائدات                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

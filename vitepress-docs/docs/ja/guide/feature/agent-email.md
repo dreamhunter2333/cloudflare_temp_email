@@ -36,7 +36,8 @@ OpenClaw / Codex / CursorなどのAIエージェントの場合：ユーザー�
 
 | タスク                    | メソッド | パス                                 | 返す                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| 住所情報            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| 住所情報            | GET    | `/api/settings`                      | `{ address }`               |
+| 送信枠 | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | 解析されたメールの一覧       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | 1通のメールを取得する     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@ Address JWTは`Authorization: Bearer`に、User JWTは`x-user-token`に記載し
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 これが`401`を返した場合、JWTが間違っている/有効期限切れ/`BASE`と一致しないため、ユーザーに新しいJWTを要求してください。
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. メールを送信する {#_3-send-mail}
 
-`send_balance > 0`(`/api/settings`経由でチェック)が必要です。 展開には、送信方法(Resend / SMTP / Cloudflare Email Routingバインディング)が必要です。
+`send_balance > 0`(`/api/send_balance`経由でチェック)が必要です。 展開には、送信方法(Resend / SMTP / Cloudflare Email Routingバインディング)が必要です。
 
 | タスク                    | メソッド | パス                            | ボディ / 戻り値                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

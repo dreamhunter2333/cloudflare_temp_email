@@ -36,7 +36,8 @@
 
 | Задание                    | метод | Путь                                 | Возвращение                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Адресная информация            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Адресная информация            | GET    | `/api/settings`                      | `{ address }`               |
+| Лимит отправки | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | Список парсированных писем       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | Получить одно парсовое письмо     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 Если ответ `401` содержит ошибку пароля сайта в JSON, проверьте `x-custom-auth`. В остальных случаях проверьте JWT адреса и `BASE` и запросите новый JWT, если прежний истёк.
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. Отправить почту {#_3-send-mail}
 
-Требование `send_balance > 0` (проверить через `/api/settings`Развертывание должно иметь сконфигурированный метод отправки (см.Resend / SMTP / Cloudflare Email Routing связывающий.
+Требование `send_balance > 0` (проверить через `/api/send_balance`Развертывание должно иметь сконфигурированный метод отправки (см.Resend / SMTP / Cloudflare Email Routing связывающий.
 
 | Задание                    | метод | Путь                            | Тело / Возвращение                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

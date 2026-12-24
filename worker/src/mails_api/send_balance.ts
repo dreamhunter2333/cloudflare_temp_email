@@ -3,6 +3,23 @@ import { Context } from 'hono'
 import { CONSTANTS } from '../constants'
 import { getBooleanValue, getJsonSetting, getIntValue, getSplitStringListValue } from '../utils'
 
+const hasReviewStatus = async (c: Context<HonoCustomType>) => {
+    const { results } = await c.env.DB.prepare('PRAGMA table_info(address_sender)').all();
+    return results.some(column => column.name === 'review_status');
+}
+
+export const getSendBalance = async (c: Context<HonoCustomType>) => {
+    const { address } = c.get("jwtPayload");
+    const { balance, reviewStatus, uninitialized } = await getSendBalanceState(c, address);
+    return c.json({
+        address,
+        send_balance: balance || 0,
+        send_access_status: reviewStatus,
+        can_claim_send_balance: (uninitialized && getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE)
+            && getIntValue(c.env.DEFAULT_SEND_BALANCE, 0) > 0 && !getBooleanValue(c.env.DISABLE_USER_SYSTEM)) || undefined,
+    });
+}
+
 export const ensureDefaultSendBalance = async (
     c: Context<HonoCustomType>,
     address: string
@@ -14,23 +31,15 @@ export const ensureDefaultSendBalance = async (
     if (default_balance <= 0) {
         return;
     }
-    if (getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE)) {
-        await c.env.DB.prepare(
-            `INSERT INTO address_sender (address, balance, enabled, review_status)
-            SELECT a.name, ?, 1, 'reviewed' FROM address a
-            JOIN users_address ua ON ua.address_id = a.id
-            JOIN users u ON u.id = ua.user_id
-            WHERE a.name = ?
-            ON CONFLICT(address) DO NOTHING`
-        ).bind(default_balance, address).run();
-        return;
-    }
-    // Auto-initialize a sender row only when one does not exist yet.
-    // Existing rows — including admin-disabled ones — are never touched.
+    const review = await hasReviewStatus(c);
+    const boundOnly = getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE);
     await c.env.DB.prepare(
-        `INSERT INTO address_sender (address, balance, enabled, review_status) VALUES (?, ?, 1, 'reviewed')
-        ON CONFLICT(address) DO NOTHING`
-    ).bind(address, default_balance).run();
+        `INSERT INTO address_sender (address, balance, enabled${review ? ", review_status" : ""})
+         SELECT a.name, ?, 1${review ? ", 'reviewed'" : ""} FROM address a
+         ${boundOnly ? "JOIN users_address ua ON ua.address_id = a.id JOIN users u ON u.id = ua.user_id" : ""}
+         WHERE a.name = ?
+         ON CONFLICT(address) DO NOTHING`
+    ).bind(default_balance, address).run();
 }
 
 export const getSendBalanceState = async (
@@ -55,9 +64,6 @@ export const getSendBalanceState = async (
     const isNoLimitSendAddress = !!noLimitSendAddressList?.includes(address);
     const isNoLimitSender = is_no_limit_send_balance || isNoLimitSendAddress;
     const needCheckBalance = !options?.isAdmin && !isNoLimitSender;
-    if (needCheckBalance) {
-        await ensureDefaultSendBalance(c, address);
-    }
     if (isNoLimitSender) {
         return {
             isNoLimitSender: true,
@@ -65,9 +71,14 @@ export const getSendBalanceState = async (
             balance: 99999,
         };
     }
-    const sender = await c.env.DB.prepare(
-        `SELECT balance, enabled, review_status FROM address_sender WHERE address = ?`
-    ).bind(address).first<{ balance: number, enabled: number, review_status: string | null }>();
+    const readSender = () => c.env.DB.prepare(
+        `SELECT * FROM address_sender WHERE address = ?`
+    ).bind(address).first<{ balance: number, enabled: number, review_status?: string | null }>();
+    let sender = await readSender();
+    if (!sender && needCheckBalance && getIntValue(c.env.DEFAULT_SEND_BALANCE, 0) > 0) {
+        await ensureDefaultSendBalance(c, address);
+        sender = await readSender();
+    }
     return {
         isNoLimitSender: false,
         needCheckBalance: needCheckBalance,
@@ -91,14 +102,58 @@ export const requestSendMailAccess = async (
     if (!uninitialized && reviewStatus !== 'revoked') {
         return { status: 'already_requested' };
     }
-    const { success } = await c.env.DB.prepare(
+    const { success } = await c.env.DB.prepare(await hasReviewStatus(c) ?
         `INSERT INTO address_sender (address, balance, enabled, review_status)
          SELECT name, 0, 0, 'pending' FROM address WHERE name = ?
          ON CONFLICT(address) DO UPDATE SET review_status = 'pending'
-         WHERE address_sender.review_status = 'revoked'`
+         WHERE address_sender.review_status = 'revoked'` :
+        `INSERT OR IGNORE INTO address_sender (address, balance, enabled)
+         SELECT name, 0, 0 FROM address WHERE name = ?`
     ).bind(address).run();
     if (!success) {
         return { status: 'operation_failed' };
     }
     return { status: 'ok' };
+}
+
+export const prepareSendBalanceRedemption = async (
+    c: Context<HonoCustomType>, address: string, amount: number
+) => {
+    const update = await hasReviewStatus(c) ?
+        `balance = CASE WHEN review_status = 'revoked' THEN excluded.balance
+                        ELSE COALESCE(address_sender.balance, 0) + excluded.balance END,
+         enabled = CASE WHEN review_status IN ('revoked', 'pending') THEN 1 ELSE enabled END,
+         review_status = CASE WHEN review_status IN ('revoked', 'pending') THEN 'reviewed' ELSE review_status END` :
+        `balance = COALESCE(address_sender.balance, 0) + excluded.balance`;
+    return c.env.DB.prepare(
+        `INSERT INTO address_sender(address, balance, enabled)
+         SELECT ?, ?, 1 WHERE changes() = 1
+         ON CONFLICT(address) DO UPDATE SET ${update}`
+    ).bind(address, amount);
+}
+
+export const prepareRevokeSender = async (
+    c: Context<HonoCustomType>, condition: string, params: (string | number)[]
+) => {
+    const revoke = await hasReviewStatus(c) ? ", review_status = 'revoked'" : "";
+    return c.env.DB.prepare(
+        `UPDATE address_sender SET balance = 0, enabled = 0${revoke}
+         WHERE address IN (SELECT name FROM address WHERE ${condition})`
+    ).bind(...params);
+}
+
+export const updateSenderAccess = async (
+    c: Context<HonoCustomType>, id: number, balance: number, enabled: boolean
+) => {
+    const review = await hasReviewStatus(c);
+    const address = await c.env.DB.prepare(
+        `SELECT address FROM address_sender WHERE id = ? AND ${review
+            ? "review_status IS NOT 'revoked'"
+            : "address IN (SELECT name FROM address)"}`
+    ).bind(id).first<string>('address');
+    if (!address) return null;
+    const { success } = await c.env.DB.prepare(
+        `UPDATE address_sender SET enabled = ?, balance = ?${review ? ", review_status = 'reviewed'" : ""} WHERE id = ?`
+    ).bind(enabled ? 1 : 0, balance, id).run();
+    return { address, success };
 }

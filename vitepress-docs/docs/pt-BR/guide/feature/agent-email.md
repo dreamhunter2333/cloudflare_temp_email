@@ -36,7 +36,8 @@ Para permitir que os agentes consumam a caixa postal diretamente, o projeto adic
 
 | Tarefa                    | Método | Caminho                                 | Retorna                                   |
 | ----------------------- | ------ | ------------------------------------ | ----------------------------------------- |
-| Informações de endereço            | GET    | `/api/settings`                      | `{ address, send_balance }`               |
+| Informações de endereço            | GET    | `/api/settings`                      | `{ address }`               |
+| Créditos de envio | GET    | `/api/send_balance`                      | `{ address, send_balance }`               |
 | Lista de e-mails analisados       | GET    | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | Obter um e-mail parseado     | GET    | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@ Se houver uma senha de acesso ao site, forneça-a aos exemplos pela variável de
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 Se retornar `401`, o JWT está errado / expirado / não corresponde ao `BASE` — peça ao usuário um novo.
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. Enviar e-mail {#_3-send-mail}
 
-É necessário que `send_balance > 0` (verifique via `/api/settings`). A implantação deve ter um método de envio configurado (Resend / SMTP / Cloudflare Email Routing binding).
+É necessário que `send_balance > 0` (verifique via `/api/send_balance`). A implantação deve ter um método de envio configurado (Resend / SMTP / Cloudflare Email Routing binding).
 
 | Tarefa                    | Método | Caminho                            | Corpo / Retorna                              |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------- |

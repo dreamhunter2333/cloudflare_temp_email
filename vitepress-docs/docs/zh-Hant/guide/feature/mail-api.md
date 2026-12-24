@@ -5,7 +5,8 @@
 郵箱 API 支援兩種 JWT：原有郵箱憑據，以及帶 `type: "address_password_login"`、`address`、`address_id`、`iat` 和 `exp` 的密碼登入會話。後端繼續校驗簽名和郵箱身份，並要求密碼登入會話未過期、簽發時間不晚於當前時間、有效期不超過 30 天。
 
 - 郵箱 API 繼續使用 `Authorization: Bearer <jwt>`，無需資料庫遷移。
-- `GET /api/settings` 返回 `address`、`send_balance`、`new_address_token` 和布林值 `enableMailProcessing`，表示當前郵箱能否使用站點提供的 AI 服務。有效密碼登入 JWT 剩餘不足 7 天時返回新的 30 天 token，否則 `new_address_token` 為 `null`；原有憑據不會續期，已過期 JWT 必須重新登入。
+- `GET /api/settings` 返回 `address`、`new_address_token` 和布林值 `enableMailProcessing`，表示當前郵箱能否使用站點提供的 AI 服務。有效密碼登入 JWT 剩餘不足 7 天時返回新的 30 天 token，否則 `new_address_token` 為 `null`；原有憑據不會續期，已過期 JWT 必須重新登入。
+- `GET /api/send_balance` 傳回 `address`、`send_balance`。選填欄位 (`send_access_status`, `can_claim_send_balance`).
 - 僅當 `new_address_token` 非 `null` 時，客戶端才應儲存它並替換當前 token；為 `null` 時繼續使用當前 token。
 
 網頁透過一次成功的 settings 請求僅更新當前使用的 JWT。本地快取繼續儲存 token 字串，沿用原來的追加和繫結邏輯，不替換或去重歷史 token；切換到已過期的快取會話後，需要重新登入。JWT 解碼僅用於顯示郵箱、登入方式和 Token 到期時間，許可權由後端校驗。

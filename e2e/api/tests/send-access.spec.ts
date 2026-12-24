@@ -17,8 +17,8 @@ test.describe('Send Access', () => {
       // First request — should succeed even if balance will also auto-init elsewhere.
       await requestSendAccess(request, jwt);
 
-      // Verify balance is set via settings
-      const settingsRes = await request.get(`${WORKER_URL}/api/settings`, {
+      // Verify the initialized balance
+      const settingsRes = await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${jwt}` },
       });
       expect(settingsRes.ok()).toBe(true);
@@ -39,7 +39,7 @@ test.describe('Send Access', () => {
     }
   });
 
-  test('admin-disabled rows are not overwritten by settings or send', async ({ request }) => {
+  test('admin-disabled rows are not overwritten by balance checks or sending', async ({ request }) => {
     const { jwt, address } = await createTestAddress(request, 'sa-admin-blocked');
 
     try {
@@ -53,8 +53,8 @@ test.describe('Send Access', () => {
         enabled: false,
       });
 
-      // Reading settings must not auto-repair an admin-disabled row.
-      const settingsRes = await request.get(`${WORKER_URL}/api/settings`, {
+      // Reading the balance must not auto-repair an admin-disabled row.
+      const settingsRes = await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${jwt}` },
       });
       expect(settingsRes.ok()).toBe(true);
@@ -161,7 +161,7 @@ test.describe('Default send balance for bound addresses only', () => {
     const { jwt, address } = await createTestAddress(request, 'sa-zero');
     const headers = { Authorization: `Bearer ${jwt}`, 'x-test-bound-send-balance': '0' };
     try {
-      const settings = await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json();
+      const settings = await (await request.get(`${WORKER_URL}/api/send_balance`, { headers })).json();
       expect(settings.send_balance).toBe(0);
       expect(settings.can_claim_send_balance).toBeUndefined();
       const response = await request.post(`${WORKER_URL}/api/request_send_mail_access`, { headers });
@@ -182,7 +182,7 @@ test.describe('Default send balance for bound addresses only', () => {
       const headers = { Authorization: `Bearer ${jwt}`, ...user.headers };
       const bound = await request.post(`${WORKER_URL}/user_api/bind_address`, { headers });
       expect(bound.ok()).toBe(true);
-      const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      const settings = await request.get(`${WORKER_URL}/api/send_balance`, { headers });
       expect(await settings.json()).toMatchObject({ send_balance: 0, send_access_status: 'pending' });
       const sender = await getAddressSender(request, address);
       expect(sender.review_status).toBe('pending');
@@ -221,7 +221,7 @@ test.describe('Default send balance for bound addresses only', () => {
     const { jwt, address } = await createTestAddress(request, 'sa-unbound');
     const headers = { Authorization: `Bearer ${jwt}`, 'x-lang': 'en' };
     try {
-      const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      const settings = await request.get(`${WORKER_URL}/api/send_balance`, { headers });
       expect(await settings.json()).toMatchObject({ send_balance: 0, can_claim_send_balance: true });
       for (const path of ['/api/send_mail', '/external/api/send_mail']) {
         const response = await request.post(WORKER_URL + path, {
@@ -233,11 +233,11 @@ test.describe('Default send balance for bound addresses only', () => {
       await requestSendAccess(request, jwt);
       const sender = await getAddressSender(request, address);
       expect(sender).toMatchObject({ enabled: 0, balance: 0, review_status: 'pending' });
-      const pending = await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json();
+      const pending = await (await request.get(`${WORKER_URL}/api/send_balance`, { headers })).json();
       expect(pending.send_access_status).toBe('pending');
       expect(pending.can_claim_send_balance).toBeUndefined();
       await updateAddressSender(request, { address, address_id: sender.id, balance: 2, enabled: true });
-      const approved = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      const approved = await request.get(`${WORKER_URL}/api/send_balance`, { headers });
       expect((await approved.json()).send_balance).toBe(2);
       expect((await getAddressSender(request, address)).review_status).toBe('reviewed');
     } finally {
@@ -251,7 +251,7 @@ test.describe('Default send balance for bound addresses only', () => {
     let cleanupJwt = jwt;
     let userId: number | undefined;
     try {
-      const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      const settings = await request.get(`${WORKER_URL}/api/send_balance`, { headers });
       expect((await settings.json()).send_balance).toBe(0);
       const user = await createUser(request);
       userId = user.userId;
@@ -262,7 +262,7 @@ test.describe('Default send balance for bound addresses only', () => {
       const [, , concurrent] = await Promise.all([
         requestSendAccess(request, jwt),
         requestSendAccess(request, jwt),
-        request.get(`${WORKER_URL}/api/settings`, { headers }),
+        request.get(`${WORKER_URL}/api/send_balance`, { headers }),
       ]);
       expect((await concurrent.json()).send_balance).toBe(5);
       const sender = await getAddressSender(request, address);
@@ -276,7 +276,7 @@ test.describe('Default send balance for bound addresses only', () => {
         headers: { ...headers, ...user.headers },
       });
       expect(rebind.ok()).toBe(true);
-      const spent = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      const spent = await request.get(`${WORKER_URL}/api/send_balance`, { headers });
       expect((await spent.json()).send_balance).toBe(0);
       expect((await request.post(`${WORKER_URL}/api/request_send_mail_access`, { headers })).status()).toBe(400);
       await updateAddressSender(request, { address, address_id: sender.id, balance: 3, enabled: false });
@@ -297,7 +297,7 @@ test.describe('Default send balance for bound addresses only', () => {
         data: { user_id: userId, address_id: mailbox.address_id },
       });
       expect(rebound.ok()).toBe(true);
-      const after = await request.get(`${WORKER_URL}/api/settings`, {
+      const after = await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${mailbox.jwt}` },
       });
       expect(await after.json()).toMatchObject({ send_balance: 0, send_access_status: 'revoked' });
@@ -309,7 +309,7 @@ test.describe('Default send balance for bound addresses only', () => {
         headers: user.headers,
       });
       expect(reapply.ok()).toBe(true);
-      const reload = await request.get(`${WORKER_URL}/api/settings`, {
+      const reload = await request.get(`${WORKER_URL}/api/send_balance`, {
         headers: { Authorization: `Bearer ${mailbox.jwt}` },
       });
       expect(await reload.json()).toMatchObject({ send_balance: 0, send_access_status: 'pending' });

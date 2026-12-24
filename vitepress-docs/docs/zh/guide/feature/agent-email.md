@@ -36,7 +36,8 @@
 
 | 任务         | 方法 | 路径                                 | 返回                                      |
 | ------------ | ---- | ------------------------------------ | ----------------------------------------- |
-| 地址信息     | GET  | `/api/settings`                      | `{ address, send_balance }`               |
+| 地址信息     | GET  | `/api/settings`                      | `{ address }`               |
+| 发件额度 | GET  | `/api/send_balance`                      | `{ address, send_balance }`               |
 | 列出解析邮件 | GET  | `/api/parsed_mails?limit=&offset=`   | `{ results: [parsedMail], count }`        |
 | 取单封解析   | GET  | `/api/parsed_mail/:id`               | `parsedMail`                              |
 
@@ -81,7 +82,7 @@ Address JWT 走 `Authorization: Bearer`，用户 JWT 走 `x-user-token`，两种
 
 ```bash
 curl -s "$BASE/api/settings" -H "Authorization: Bearer $JWT" -H "x-custom-auth: ${SITE_PASSWORD:-}"
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 返回 `401` 说明 JWT 错/过期/和 `BASE` 不匹配，请用户重新提供。
@@ -95,7 +96,7 @@ curl -s "$BASE/api/parsed_mails?limit=20&offset=0" \
 
 ### 3. 发送邮件
 
-需要 `send_balance > 0`（通过 `/api/settings` 查看），且部署方已配置发送方式（Resend / SMTP / Cloudflare Email Routing binding）。
+需要 `send_balance > 0`（通过 `/api/send_balance` 查看），且部署方已配置发送方式（Resend / SMTP / Cloudflare Email Routing binding）。
 
 | 任务             | 方法   | 路径                            | 请求体 / 返回                              |
 | ---------------- | ------ | ------------------------------- | ------------------------------------------ |

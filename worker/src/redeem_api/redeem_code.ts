@@ -3,7 +3,7 @@ import { Context, Next } from 'hono';
 import { newAddress as createAddress } from '../common';
 import { generateRandomName } from '../utils/address_creation';
 import i18n from '../i18n';
-import { ensureDefaultSendBalance } from '../mails_api/send_balance';
+import { ensureDefaultSendBalance, prepareSendBalanceRedemption } from '../mails_api/send_balance';
 import {
     getBooleanValue,
     getIntValue,
@@ -303,15 +303,7 @@ const redeemSendBalance = async (
              AND datetime(expires_at) > datetime('now')
              AND EXISTS (SELECT 1 FROM address WHERE id = ? AND name = ?)`
         ).bind(encryptedResult, row.id, row.code, row.redeem_type, row.value, addressExists, address),
-        c.env.DB.prepare(
-            `INSERT INTO address_sender(address, balance, enabled)
-             SELECT ?, ?, 1 WHERE changes() = 1
-             ON CONFLICT(address) DO UPDATE SET
-             balance = CASE WHEN review_status = 'revoked' THEN excluded.balance
-                            ELSE COALESCE(address_sender.balance, 0) + excluded.balance END,
-             enabled = CASE WHEN review_status IN ('revoked', 'pending') THEN 1 ELSE enabled END,
-             review_status = CASE WHEN review_status IN ('revoked', 'pending') THEN 'reviewed' ELSE review_status END`
-        ).bind(address, redeemValue.amount),
+        await prepareSendBalanceRedemption(c, address, redeemValue.amount),
     ]);
     if ((results[0].meta.changes ?? 0) !== 1 || (results[1].meta.changes ?? 0) !== 1) {
         return c.text(msgs.RedeemCodeUnavailableMsg, 409);

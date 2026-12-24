@@ -46,7 +46,8 @@ Do not send the Address JWT as `x-user-token` — that is a different JWT type a
 
 | Task                | Method | Path                               | Returns                                   |
 | ------------------- | ------ | ---------------------------------- | ----------------------------------------- |
-| Address info        | GET    | `/api/settings`                    | `{ address, send_balance }`               |
+| Address info        | GET    | `/api/settings`                    | `{ address }`                             |
+| Send credits        | GET    | `/api/send_balance`                | `{ address, send_balance }`               |
 | List parsed mails   | GET    | `/api/parsed_mails?limit=&offset=` | `{ results: [parsedMail], count }`        |
 | Get one parsed mail | GET    | `/api/parsed_mail/:id`             | `parsedMail`                              |
 
@@ -100,12 +101,12 @@ check_mailbox() {
     (try fromjson catch {}) as $data |
     if . == "Invalid address credential" then error("Check the address JWT")
     elif $data.code == "AUTH_SITE_PASSWORD_INVALID" then error("Check the site password")
-    elif ($data.address | type == "string" and length > 0) then $data | {address, send_balance}
+    elif ($data.address | type == "string" and length > 0) then $data | {address}
     else error("Invalid settings response") end'
 }
 
 check_mailbox
-# → { "address": "abc123@example.com", "send_balance": 0 }
+# → { "address": "abc123@example.com" }
 ```
 
 On `401`, check the API URL and have the user correct the relevant credential locally. In the same Bash session, rerun `mail_credentials=$(<~/.cf-temp-mail/credentials.json)` to load the updated credentials before retrying the operation.
@@ -124,7 +125,7 @@ check_mailbox >/dev/null && mail_api /api/parsed_mail/42
 
 ## Send mail
 
-Requires `send_balance > 0` (check via `/api/settings`). The deployment must have a send method configured (Resend / SMTP / Cloudflare Email Routing binding).
+Requires `send_balance > 0` (check via `/api/send_balance`). The deployment must have a send method configured (Resend / SMTP / Cloudflare Email Routing binding).
 
 | Task                    | Method | Path                            | Body / Returns                                    |
 | ----------------------- | ------ | ------------------------------- | ------------------------------------------------- |

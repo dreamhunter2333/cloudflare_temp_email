@@ -1,4 +1,5 @@
 import { Context } from 'hono';
+import { prepareRevokeSender } from './mails_api/send_balance';
 import { createAddressToken } from './address_auth';
 import { WorkerMailerOptions } from 'worker-mailer';
 
@@ -523,7 +524,7 @@ const batchDeleteAddressWithData = async (
         c.env.DB.prepare(`DELETE FROM raw_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
         c.env.DB.prepare(`DELETE FROM sendbox WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
         c.env.DB.prepare(`DELETE FROM auto_reply_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
-        c.env.DB.prepare(`UPDATE address_sender SET balance = 0, enabled = 0, review_status = 'revoked' WHERE address IN (SELECT name FROM address WHERE ${condition})`).bind(...params),
+        await prepareRevokeSender(c, condition, params),
         c.env.DB.prepare(`DELETE FROM users_address WHERE address_id IN (SELECT id FROM address WHERE ${condition})`).bind(...params),
         c.env.DB.prepare(`DELETE FROM address WHERE ${condition}`).bind(...params),
     ]);

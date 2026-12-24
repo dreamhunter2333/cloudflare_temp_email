@@ -266,6 +266,30 @@ test.describe('Send mail composer', () => {
 test.describe('Send access for an unlinked mailbox', () => {
   test.use({ extraHTTPHeaders: { 'x-test-bound-send-balance': 'true' } });
 
+  test('only loads send credits when composing and keeps the inbox usable on failure', async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'quota-ui');
+    try {
+      let calls = 0;
+      await page.route('**/api/send_balance', route => {
+        calls++;
+        return route.fulfill({ status: 500, body: 'Quota unavailable' });
+      });
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+      const compose = page.getByText('Send Mail', { exact: true });
+      await expect(compose).toBeVisible();
+      expect(calls).toBe(0);
+      await compose.click();
+      await expect(page.getByText(/Quota unavailable/)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Request send access' })).toHaveCount(0);
+      await page.getByText('Inbox', { exact: true }).click();
+      await page.unroute('**/api/send_balance');
+      await compose.click();
+      await expect(page.getByRole('button', { name: 'Log in to claim credits' })).toBeVisible();
+    } finally {
+      await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
   test('keeps manual requests available and shows pending review after reload', async ({ page, request }) => {
     const mailbox = await createTestAddress(request, 'pending-ui');
     try {

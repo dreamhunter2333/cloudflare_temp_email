@@ -114,7 +114,7 @@ test('password login tokens renew below seven days; legacy credentials do not re
       });
       expect(response.ok()).toBe(true);
       const settings = await response.json();
-      expect(Object.keys(settings).sort()).toEqual(['address', 'enableCustomMailProcessing', 'enableMailProcessing', 'enableMailProcessingReadFromServer', 'new_address_token', 'send_balance']);
+      expect(Object.keys(settings).sort()).toEqual(['address', 'enableCustomMailProcessing', 'enableMailProcessing', 'enableMailProcessingReadFromServer', 'new_address_token']);
       expect(settings.enableCustomMailProcessing).toBe(false);
       expect(settings.enableMailProcessing).toBe(false);
       expect(settings.enableMailProcessingReadFromServer).toBe(false);
@@ -163,6 +163,7 @@ test('password login tokens renew below seven days; legacy credentials do not re
 async function expectRejected(request: APIRequestContext, jwt: string) {
   for (const [method, path] of [
     ['GET', '/api/settings'],
+    ['GET', '/api/send_balance'],
     ['GET', '/api/mails?limit=20&offset=0'],
     ['GET', '/api/mail/1'],
     ['GET', '/api/parsed_mails?limit=20&offset=0'],

@@ -362,7 +362,7 @@ for (const [scenario, query] of [
       });
       page.on('request', (req) => {
         const url = new URL(req.url());
-        if (['/api/settings', '/api/send_mail'].includes(url.pathname)) expect(url.search).toBe(query);
+        if (['/api/send_balance', '/api/send_mail'].includes(url.pathname)) expect(url.search).toBe(query);
         if (url.pathname === '/api/send_mail') sendCount++;
       });
       const settings = await page.evaluate(async ({ userJwt, expiredAccessToken, mailboxJwt, query }) => {
@@ -374,7 +374,7 @@ for (const [scenario, query] of [
         state.userSettings.value.access_token = expiredAccessToken;
         state.jwt.value = mailboxJwt;
         state.adminAuth.value = '';
-        return api.fetch(`/api/settings${query}`);
+        return api.fetch(`/api/send_balance${query}`);
       }, { userJwt, expiredAccessToken, mailboxJwt: address.jwt, query });
       expect(settings.address).toBe(address.address);
       expect(settings.send_balance).toBe(10);

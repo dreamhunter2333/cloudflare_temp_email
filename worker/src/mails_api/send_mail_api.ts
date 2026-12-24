@@ -7,7 +7,7 @@ import { CONSTANTS } from '../constants'
 import { getJsonSetting, getDomains, getBooleanValue, getMailDomain, includesDomain } from '../utils';
 import { GeoData, type SendMailRequest } from '../models'
 import { handleListQuery, updateAddressUpdatedAt } from '../common'
-import { getSendBalanceState, requestSendMailAccess } from './send_balance';
+import { getSendBalance, getSendBalanceState, requestSendMailAccess } from './send_balance';
 import { ensureSendMailLimit, increaseSendMailLimitCount } from './send_mail_limit_utils';
 import { reviewOutgoingMail } from '../mail_ai_processing/send_review';
 import { sendMailWorkflow } from './send_mail_workflow';
@@ -15,6 +15,8 @@ import { sendMailWorkflow } from './send_mail_workflow';
 export { sendMailToVerifyAddress, sendMailByBinding } from './send_mail_workflow';
 
 export const api = new Hono<HonoCustomType>()
+
+api.get('/api/send_balance', getSendBalance)
 
 api.post('/api/request_send_mail_access', async (c) => {
     const msgs = i18n.getMessagesbyContext(c);

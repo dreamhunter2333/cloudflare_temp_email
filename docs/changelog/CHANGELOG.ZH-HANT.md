@@ -34,6 +34,7 @@
 
 ### 問題修復
 
+- fix: |郵件| 獨立查詢寄件額度，避免審核狀態遷移前開啟收件匣時發生錯誤。
 - fix: |Web Push| 撤銷推播失敗不再阻止登出信箱。Telegram 迷你應用程式隱藏推播設定，解除信箱綁定不影響瀏覽器訂閱。
 - fix: |前端| 建立信箱失敗後自動重新整理 Turnstile，取得新權杖後才能重試。
 - fix: |IMAP 代理| STARTTLS 時發送 `imap_tls_cert` 中的完整憑證鏈，而不是只發送葉子憑證，修復使用 fullchain 憑證時客戶端無法驗證憑證（unable to get local issuer certificate）的問題。

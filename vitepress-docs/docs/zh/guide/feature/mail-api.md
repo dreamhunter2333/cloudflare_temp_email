@@ -5,7 +5,8 @@
 邮箱 API 支持两种 JWT：原有邮箱凭据，以及带 `type: "address_password_login"`、`address`、`address_id`、`iat` 和 `exp` 的密码登录会话。后端继续校验签名和邮箱身份，并要求密码登录会话未过期、签发时间不晚于当前时间、有效期不超过 30 天。
 
 - 邮箱 API 继续使用 `Authorization: Bearer <jwt>`，无需数据库迁移。
-- `GET /api/settings` 返回 `address`、`send_balance`、`new_address_token` 和布尔值 `enableMailProcessing`，表示当前邮箱能否使用站点提供的 AI 服务。有效密码登录 JWT 剩余不足 7 天时返回新的 30 天 token，否则 `new_address_token` 为 `null`；原有凭据不会续期，已过期 JWT 必须重新登录。
+- `GET /api/settings` 返回 `address`、`new_address_token` 和布尔值 `enableMailProcessing`，表示当前邮箱能否使用站点提供的 AI 服务。有效密码登录 JWT 剩余不足 7 天时返回新的 30 天 token，否则 `new_address_token` 为 `null`；原有凭据不会续期，已过期 JWT 必须重新登录。
+- `GET /api/send_balance` 返回 `address`、`send_balance`。可选字段 (`send_access_status`, `can_claim_send_balance`).
 - 仅当 `new_address_token` 非 `null` 时，客户端才应保存它并替换当前 token；为 `null` 时继续使用当前 token。
 
 网页通过一次成功的 settings 请求仅更新当前使用的 JWT。本地缓存继续保存 token 字符串，沿用原来的追加和绑定逻辑，不替换或去重历史 token；切换到已过期的缓存会话后，需要重新登录。JWT 解码仅用于显示邮箱、登录方式和 Token 到期时间，权限由后端校验。
