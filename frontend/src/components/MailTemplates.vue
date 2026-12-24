@@ -2,11 +2,11 @@
 import { computed, ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
-import { hasDraftOwner } from '../utils/composer-draft'
 import { useScopedI18n } from '@/i18n/app'
 
 const props = defineProps({
     scope: { type: String, required: true },
+    address: String,
     disabled: Boolean,
     deleteOnly: Boolean,
 })
@@ -17,7 +17,6 @@ const { t: formatLabel } = useScopedI18n('views.index.SendMail')
 const message = useMessage()
 const show = ref(false)
 const name = ref('')
-const confirmation = ref(null)
 const hasDraft = computed(() => Boolean(draft.value?.subject?.trim() || draft.value?.content?.trim()))
 const storageError = ref(false)
 const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, {
@@ -26,10 +25,11 @@ const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, 
     onError: () => { storageError.value = true },
 })
 
+const sameName = computed(() => templates.value.some(item => item.name === name.value.trim()))
+
 const open = () => {
     if (storageError.value || !Array.isArray(templates.value)) return message.error(t('storageError'))
     name.value = ''
-    confirmation.value = null
     show.value = true
 }
 
@@ -48,24 +48,12 @@ const remove = (target) => update(templates.value.filter(item => item.name !== t
 const save = () => {
     const target = name.value.trim()
     if (!target || !hasDraft.value) return
-    const legacy = !hasDraftOwner(props.scope)
     const others = templates.value.filter(item => item.name !== target)
-    const overwrite = others.length !== templates.value.length
-    if ((legacy && !confirmation.value?.legacy) || (overwrite && confirmation.value?.overwrite !== target)) {
-        confirmation.value = { legacy, overwrite: overwrite ? target : null }
-        return false
-    }
     const { subject, content, contentType } = draft.value
     if (update([...others, { name: target, subject, content, contentType }])) {
-        if (legacy) hasDraftOwner(props.scope, true)
         name.value = ''
         message.success(t('saved'))
     }
-}
-
-const requestSave = (visible) => {
-    confirmation.value = null
-    if (visible) save()
 }
 
 const apply = ({ subject, content, contentType }) => {
@@ -83,22 +71,19 @@ const apply = ({ subject, content, contentType }) => {
     <n-modal v-model:show="show" preset="card" :title="t('title')"
         style="width: min(540px, calc(100vw - 32px))">
         <n-flex vertical :size="16">
+            <n-text v-if="address" strong style="overflow-wrap: anywhere">{{ address }}</n-text>
             <n-text depth="3">{{ t('localOnly') }}</n-text>
             <n-empty v-if="deleteOnly && !templates.length" />
             <n-flex v-if="!deleteOnly && hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
-                    @update:value="confirmation = null"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm :show="Boolean(confirmation)" @update:show="requestSave"
-                    @positive-click="save">
+                <n-popconfirm v-if="sameName" @positive-click="save">
                     <template #trigger>
-                        <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
+                        <n-button type="primary">{{ t('save') }}</n-button>
                     </template>
-                    <span class="template-confirm">
-                        <template v-if="confirmation?.legacy">{{ t('confirmLegacy') }}</template>
-                        <template v-if="confirmation?.overwrite">{{ t('overwrite') }}</template>
-                    </span>
+                    <span class="template-confirm">{{ t('overwrite') }}</span>
                 </n-popconfirm>
+                <n-button v-else type="primary" :disabled="!name.trim()" @click="save">{{ t('save') }}</n-button>
             </n-flex>
             <n-text v-else-if="!deleteOnly">{{ t('emptyDraft') }}</n-text>
             <n-scrollbar v-if="templates.length" style="max-height: 45vh">

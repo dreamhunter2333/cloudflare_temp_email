@@ -9,7 +9,7 @@ import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
 import { useGlobalState } from '../../store'
-import { clearSentDraft, currentMailboxScope, useComposerDraft } from '../../utils/composer-draft'
+import { decodeAddressToken } from '../../utils/local-address-cache'
 import { api } from '../../api'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -18,15 +18,18 @@ const message = useMessage()
 const isPreview = ref(false)
 const editorRef = shallowRef()
 const sending = ref(false)
-let disposed = false
 
 
 const {
-    settings, indexTab, userSettings,
+    settings, sendMailModel, indexTab, userSettings, jwt,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
-const scope = computed(currentMailboxScope)
-const { sendMailModel, draftReady } = useComposerDraft(scope)
+
+const templateMailboxId = computed(() => {
+    const mailbox = decodeAddressToken(jwt.value)
+    const id = Number(mailbox?.address_id)
+    return mailbox?.address === settings.value.address && Number.isSafeInteger(id) && id > 0 ? id : null
+})
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -72,15 +75,13 @@ const hasSendMailContent = (content, contentType) => {
 }
 
 const send = async () => {
-    if (sending.value || !draftReady.value) {
+    if (sending.value) {
         return
     }
 
-    const sendingScope = scope.value
-    const draft = { ...sendMailModel.value }
-    const subject = `${draft.subject ?? ''}`.trim()
-    const toMail = `${draft.toMail ?? ''}`.trim()
-    const content = `${draft.content ?? ''}`
+    const subject = `${sendMailModel.value.subject ?? ''}`.trim()
+    const toMail = `${sendMailModel.value.toMail ?? ''}`.trim()
+    const content = `${sendMailModel.value.content ?? ''}`
 
     if (!subject) {
         message.error(t('subjectEmpty'))
@@ -90,17 +91,17 @@ const send = async () => {
         message.error(t('toMailEmpty'))
         return
     }
-    if (!hasSendMailContent(content, draft.contentType)) {
+    if (!hasSendMailContent(content, sendMailModel.value.contentType)) {
         message.error(t('contentEmpty'))
         return
     }
 
     const payload = {
-        from_name: draft.fromName,
-        to_name: draft.toName,
+        from_name: sendMailModel.value.fromName,
+        to_name: sendMailModel.value.toName,
         to_mail: toMail,
         subject,
-        is_html: draft.contentType != 'text',
+        is_html: sendMailModel.value.contentType != 'text',
         content,
     }
 
@@ -111,10 +112,16 @@ const send = async () => {
                 method: 'POST',
                 body: JSON.stringify(payload)
             })
-        message.success(t("successSend"));
-        clearSentDraft(sendingScope, draft)
-        if (disposed || scope.value !== sendingScope) return
+        sendMailModel.value = {
+            fromName: "",
+            toName: "",
+            toMail: "",
+            subject: "",
+            contentType: 'text',
+            content: "",
+        }
         isPreview.value = false
+        message.success(t("successSend"));
         indexTab.value = 'sendbox'
     } catch (error) {
         message.error(error.message || "error");
@@ -155,7 +162,6 @@ const editorConfig = {
 }
 
 onBeforeUnmount(() => {
-    disposed = true
     const editor = editorRef.value
     if (editor == null) return
     editor.destroy()
@@ -179,10 +185,9 @@ onMounted(async () => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ settings.address }}</n-text>
-                    <MailTemplates v-if="draftReady" :key="`${scope}:${settings.send_balance > 0}`"
-                        :scope="scope" v-model="sendMailModel" :disabled="sending"
-                        :delete-only="!(settings.send_balance > 0)"
-                        @applied="isPreview = false" />
+                    <MailTemplates v-if="templateMailboxId" :key="templateMailboxId" :scope="`mailbox:${templateMailboxId}`"
+                        :address="settings.address" v-model="sendMailModel" :disabled="sending"
+                        :delete-only="!(settings.send_balance > 0)" @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>
@@ -191,10 +196,7 @@ onMounted(async () => {
                 </n-tag>
             </template>
 
-            <n-alert v-if="!draftReady" type="warning">
-                {{ t(scope ? 'draftUnsaved' : 'mailboxChanged') }}
-            </n-alert>
-            <div v-if="scope && !(settings.send_balance > 0)">
+            <div v-if="!settings.send_balance || settings.send_balance <= 0">
                 <div class="access-state">
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
@@ -205,7 +207,7 @@ onMounted(async () => {
                 <div class="admin-contact"><AdminContact /></div>
             </div>
 
-            <template v-else-if="draftReady">
+            <template v-else>
                 <n-form class="composer-form" :model="sendMailModel" label-placement="top">
                     <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
                         <n-grid-item>

@@ -89,75 +89,28 @@ test.describe('User send mail page', () => {
       expect((await initialSettingsResponse).ok()).toBe(true);
       await expect(page.locator('.composer-title h2')).toHaveText('Compose email');
 
-      const draftSubject = page.locator('#send-mail-subject');
-      const draftBody = page.locator('.compose-textarea textarea');
-      await draftSubject.fill('Private draft for second address');
-      await draftBody.fill('Keep this message separate');
-
       const templates = page.getByRole('button', { name: 'Templates', exact: true });
-      const templateName = page.getByRole('textbox', { name: 'Template name' });
-      const saveTemplate = page.getByRole('button', { name: 'Save template' });
       const closeTemplates = page.getByRole('button', { name: 'close' });
-      const selectAddress = async (value: string) => {
-        await page.locator('.address-picker-select').click();
-        await page.locator('.n-base-select-option').filter({ hasText: value }).click();
-        await expect(page.locator('.address-picker-select')).toContainText(value);
-      };
-
+      await page.locator('#send-mail-subject').fill('Second mailbox only');
       await templates.click();
-      await templateName.fill('Only in second mailbox');
-      await saveTemplate.click();
-      await expect(page.getByText('Only in second mailbox', { exact: true })).toBeVisible();
+      await expect(page.getByRole('dialog')).toContainText(secondAddress.address);
+      await page.getByPlaceholder('Template name').fill('Reminder');
+      await page.getByRole('button', { name: 'Save template' }).click();
+      await expect(page.locator('.template-list')).toContainText('Reminder');
       await closeTemplates.click();
-      await draftBody.fill('New unsaved text');
-
-      const failNextDraftWrite = () => page.evaluate(() => {
-        const write = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, value) {
-          if (this === sessionStorage && key === 'sendMailDraftCache') {
-            Storage.prototype.setItem = write;
-            throw new DOMException('Full', 'QuotaExceededError');
-          }
-          write.call(this, key, value);
-        };
-      });
-
-      // Access requests and switching addresses do not need a writable draft.
-      await page.route(`**/user_api/address/${address.address_id}/settings`, route =>
-        route.fulfill({ json: { address: address.address, send_balance: 0 } }), { times: 1 });
-      await failNextDraftWrite();
-      await selectAddress(address.address);
-      await expect(page.getByText('Draft not saved.', { exact: false })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Request send access' })).toBeEnabled();
-      await expect(draftBody).toHaveCount(0);
-      await expect(templates).toHaveCount(0);
-      await selectAddress(secondAddress.address);
-      await expect(draftBody).toHaveValue('New unsaved text');
 
       const settingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname
           === `/user_api/address/${address.address_id}/settings`
       ));
-      await selectAddress(address.address);
+      await page.locator('.address-picker-select').click();
+      await page.locator('.n-base-select-option').filter({ hasText: address.address }).click();
       expect((await settingsResponse).ok()).toBe(true);
-      await expect(draftSubject).toHaveValue('');
-      await expect(draftBody).toHaveValue('');
+      await expect(page.locator('.address-picker-select')).toContainText(address.address);
       await templates.click();
-      await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
+      await expect(page.getByRole('dialog')).toContainText(address.address);
       await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
       await closeTemplates.click();
-
-      await selectAddress(secondAddress.address);
-      await expect(draftSubject).toHaveValue('Private draft for second address');
-      await expect(draftBody).toHaveValue('New unsaved text');
-      await templates.click();
-      await page.getByRole('button', { name: 'Use', exact: true }).click();
-      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-      await closeTemplates.click();
-      await expect(draftBody).toHaveValue('New unsaved text');
-
-      await selectAddress(address.address);
-      await expect(draftBody).toHaveValue('');
 
       const subject = `Browser user send ${Date.now()}`;
       await page.getByRole('textbox', { name: /^Recipient address/ })
@@ -174,14 +127,11 @@ test.describe('User send mail page', () => {
         response.request().method() === 'GET'
         && new URL(response.url()).pathname === '/user_api/sendbox'
       ));
-      // Once sent, show Sent even if we cannot safely clear the local draft.
-      await failNextDraftWrite();
       await page.getByRole('button', { name: 'Send', exact: true }).click();
       expect((await sendResponse).ok()).toBe(true);
       expect((await sendboxResponse).ok()).toBe(true);
 
       await expect(page.locator('.n-tabs-tab--active')).toHaveText('Sent');
-      expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sendMailModel')!).subject)).toBe(subject);
       await expect(page.locator('.n-thing-header__title').filter({ hasText: subject }))
         .toHaveText(subject, { timeout: 15_000 });
     } finally {
