@@ -451,7 +451,7 @@ const deleteAddressChunk = async (
         c.env.DB.prepare(`DELETE FROM raw_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`),
         c.env.DB.prepare(`DELETE FROM sendbox WHERE address IN (SELECT name FROM address WHERE ${condition})`),
         c.env.DB.prepare(`DELETE FROM auto_reply_mails WHERE address IN (SELECT name FROM address WHERE ${condition})`),
-        c.env.DB.prepare(`DELETE FROM address_sender WHERE address IN (SELECT name FROM address WHERE ${condition})`),
+        c.env.DB.prepare(`UPDATE address_sender SET balance = 0, enabled = 0 WHERE address IN (SELECT name FROM address WHERE ${condition})`),
         c.env.DB.prepare(`DELETE FROM users_address WHERE address_id IN (SELECT id FROM address WHERE ${condition})`),
         c.env.DB.prepare(`DELETE FROM address WHERE ${condition}`),
     ]);
@@ -539,7 +539,7 @@ const batchDeleteAddressWithData = async (
         `SELECT name FROM address WHERE ${addressQueryCondition})`
     ).run();
     await c.env.DB.prepare(
-        `DELETE FROM address_sender WHERE address IN ( ` +
+        `UPDATE address_sender SET balance = 0, enabled = 0 WHERE address IN ( ` +
         `SELECT name FROM address WHERE ${addressQueryCondition})`
     ).run();
     await c.env.DB.prepare(
@@ -587,7 +587,7 @@ export const deleteAddressWithData = async (
         `DELETE FROM raw_mails WHERE address = ? `
     ).bind(address).run();
     const { success: sendAccess } = await c.env.DB.prepare(
-        `DELETE FROM address_sender WHERE address = ? `
+        `UPDATE address_sender SET balance = 0, enabled = 0 WHERE address = ? `
     ).bind(address).run();
     const { success: sendboxSuccess } = await c.env.DB.prepare(
         `DELETE FROM sendbox WHERE address = ? `

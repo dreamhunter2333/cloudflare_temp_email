@@ -137,6 +137,9 @@ app.all('*', async c => {
   const limitedKey = c.req.header('x-test-rate-limited-key');
   const bindings = {
     ...env, DB, KV, ...mailProcessingTestEnv(c.req.raw, env),
+    ...(c.req.header('x-test-bound-send-balance') === 'true' ? {
+      DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE: true, DEFAULT_SEND_BALANCE: 5,
+    } : {}),
     RATE_LIMITER: limitedKey
       ? { limit: async ({ key }: { key: string }) => ({ success: key !== limitedKey }) }
       : env.RATE_LIMITER,

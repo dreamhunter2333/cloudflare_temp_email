@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.
 - feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).
 - feat: |Web Push| Enable new mail notifications even when the mailbox page is closed.
 - feat: |Email| Add optional AI screening to block abusive outgoing user mail. System verification emails count toward site-wide send limits without using the sender’s address balance.

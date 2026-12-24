@@ -189,6 +189,10 @@ O pedido afeta apenas o endereço selecionado naquela hora. Após mudar para out
 
 Um endereço de e-mail precisa de seu próprio saldo de envio para enviar e-mails. O mecanismo de saldo funciona da seguinte forma:
 
+D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
+
+Cada caixa vinculada recebe 5 créditos uma única vez. Os créditos automáticos aparecem como analisados e as solicitações manuais como pendentes. Excluir a caixa mantém o registro, desativa os envios e zera o saldo. Só um administrador pode restaurar o direito aos créditos excluindo o registro.
+
 1. **Auto-inicializa Quota Padrão**: Quando `DEFAULT_SEND_BALANCE > 0`, o sistema inicializa automaticamente a quota padrão quando o usuário abre a página de envio ou chama a API send-mail pela primeira vez.
 2. **Solicitação de Manual**: Se `DEFAULT_SEND_BALANCE = 0`, altere para o endereço de e-mail de destino no frontend e clique em **Request Access** para criar um registro de acesso pendente para o endereço atual.
 3. **Envio Ilimitado**: Os métodos a seguir podem contornar os verificações de saldo:

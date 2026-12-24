@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |E-mail| Permite restringir o saldo inicial às caixas vinculadas e acompanhar a análise. A exclusão da caixa preserva a solicitação e desativa os envios.
 - feat: |E-mail| Salve e reutilize modelos de e-mail personalizados neste navegador, separados por caixa de correio (#790).
 - feat: |Web Push| Receba notificações de novos e-mails mesmo com a página fechada.
 - feat: |Email| Adiciona análise opcional por IA para bloquear envios abusivos. Os e-mails de verificação do sistema contam para o limite global sem descontar saldo do endereço remetente.

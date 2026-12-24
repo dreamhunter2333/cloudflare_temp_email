@@ -235,9 +235,12 @@ onMounted(async () => {
                     <div class="access-state">
                         <div class="access-copy">
                             <h3>{{ t('balanceUnavailable') }}</h3>
-                            <p>{{ t('requestAccessTip', { address: settings.address }) }}</p>
+                            <p v-if="settings.send_access_pending">{{ t('requestSuccess') }}</p>
+                            <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                         </div>
-                        <n-button type="primary" @click="requestAccess">{{ t('requestAccess') }}</n-button>
+                        <n-button type="primary" :disabled="settings.send_access_pending" @click="requestAccess">
+                            {{ settings.send_access_pending ? t('pending') : t('requestAccess') }}
+                        </n-button>
                     </div>
                     <div class="admin-contact"><AdminContact /></div>
                 </div>

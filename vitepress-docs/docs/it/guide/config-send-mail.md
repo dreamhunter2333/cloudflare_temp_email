@@ -189,6 +189,10 @@ La richiesta riguarda solo l'indirizzo selezionato in quel momento. Dopo aver ef
 
 Un indirizzo e-mail ha bisogno di un proprio equilibrio di invio per inviare e-mail. Il meccanismo di equilibrio funziona come segue:
 
+D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
+
+Ogni casella collegata riceve 5 crediti una sola volta. Le assegnazioni automatiche risultano verificate, le richieste manuali in attesa. Eliminare la casella conserva il record, disattiva l’invio e azzera il saldo. Solo la rimozione del record da parte di un amministratore ripristina il diritto ai crediti.
+
 1. **Auto-initialize Predefinito Quota**Quando `DEFAULT_SEND_BALANCE > 0`, il sistema inizializza automaticamente la quota di default quando l'utente apre la pagina di invio o chiama la mail di invio API per la prima volta
 2. **Richiesta manuale**: Se `DEFAULT_SEND_BALANCE = 0`, passare all'indirizzo email di destinazione nel frontend e fare clic **Richiesta di accesso** per creare un record di accesso in attesa per l'indirizzo corrente
 3. **Invio illimitato**: I seguenti metodi possono bypassare i controlli di bilancio:

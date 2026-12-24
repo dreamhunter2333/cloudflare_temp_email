@@ -189,6 +189,10 @@ La requête n'affecte que l'adresse sélectionnée à ce moment-là. Après avoi
 
 Une adresse e-mail a besoin de son propre solde d'envoi pour envoyer des emails. Le mécanisme d'équilibre fonctionne comme suit:
 
+D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
+
+Chaque boîte associée reçoit une seule fois 5 crédits. Les attributions automatiques sont vérifiées et les demandes manuelles restent en attente. Supprimer la boîte conserve la demande, désactive les envois et remet le solde à zéro. Seule la suppression de la demande par l’administrateur rétablit le droit aux crédits.
+
 1. **Auto-initialisation du quota par défaut**: Quand `DEFAULT_SEND_BALANCE > 0`, le système initialise automatiquement le quota par défaut lorsque l'utilisateur ouvre la page d'envoi ou appelle le send-mail API pour la première fois
 2. **Demande manuelle**: Si `DEFAULT_SEND_BALANCE = 0`, passer à l'adresse e-mail cible dans la façade et cliquer **Demander l'accès** pour créer un enregistrement en attente d'accès à l'adresse actuelle
 3. **Envoi illimité**: Les méthodes suivantes peuvent contourner les contrôles de balance :

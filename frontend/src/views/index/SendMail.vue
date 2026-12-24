@@ -4,6 +4,7 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
+import UserBar from '../user/UserBar.vue'
 import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
@@ -130,6 +131,18 @@ const send = async () => {
     }
 }
 
+const showLogin = ref(false)
+const canClaim = computed(() => !!settings.value.can_claim_send_balance)
+
+const bindForBalance = async () => {
+    try {
+        await api.bindUserAddress()
+        await api.getSettings()
+    } catch (error) {
+        message.error(error.message || 'error')
+    }
+}
+
 const requestAccess = async () => {
     try {
         await api.fetch(`/api/request_send_mail_access`,
@@ -200,10 +213,24 @@ onMounted(async () => {
                 <div class="access-state">
                     <div class="access-copy">
                         <h3>{{ t('balanceUnavailable') }}</h3>
-                        <p>{{ t('requestAccessTip', { address: settings.address }) }}</p>
+                        <p v-if="canClaim">{{ t(userSettings.user_id ? 'bindTip' : 'claimTip') }}</p>
+                        <p v-else-if="settings.send_access_pending">{{ t('requestSuccess') }}</p>
+                        <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
-                    <n-button type="primary" @click="requestAccess">{{ t('requestAccess') }}</n-button>
+                    <n-flex>
+                        <n-button v-if="canClaim && !userSettings.user_id" type="primary" @click="showLogin = true">
+                            {{ t('loginForBalance') }}
+                        </n-button>
+                        <n-button v-else-if="canClaim" type="primary" @click="bindForBalance">
+                            {{ t('bindForBalance') }}
+                        </n-button>
+                        <n-button type="primary" :secondary="canClaim" :disabled="settings.send_access_pending"
+                            @click="requestAccess">
+                            {{ settings.send_access_pending ? t('pending') : t('requestAccess') }}
+                        </n-button>
+                    </n-flex>
                 </div>
+                <n-modal v-model:show="showLogin"><UserBar style="width: min(440px, 94vw)" /></n-modal>
                 <div class="admin-contact"><AdminContact /></div>
             </div>
 

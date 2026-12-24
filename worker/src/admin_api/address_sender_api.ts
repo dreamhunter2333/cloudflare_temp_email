@@ -30,7 +30,7 @@ const update = async (c: Context<HonoCustomType>) => {
     }
     enabled = enabled ? 1 : 0;
     const { success } = await c.env.DB.prepare(
-        `UPDATE address_sender SET enabled = ?, balance = ? WHERE id = ? `
+        `UPDATE address_sender SET enabled = ?, balance = ?, review_status = 'reviewed' WHERE id = ? `
     ).bind(enabled, balance, address_id).run();
     if (!success) {
         return c.text(msgs.OperationFailedMsg, 500)

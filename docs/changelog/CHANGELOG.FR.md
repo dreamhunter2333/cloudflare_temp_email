@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |E-mail| Limitez le solde initial aux boîtes associées et suivez les demandes. La suppression de la boîte conserve la demande et désactive les envois.
 - feat: |E-mail| Enregistrez et réutilisez des modèles de courriel personnalisés dans ce navigateur pour chaque boîte mail (#790).
 - feat: |Web Push| Recevez les notifications de nouveaux messages même si la page est fermée.
 - feat: |Email| Ajoute un contrôle facultatif par IA pour bloquer les envois abusifs. Les e-mails de vérification du système comptent dans le quota global sans débiter le solde de l’adresse d’envoi.

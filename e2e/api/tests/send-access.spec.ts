@@ -143,3 +143,92 @@ test.describe('Send Access', () => {
     }
   });
 });
+
+test.describe('Default send balance for bound addresses only', () => {
+  test.use({ extraHTTPHeaders: { 'x-test-bound-send-balance': 'true' } });
+
+  test('unbound addresses can request approval but cannot claim the default balance', async ({ request }) => {
+    const { jwt, address } = await createTestAddress(request, 'sa-unbound');
+    const headers = { Authorization: `Bearer ${jwt}`, 'x-lang': 'en' };
+    try {
+      const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      expect(await settings.json()).toMatchObject({ send_balance: 0, can_claim_send_balance: true });
+      for (const path of ['/api/send_mail', '/external/api/send_mail']) {
+        const response = await request.post(WORKER_URL + path, {
+          headers, data: { token: jwt },
+        });
+        expect(response.status()).toBe(400);
+        expect(await response.text()).toContain('No balance');
+      }
+      await requestSendAccess(request, jwt);
+      const sender = await getAddressSender(request, address);
+      expect(sender).toMatchObject({ enabled: 0, balance: 0, review_status: 'pending' });
+      const pending = await (await request.get(`${WORKER_URL}/api/settings`, { headers })).json();
+      expect(pending.send_access_pending).toBe(true);
+      expect(pending.can_claim_send_balance).toBeUndefined();
+      await updateAddressSender(request, { address, address_id: sender.id, balance: 2, enabled: true });
+      const approved = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      expect((await approved.json()).send_balance).toBe(2);
+      expect((await getAddressSender(request, address)).review_status).toBe('reviewed');
+    } finally {
+      await deleteAddress(request, jwt);
+    }
+  });
+
+  test('binding a mailbox grants the default once and respects admin changes', async ({ request }) => {
+    const { address, address_id, jwt } = await createTestAddress(request, 'sa-bound');
+    const headers = { Authorization: `Bearer ${jwt}` };
+    let cleanupJwt = jwt;
+    const email = `bound-${Date.now()}@test.example.com`;
+    let userId: number | undefined;
+    try {
+      const settings = await request.get(`${WORKER_URL}/api/settings`, { headers });
+      expect((await settings.json()).send_balance).toBe(0);
+      const created = await request.post(`${WORKER_URL}/admin/users`, {
+        data: { email, password: 'test-password-123' },
+      });
+      expect(created.ok()).toBe(true);
+      const users = await request.get(`${WORKER_URL}/admin/users`, {
+        params: { query: email, limit: 1, offset: 0 },
+      });
+      userId = (await users.json()).results[0].id;
+      const bound = await request.post(`${WORKER_URL}/admin/users/bind_address`, {
+        data: { user_id: userId, address_id },
+      });
+      expect(bound.ok()).toBe(true);
+      await requestSendAccess(request, jwt);
+      const sender = await getAddressSender(request, address);
+      expect(sender).toMatchObject({ enabled: 1, balance: 5, review_status: 'reviewed' });
+      await updateAddressSender(request, { address, address_id: sender.id, balance: 0, enabled: true });
+      expect((await request.post(`${WORKER_URL}/api/request_send_mail_access`, { headers })).status()).toBe(400);
+      await updateAddressSender(request, { address, address_id: sender.id, balance: 3, enabled: false });
+      const retry = await request.post(`${WORKER_URL}/api/request_send_mail_access`, { headers });
+      expect(retry.status()).toBe(400);
+      expect(await getAddressSender(request, address)).toMatchObject({ enabled: 0, balance: 3 });
+      await deleteAddress(request, jwt);
+      cleanupJwt = '';
+      expect(await getAddressSender(request, address)).toMatchObject({ id: sender.id, enabled: 0, balance: 0 });
+      const [name, domain] = address.split('@');
+      const recreated = await request.post(`${WORKER_URL}/admin/new_address`, {
+        data: { name, domain, enablePrefix: false },
+      });
+      const mailbox = await recreated.json();
+      cleanupJwt = mailbox.jwt;
+      expect(mailbox.address).toBe(address);
+      const rebound = await request.post(`${WORKER_URL}/admin/users/bind_address`, {
+        data: { user_id: userId, address_id: mailbox.address_id },
+      });
+      expect(rebound.ok()).toBe(true);
+      const after = await request.get(`${WORKER_URL}/api/settings`, {
+        headers: { Authorization: `Bearer ${mailbox.jwt}` },
+      });
+      expect((await after.json()).send_balance).toBe(0);
+      await deleteAddressSender(request, sender.id);
+      await requestSendAccess(request, mailbox.jwt);
+      expect(await getAddressSender(request, address)).toMatchObject({ balance: 5, review_status: 'reviewed' });
+    } finally {
+      if (cleanupJwt) await deleteAddress(request, cleanupJwt);
+      if (userId) await request.delete(`${WORKER_URL}/admin/users/${userId}`);
+    }
+  });
+});

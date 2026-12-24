@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Correo| Permite limitar el saldo inicial a buzones vinculados y ver el estado de revisión. Al eliminar el buzón se conserva la solicitud y se desactiva el envío.
 - feat: |Correo| Guarda y reutiliza plantillas de correo personalizadas en este navegador para cada buzón (#790).
 - feat: |Web Push| Recibe avisos de correo nuevo incluso con la página cerrada.
 - feat: |Email| Añade un control opcional con IA para bloquear envíos abusivos. Los correos de verificación del sistema cuentan para el límite global sin descontar saldo de la dirección remitente.

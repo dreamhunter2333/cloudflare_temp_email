@@ -1,7 +1,7 @@
 import { Context } from 'hono'
 
 import i18n from '../i18n';
-import { getBooleanValue } from '../utils';
+import { getBooleanValue, getIntValue } from '../utils';
 import { handleMailListQuery, deleteAddressWithData, updateAddressUpdatedAt } from '../common'
 import { resolveRawEmailRow } from '../gzip'
 import { getSendBalanceState } from './send_balance';
@@ -68,11 +68,14 @@ const getSettings = async (c: Context<HonoCustomType>) => {
 
     updateAddressUpdatedAt(c, address);
 
-    const { balance } = await getSendBalanceState(c, address);
+    const { balance, pending, uninitialized } = await getSendBalanceState(c, address);
     const mailProcessingProvider = await getMailProcessingProviderForAddress(c, address);
     return c.json({
         address: address,
         send_balance: balance || 0,
+        send_access_pending: pending || undefined,
+        can_claim_send_balance: (uninitialized && getBooleanValue(c.env.DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE)
+            && getIntValue(c.env.DEFAULT_SEND_BALANCE, 0) > 0 && !getBooleanValue(c.env.DISABLE_USER_SYSTEM)) || undefined,
         new_address_token: await renewAddressPasswordLoginToken(c, c.get("jwtPayload")),
         enableMailProcessing: Boolean(mailProcessingProvider),
         enableCustomMailProcessing: mailProcessingProvider !== undefined && getBooleanValue(c.env.ENABLE_CUSTOM_MAIL_PROCESSING),
