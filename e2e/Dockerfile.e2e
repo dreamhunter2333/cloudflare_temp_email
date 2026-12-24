@@ -7,6 +7,7 @@ COPY e2e/package.json e2e/package-lock.json ./
 RUN npm ci
 
 COPY e2e/ .
+COPY db/schema.sql db/2026-12-13-mailbox-settings.sql /app/db/
 COPY worker/src/ /app/worker/src/
 COPY worker/package.json /app/worker/package.json
 RUN ln -s /app/e2e/node_modules /app/worker/node_modules

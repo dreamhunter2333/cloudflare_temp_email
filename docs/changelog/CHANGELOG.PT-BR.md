@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |Web Push| Receba notificações de novos e-mails mesmo com a página fechada.
 - feat: |Email| Adiciona análise opcional por IA para bloquear envios abusivos. Os e-mails de verificação do sistema contam para o limite global sem descontar saldo do endereço remetente.
 - feat: |Email| Adiciona uma opção de reserva via Resend ou SMTP e uma lista suspensa de seleção múltipla para os remetentes de verificação de reserva. Envia e-mails de verificação no idioma do usuário.
 - feat: |i18n| Adicionar suporte ao vietnamita (`vi`) na interface, nas mensagens do Worker, no Telegram e nos resumos e traduções de e-mails com IA.

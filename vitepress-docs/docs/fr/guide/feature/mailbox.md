@@ -17,6 +17,14 @@
 
 [Extraction, synthèse et traduction d'IA](./ai-extract)
 
+## Notifications de nouveaux messages {#web-push}
+
+L’autorisation est demandée uniquement lors de l’activation dans les réglages de la boîte en HTTPS. Sous iOS/iPadOS 16.4 ou version ultérieure, ajoutez le site à l’écran d’accueil et ouvrez-le depuis cet écran. Seul le dernier appareil activé par boîte reçoit les alertes. L’objet, l’expéditeur et le code extrait ou un aperçu peuvent apparaître sur l’écran verrouillé. Touchez la notification pour ouvrir le message. Les alertes non reçues expirent après une heure.
+
+Mettez D1 à niveau vers `v0.0.13`. Générez les clés avec `npx web-push generate-vapid-keys` et enregistrez la clé privée avec `wrangler secret put VAPID_PRIVATE_KEY`. `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+La liaison dure au maximum 180 jours, dans la limite de validité de la boîte et de l’abonnement du navigateur. Elle se renouvelle lors d’une visite dans les 30 derniers jours. La désactivation ne touche pas les autres boîtes.
+
 ## Composez, répondez et avancez {#compose-reply-and-forward}
 
 - Utilisation **Envoyer un courriel** pour choisir l'expéditeur, entrez le destinataire et le sujet, puis écrivez en texte clair ou HTML.

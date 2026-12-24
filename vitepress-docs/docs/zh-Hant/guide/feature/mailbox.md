@@ -16,6 +16,14 @@
 
 [AI 識別、摘要與翻譯](./ai-extract)
 
+## 新郵件通知 {#web-push}
+
+透過 HTTPS 進入信箱設定，主動啟用「新郵件通知」後才會要求通知權限。iOS/iPadOS 16.4 以上請先將網站加入主畫面並從那裡開啟。每個信箱僅通知最後啟用的裝置。通知顯示主旨、寄件者和已擷取的驗證碼或內文預覽，鎖定畫面也可能顯示。點選即可開啟該郵件，未送達的推播最多保留一小時。
+
+將 D1 升級至 `v0.0.13`。使用 `npx web-push generate-vapid-keys` 產生金鑰，透過 `wrangler secret put VAPID_PRIVATE_KEY` 儲存私鑰。 `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+綁定最長有效 180 天，不超過信箱及瀏覽器訂閱的期限。在最後 30 天內再次開啟信箱會自動續期。關閉單一信箱的通知不會影響此裝置上的其他信箱。
+
 ## 寫信、回覆與轉發 {#compose-reply-and-forward}
 
 - 在 **寫郵件** 中選擇發件郵箱，填寫收件人、主題和正文，可選擇純文字或 HTML。

@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |Web Push| Enable new mail notifications even when the mailbox page is closed.
 - feat: |Email| Add optional AI screening to block abusive outgoing user mail. System verification emails count toward site-wide send limits without using the sender’s address balance.
 - feat: |Email| Add opt-in Resend or SMTP fallback and a multi-select dropdown for backup verification senders. Send verification emails in the user’s language.
 - feat: |i18n| Add Vietnamese (`vi`) to the interface, Worker messages, Telegram, and AI email summaries and translations.

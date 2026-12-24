@@ -16,6 +16,14 @@
 
 [AI 识别、摘要与翻译](./ai-extract)
 
+## 新邮件通知 {#web-push}
+
+通过 HTTPS 访问邮箱设置，主动开启“新邮件通知”后才会申请通知权限。iOS/iPadOS 16.4 及以上请先将网站添加到主屏幕并从那里打开。每个邮箱仅通知最后开启的设备。通知显示主题、发件人和已提取的验证码或正文预览，锁屏上也可能可见。点击打开对应邮件，未送达的推送最多保留一小时。
+
+将 D1 升级至 `v0.0.13`。用 `npx web-push generate-vapid-keys` 生成密钥，通过 `wrangler secret put VAPID_PRIVATE_KEY` 保存私钥。 `ENABLE_WEB_PUSH=true` · `VAPID_PUBLIC_KEY` · `VAPID_SUBJECT=mailto:admin@example.com`
+
+绑定最长有效 180 天，不超过邮箱和浏览器订阅的有效期。最后 30 天内再次访问邮箱会自动续期。关闭单个邮箱的通知不会影响本设备上的其他邮箱。
+
 ## 写信、回复与转发 {#compose-reply-and-forward}
 
 - 在 **写邮件** 中选择发件邮箱，填写收件人、主题和正文，可选择纯文本或 HTML。

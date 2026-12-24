@@ -3,7 +3,9 @@
 vitepress-docs/
 smtp_proxy_server/
 mail-parser-wasm/
-db/
+db/*
+!db/schema.sql
+!db/2026-12-13-mailbox-settings.sql
 **/.wrangler/
 **/dist/
 **/test-results/

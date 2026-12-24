@@ -16,6 +16,13 @@ export default defineConfig({
   plugins: [
     vue(),
     wasm(),
+    {
+      name: 'web-push',
+      apply: 'build',
+      buildStart() {
+        this.emitFile({ type: 'chunk', id: './src/web-push.ts', fileName: 'web-push.js' })
+      }
+    },
     AutoImport({
       imports: [
         'vue',
@@ -39,6 +46,7 @@ export default defineConfig({
         enabled: false
       },
       workbox: {
+        importScripts: ['/web-push.js'],
         disableDevLogs: true,
         globPatterns: [],
         runtimeCaching: [],

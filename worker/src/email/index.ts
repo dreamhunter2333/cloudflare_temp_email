@@ -9,6 +9,7 @@ import { commonParseMail } from "../utils/mail_parser";
 import { check_if_junk_mail } from "./check_junk";
 import { remove_attachment_if_need } from "./check_attachment";
 import { extractEmailInfo } from "../mail_ai_processing/ai_extract";
+import { getWebPushAddressId, sendWebPush } from "./web_push";
 import { forwardEmail } from "./forward";
 import { EmailRuleSettings } from "../models";
 import { CONSTANTS } from "../constants";
@@ -43,14 +44,15 @@ async function receiveEmail(
     }
 
     // check if unknown address mail
+    let db_address_id: number | null = null;
     try {
         const emailRuleSettings = await getJsonSetting<EmailRuleSettings>(
             { env: env } as Context<HonoCustomType>, CONSTANTS.EMAIL_RULE_SETTINGS_KEY
         );
         if (emailRuleSettings?.blockReceiveUnknowAddressEmail) {
-            const db_address_id = await env.DB.prepare(
+            db_address_id = await env.DB.prepare(
                 `SELECT id FROM address where name = ? `
-            ).bind(toAddress).first("id");
+            ).bind(toAddress).first<number>("id");
             if (!db_address_id) {
                 message.setReject("Unknown address");
                 console.log(`Unknown address mail from ${message.from} to ${toAddress}`);
@@ -60,6 +62,8 @@ async function receiveEmail(
     } catch (error) {
         console.error("check unknown address mail error", error);
     }
+
+    const pushAddressId = await getWebPushAddressId(env, toAddress, db_address_id);
 
     // remove attachment if configured or size > 2MB
     try {
@@ -132,6 +136,11 @@ async function receiveEmail(
 
     const shouldDeleteMail = deleteAfterForward;
     if (shouldDeleteMail && storedMailId) await deleteRawMail(env, storedMailId, toAddress);
+
+    if (!shouldDeleteMail && storedMailId && pushAddressId) {
+        ctx.waitUntil(sendWebPush(env, pushAddressId, storedMailId, parsedEmailContext.parsedEmail, aiExtractResult)
+            .catch(() => console.error("Web Push delivery failed")));
+    }
 }
 
 async function email(message: ForwardableEmailMessage, env: Bindings, ctx: ExecutionContext): Promise<void> {
