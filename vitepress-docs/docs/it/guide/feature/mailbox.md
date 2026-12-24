@@ -28,7 +28,10 @@ Il collegamento dura fino a 180 giorni, entro la scadenza della casella e dell�
 ## Compose, risposta e avanti {#compose-reply-and-forward}
 
 - Uso **Invia la mail** per scegliere il mittente, inserire il destinatario e il soggetto, quindi scrivere in testo normale o HTML.
-- Apri **Modelli**, inserisci un nome e seleziona **Salva modello**. Oggetto, messaggio e formato vengono salvati per questa casella di posta in questo browser. Usa lo stesso nome per aggiornare un modello. Quando lo applichi, il mittente e il destinatario rimangono invariati.
+- Apri **Modelli**, inserisci un nome e seleziona **Salva modello**. Usa lo stesso nome per aggiornare un modello. Quando lo applichi, il mittente e il destinatario rimangono invariati.
+  - Oggetto, messaggio e formato vengono salvati solo in questo browser, separatamente per ogni casella. Una casella ricreata con lo stesso indirizzo non eredita i vecchi modelli. I modelli della console di amministrazione sono separati.
+  - Se il modello cambia in un’altra scheda mentre confermi la sovrascrittura o l’eliminazione, controlla l’elenco aggiornato e riprova.
+  - Le copie locali rimangono dopo la disconnessione o l’eliminazione della casella sul server. Usa **Elimina modello** per rimuoverne una. Cancellando i dati di questo sito nel browser si eliminano tutti i modelli, inclusi quelli delle caselle eliminate, e gli altri dati locali del sito.
 - Uso **Rispondi** o **Avanti** nel lettore per iniziare con il messaggio selezionato.
 - Check **Inviato** dopo l'invio.
 - Il sito ha bisogno di un metodo di invio configurato e la casella di posta ha bisogno di inviare l'accesso.

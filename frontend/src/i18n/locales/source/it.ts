@@ -400,6 +400,7 @@ export const itMessages = {
   "components.MailTemplates.delete": "Elimina modello",
   "components.MailTemplates.confirmDelete": "Eliminare questo modello?",
   "components.MailTemplates.emptyDraft": "Inserisci un oggetto o un messaggio per salvare un modello.",
+  "components.MailTemplates.changed": "I modelli sono stati modificati in un’altra scheda. Controlla l’elenco aggiornato e riprova.",
   "components.MailTemplates.storageError": "Impossibile accedere ai modelli. Controlla lo spazio di archiviazione del browser.",
   "views.index.SendMail.balanceUnavailable": "Nessun saldo per questo indirizzo",
   "views.index.SendMail.composeMail": "E-mail Compose",

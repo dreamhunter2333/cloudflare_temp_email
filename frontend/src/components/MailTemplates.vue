@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
+import { mailTemplates } from '../utils/mail-templates'
 
 const props = defineProps({
     scope: { type: String, required: true },
@@ -14,58 +15,59 @@ const { t: formatLabel } = useScopedI18n('views.index.SendMail')
 const message = useMessage()
 const show = ref(false)
 const name = ref('')
-const overwriteName = ref('')
+const overwrite = ref(null)
+const busy = ref(false)
 const templates = ref([])
-const storageKey = computed(() => `sendMailTemplates:${props.scope}`)
 const hasDraft = computed(() => Boolean(draft.value.subject?.trim() || draft.value.content?.trim()))
 
-const readTemplates = () => {
-    const items = JSON.parse(localStorage.getItem(storageKey.value) ?? '[]')
-    return items.filter(item => typeof item?.name === 'string' && item.name.trim()
-        && typeof item.subject === 'string' && typeof item.content === 'string'
-        && ['text', 'html', 'rich'].includes(item.contentType))
-}
-
-const open = () => {
+const open = async () => {
+    busy.value = true
     try {
-        templates.value = readTemplates()
+        templates.value = (await mailTemplates(props.scope)).items
         name.value = ''
-        overwriteName.value = ''
+        overwrite.value = null
         show.value = true
     } catch {
         message.error(t('storageError'))
+    } finally {
+        busy.value = false
     }
 }
 
-const update = (action, templateName, confirmed = false) => {
+const update = async (action, target) => {
+    if (busy.value || !target) return
+    const save = action === 'save'
+    const { subject, content, contentType } = draft.value
+    busy.value = true
     try {
-        // Another tab may have saved a template since this dialog opened.
-        const current = readTemplates()
-        if (action === 'save' && !confirmed && current.some(item => item.name === templateName)) {
-            templates.value = current
-            overwriteName.value = templateName
-            return
-        }
-        const next = current.filter(item => item.name !== templateName)
-        if (action === 'save') {
-            const { subject, content, contentType } = draft.value
-            next.unshift({ name: templateName, subject, content, contentType })
-        }
-        if (next.length) localStorage.setItem(storageKey.value, JSON.stringify(next))
-        else localStorage.removeItem(storageKey.value)
-        templates.value = next
-        if (action === 'save') {
+        const { items, conflict } = await mailTemplates(props.scope, {
+            name: target.name,
+            revision: target.revision,
+            draft: save ? { subject, content, contentType } : null,
+        })
+        templates.value = items
+        if (conflict) {
+            // An unconfirmed save is a create. Ask about the version actually in storage.
+            const existing = items.find(item => item.name === target.name)
+            if (save && !target.revision && existing && name.value.trim() === target.name) {
+                overwrite.value = existing
+            } else {
+                message.warning(t('changed'))
+            }
+        } else if (save) {
             name.value = ''
             message.success(t('saved'))
         }
     } catch {
         message.error(t('storageError'))
+    } finally {
+        busy.value = false
     }
 }
 
 const requestSave = (visible) => {
-    overwriteName.value = ''
-    if (visible && name.value.trim()) update('save', name.value.trim())
+    overwrite.value = null
+    if (visible && name.value.trim()) update('save', { name: name.value.trim() })
 }
 
 const apply = ({ subject, content, contentType }) => {
@@ -76,7 +78,7 @@ const apply = ({ subject, content, contentType }) => {
 </script>
 
 <template>
-    <n-button tertiary size="small" :disabled="disabled" @click="open">
+    <n-button tertiary size="small" :disabled="disabled || busy" @click="open">
         <template #icon><n-icon :component="DescriptionOutlined" /></template>
         {{ t('title') }}
     </n-button>
@@ -86,12 +88,12 @@ const apply = ({ subject, content, contentType }) => {
             <n-text depth="3">{{ t('localOnly') }}</n-text>
             <n-flex v-if="hasDraft">
                 <n-input v-model:value="name" :placeholder="t('name')" :maxlength="100"
-                    @update:value="overwriteName = ''"
+                    @update:value="overwrite = null" :disabled="busy"
                     :input-props="{ 'aria-label': t('name') }" style="flex: 1 1 160px" />
-                <n-popconfirm :show="Boolean(overwriteName)" @update:show="requestSave"
-                    @positive-click="update('save', overwriteName, true)">
+                <n-popconfirm :show="Boolean(overwrite)" @update:show="requestSave"
+                    @positive-click="update('save', overwrite)">
                     <template #trigger>
-                        <n-button type="primary" :disabled="!name.trim()">{{ t('save') }}</n-button>
+                        <n-button type="primary" :disabled="busy || !name.trim()">{{ t('save') }}</n-button>
                     </template>
                     <span class="template-confirm">{{ t('overwrite') }}</span>
                 </n-popconfirm>
@@ -99,7 +101,7 @@ const apply = ({ subject, content, contentType }) => {
             <n-text v-else>{{ t('emptyDraft') }}</n-text>
             <n-scrollbar v-if="templates.length" style="max-height: 45vh">
                 <n-list class="template-list">
-                    <n-list-item v-for="item in templates" :key="item.name">
+                    <n-list-item v-for="item in templates" :key="item.revision">
                         <n-flex align="center" :wrap="false">
                             <div class="template-info">
                                 <n-text strong :title="item.name">{{ item.name }}</n-text>
@@ -117,7 +119,7 @@ const apply = ({ subject, content, contentType }) => {
                             <n-button v-else size="small" type="primary" secondary @click="apply(item)">
                                 {{ t('use') }}
                             </n-button>
-                            <n-popconfirm @positive-click="update('delete', item.name)">
+                            <n-popconfirm @positive-click="update('delete', item)">
                                 <template #trigger>
                                     <n-button size="small" tertiary type="error" :aria-label="t('delete')" :title="t('delete')">
                                         <template #icon><n-icon :component="DeleteOutlineOutlined" /></template>

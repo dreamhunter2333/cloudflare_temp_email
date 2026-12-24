@@ -8,7 +8,7 @@ import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
-import { useGlobalState } from '../../store'
+import { mailboxScope, useGlobalState, useMailDraft } from '../../store'
 import { api } from '../../api'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -40,8 +40,10 @@ const props = defineProps({
 const emit = defineEmits(['addressScroll', 'sent', 'update:addressId'])
 
 const {
-    sendMailModel, userSettings, autoLoadRemoteImages, isDark,
+    userSettings, autoLoadRemoteImages, isDark,
 } = useGlobalState()
+const scope = mailboxScope(props.addressId, props.addressOptions.find(option => option.value === props.addressId)?.address)
+const sendMailModel = useMailDraft(scope)
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -202,7 +204,7 @@ onMounted(async () => {
             <template #header>
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
-                    <MailTemplates v-if="settings.send_balance > 0" :key="settings.address" :scope="settings.address"
+                    <MailTemplates v-if="settings.send_balance > 0 && scope" :scope="scope"
                         v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
                 </div>
             </template>

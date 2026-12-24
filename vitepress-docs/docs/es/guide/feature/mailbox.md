@@ -28,7 +28,10 @@ El vínculo dura hasta 180 días, limitado por la vigencia del buzón y de la su
 ## Redactar, responder y reenviar {#compose-reply-and-forward}
 
 - Usa **Enviar correo** para elegir el remitente, escribir el destinatario y el asunto, y luego escribir en texto plano o HTML.
-- Abre **Plantillas**, escribe un nombre y selecciona **Guardar plantilla**. El asunto, el mensaje y el formato se guardan para este buzón en este navegador. Usa el mismo nombre para actualizar una plantilla. Al aplicarla se conservan el remitente y el destinatario.
+- Abre **Plantillas**, escribe un nombre y selecciona **Guardar plantilla**. Usa el mismo nombre para actualizar una plantilla. Al aplicarla se conservan el remitente y el destinatario.
+  - El asunto, el mensaje y el formato se guardan solo en este navegador, por separado para cada buzón. Si vuelves a crear un buzón con la misma dirección, no hereda las plantillas anteriores. Las plantillas de administración se guardan aparte.
+  - Si la plantilla cambia en otra pestaña mientras confirmas que quieres sobrescribirla o eliminarla, revisa la lista actualizada e inténtalo de nuevo.
+  - Cerrar sesión o eliminar el buzón del servidor no borra las copias locales. Usa **Eliminar plantilla** para quitar una. Al borrar los datos de este sitio en el navegador, se eliminan todas las plantillas, incluidas las de buzones eliminados, y los demás datos locales del sitio.
 - Usa **Responder** o **Reenviar** en el lector para comenzar con el mensaje seleccionado.
 - Verifica **Bandeja de salida** después de enviar.
 - El sitio necesita un método de envío configurado y la bandeja de correo necesita acceso para enviar.

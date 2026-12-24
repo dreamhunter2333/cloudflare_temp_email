@@ -120,6 +120,7 @@ export const viMessages = {
   "components.MailTemplates.delete": "Xóa mẫu",
   "components.MailTemplates.confirmDelete": "Xóa mẫu này?",
   "components.MailTemplates.emptyDraft": "Nhập chủ đề hoặc nội dung thư để lưu mẫu.",
+  "components.MailTemplates.changed": "Mẫu đã thay đổi trong thẻ khác. Hãy kiểm tra danh sách đã cập nhật rồi thử lại.",
   "components.MailTemplates.storageError": "Không thể truy cập mẫu thư. Hãy kiểm tra bộ nhớ của trình duyệt.",
   "views.index.SendMail.balanceUnavailable": "Không có hạn mức gửi cho địa chỉ này",
   "views.index.SendMail.composeMail": "Soạn email",

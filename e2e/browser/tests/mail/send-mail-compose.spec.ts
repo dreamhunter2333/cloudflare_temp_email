@@ -1,6 +1,8 @@
 import { test, expect, request as apiRequest, type Page } from '@playwright/test';
 import {
   FRONTEND_URL,
+  TEST_DOMAIN,
+  WORKER_URL,
   createTestAddress,
   deleteAddress,
   requestSendAccess,
@@ -135,14 +137,10 @@ test.describe('Send mail composer', () => {
       await button('Save template').click();
       await expect(page.getByText('Onboarding', { exact: true })).toBeVisible();
 
-      const saved = await page.evaluate((address) =>
-        JSON.parse(localStorage.getItem(`sendMailTemplates:${address}`) ?? '[]'), mailbox.address);
-      expect(saved).toEqual([
-        { name: 'Onboarding', subject: 'Welcome', content: html, contentType: 'html' },
-      ]);
-
       // Start a fresh draft and verify the saved template outlives the draft.
-      await page.evaluate(() => sessionStorage.removeItem('sendMailModel'));
+      await page.evaluate(({ address, address_id }) => {
+        sessionStorage.removeItem(`sendMailModel:mailbox:${address_id}:${address}`);
+      }, { address: mailbox.address, address_id: mailbox.address_id });
       await page.reload();
       await expect(body).toHaveValue('');
       await recipient.fill('new@test.example.com');
@@ -189,34 +187,108 @@ test.describe('Send mail composer', () => {
     }
   });
 
-  test('asks before overwriting a template saved in another tab', async ({ page, context }) => {
+  test('a recreated address cannot inherit drafts or templates', async ({ page, request }) => {
+    const name = `template${Date.now()}`;
+    const create = async () => {
+      const response = await request.post(`${WORKER_URL}/api/new_address`, { data: { name, domain: TEST_DOMAIN } });
+      expect(response.ok()).toBe(true);
+      const mailbox = await response.json();
+      await requestSendAccess(request, mailbox.jwt);
+      return mailbox;
+    };
+    const original = await create();
+    const subject = page.locator('#send-mail-subject');
+    const templates = page.getByRole('button', { name: 'Templates', exact: true });
+    try {
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${original.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      await subject.fill('Original mailbox draft');
+      await templates.click();
+      await page.getByPlaceholder('Template name').fill('Original template');
+      await page.getByRole('button', { name: 'Save template' }).click();
+      await expect(page.getByText('Original template', { exact: true })).toBeVisible();
+      await page.evaluate((address) => {
+        const oldDraft = { name: 'Legacy template', subject: 'Legacy', content: 'Private', contentType: 'text' };
+        sessionStorage.setItem('sendMailModel', JSON.stringify(oldDraft));
+        localStorage.setItem(`sendMailTemplates:${address}`, JSON.stringify([oldDraft]));
+      }, original.address);
+    } finally {
+      await deleteAddress(request, original.jwt);
+    }
+    const recreated = await create();
+    try {
+      expect(recreated.address).toBe(original.address);
+      expect(recreated.address_id).not.toBe(original.address_id);
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${recreated.jwt}`);
+      await expect(subject).toHaveValue('');
+      await templates.click();
+      await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
+    } finally {
+      await deleteAddress(request, recreated.jwt);
+    }
+  });
+
+  test('requires a fresh confirmation if another tab changes a template', async ({ page, context }) => {
     await context.addInitScript(() => {
       localStorage.setItem('adminAuth', 'e2e-admin-pass');
       sessionStorage.setItem('adminTab', 'mails');
     });
     const otherTab = await context.newPage();
+    const name = (tab: Page) => tab.getByRole('textbox', { name: 'Template name' });
+    const save = (tab: Page) => tab.getByRole('button', { name: 'Save template' }).click();
+    const confirm = (tab: Page) => tab.getByRole('button', { name: 'Confirm', exact: true });
+    const changed = (tab: Page) => tab.getByText('Templates changed in another tab.', { exact: false });
     const prepare = async (tab: Page, subject: string) => {
       await tab.goto(`${FRONTEND_URL}/en/admin`);
       await tab.getByText('Send Mail', { exact: true }).click();
       await tab.locator('#admin-send-mail-subject').fill(subject);
       await tab.getByRole('button', { name: 'Templates', exact: true }).click();
-      await tab.getByRole('textbox', { name: 'Template name' }).fill('Reminder');
+      await name(tab).fill('Reminder');
     };
     await Promise.all([prepare(page, 'First draft'), prepare(otherTab, 'Second draft')]);
 
-    const save = (tab: Page) => tab.getByRole('button', { name: 'Save template' }).click();
-    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sendMailTemplates:admin') ?? '[]'));
     await save(page);
     await expect(page.getByText('Reminder', { exact: true })).toBeVisible();
     await save(otherTab);
     const cancel = otherTab.getByRole('button', { name: 'Cancel', exact: true });
     await cancel.click();
     await expect(cancel).toBeHidden();
-    expect(await saved()).toEqual([expect.objectContaining({ name: 'Reminder', subject: 'First draft' })]);
+    await expect(otherTab.locator('.template-list')).toContainText('First draft');
 
+    // Overwriting with identical content still issues a fresh revision.
     await save(otherTab);
-    await otherTab.getByRole('button', { name: 'Confirm', exact: true }).click();
-    await expect.poll(saved).toEqual([expect.objectContaining({ name: 'Reminder', subject: 'Second draft' })]);
+    await expect(confirm(otherTab)).toBeVisible();
+    await name(page).fill('Reminder');
+    await save(page);
+    await confirm(page).click();
+    await expect(name(page)).toHaveValue('');
+    await confirm(otherTab).click();
+    await expect(changed(otherTab)).toBeVisible();
+    await expect(otherTab.locator('.template-list')).toContainText('First draft');
+
+    // A deletion confirmed against an older revision must leave the new one intact.
+    await expect(confirm(page)).toBeHidden();
+    await page.getByRole('button', { name: 'Delete template' }).click();
+    await expect(confirm(page)).toBeVisible();
+    await expect(confirm(otherTab)).toBeHidden();
+    await save(otherTab);
+    await confirm(otherTab).click();
+    await expect(otherTab.locator('.template-list')).toContainText('Second draft');
+    await confirm(page).click();
+    await expect(changed(page)).toBeVisible();
+    await expect(page.locator('.template-list')).toContainText('Second draft');
+
+    // Independent writes to the same collection must both survive a reload.
+    await name(page).fill('First note');
+    await name(otherTab).fill('Second note');
+    await Promise.all([save(page), save(otherTab)]);
+    await expect(name(page)).toHaveValue('');
+    await expect(name(otherTab)).toHaveValue('');
+    await page.reload();
+    await page.getByText('Send Mail', { exact: true }).click();
+    await page.getByRole('button', { name: 'Templates', exact: true }).click();
+    await expect(page.locator('.template-list .n-list-item')).toHaveCount(3);
   });
 
   test('keeps the Admin field order and editor placeholder aligned', async ({ page }) => {

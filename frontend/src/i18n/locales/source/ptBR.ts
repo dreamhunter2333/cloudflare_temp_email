@@ -120,6 +120,7 @@ export const ptBRMessages = {
   "components.MailTemplates.delete": "Excluir modelo",
   "components.MailTemplates.confirmDelete": "Excluir este modelo?",
   "components.MailTemplates.emptyDraft": "Digite um assunto ou uma mensagem para salvar um modelo.",
+  "components.MailTemplates.changed": "Os modelos foram alterados em outra aba. Confira a lista atualizada e tente novamente.",
   "components.MailTemplates.storageError": "Não foi possível acessar os modelos. Verifique o armazenamento do navegador.",
   "views.index.SendMail.balanceUnavailable": "Sem saldo de envio para este endereço",
   "views.index.SendMail.composeMail": "Escrever e-mail",

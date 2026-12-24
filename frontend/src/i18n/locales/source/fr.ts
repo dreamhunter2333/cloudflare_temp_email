@@ -400,6 +400,7 @@ export const frMessages = {
   "components.MailTemplates.delete": "Supprimer le modèle",
   "components.MailTemplates.confirmDelete": "Supprimer ce modèle ?",
   "components.MailTemplates.emptyDraft": "Saisissez un objet ou un message pour enregistrer un modèle.",
+  "components.MailTemplates.changed": "Les modèles ont été modifiés dans un autre onglet. Vérifiez la liste mise à jour et réessayez.",
   "components.MailTemplates.storageError": "Impossible d’accéder aux modèles. Vérifiez le stockage du navigateur.",
   "views.index.SendMail.balanceUnavailable": "Pas de solde d'envoi pour cette adresse",
   "views.index.SendMail.composeMail": "Composez un courriel",

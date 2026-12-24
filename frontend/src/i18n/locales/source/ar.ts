@@ -400,6 +400,7 @@ export const arMessages = {
   "components.MailTemplates.delete": "حذف القالب",
   "components.MailTemplates.confirmDelete": "هل تريد حذف هذا القالب؟",
   "components.MailTemplates.emptyDraft": "أدخل موضوعًا أو نصًا لحفظ القالب.",
+  "components.MailTemplates.changed": "تغيّرت القوالب في علامة تبويب أخرى. راجع القائمة المحدّثة وحاول مجددًا.",
   "components.MailTemplates.storageError": "تعذّر الوصول إلى القوالب. تحقق من مساحة التخزين في المتصفح.",
   "views.index.SendMail.balanceUnavailable": "لا يوجد رصيد إرسال لهذا العنوان",
   "views.index.SendMail.composeMail": "كتابة رسالة",

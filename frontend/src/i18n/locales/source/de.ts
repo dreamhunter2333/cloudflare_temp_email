@@ -120,6 +120,7 @@ export const deMessages = {
   "components.MailTemplates.delete": "Vorlage löschen",
   "components.MailTemplates.confirmDelete": "Diese Vorlage löschen?",
   "components.MailTemplates.emptyDraft": "Geben Sie einen Betreff oder eine Nachricht ein, um eine Vorlage zu speichern.",
+  "components.MailTemplates.changed": "Die Vorlagen wurden in einem anderen Tab geändert. Prüfen Sie die aktualisierte Liste und versuchen Sie es erneut.",
   "components.MailTemplates.storageError": "Kein Zugriff auf Vorlagen. Überprüfen Sie den Browserspeicher.",
   "views.index.SendMail.balanceUnavailable": "Kein Sendeguthaben für diese Adresse",
   "views.index.SendMail.composeMail": "E-Mail verfassen",

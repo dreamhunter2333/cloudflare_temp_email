@@ -8,7 +8,7 @@ import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
-import { useGlobalState } from '../../store'
+import { mailboxScope, useGlobalState, useMailDraft } from '../../store'
 import { api } from '../../api'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -20,9 +20,11 @@ const sending = ref(false)
 
 
 const {
-    settings, sendMailModel, indexTab, userSettings,
+    settings, indexTab, userSettings,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
+const scope = mailboxScope(settings.value.addressId, settings.value.address)
+const sendMailModel = useMailDraft(scope)
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -178,7 +180,7 @@ onMounted(async () => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ settings.address }}</n-text>
-                    <MailTemplates v-if="settings.send_balance > 0" :key="settings.address" :scope="settings.address"
+                    <MailTemplates v-if="settings.send_balance > 0 && scope" :scope="scope"
                         v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
                 </div>
             </template>

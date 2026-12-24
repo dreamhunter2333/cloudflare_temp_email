@@ -1,8 +1,18 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import {
     createGlobalState, useStorage, useDark, useToggle,
     useLocalStorage, useSessionStorage
 } from '@vueuse/core'
+
+const blankDraft = () => ({ fromName: '', toName: '', toMail: '', subject: '', contentType: 'text', content: '' })
+
+export const mailboxScope = (id, address) => id && address ? `mailbox:${id}:${address}` : null
+
+export const useMailDraft = (scope) => {
+    // Older Workers without an instance ID can still pass replies to the composer in memory.
+    if (!scope) return useGlobalState().temporaryDraft
+    return useSessionStorage(`sendMailModel:${scope}`, blankDraft(), { writeDefaults: false, flush: 'sync' })
+}
 
 export const useGlobalState = createGlobalState(
     () => {
@@ -78,20 +88,14 @@ export const useGlobalState = createGlobalState(
                 name: '',
             }
         });
-        const sendMailModel = useSessionStorage('sendMailModel', {
-            fromName: "",
-            toName: "",
-            toMail: "",
-            subject: "",
-            contentType: 'text',
-            content: "",
-        });
         const showAuth = ref(false);
         const showAddressCredential = ref(false);
         const showAdminAuth = ref(false);
         const auth = useStorage('auth', '');
         const adminAuth = useStorage('adminAuth', '');
         const jwt = useStorage('jwt', '');
+        const temporaryDraft = ref(blankDraft());
+        watch(jwt, () => { temporaryDraft.value = blankDraft() });
         const addressPassword = useSessionStorage('addressPassword', '');
         const adminTab = useSessionStorage('adminTab', "account");
         const adminMailTabAddress = ref("");
@@ -167,7 +171,7 @@ export const useGlobalState = createGlobalState(
             toggleDark,
             loading,
             settings,
-            sendMailModel,
+            temporaryDraft,
             announcement,
             openSettings,
             showAuth,

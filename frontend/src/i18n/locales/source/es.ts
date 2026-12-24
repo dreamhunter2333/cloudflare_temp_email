@@ -120,6 +120,7 @@ export const esMessages = {
   "components.MailTemplates.delete": "Eliminar plantilla",
   "components.MailTemplates.confirmDelete": "¿Eliminar esta plantilla?",
   "components.MailTemplates.emptyDraft": "Escribe un asunto o mensaje para guardar una plantilla.",
+  "components.MailTemplates.changed": "Las plantillas cambiaron en otra pestaña. Revisa la lista actualizada e inténtalo de nuevo.",
   "components.MailTemplates.storageError": "No se pudo acceder a las plantillas. Comprueba el almacenamiento del navegador.",
   "views.index.SendMail.balanceUnavailable": "No hay saldo de envío para esta dirección",
   "views.index.SendMail.composeMail": "Redactar correo",

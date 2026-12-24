@@ -89,14 +89,52 @@ test.describe('User send mail page', () => {
       expect((await initialSettingsResponse).ok()).toBe(true);
       await expect(page.locator('.composer-title h2')).toHaveText('Compose email');
 
+      const draftSubject = page.locator('#send-mail-subject');
+      const draftBody = page.locator('.compose-textarea textarea');
+      await draftSubject.fill('Private draft for second address');
+      await draftBody.fill('Keep this message separate');
+
+      const templates = page.getByRole('button', { name: 'Templates', exact: true });
+      const templateName = page.getByRole('textbox', { name: 'Template name' });
+      const saveTemplate = page.getByRole('button', { name: 'Save template' });
+      const closeTemplates = page.getByRole('button', { name: 'close' });
+      const selectAddress = async (value: string) => {
+        await page.locator('.address-picker-select').click();
+        await page.locator('.n-base-select-option').filter({ hasText: value }).click();
+        await expect(page.locator('.address-picker-select')).toContainText(value);
+      };
+
+      await templates.click();
+      await templateName.fill('Only in second mailbox');
+      await saveTemplate.click();
+      await expect(page.getByText('Only in second mailbox', { exact: true })).toBeVisible();
+      await closeTemplates.click();
+      await draftBody.fill('New unsaved text');
+
       const settingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname
           === `/user_api/address/${address.address_id}/settings`
       ));
-      await page.locator('.address-picker-select').click();
-      await page.locator('.n-base-select-option').filter({ hasText: address.address }).click();
+      await selectAddress(address.address);
       expect((await settingsResponse).ok()).toBe(true);
-      await expect(page.locator('.address-picker-select')).toContainText(address.address);
+      await expect(draftSubject).toHaveValue('');
+      await expect(draftBody).toHaveValue('');
+      await templates.click();
+      await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Use', exact: true })).toHaveCount(0);
+      await closeTemplates.click();
+
+      await selectAddress(secondAddress.address);
+      await expect(draftSubject).toHaveValue('Private draft for second address');
+      await expect(draftBody).toHaveValue('New unsaved text');
+      await templates.click();
+      await page.getByRole('button', { name: 'Use', exact: true }).click();
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await closeTemplates.click();
+      await expect(draftBody).toHaveValue('New unsaved text');
+
+      await selectAddress(address.address);
+      await expect(draftBody).toHaveValue('');
 
       const subject = `Browser user send ${Date.now()}`;
       await page.getByRole('textbox', { name: /^Recipient address/ })

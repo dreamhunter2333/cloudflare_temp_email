@@ -400,6 +400,7 @@ export const zhHantMessages = {
   "components.MailTemplates.delete": "刪除範本",
   "components.MailTemplates.confirmDelete": "要刪除此範本嗎？",
   "components.MailTemplates.emptyDraft": "填寫主旨或內文後即可儲存為範本。",
+  "components.MailTemplates.changed": "範本已在其他分頁變更，請檢查更新後的清單再試一次。",
   "components.MailTemplates.storageError": "無法存取範本，請檢查瀏覽器儲存空間。",
   "views.index.SendMail.balanceUnavailable": "當前地址暫無發信額度",
   "views.index.SendMail.composeMail": "寫郵件",

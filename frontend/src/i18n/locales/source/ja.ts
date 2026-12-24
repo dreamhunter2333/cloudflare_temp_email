@@ -120,6 +120,7 @@ export const jaMessages = {
   "components.MailTemplates.delete": "テンプレートを削除",
   "components.MailTemplates.confirmDelete": "このテンプレートを削除しますか？",
   "components.MailTemplates.emptyDraft": "件名または本文を入力するとテンプレートを保存できます。",
+  "components.MailTemplates.changed": "別のタブでテンプレートが変更されました。更新された一覧を確認して再試行してください。",
   "components.MailTemplates.storageError": "テンプレートにアクセスできません。ブラウザーのストレージを確認してください。",
   "views.index.SendMail.balanceUnavailable": "このアドレスには送信残高がありません",
   "views.index.SendMail.composeMail": "メールを作成",

@@ -1406,6 +1406,7 @@ export const MESSAGE_REGISTRY = {
     "delete": { "en": "Delete template", "zh": "删除模板" },
     "confirmDelete": { "en": "Delete this template?", "zh": "删除这个模板？" },
     "emptyDraft": { "en": "Enter a subject or message to save a template.", "zh": "填写主题或正文后即可保存为模板。" },
+    "changed": { "en": "Templates changed in another tab. Check the updated list and try again.", "zh": "模板已在其他标签页更改，请检查更新后的列表再试。" },
     "storageError": { "en": "Could not access templates. Check your browser storage.", "zh": "无法读写模板，请检查浏览器存储空间。" },
   },
   "views.index.SendMail": {

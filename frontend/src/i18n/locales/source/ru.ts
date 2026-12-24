@@ -400,6 +400,7 @@ export const ruMessages = {
   "components.MailTemplates.delete": "Удалить шаблон",
   "components.MailTemplates.confirmDelete": "Удалить этот шаблон?",
   "components.MailTemplates.emptyDraft": "Введите тему или текст письма, чтобы сохранить шаблон.",
+  "components.MailTemplates.changed": "Шаблоны изменились в другой вкладке. Проверьте обновлённый список и повторите попытку.",
   "components.MailTemplates.storageError": "Не удалось получить доступ к шаблонам. Проверьте хранилище браузера.",
   "views.index.SendMail.balanceUnavailable": "Не отправляйте баланс по этому адресу",
   "views.index.SendMail.composeMail": "Составление email",
