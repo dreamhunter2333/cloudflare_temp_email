@@ -200,7 +200,7 @@ Avec ces paramètres, une boîte associée reçoit 5 crédits une seule fois si 
    - Configurer la variable d'environnement `NO_LIMIT_SEND_ROLE` pour spécifier les rôles qui peuvent être envoyés sans limites
 
 > [!NOTE]
-> Le code ajoute des crédits à la boîte cible. Une boîte admissible sans fiche reçoit d’abord les crédits initiaux. Si la suppression a révoqué une fiche existante, seuls les crédits échangés sont activés après recréation. Seul un administrateur peut lever une suspension administrative. Pour modifier ou supprimer une fiche, le client d’administration doit fournir le `mailbox_id` de la liste. Actualisez la liste après avoir recréé la boîte.
+> Le code ajoute des crédits à la boîte cible. Une boîte admissible sans fiche reçoit d’abord les crédits initiaux. Si la suppression a révoqué une fiche existante, seuls les crédits échangés sont activés après recréation. Seul un administrateur peut lever une suspension administrative.
 >
 > Un envoi direct réussi en mode de compatibilité compte dans les limites d’envoi sans débiter le solde. Pour les expéditeurs soumis au contrôle du solde, les envois réussis via les niveaux 2 à 4 ou un canal de secours sont débités.
 >

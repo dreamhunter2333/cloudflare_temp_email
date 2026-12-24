@@ -200,7 +200,7 @@ Con queste impostazioni, una casella collegata riceve 5 crediti una sola volta s
    - Configurare la variabile di ambiente `NO_LIMIT_SEND_ROLE` per specificare ruoli che possono inviare senza limiti
 
 > [!NOTE]
-> Il codice aggiunge crediti alla casella di destinazione. Una casella idonea senza record riceve prima i crediti iniziali. Se l’eliminazione ha revocato un record esistente, dopo la ricreazione si attivano solo i crediti riscattati. Solo un amministratore può riattivare una casella disabilitata manualmente. Per modificare o eliminare un record, il client di amministrazione deve inviare il `mailbox_id` dell’elenco. Aggiorna l’elenco dopo aver ricreato la casella.
+> Il codice aggiunge crediti alla casella di destinazione. Una casella idonea senza record riceve prima i crediti iniziali. Se l’eliminazione ha revocato un record esistente, dopo la ricreazione si attivano solo i crediti riscattati. Solo un amministratore può riattivare una casella disabilitata manualmente.
 >
 > La consegna diretta tramite il canale di compatibilità conta ai fini dei limiti senza consumare saldo. Per i mittenti soggetti a verifica del saldo, gli invii riusciti tramite i livelli da 2 a 4 o un canale di riserva consumano saldo.
 >

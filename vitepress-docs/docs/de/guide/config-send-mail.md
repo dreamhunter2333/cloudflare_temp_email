@@ -200,7 +200,7 @@ Mit diesen Einstellungen erhalten verknüpfte Postfächer einmalig 5 Guthabenpun
    - Konfigurieren Sie die Umgebungsvariable `NO_LIMIT_SEND_ROLE`, um Rollen anzugeben, die ohne Einschränkungen senden können.
 
 > [!NOTE]
-> Ein Code erhöht das Sendeguthaben. Berechtigte Postfächer ohne Eintrag erhalten zuerst das Startguthaben. Wurde ein Eintrag beim Löschen widerrufen, wird nach Neuanlage nur das eingelöste Guthaben freigeschaltet. Eine administrative Sperre kann nur ein Administrator aufheben. Zum Ändern und Löschen von Einträgen benötigen Admin-Clients die `mailbox_id` aus der Liste. Nach Neuanlage die Liste aktualisieren.
+> Ein Code erhöht das Sendeguthaben. Berechtigte Postfächer ohne Eintrag erhalten zuerst das Startguthaben. Wurde ein Eintrag beim Löschen widerrufen, wird nach Neuanlage nur das eingelöste Guthaben freigeschaltet. Eine administrative Sperre kann nur ein Administrator aufheben.
 >
 > Eine erfolgreiche Direktzustellung im Kompatibilitätsmodus zählt zum Sendelimit, verbraucht aber kein Guthaben. Bei Absendern mit Guthabenprüfung wird für erfolgreiche Sendungen über die Stufen 2 bis 4 oder einen Ersatzkanal Guthaben abgezogen.
 >

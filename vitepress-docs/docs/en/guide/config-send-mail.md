@@ -200,7 +200,7 @@ With these settings, a linked mailbox gets 5 credits once if it has no send-acce
    - Configure the `NO_LIMIT_SEND_ROLE` environment variable to specify roles that can send without limits
 
 > [!NOTE]
-> A code adds send credits to the target mailbox. An eligible mailbox without a sender record receives default credits first. If deletion revoked an existing record, redeeming a code after recreation activates only the redeemed credits. A mailbox disabled by an administrator still needs an administrator to enable it. Admin clients must include the `mailbox_id` returned by the list when editing or deleting a sender record. Refresh the list after recreating a mailbox.
+> A code adds send credits to the target mailbox. An eligible mailbox without a sender record receives default credits first. If deletion revoked an existing record, redeeming a code after recreation activates only the redeemed credits. A mailbox disabled by an administrator still needs an administrator to enable it.
 >
 > Delivery through the compatibility channel counts toward send limits and does not deduct balance. For senders subject to balance checks, successful delivery through layers 2–4 or a backup provider deducts balance.
 >

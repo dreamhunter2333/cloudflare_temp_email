@@ -200,7 +200,7 @@ Com essa configuração, uma caixa vinculada recebe 5 créditos uma única vez s
    - Configure a variável de ambiente `NO_LIMIT_SEND_ROLE` para especificar os papéis que podem enviar sem limites
 
 > [!NOTE]
-> O código adiciona créditos à caixa de destino. Uma caixa elegível sem registro recebe primeiro os créditos iniciais. Se a exclusão revogou um registro existente, após a recriação apenas os créditos resgatados são ativados. Somente um administrador pode reativar uma caixa desativada manualmente. Para editar ou excluir um registro, o cliente de administração deve enviar o `mailbox_id` da lista. Atualize a lista após recriar a caixa.
+> O código adiciona créditos à caixa de destino. Uma caixa elegível sem registro recebe primeiro os créditos iniciais. Se a exclusão revogou um registro existente, após a recriação apenas os créditos resgatados são ativados. Somente um administrador pode reativar uma caixa desativada manualmente.
 >
 > O envio direto pelo canal de compatibilidade conta para os limites sem consumir saldo. Para remetentes sujeitos à verificação de saldo, envios bem-sucedidos pelos níveis 2 a 4 ou por um canal de reserva consomem saldo.
 >

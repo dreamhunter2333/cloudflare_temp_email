@@ -43,7 +43,6 @@ export const getSendBalanceState = async (
     isNoLimitSender: boolean,
     needCheckBalance: boolean,
     balance: number | null
-    mailboxId?: number | null
     reviewStatus?: 'pending' | 'revoked'
     uninitialized?: boolean
 }> => {
@@ -67,13 +66,11 @@ export const getSendBalanceState = async (
         };
     }
     const sender = await c.env.DB.prepare(
-        `SELECT s.balance, s.enabled, s.review_status, a.id AS mailbox_id
-         FROM address_sender s LEFT JOIN address a ON a.name = s.address WHERE s.address = ?`
-    ).bind(address).first<{ balance: number, enabled: number, review_status: string | null, mailbox_id: number | null }>();
+        `SELECT balance, enabled, review_status FROM address_sender WHERE address = ?`
+    ).bind(address).first<{ balance: number, enabled: number, review_status: string | null }>();
     return {
         isNoLimitSender: false,
         needCheckBalance: needCheckBalance,
-        mailboxId: sender?.mailbox_id,
         balance: sender?.enabled === 1 ? sender.balance : null,
         reviewStatus: sender?.review_status === 'pending' || sender?.review_status === 'revoked'
             ? sender.review_status : undefined,

@@ -453,7 +453,7 @@ export const tempMailApi = {
 
   adminUpdateSender(
     cfg: ApiClientConfig,
-    payload: { address_id: number; mailbox_id: number; address: string; balance: number; enabled: boolean },
+    payload: { address_id: number; address: string; balance: number; enabled: boolean },
   ) {
     return request<{ success: boolean }>(cfg, '/admin/address_sender', {
       method: 'POST',
@@ -461,8 +461,8 @@ export const tempMailApi = {
     });
   },
 
-  adminDeleteSender(cfg: ApiClientConfig, sender: AdminSenderRow) {
-    return request<{ success: boolean }>(cfg, `/admin/address_sender/${sender.id}?mailbox_id=${sender.mailbox_id}`, { method: 'DELETE' });
+  adminDeleteSender(cfg: ApiClientConfig, id: number) {
+    return request<{ success: boolean }>(cfg, `/admin/address_sender/${id}`, { method: 'DELETE' });
   },
 
   adminListUsers(cfg: ApiClientConfig, limit = 20, offset = 0, query = '') {

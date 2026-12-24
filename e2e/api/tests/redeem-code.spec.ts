@@ -376,15 +376,7 @@ test.describe('Sending-credit redemption', () => {
       expect(await balance()).toBe(7);
       expect((await redeem()).ok()).toBe(false);
       expect(sender.review_status).toBe('reviewed');
-      expect(sender.mailbox_id).toBe(original.address_id);
-      const edit = (mailbox_id: number) => request.post(`${WORKER_URL}/admin/address_sender`, {
-        data: { address, address_id: sender.id, mailbox_id, enabled: true, balance: 20 },
-      });
-      expect((await edit(sender.mailbox_id)).status()).toBe(409);
-      const staleDelete = await request.delete(`${WORKER_URL}/admin/address_sender/${sender.id}?mailbox_id=${sender.mailbox_id}`);
-      expect(staleDelete.ok()).toBe(true);
       const current = await getAddressSender(request, address);
-      expect(current.mailbox_id).not.toBe(sender.mailbox_id);
       expect(current).toMatchObject({ id: sender.id, enabled: 1, balance: 7, review_status: 'reviewed' });
       const sent = await request.post(`${WORKER_URL}/api/send_mail`, {
         headers: { Authorization: `Bearer ${jwt}` },
@@ -392,8 +384,6 @@ test.describe('Sending-credit redemption', () => {
       });
       expect(sent.ok()).toBe(true);
       expect(await balance()).toBe(6);
-      expect((await edit(current.mailbox_id)).ok()).toBe(true);
-      expect(await balance()).toBe(20);
     } finally {
       await deleteCode(request, 'send_balance', code);
       if (jwt) await deleteAddress(request, jwt);
@@ -440,7 +430,6 @@ test.describe('Sending-credit redemption', () => {
         data: {
           address: address.address,
           address_id: sender.id,
-          mailbox_id: sender.mailbox_id,
           balance: null,
           enabled: false,
         },

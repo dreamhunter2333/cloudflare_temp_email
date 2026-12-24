@@ -200,7 +200,7 @@ Con esta configuración, un buzón vinculado recibe 5 créditos una sola vez si 
    - Configure la variable de entorno `NO_LIMIT_SEND_ROLE` para especificar los roles que pueden enviar sin limitaciones.
 
 > [!NOTE]
-> El código añade créditos al buzón de destino. Si no existe un registro y el buzón cumple los requisitos, recibe primero los créditos iniciales. Si la eliminación revocó un registro existente, al recrear el buzón solo se activan los créditos canjeados. Solo un administrador puede levantar una suspensión administrativa. Para editar o eliminar un registro se debe incluir el `mailbox_id` de la lista de administración. Actualiza la lista al recrear el buzón.
+> El código añade créditos al buzón de destino. Si no existe un registro y el buzón cumple los requisitos, recibe primero los créditos iniciales. Si la eliminación revocó un registro existente, al recrear el buzón solo se activan los créditos canjeados. Solo un administrador puede levantar una suspensión administrativa.
 >
 > El envío directo por el canal compatible cuenta para los límites sin consumir saldo. Para los remitentes sujetos al control de saldo, los envíos exitosos por los niveles 2 a 4 o un canal de respaldo consumen saldo.
 >

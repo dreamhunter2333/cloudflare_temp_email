@@ -84,13 +84,11 @@ export const sendMail = async (
     await increaseSendMailLimitCount(c);
 
     // update balance
-    const mailboxId = sendBalanceState.mailboxId ?? null;
     if (deductBalance && sendBalanceState.needCheckBalance) {
         try {
             const { success } = await c.env.DB.prepare(
-                `UPDATE address_sender SET balance = balance - 1 WHERE address = ?
-                 AND EXISTS (SELECT 1 FROM address WHERE id = ? AND name = address_sender.address)`
-            ).bind(address, mailboxId).run();
+                `UPDATE address_sender SET balance = balance - 1 where address = ?`
+            ).bind(address).run();
             if (!success) {
                 console.warn(`Failed to update balance for ${address}`);
             }
@@ -110,9 +108,8 @@ export const sendMail = async (
             geoData: geoData,
         };
         const { success: success2 } = await c.env.DB.prepare(
-            `INSERT INTO sendbox (address, raw) SELECT ?1, ?2
-             WHERE ?3 IS NULL OR EXISTS (SELECT 1 FROM address WHERE id = ?3 AND name = ?1)`
-        ).bind(address, JSON.stringify(body), mailboxId).run();
+            `INSERT INTO sendbox (address, raw) VALUES (?, ?)`
+        ).bind(address, JSON.stringify(body)).run();
         if (!success2) {
             console.warn(`Failed to save to sendbox for ${address}`);
         }

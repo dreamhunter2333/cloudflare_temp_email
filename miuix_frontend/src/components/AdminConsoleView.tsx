@@ -1272,7 +1272,6 @@ export function AdminConsoleView({
                               <button
                                 type="button"
                                 className="miuix-btn miuix-btn-outline miuix-btn-sm"
-                                disabled={s.review_status === 'revoked'}
                                 onClick={() => {
                                   editSenderModalIdRef.current += 1;
                                   setEditSender(s);
@@ -1286,7 +1285,7 @@ export function AdminConsoleView({
                                 type="button"
                                 className="miuix-btn miuix-btn-danger miuix-btn-sm"
                                 onClick={async () => {
-                                  await tempMailApi.adminDeleteSender(apiCfg, s);
+                                  await tempMailApi.adminDeleteSender(apiCfg, s.id);
                                   onToast('Deleted');
                                   loadTabData();
                                 }}
@@ -1773,7 +1772,6 @@ export function AdminConsoleView({
                 try {
                   await tempMailApi.adminUpdateSender(apiCfgRef.current, {
                     address_id: targetSender.id,
-                    mailbox_id: targetSender.mailbox_id,
                     address: targetSender.address,
                     balance: nextBalance,
                     enabled: nextEnabled,
