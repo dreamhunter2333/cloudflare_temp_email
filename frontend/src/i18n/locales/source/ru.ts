@@ -11,6 +11,7 @@ export const ruMessages = {
   "views.index.AccountSettings.pushPermission": "Разрешите уведомления в настройках браузера или устройства.",
   "views.index.AccountSettings.pushKeyChanged": "Ключ push-уведомлений изменился. Отключите уведомления для других почтовых ящиков в этом браузере, а затем включите их снова.",
   "views.index.AccountSettings.pushError": "Не удалось обновить уведомления. Повторите попытку.",
+  "views.index.AccountSettings.pushRevokeFailed": "На это устройство по-прежнему могут приходить уведомления. Войдите снова, чтобы отключить их.",
   "components.FilterEditor.hint": "Никаких условий: соответствуй всему",
   "components.FilterEditor.visual": "визуальный",
   "components.FilterEditor.invalid": "Недействительное правило: проверка структуры, операторов, опций и регекса. Максимально 8 уровней и 100 узлов.",

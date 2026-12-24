@@ -11,6 +11,7 @@ export const ptBRMessages = {
   "views.index.AccountSettings.pushPermission": "Permita notificações nas configurações do navegador ou dispositivo.",
   "views.index.AccountSettings.pushKeyChanged": "A chave de notificações mudou. Desative as notificações das outras caixas de correio neste navegador antes de reativá-las.",
   "views.index.AccountSettings.pushError": "Não foi possível atualizar as notificações. Tente novamente.",
+  "views.index.AccountSettings.pushRevokeFailed": "Este dispositivo ainda pode receber notificações. Entre novamente para desativá-las.",
   "views.index.AccountSettings.customAiUseProxy": "Usar o proxy do servidor",
   "views.index.AccountSettings.customAiDescription": "Resuma e traduza e-mails com seu próprio modelo. Você precisa de um endereço e de uma chave de API.",
   "views.index.AccountSettings.customAiConfigure": "Configurar modelo",

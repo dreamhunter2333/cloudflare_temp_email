@@ -11,6 +11,7 @@ export const viMessages = {
   "views.index.AccountSettings.pushPermission": "Hãy cho phép thông báo trong phần cài đặt trình duyệt hoặc thiết bị.",
   "views.index.AccountSettings.pushKeyChanged": "Khóa thông báo đẩy đã thay đổi. Hãy tắt thông báo của các hộp thư khác trong trình duyệt này trước khi bật lại.",
   "views.index.AccountSettings.pushError": "Không thể cập nhật cài đặt thông báo. Vui lòng thử lại.",
+  "views.index.AccountSettings.pushRevokeFailed": "Thiết bị này vẫn có thể nhận thông báo. Hãy đăng nhập lại để tắt thông báo.",
   "views.index.AccountSettings.customAiUseProxy": "Dùng proxy phía máy chủ",
   "views.index.AccountSettings.customAiDescription": "Tóm tắt và dịch email bằng mô hình của riêng bạn. Cần có URL API và khóa.",
   "views.index.AccountSettings.customAiConfigure": "Cấu hình mô hình",

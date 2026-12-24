@@ -11,6 +11,7 @@ export const arMessages = {
   "views.index.AccountSettings.pushPermission": "اسمح بالإشعارات في إعدادات المتصفح أو الجهاز.",
   "views.index.AccountSettings.pushKeyChanged": "تغيّر مفتاح الإشعارات الفورية. أوقف إشعارات صناديق البريد الأخرى في هذا المتصفح قبل إعادة تفعيلها.",
   "views.index.AccountSettings.pushError": "تعذّر تحديث الإشعارات. حاول مجددًا.",
+  "views.index.AccountSettings.pushRevokeFailed": "قد تستمر الإشعارات في الوصول إلى هذا الجهاز. سجّل الدخول مجددًا لإيقافها.",
   "components.FilterEditor.hint": "بدون شروط: تطابق كل شيء",
   "components.FilterEditor.visual": "المرئي",
   "components.FilterEditor.invalid": "القاعدة غير صالحة: تحقق من البنية والمعاملات والخيارات والتعبيرات النمطية. الحد الأقصى 8 مستويات و100 عقدة.",

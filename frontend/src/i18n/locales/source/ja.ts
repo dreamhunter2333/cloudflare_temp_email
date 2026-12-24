@@ -11,6 +11,7 @@ export const jaMessages = {
   "views.index.AccountSettings.pushPermission": "ブラウザまたは端末の設定で通知を許可してください。",
   "views.index.AccountSettings.pushKeyChanged": "プッシュ通知のキーが変更されました。このブラウザで他のメールボックスの通知をオフにしてから、再度オンにしてください。",
   "views.index.AccountSettings.pushError": "通知設定を更新できませんでした。再試行してください。",
+  "views.index.AccountSettings.pushRevokeFailed": "この端末に引き続き通知が届く可能性があります。再度ログインして通知をオフにしてください。",
   "views.index.AccountSettings.customAiUseProxy": "サーバー側プロキシを使用",
   "views.index.AccountSettings.customAiDescription": "自分のモデルでメールを要約・翻訳できます。API URL と API キーが必要です。",
   "views.index.AccountSettings.customAiConfigure": "モデルを設定",

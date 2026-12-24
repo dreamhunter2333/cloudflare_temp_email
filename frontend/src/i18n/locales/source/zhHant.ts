@@ -11,6 +11,7 @@ export const zhHantMessages = {
   "views.index.AccountSettings.pushPermission": "請在瀏覽器或系統設定中允許通知。",
   "views.index.AccountSettings.pushKeyChanged": "推播金鑰已變更。請先關閉此瀏覽器中其他信箱的通知，再重新開啟。",
   "views.index.AccountSettings.pushError": "無法更新通知設定，請重試。",
+  "views.index.AccountSettings.pushRevokeFailed": "此裝置仍可能收到通知，請重新登入信箱後關閉通知。",
   "components.FilterEditor.hint": "未設定條件時全部透過",
   "components.FilterEditor.visual": "視覺化",
   "components.FilterEditor.invalid": "規則無效，請檢查結構、運算子、選項和正則；最多 8 層、100 個節點",
