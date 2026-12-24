@@ -197,6 +197,8 @@ export interface AdminUserRow {
 
 export interface AdminSenderRow {
   id: number;
+  mailbox_id: number;
+  review_status?: string | null;
   address: string;
   balance: number;
   enabled: number;

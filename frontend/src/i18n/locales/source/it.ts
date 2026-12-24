@@ -418,7 +418,7 @@ export const itMessages = {
   "views.index.SendMail.bindTip": "Collega questa casella per ottenere crediti di invio.",
   "views.index.SendMail.claimTip": "Accedi e collega questa casella per ottenere crediti di invio.",
   "views.index.SendMail.pending": "In attesa di verifica",
-  "views.index.SendMail.revokedTip": "La casella precedente è stata eliminata. Per inviare messaggi, riscatta un codice o contatta l’amministratore.",
+  "views.index.SendMail.revokedTip": "La casella precedente è stata eliminata. Puoi richiedere una nuova verifica. I crediti iniziali non verranno concessi di nuovo.",
   "views.index.SendMail.requestAccessTip": "L'indirizzo corrente, {address} , non ha equilibrio disponibile. Richiedi il permesso per questo indirizzo o contatta l'amministratore.",
   "views.index.SendMail.requestSuccess": "Invia il permesso richiesto per l'indirizzo corrente",
   "views.index.SendMail.recipientAddress": "Indirizzo del destinatario",

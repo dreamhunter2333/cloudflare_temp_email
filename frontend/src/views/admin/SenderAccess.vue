@@ -30,7 +30,7 @@ const updateData = async () => {
       body: JSON.stringify({
         address: curRow.value.address,
         address_id: curRow.value.id,
-        review_status: curRow.value.review_status,
+        mailbox_id: curRow.value.mailbox_id,
         balance: senderBalance.value,
         enabled: senderEnabled.value ? 1 : 0
       })
@@ -124,7 +124,7 @@ const columns = [
         h(NPopconfirm,
           {
             onPositiveClick: async () => {
-              await api.fetch(`/admin/address_sender/${row.id}`, { method: 'DELETE' });
+              await api.fetch(`/admin/address_sender/${row.id}?mailbox_id=${row.mailbox_id}`, { method: 'DELETE' });
               await fetchData();
             }
           },

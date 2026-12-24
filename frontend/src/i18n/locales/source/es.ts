@@ -507,7 +507,7 @@ export const esMessages = {
   "views.index.SendMail.bindTip": "Vincula este buzón para obtener créditos de envío.",
   "views.index.SendMail.claimTip": "Inicia sesión y vincula este buzón para obtener créditos de envío.",
   "views.index.SendMail.pending": "Pendiente de revisión",
-  "views.index.SendMail.revokedTip": "El buzón anterior se eliminó. Canjea un código o contacta con el administrador para enviar correo.",
+  "views.index.SendMail.revokedTip": "El buzón anterior se eliminó. Puedes volver a solicitar aprobación. Los créditos iniciales no se conceden dos veces.",
   "views.index.SendMail.requestAccessTip": "El permiso y el saldo de envío se gestionan por separado para cada dirección. La dirección actual, {address}, no tiene saldo disponible. Solicita permiso para esta dirección o contacta con el administrador.",
   "views.index.SendMail.requestSuccess": "Permiso de envío solicitado para la dirección actual",
   "components.SendBox.emptySent": "No hay correos enviados",

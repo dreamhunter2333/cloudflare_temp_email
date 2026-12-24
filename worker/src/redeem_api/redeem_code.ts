@@ -309,8 +309,8 @@ const redeemSendBalance = async (
              ON CONFLICT(address) DO UPDATE SET
              balance = CASE WHEN review_status = 'revoked' THEN excluded.balance
                             ELSE COALESCE(address_sender.balance, 0) + excluded.balance END,
-             enabled = CASE WHEN review_status = 'revoked' THEN 1 ELSE enabled END,
-             review_status = CASE WHEN review_status = 'revoked' THEN 'reviewed' ELSE review_status END`
+             enabled = CASE WHEN review_status IN ('revoked', 'pending') THEN 1 ELSE enabled END,
+             review_status = CASE WHEN review_status IN ('revoked', 'pending') THEN 'reviewed' ELSE review_status END`
         ).bind(address, redeemValue.amount),
     ]);
     if ((results[0].meta.changes ?? 0) !== 1 || (results[1].meta.changes ?? 0) !== 1) {

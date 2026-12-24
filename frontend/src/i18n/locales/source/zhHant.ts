@@ -418,7 +418,7 @@ export const zhHantMessages = {
   "views.index.SendMail.bindTip": "綁定目前信箱，即可領取寄信額度。",
   "views.index.SendMail.claimTip": "登入並綁定信箱，即可領取寄信額度。",
   "views.index.SendMail.pending": "待審核",
-  "views.index.SendMail.revokedTip": "原信箱已刪除。如需寄信，請使用兌換碼或聯絡管理員。",
+  "views.index.SendMail.revokedTip": "原信箱已刪除，可重新申請人工審核，預設額度不會重複發放。",
   "views.index.SendMail.requestAccessTip": "發信許可權和額度按郵箱地址獨立管理。當前地址 {address} 暫無可用額度，請為此地址申請發信許可權或聯絡管理員。",
   "views.index.SendMail.requestSuccess": "已為當前地址提交發信許可權申請",
   "views.index.SendMail.recipientAddress": "收件人郵箱",

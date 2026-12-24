@@ -507,7 +507,7 @@ export const jaMessages = {
   "views.index.SendMail.bindTip": "このメールボックスを連携すると送信枠を受け取れます。",
   "views.index.SendMail.claimTip": "ログインしてメールボックスを連携すると送信枠を受け取れます。",
   "views.index.SendMail.pending": "審査待ち",
-  "views.index.SendMail.revokedTip": "以前のメールボックスは削除されました。送信するにはコードを引き換えるか、管理者にお問い合わせください。",
+  "views.index.SendMail.revokedTip": "以前のメールボックスは削除されました。再審査を申請できますが、初期送信枠は再付与されません。",
   "views.index.SendMail.requestAccessTip": "送信権限と残高はメールアドレスごとに管理されます。現在のアドレス {address} には利用可能な残高がありません。このアドレスの権限を申請するか、管理者に連絡してください。",
   "views.index.SendMail.requestSuccess": "現在のアドレスの送信権限を申請しました",
   "components.SendBox.emptySent": "送信済みメールはありません",

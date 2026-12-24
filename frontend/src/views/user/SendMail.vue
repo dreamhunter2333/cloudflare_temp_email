@@ -240,7 +240,7 @@ onMounted(async () => {
                             <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                         </div>
                         <n-button type="primary"
-                            :disabled="['pending', 'revoked'].includes(settings.send_access_status)"
+                            :disabled="settings.send_access_status === 'pending'"
                             @click="requestAccess">
                             {{ settings.send_access_status === 'pending' ? t('pending') : t('requestAccess') }}
                         </n-button>

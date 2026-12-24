@@ -38,12 +38,12 @@ export const getSendBalanceState = async (
     address: string,
     options?: {
         isAdmin?: boolean,
-        initializeDefaultBalance?: boolean
     }
 ): Promise<{
     isNoLimitSender: boolean,
     needCheckBalance: boolean,
     balance: number | null
+    mailboxId?: number | null
     reviewStatus?: 'pending' | 'revoked'
     uninitialized?: boolean
 }> => {
@@ -56,7 +56,7 @@ export const getSendBalanceState = async (
     const isNoLimitSendAddress = !!noLimitSendAddressList?.includes(address);
     const isNoLimitSender = is_no_limit_send_balance || isNoLimitSendAddress;
     const needCheckBalance = !options?.isAdmin && !isNoLimitSender;
-    if (needCheckBalance && options?.initializeDefaultBalance !== false) {
+    if (needCheckBalance) {
         await ensureDefaultSendBalance(c, address);
     }
     if (isNoLimitSender) {
@@ -67,11 +67,13 @@ export const getSendBalanceState = async (
         };
     }
     const sender = await c.env.DB.prepare(
-        `SELECT balance, enabled, review_status FROM address_sender WHERE address = ?`
-    ).bind(address).first<{ balance: number, enabled: number, review_status: string | null }>();
+        `SELECT s.balance, s.enabled, s.review_status, a.id AS mailbox_id
+         FROM address_sender s LEFT JOIN address a ON a.name = s.address WHERE s.address = ?`
+    ).bind(address).first<{ balance: number, enabled: number, review_status: string | null, mailbox_id: number | null }>();
     return {
         isNoLimitSender: false,
         needCheckBalance: needCheckBalance,
+        mailboxId: sender?.mailbox_id,
         balance: sender?.enabled === 1 ? sender.balance : null,
         reviewStatus: sender?.review_status === 'pending' || sender?.review_status === 'revoked'
             ? sender.review_status : undefined,
@@ -85,31 +87,20 @@ export const requestSendMailAccess = async (
 ): Promise<{
     status: 'ok' | 'already_requested' | 'operation_failed'
 }> => {
-    const default_balance = getIntValue(c.env.DEFAULT_SEND_BALANCE, 0);
-    if (default_balance > 0) {
-        await ensureDefaultSendBalance(c, address);
-        const { balance, uninitialized } = await getSendBalanceState(c, address, {
-            initializeDefaultBalance: false,
-        });
-        if (balance && balance > 0) {
-            return { status: 'ok' };
-        }
-        if (!uninitialized) {
-            return { status: 'already_requested' };
-        }
+    const { balance, uninitialized, reviewStatus } = await getSendBalanceState(c, address);
+    if (balance && balance > 0) {
+        return { status: 'ok' };
     }
-    try {
-        const { success } = await c.env.DB.prepare(
-            `INSERT INTO address_sender (address, balance, enabled, review_status) VALUES (?, 0, 0, 'pending')`
-        ).bind(address).run();
-        if (!success) {
-            return { status: 'operation_failed' };
-        }
-    } catch (e) {
-        const message = (e as Error).message;
-        if (message && message.includes("UNIQUE")) {
-            return { status: 'already_requested' };
-        }
+    if (!uninitialized && reviewStatus !== 'revoked') {
+        return { status: 'already_requested' };
+    }
+    const { success } = await c.env.DB.prepare(
+        `INSERT INTO address_sender (address, balance, enabled, review_status)
+         SELECT name, 0, 0, 'pending' FROM address WHERE name = ?
+         ON CONFLICT(address) DO UPDATE SET review_status = 'pending'
+         WHERE address_sender.review_status = 'revoked'`
+    ).bind(address).run();
+    if (!success) {
         return { status: 'operation_failed' };
     }
     return { status: 'ok' };

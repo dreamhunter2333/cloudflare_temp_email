@@ -507,7 +507,7 @@ export const ptBRMessages = {
   "views.index.SendMail.bindTip": "Vincule esta caixa para receber créditos de envio.",
   "views.index.SendMail.claimTip": "Entre e vincule esta caixa para receber créditos de envio.",
   "views.index.SendMail.pending": "Aguardando análise",
-  "views.index.SendMail.revokedTip": "A caixa anterior foi excluída. Para enviar mensagens, resgate um código ou fale com o administrador.",
+  "views.index.SendMail.revokedTip": "A caixa anterior foi excluída. Você pode solicitar nova aprovação. Os créditos iniciais não serão concedidos outra vez.",
   "views.index.SendMail.requestAccessTip": "A permissão e o saldo de envio são gerenciados separadamente para cada endereço. O endereço atual, {address}, não tem saldo disponível. Solicite permissão para este endereço ou fale com o administrador.",
   "views.index.SendMail.requestSuccess": "Permissão de envio solicitada para o endereço atual",
   "components.SendBox.emptySent": "Nenhum e-mail enviado",
