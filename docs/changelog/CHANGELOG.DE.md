@@ -34,6 +34,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |E-Mail| Bei einem Ladefehler des Sendeguthabens lassen sich lokale Vorlagen weiterhin löschen. Beide Webclients erlauben einen erneuten Versuch.
 - fix: |E-Mail| Das Sendeguthaben wird separat abgerufen, damit der Posteingang schon vor der Migration des Prüfstatus funktioniert.
 - fix: |Web Push| Ein fehlgeschlagener Widerruf blockiert die Abmeldung vom Postfach nicht mehr. Die Telegram Mini App blendet Web-Push-Einstellungen aus und lässt Browser-Abonnements beim Trennen eines Postfachs unverändert.
 - fix: |Frontend| Nach einem fehlgeschlagenen Versuch, ein Postfach zu erstellen, wird Turnstile aktualisiert. Ein erneuter Versuch ist erst mit einem neuen Token möglich.

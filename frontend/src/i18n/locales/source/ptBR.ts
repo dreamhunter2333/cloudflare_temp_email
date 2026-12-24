@@ -502,6 +502,7 @@ export const ptBRMessages = {
   "views.admin.AccountSettings.noLimitSendAddressList": "Lista de endereços sem limite de saldo",
   "views.index.SimpleIndex.noMails": "Nenhum e-mail encontrado",
   "views.admin.RoleAddressConfig.noRolesAvailable": "Nenhuma função disponível na configuração do sistema",
+  "views.index.SendMail.retryBalance": "Recarregar créditos",
   "views.index.SendMail.loginForBalance": "Entre para receber créditos",
   "views.index.SendMail.bindForBalance": "Vincular esta caixa",
   "views.index.SendMail.bindTip": "Vincule esta caixa para receber créditos de envio.",

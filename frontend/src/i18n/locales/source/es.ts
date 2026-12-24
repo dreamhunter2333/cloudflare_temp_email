@@ -502,6 +502,7 @@ export const esMessages = {
   "views.admin.AccountSettings.noLimitSendAddressList": "Lista de direcciones sin límite de saldo",
   "views.index.SimpleIndex.noMails": "No se encontraron correos",
   "views.admin.RoleAddressConfig.noRolesAvailable": "No hay roles disponibles en la configuración del sistema",
+  "views.index.SendMail.retryBalance": "Volver a cargar los créditos",
   "views.index.SendMail.loginForBalance": "Inicia sesión para obtener créditos",
   "views.index.SendMail.bindForBalance": "Vincular este buzón",
   "views.index.SendMail.bindTip": "Vincula este buzón para obtener créditos de envío.",

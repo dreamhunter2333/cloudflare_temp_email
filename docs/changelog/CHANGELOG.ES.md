@@ -34,6 +34,7 @@
 
 ### Correcciones de errores
 
+- fix: |Correo| Si falla la carga de los créditos de envío, se pueden eliminar las plantillas locales y volver a intentarlo en ambas interfaces.
 - fix: |Correo| Consultar los créditos de envío por separado para poder abrir la bandeja de entrada antes de migrar el estado de aprobación.
 - fix: |Web Push| Un fallo al cancelar las notificaciones ya no impide cerrar la sesión del buzón. La miniaplicación de Telegram oculta los ajustes de Web Push y mantiene las suscripciones del navegador al desvincular un buzón.
 - fix: |Frontend| Actualizar Turnstile si falla la creación del buzón y esperar un nuevo token antes de volver a intentarlo.

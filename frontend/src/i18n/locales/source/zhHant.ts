@@ -413,6 +413,7 @@ export const zhHantMessages = {
   "views.index.SendMail.options": "選項",
   "views.index.SendMail.preview": "預覽",
   "views.index.SendMail.requestAccess": "申請發信許可權",
+  "views.index.SendMail.retryBalance": "重新取得額度",
   "views.index.SendMail.loginForBalance": "登入領取額度",
   "views.index.SendMail.bindForBalance": "綁定目前信箱",
   "views.index.SendMail.bindTip": "綁定目前信箱，即可領取寄信額度。",

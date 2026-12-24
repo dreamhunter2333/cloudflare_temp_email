@@ -502,6 +502,7 @@ export const jaMessages = {
   "views.admin.AccountSettings.noLimitSendAddressList": "残高無制限の送信アドレス一覧",
   "views.index.SimpleIndex.noMails": "メールが見つかりません",
   "views.admin.RoleAddressConfig.noRolesAvailable": "システム設定に利用可能なロールがありません",
+  "views.index.SendMail.retryBalance": "送信枠を再取得",
   "views.index.SendMail.loginForBalance": "ログインして送信枠を取得",
   "views.index.SendMail.bindForBalance": "このメールボックスを連携",
   "views.index.SendMail.bindTip": "このメールボックスを連携すると送信枠を受け取れます。",

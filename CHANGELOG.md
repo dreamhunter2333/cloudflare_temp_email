@@ -34,6 +34,7 @@
 
 ### Bug Fixes
 
+- fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
 - fix: |Email| Load send credits separately so the inbox works before the sender review migration.
 - fix: |Web Push| Failed push revocation no longer blocks mailbox logout. The Telegram Mini App hides Web Push settings and leaves browser subscriptions intact when unlinking a mailbox.
 - fix: |Frontend| Refresh Turnstile after a failed mailbox creation attempt and wait for a new token before retrying.
