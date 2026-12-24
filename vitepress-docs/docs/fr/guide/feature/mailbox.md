@@ -27,10 +27,8 @@ La liaison dure au maximum 180 jours, dans la limite de validité de la boîte e
 
 ## Composez, répondez et avancez {#compose-reply-and-forward}
 
-- Avant la mise à jour, copiez les brouillons que vous souhaitez conserver. Les versions précédentes n’indiquaient pas à quelle boîte ils appartenaient, ce qui empêche de les restaurer automatiquement en toute sécurité.
 - Utilisation **Envoyer un courriel** pour choisir l'expéditeur, entrez le destinataire et le sujet, puis écrivez en texte clair ou HTML.
 - Ouvrez **Modèles**, saisissez un nom et sélectionnez **Enregistrer le modèle**. Réutilisez le même nom pour mettre à jour un modèle. Son application conserve l’expéditeur et le destinataire.
-  - Les opérations sur les modèles nécessitent une vérification des droits en ligne. Si l’envoi est désactivé sur tout le site, supprimez les modèles dans les paramètres de la boîte ou sur sa ligne dans le centre utilisateur.
   - L’objet, le message et le format sont enregistrés uniquement dans ce navigateur, séparément pour chaque boîte mail. Une boîte recréée à la même adresse ne reprend pas les anciens modèles. Les modèles de la console d’administration sont distincts.
   - Si le modèle change dans un autre onglet pendant la confirmation d’un remplacement ou d’une suppression, vérifiez la liste mise à jour et réessayez.
   - Les copies locales restent après la déconnexion ou la suppression de la boîte sur le serveur. Utilisez **Supprimer le modèle** pour en retirer une. Effacer les données de ce site dans le navigateur supprime tous les modèles, y compris ceux des boîtes supprimées, ainsi que les autres données locales du site.

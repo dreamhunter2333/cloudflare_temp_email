@@ -141,9 +141,7 @@ test.describe('Send mail composer', () => {
       await expect(page.getByText('Onboarding', { exact: true })).toBeVisible();
 
       // Start a fresh draft and verify the saved template outlives the draft.
-      await page.evaluate(({ address, address_id }) => {
-        sessionStorage.removeItem(`sendMailModel:mailbox:${address_id}:${address}`);
-      }, { address: mailbox.address, address_id: mailbox.address_id });
+      await page.evaluate(() => sessionStorage.removeItem('sendMailModel'));
       await page.reload();
       await expect(body).toHaveValue('');
       await recipient.fill('new@test.example.com');
@@ -190,30 +188,53 @@ test.describe('Send mail composer', () => {
     }
   });
 
-  test('keeps replies and forwards in memory when storing the draft fails', async ({ page, request }) => {
-    const mailbox = await createTestAddress(request, 'draft-quota');
+  test('preserves an existing sendMailModel draft when upgrading', async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'draft-upgrade');
     try {
       await requestSendAccess(request, mailbox.jwt);
-      await seedTestMail(request, mailbox.address, { subject: 'Draft source', html: '<p>Original message</p>' });
-      await page.addInitScript(() => {
-        const write = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, value) {
-          if (this === sessionStorage && key.startsWith('sendMailModel:')) {
-            throw new DOMException('Full', 'QuotaExceededError');
-          }
-          write.call(this, key, value);
-        };
-      });
+      const draft = {
+        fromName: 'Sender', toName: 'Recipient', toMail: 'recipient@test.example.com',
+        subject: 'Unsent before upgrade', contentType: 'html', content: '<p>Keep this draft</p>',
+      };
+      await page.addInitScript(draft => sessionStorage.setItem('sendMailModel', JSON.stringify(draft)), draft);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
-      for (const action of ['Reply', 'Forward']) {
-        await page.getByRole('listitem').getByText('Draft source').click();
-        await page.getByRole('button', { name: action, exact: true }).click();
-        await expect(page.locator('#send-mail-subject')).toHaveValue(`${action}: Draft source`);
-        await expect(page.locator('.compose-textarea textarea')).toHaveValue(/Original message/);
-        await page.getByText('Inbox', { exact: true }).click();
-      }
+      await page.getByText('Send Mail', { exact: true }).click();
+      await expect(page.locator('#send-mail-subject')).toHaveValue(draft.subject);
+      await expect(page.locator('.compose-textarea textarea')).toHaveValue(draft.content);
+      await expect(page.locator('#send-mail-recipient-address')).toHaveValue(draft.toMail);
+      await page.getByRole('button', { name: 'Templates', exact: true }).click();
+      await page.getByPlaceholder('Template name').fill('Preserved');
+      await page.getByRole('button', { name: 'Save template' }).click();
+      await expect(page.locator('.template-list')).toContainText(draft.subject);
+      expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sendMailModel')!))).toEqual(draft);
     } finally {
       await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
+  test('starts a reply or forward in its own mailbox before the composer opens', async ({ page, request }) => {
+    const first = await createTestAddress(request, 'draft-compose');
+    const second = await createTestAddress(request, 'draft-reply');
+    try {
+      await requestSendAccess(request, first.jwt);
+      await requestSendAccess(request, second.jwt);
+      await seedTestMail(request, second.address, { subject: 'Draft source', html: '<p>Original message</p>' });
+      const subject = page.locator('#send-mail-subject');
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+      await subject.fill('Unsent in first mailbox');
+      for (const action of ['Reply', 'Forward']) {
+        await page.getByText('Inbox', { exact: true }).click();
+        await page.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
+        await page.getByRole('listitem').getByText('Draft source').click();
+        await page.getByRole('button', { name: action, exact: true }).click();
+        await expect(subject).toHaveValue(`${action}: Draft source`);
+        await expect(page.locator('.compose-textarea textarea')).toHaveValue(/Original message/);
+        await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+        await expect(subject).toHaveValue('Unsent in first mailbox');
+      }
+    } finally {
+      await Promise.all([deleteAddress(request, first.jwt), deleteAddress(request, second.jwt)]);
     }
   });
 
@@ -236,8 +257,10 @@ test.describe('Send mail composer', () => {
       await otherTab.goto(`${FRONTEND_URL}/en/`);
       const changeMailbox = (jwt: string) => otherTab.evaluate(token => localStorage.setItem('jwt', token), jwt);
       await changeMailbox(second.jwt);
-      await expect(page.locator('#send-mail-sender-address')).toHaveValue(second.address);
       await expect(page.locator('.template-list')).toBeHidden();
+      await expect(button('Templates')).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('#send-mail-sender-address')).toHaveValue(second.address);
       await expect(page.locator('#send-mail-subject')).toHaveValue('');
       await button('Templates').click();
       await expect(page.getByText('Enter a subject or message to save a template.')).toBeVisible();
@@ -246,21 +269,14 @@ test.describe('Send mail composer', () => {
       const sender = await getAddressSender(request, first.address);
       await updateAddressSender(request, { address: first.address, address_id: sender.id, balance: 0, enabled: false });
       await changeMailbox(first.jwt);
+      await expect(button('Templates')).toHaveCount(0);
+      await page.reload();
       await expect(page.locator('.composer-title')).toContainText(first.address);
       await button('Templates').click();
       await expect(button('Delete template')).toBeVisible();
       await expect(button('Use')).toHaveCount(0);
       await expect(button('Save template')).toHaveCount(0);
 
-      await page.route('**/open_api/settings', async route => {
-        const response = await route.fetch();
-        await route.fulfill({ response, json: { ...await response.json(), enableSendMail: false } });
-      });
-      await page.goto(`${FRONTEND_URL}/en/`);
-      await page.getByText('Mailbox Settings', { exact: true }).click();
-      await expect(page.getByText('Send Mail', { exact: true })).toHaveCount(0);
-      await button('Templates').click();
-      await expect(button('Use')).toHaveCount(0);
       await button('Delete template').click();
       await button('Confirm').click();
       await expect(button('Delete template')).toHaveCount(0);
@@ -293,11 +309,6 @@ test.describe('Send mail composer', () => {
       await page.getByPlaceholder('Template name').fill('Original template');
       await page.getByRole('button', { name: 'Save template' }).click();
       await expect(page.getByText('Original template', { exact: true })).toBeVisible();
-      await page.evaluate((address) => {
-        const oldDraft = { name: 'Legacy template', subject: 'Legacy', content: 'Private', contentType: 'text' };
-        sessionStorage.setItem('sendMailModel', JSON.stringify(oldDraft));
-        localStorage.setItem(`sendMailTemplates:${address}`, JSON.stringify([oldDraft]));
-      }, original.address);
     } finally {
       await deleteAddress(request, original.jwt);
     }

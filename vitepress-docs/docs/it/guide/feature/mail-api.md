@@ -6,7 +6,6 @@ Le API di Mailbox accettano le credenziali di mailbox legacy e le sessioni di pa
 
 - Le API Mailbox mantengono `Authorization: Bearer <jwt>` senza una migrazione di database.
 - `GET /api/settings` restituisce `address`, `send_balance`, `new_address_token`e il booleano `enableMailProcessing`, che indica se la casella di posta può utilizzare il servizio AI del sito. JWT con meno di sette giorni rimanenti riceve un nuovo token di 30 giorni; altrimenti `new_address_token` è `null`. Le credenziali legacy non rinnovano, e le sessioni scadute devono accedere di nuovo.
-- `GET /api/settings?access_only=true` e `GET /user_api/address/:address_id/settings?access_only=true` (con il token utente) restituiscono solo `address`, `address_id` dopo la verifica dei permessi, senza inizializzare il credito, aggiornare l’attività o rinnovare il token.
 - I clienti devono sostituire il loro token corrente solo quando `new_address_token` non è nullo; quando è `null` , continuare a utilizzare il token corrente.
 
 Il cliente web aggiorna solo l'attivo JWT La cache locale mantiene le stringhe di token e il suo comportamento esistente di append e di binding, senza sostituire o deduplicare i token storici. JWT decodifica è solo per casella di posta, login-method, e display token-expiry; l'autorizzazione rimane sul backend.

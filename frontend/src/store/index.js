@@ -1,26 +1,8 @@
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import {
     createGlobalState, useStorage, useDark, useToggle,
     useLocalStorage, useSessionStorage
 } from '@vueuse/core'
-
-const blankDraft = () => ({ fromName: '', toName: '', toMail: '', subject: '', contentType: 'text', content: '' })
-
-export const mailboxScope = (id, address) => id && address ? `mailbox:${id}:${address}` : null
-
-// Keep the same ref when switching between the reader and composer, even if
-// session storage is unavailable. Its watcher must outlive either component.
-const drafts = new Map()
-export const useMailDraft = (scope) => {
-    // Older Workers without an instance ID can still pass replies to the composer in memory.
-    if (!scope) return useGlobalState().temporaryDraft
-    if (!drafts.has(scope)) {
-        drafts.set(scope, createGlobalState(() => useSessionStorage(`sendMailModel:${scope}`, blankDraft(), {
-            writeDefaults: false, listenToStorageChanges: false,
-        })))
-    }
-    return drafts.get(scope)()
-}
 
 export const useGlobalState = createGlobalState(
     () => {
@@ -96,20 +78,20 @@ export const useGlobalState = createGlobalState(
                 name: '',
             }
         });
+        const sendMailModel = useSessionStorage('sendMailModel', {
+            fromName: "",
+            toName: "",
+            toMail: "",
+            subject: "",
+            contentType: 'text',
+            content: "",
+        });
         const showAuth = ref(false);
         const showAddressCredential = ref(false);
         const showAdminAuth = ref(false);
         const auth = useStorage('auth', '');
         const adminAuth = useStorage('adminAuth', '');
         const jwt = useStorage('jwt', '');
-        const temporaryDraft = ref(blankDraft());
-        watch(jwt, (token) => {
-            temporaryDraft.value = blankDraft();
-            if (settings.value.address) {
-                // Invalidate the old composer and its open dialogs before revalidating a new token.
-                settings.value = { ...settings.value, address: '', addressId: null, send_balance: 0, fetched: !token };
-            }
-        }, { flush: 'sync' });
         const addressPassword = useSessionStorage('addressPassword', '');
         const adminTab = useSessionStorage('adminTab', "account");
         const adminMailTabAddress = ref("");
@@ -185,7 +167,7 @@ export const useGlobalState = createGlobalState(
             toggleDark,
             loading,
             settings,
-            temporaryDraft,
+            sendMailModel,
             announcement,
             openSettings,
             showAuth,

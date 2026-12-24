@@ -161,14 +161,7 @@ onMounted(async () => {
             await refreshMails()
         }
     }, 1000)
-    if (!settings.value.address) {
-        try {
-            await api.getSettings()
-        } catch (error) {
-            if (timer.value !== null) message.error(error.message)
-            return
-        }
-    }
+    await api.getSettings()
     if (timer.value !== null) await fetchMails()
 })
 
@@ -183,12 +176,6 @@ onBeforeUnmount(() => {
     <div class="center">
         <div v-if="!settings.address">
             <n-card :bordered="false" embedded>
-                <n-flex v-if="settings.fetched" align="center" justify="center">
-                    <AddressSelect v-if="jwt" :show-copy="false" />
-                    <n-button @click="useSimpleIndex = false" tertiary size="small">
-                        {{ t('exitSimpleIndex') }}
-                    </n-button>
-                </n-flex>
                 <Login />
             </n-card>
         </div>

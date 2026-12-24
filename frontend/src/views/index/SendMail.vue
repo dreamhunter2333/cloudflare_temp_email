@@ -2,13 +2,14 @@
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
-import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
-import { mailboxScope, useGlobalState, useMailDraft } from '../../store'
+import { useGlobalState } from '../../store'
+import { activateDraft, currentMailboxScope } from '../../utils/composer-draft'
 import { api } from '../../api'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -20,11 +21,11 @@ const sending = ref(false)
 
 
 const {
-    settings, indexTab, userSettings,
+    settings, sendMailModel, indexTab, userSettings,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
-const scope = mailboxScope(settings.value.addressId, settings.value.address)
-const sendMailModel = useMailDraft(scope)
+const scope = computed(currentMailboxScope)
+watch(scope, activateDraft, { immediate: true })
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -180,8 +181,9 @@ onMounted(async () => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ settings.address }}</n-text>
-                    <MailTemplates access-path="/api/settings" v-if="scope" :key="settings.send_balance > 0" :scope="scope"
-                        v-model="sendMailModel" :disabled="sending" :delete-only="!(settings.send_balance > 0)"
+                    <MailTemplates access-path="/api/settings" v-if="scope" :key="`${scope}:${settings.send_balance > 0}`"
+                        :scope="scope" v-model="sendMailModel" :disabled="sending"
+                        :delete-only="!(settings.send_balance > 0)"
                         @applied="isPreview = false" />
                 </div>
             </template>

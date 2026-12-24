@@ -4,7 +4,6 @@ import axios from 'axios'
 
 import i18n from '../i18n'
 import { getFingerprint } from '../utils/fingerprint'
-import { decodeAddressToken } from '../utils/local-address-cache'
 import { safeBearerHeader, safeHeaderValue } from '../utils/headers'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import { APP_CONFIG } from '../config'
@@ -187,12 +186,8 @@ const getSettings = async () => {
         if (res.new_address_token) {
             jwt.value = res.new_address_token;
         }
-        const payload = decodeAddressToken(requestJwt);
-        const addressId = Number(payload?.address_id);
         settings.value = {
             address: res["address"],
-            addressId: payload?.address === res.address && Number.isSafeInteger(addressId) && addressId > 0
-                ? addressId : null,
             auto_reply: res["auto_reply"],
             send_balance: res["send_balance"],
             enableMailProcessing: res["enableMailProcessing"],

@@ -6,7 +6,6 @@ As APIs do Mailbox aceitam credenciais de caixa postal legadas e sessões de sen
 
 - As APIs do Mailbox mantêm `Authorization: Bearer <jwt>` sem necessidade de migração de banco de dados.
 - `GET /api/settings` retorna `address`, `send_balance`, `new_address_token` e o booleano `enableMailProcessing`, que indica se a caixa postal pode usar o serviço de IA do site. Uma sessão JWT com senha válida e menos de sete dias restantes recebe um novo token de 30 dias; caso contrário, `new_address_token` é `null`. As credenciais legadas não são renovadas, e as sessões expiradas precisam fazer login novamente.
-- `GET /api/settings?access_only=true` e `GET /user_api/address/:address_id/settings?access_only=true` (com o token do usuário) retornam apenas `address`, `address_id` após a autorização, sem inicializar o saldo de envio, atualizar a atividade ou renovar o token.
 - Os clientes devem substituir seu token atual somente quando `new_address_token` não for nulo; quando for `null`, continuem a usar o token atual.
 
 O cliente web atualiza apenas o JWT ativo a partir de uma resposta de configuração bem-sucedida. A cache local mantém as strings de token e seu comportamento de adição e vinculação existente, sem substituir ou duplicar tokens históricos. Mudar para uma sessão em cache expira requer fazer login novamente. A decodificação de JWT é apenas para exibir caixa postal, método de login e expiração do token; a autorização permanece no backend.

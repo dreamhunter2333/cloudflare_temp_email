@@ -64,7 +64,6 @@ onMounted(async () => {
             <n-card :bordered="false" embedded style="max-width: 600px;">
                 <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
-                    <AddressSelect :show-copy="false" />
                 </n-alert>
                 <Login />
                 <n-divider v-if="showUserSystem" />

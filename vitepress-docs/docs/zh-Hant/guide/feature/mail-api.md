@@ -6,7 +6,6 @@
 
 - 郵箱 API 繼續使用 `Authorization: Bearer <jwt>`，無需資料庫遷移。
 - `GET /api/settings` 返回 `address`、`send_balance`、`new_address_token` 和布林值 `enableMailProcessing`，表示當前郵箱能否使用站點提供的 AI 服務。有效密碼登入 JWT 剩餘不足 7 天時返回新的 30 天 token，否則 `new_address_token` 為 `null`；原有憑據不會續期，已過期 JWT 必須重新登入。
-- `GET /api/settings?access_only=true` 和使用使用者權杖的 `GET /user_api/address/:address_id/settings?access_only=true` 僅在驗證權限後回傳 `address`, `address_id`。兩者均不會初始化寄信額度、更新活躍時間或延長權杖效期。
 - 僅當 `new_address_token` 非 `null` 時，客戶端才應儲存它並替換當前 token；為 `null` 時繼續使用當前 token。
 
 網頁透過一次成功的 settings 請求僅更新當前使用的 JWT。本地快取繼續儲存 token 字串，沿用原來的追加和繫結邏輯，不替換或去重歷史 token；切換到已過期的快取會話後，需要重新登入。JWT 解碼僅用於顯示郵箱、登入方式和 Token 到期時間，許可權由後端校驗。

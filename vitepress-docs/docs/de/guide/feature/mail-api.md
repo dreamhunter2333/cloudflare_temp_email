@@ -6,7 +6,6 @@ Die Postfach-APIs akzeptieren veraltete Postfach-Credentials und Passwort-Sessio
 
 - Die Postfach-APIs behalten `Authorization: Bearer <jwt>` ohne Datenbankmigration bei.
 - `GET /api/settings` gibt `address`, `send_balance`, `new_address_token` sowie den boolean-Wert `enableMailProcessing` zurück, der anzeigt, ob das Postfach den AI-Dienst des Sites nutzen kann. Eine gültige Passwort-Sitzung JWT mit weniger als sieben Tagen verbleibend erhält einen neuen 30-Tage-Token; ansonsten ist `new_address_token` `null`. Alte Zugangsdaten werden nicht erneuert, und abgelaufene Sitzungen müssen erneut eingeloggt werden.
-- `GET /api/settings?access_only=true` und `GET /user_api/address/:address_id/settings?access_only=true` (mit Benutzertoken) geben nach der Berechtigungsprüfung nur `address`, `address_id` zurück. Sendeguthaben, Aktivitätszeit und Token bleiben unverändert.
 - Kunden müssen ihren aktuellen Token nur dann ersetzen, wenn `new_address_token` nicht null ist; wenn es `null` ist, sollten sie den aktuellen Token weiterhin verwenden.
 
 Der Webclient aktualisiert nur den aktiven JWT aus einer erfolgreichen Einstellungsantwort. Der lokale Cache behält die Token-Strings sowie das bestehende Anhängen- und Bindungsverhalten bei, ohne historische Tokens zu ersetzen oder zu duplizieren. Um auf eine abgelaufene gespeicherte Sitzung umzustellen, muss man erneut einloggen. Die JWT-Dekodierung dient nur dazu, die Postfachadresse, den Anmeldeweg und die Token-Ablaufzeit anzuzeigen; die Autorisierung bleibt auf der Backend-Seite.

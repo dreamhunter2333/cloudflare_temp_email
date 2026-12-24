@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
 import { api } from '../api'
-import { mailboxScope } from '../store'
 import { useScopedI18n } from '@/i18n/app'
 import { mailTemplates } from '../utils/mail-templates'
 
@@ -32,14 +31,9 @@ onBeforeUnmount(() => { disposed = true })
 const checkAccess = async () => {
     const scope = props.scope
     try {
-        const path = scope === 'admin' ? props.accessPath : `${props.accessPath}?access_only=true`
-        const result = await api.fetch(path, { showLoading: false })
+        const result = await api.fetch(props.accessPath, { showLoading: false })
         if (disposed || scope !== props.scope) return false
-        if (scope === 'admin') return true
-        // Older Workers return full settings without an ID on these authenticated routes.
-        if (result?.address && (result.address_id == null
-            ? scope.endsWith(`:${result.address}`)
-            : scope === mailboxScope(result.address_id, result.address))) return true
+        if (scope === 'admin' || (result?.address && scope.endsWith(`:${result.address}`))) return true
         message.error(t('changed'))
     } catch (error) {
         if (!disposed) message.error(error.message)

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, h, onMounted, ref, watch } from 'vue'
-import { useStorage } from '@vueuse/core'
+import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { NTag, useMessage } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
@@ -38,7 +38,7 @@ const showLoginMethods = computed(() => new Set(
 ).size > 1)
 const addressValue = ref(null)
 const addressLoading = ref(false)
-const localAddressCache = useStorage("LocalAddressCache", [])
+const localAddressCache = useLocalStorage("LocalAddressCache", [])
 const optionValueMap = new Map()
 
 const formatAddressLabel = (address) => {
@@ -79,8 +79,7 @@ const getOptionValue = (key, scope, payload, address) => {
 }
 
 const buildLocalOptions = (excludeAddresses = new Set()) => {
-    // Failed credentials must not enter the cache while showing recovery options.
-    if (settings.value.address && typeof jwt.value === 'string' && jwt.value && !localAddressCache.value.includes(jwt.value)) {
+    if (typeof jwt.value === 'string' && jwt.value && !localAddressCache.value.includes(jwt.value)) {
         localAddressCache.value.push(jwt.value)
     }
     const children = localAddressCache.value
@@ -155,10 +154,7 @@ const refreshAddressOptions = async () => {
     try {
         if (isTelegram.value) {
             const telegramChildren = await buildTelegramOptions();
-            addressOptions.value = settings.value.address ? telegramChildren : [
-                ...telegramChildren,
-                ...buildLocalOptions(new Set(telegramChildren.map(item => item.address))),
-            ];
+            addressOptions.value = telegramChildren;
             return;
         }
         const groups = [];
@@ -225,7 +221,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 </script>
 
 <template>
-    <n-flex v-if="settings.address || addressOptions.length" class="address-row" align="center" justify="center" :wrap="true">
+    <n-flex class="address-row" align="center" justify="center" :wrap="true">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />

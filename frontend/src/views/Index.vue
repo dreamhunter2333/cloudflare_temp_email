@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, provide, watch } from 'vue'
+import { defineAsyncComponent, provide, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -20,28 +20,12 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, jwt, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
+const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 provide('webPush', useWebPush())
-
-watch(jwt, async token => {
-  // A failed switch leaves fetched=true but no verified mailbox. Try the next token.
-  if (!token || (settings.value.fetched && settings.value.address)) return
-  try {
-    await api.getSettings()
-  } catch (error) {
-    if (jwt.value === token) message.error(error.message)
-  }
-})
-
-// Keep the reader while a replacement token is being validated. A confirmed
-// mailbox change remounts it, cancelling the previous reader's pending page.
-const simpleMailbox = computed(previous => settings.value.fetched
-  ? (settings.value.address ? `${settings.value.addressId}:${settings.value.address}` : undefined)
-  : previous)
 
 const SendMail = defineAsyncComponent(() => {
   loading.value = true;
@@ -136,11 +120,11 @@ watch(() => route.query.mail_id, () => {
 <template>
   <div>
     <div v-if="useSimpleIndex && !showMailIdQuery">
-      <SimpleIndex :key="`${simpleMailbox}:${inboxShowTotal}`" />
+      <SimpleIndex :key="Number(inboxShowTotal)" />
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-if="settings.address" :key="`${settings.addressId}:${settings.address}`" type="card" v-model:value="indexTab" :placement="globalTabplacement">
+      <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
         <template #prefix v-if="!isMobile">
           <n-button @click="enterSimpleMode" tertiary size="small">
             <template #icon>

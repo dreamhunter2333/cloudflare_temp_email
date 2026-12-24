@@ -64,9 +64,7 @@ const deleteMail = async (c: Context<HonoCustomType>) => {
 };
 
 const getSettings = async (c: Context<HonoCustomType>) => {
-    const { address, address_id } = c.get("jwtPayload")
-    // Local template actions only need an authenticated identity.
-    if (c.req.query("access_only") === "true") return c.json({ address, address_id });
+    const { address } = c.get("jwtPayload")
 
     updateAddressUpdatedAt(c, address);
 

@@ -4,8 +4,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import WebPushSettings from './WebPushSettings.vue'
 
-import MailTemplates from '../../components/MailTemplates.vue'
-import { mailboxScope, useGlobalState } from '../../store'
+import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { hashPassword } from '../../utils'
 import { getRouterPathWithLang } from '../../utils'
@@ -113,8 +112,6 @@ const changePassword = async () => {
                 secondary block strong>
                 {{ t('clearSentItems') }}
             </n-button>
-            <MailTemplates v-if="!openSettings.enableSendMail && settings.addressId"
-                :scope="mailboxScope(settings.addressId, settings.address)" access-path="/api/settings" delete-only />
             <n-button @click="showLogout = true" secondary block strong>
                 {{ t('logout') }}
             </n-button>

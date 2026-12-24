@@ -33,9 +33,6 @@ const settings = async (c: Context<HonoCustomType>): Promise<Response> => {
     if (address instanceof Response) {
         return address;
     }
-    if (c.req.query("access_only") === "true") {
-        return c.json({ address, address_id: Number(c.req.param("address_id")) });
-    }
     const { balance } = await getSendBalanceState(c, address);
     return c.json({
         address,

@@ -6,7 +6,6 @@ Les API de boîte aux lettres acceptent les lettres d'identification et les sess
 
 - Les API Mailbox conservent `Authorization: Bearer <jwt>` sans migration de base de données.
 - `GET /api/settings` retours `address`, `send_balance`, `new_address_token`et le booléen `enableMailProcessing`, qui indique si la boîte aux lettres peut utiliser le service AI du site. JWT avec moins de sept jours restants reçoit un nouveau jeton de 30 jours; autrement `new_address_token` est `null`. Les lettres d'identité héritées ne sont pas renouvelées, et les sessions expirées doivent se connecter à nouveau.
-- `GET /api/settings?access_only=true` et `GET /user_api/address/:address_id/settings?access_only=true` (avec le jeton utilisateur) renvoient uniquement `address`, `address_id` après autorisation, sans initialiser le crédit d’envoi, actualiser l’activité ni renouveler le jeton.
 - Les clients ne doivent remplacer leur jeton actuel que lorsque `new_address_token` est non null; lorsqu'il s'agit de `null` , continuez à utiliser le jeton courant.
 
 Le client web ne met à jour que le JWT actif d'une réponse de paramètres réussie. Le cache local conserve les chaînes de jetons et son comportement d'appendice et de lier, sans remplacer ou dédoubler les jetons historiques. Le passage à une session de cache expirée nécessite de se connecter à nouveau. Le décodage JWT est uniquement pour l'affichage de la boîte aux lettres, de la méthode de connexion et de l'expiration des jetons; l'autorisation reste sur le moteur.

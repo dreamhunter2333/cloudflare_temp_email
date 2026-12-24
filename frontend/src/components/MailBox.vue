@@ -2,10 +2,11 @@
 import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
-import { mailboxScope, useGlobalState, useMailDraft } from '../store'
+import { useGlobalState } from '../store'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
+import { activateDraft } from '../utils/composer-draft'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { useMailboxSplit } from '../utils/mailbox-split'
 import MailContentRenderer from "./MailContentRenderer.vue";
@@ -72,9 +73,8 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, configAutoRefreshInterval, settings
+  autoRefresh, configAutoRefreshInterval
 } = useGlobalState()
-const sendMailModel = useMailDraft(mailboxScope(settings.value.addressId, settings.value.address))
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref([])
 const timer = ref(null)
@@ -297,12 +297,12 @@ const deleteMail = async () => {
 };
 
 const replyMail = async () => {
-  sendMailModel.value = { ...sendMailModel.value, ...buildReplyModel(curMail.value, t('reply')) };
+  Object.assign(activateDraft(), buildReplyModel(curMail.value, t('reply')));
   indexTab.value = 'sendmail';
 };
 
 const forwardMail = async () => {
-  sendMailModel.value = { ...sendMailModel.value, ...buildForwardModel(curMail.value, t('forwardMail')) };
+  Object.assign(activateDraft(), buildForwardModel(curMail.value, t('forwardMail')));
   indexTab.value = 'sendmail';
 };
 

@@ -4,8 +4,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
 import { NBadge, NPopconfirm, NButton } from 'naive-ui'
 
-import MailTemplates from '../../components/MailTemplates.vue'
-import { mailboxScope, useGlobalState } from '../../store'
+import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getRouterPathWithLang, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
@@ -189,12 +188,6 @@ const columns = computed(() => [
         key: 'actions',
         render(row) {
             return h('div', [
-                !openSettings.value.enableSendMail && h(MailTemplates, {
-                    key: row.id,
-                    scope: mailboxScope(row.id, row.name),
-                    accessPath: `/user_api/address/${row.id}/settings`,
-                    deleteOnly: true,
-                }),
                 h(NButton,
                     {
                         tertiary: true,
