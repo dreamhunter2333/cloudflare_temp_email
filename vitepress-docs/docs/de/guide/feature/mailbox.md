@@ -28,6 +28,7 @@ Die Bindung gilt bis zu 180 Tage, begrenzt durch die Laufzeit des Postfachs und 
 ## Komponieren, antworten und versenden {#compose-reply-and-forward}
 
 - Verwenden Sie **E-Mail senden**, um den Absender auszuwählen, den Empfänger und den Betreff einzugeben, und dann in Text oder HTML zu schreiben.
+- Öffnen Sie **Vorlagen**, geben Sie einen Namen ein und wählen Sie **Vorlage speichern**. Betreff, Nachricht und Format werden in diesem Browser für das aktuelle Postfach gespeichert. Verwenden Sie für eine Aktualisierung denselben Namen. Beim Anwenden bleiben Absender und Empfänger erhalten.
 - Verwenden Sie **Antworten** oder **Weiterleiten** im Leser, um mit der ausgewählten Nachricht zu beginnen.
 - Prüfen Sie **Postausgang** nach der Versendung.
 - Der Site ist eine konfigurierte Versandmethode erforderlich, und die Postfach benötigt Zugriff auf den Versand.

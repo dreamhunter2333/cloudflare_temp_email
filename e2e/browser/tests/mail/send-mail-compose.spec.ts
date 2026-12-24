@@ -110,6 +110,83 @@ test.describe('Send mail composer', () => {
     }
   });
 
+  test('reuses a local template without changing the sender or recipient', async ({ page, request }) => {
+    const mailbox = await createTestAddress(request, 'compose-template');
+    try {
+      await requestSendAccess(request, mailbox.jwt);
+      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+      await page.getByText('Send Mail', { exact: true }).click();
+
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const subject = page.locator('#send-mail-subject');
+      const body = page.locator('.compose-textarea textarea');
+      const recipient = page.locator('#send-mail-recipient-address');
+      const senderName = page.locator('#send-mail-sender-name');
+      const templateName = page.getByRole('textbox', { name: 'Template name' });
+      const html = '<p>Welcome to the team</p>';
+
+      await recipient.fill('original@test.example.com');
+      await senderName.fill('First sender');
+      await subject.fill('Welcome');
+      await page.getByText('HTML', { exact: true }).click();
+      await body.fill(html);
+      await button('Templates').click();
+      await templateName.fill('  Onboarding  ');
+      await button('Save template').click();
+      await expect(page.getByText('Onboarding', { exact: true })).toBeVisible();
+
+      const saved = await page.evaluate((address) =>
+        JSON.parse(localStorage.getItem(`sendMailTemplates:${address}`) ?? '[]'), mailbox.address);
+      expect(saved).toEqual([
+        { name: 'Onboarding', subject: 'Welcome', content: html, contentType: 'html' },
+      ]);
+
+      // Start a fresh draft and verify the saved template outlives the draft.
+      await page.evaluate(() => sessionStorage.removeItem('sendMailModel'));
+      await page.reload();
+      await expect(body).toHaveValue('');
+      await recipient.fill('new@test.example.com');
+      await senderName.fill('Another sender');
+      await subject.fill('Unfinished');
+      await body.fill('Keep this draft');
+      await button('Templates').click();
+      await button('Use').click();
+      await button('Cancel').click();
+      await expect(subject).toHaveValue('Unfinished');
+      await expect(body).toHaveValue('Keep this draft');
+
+      await button('Use').click();
+      await button('Confirm').click();
+      await expect(subject).toHaveValue('Welcome');
+      await expect(body).toHaveValue(html);
+      await expect(recipient).toHaveValue('new@test.example.com');
+      await expect(senderName).toHaveValue('Another sender');
+      await button('Preview').click();
+      await expect(page.locator('.compose-preview')).toContainText('Welcome to the team');
+
+      await page.setViewportSize({ width: 320, height: 800 });
+      const longSubject = 'Welcome back to the team and thank you for joining us today';
+      await subject.fill(longSubject);
+      await button('Templates').click();
+      await templateName.fill('Onboarding');
+      await button('Save template').click();
+      await button('Confirm').click();
+      await expect(button('Use')).toHaveCount(1);
+      await expect(button('Delete template')).toBeInViewport({ ratio: 1 });
+      await button('Use').click();
+      await button('Confirm').click();
+      await expect(subject).toHaveValue(longSubject);
+      await expect(body).toBeVisible();
+      await button('Templates').click();
+      await button('Delete template').click();
+      await button('Confirm').click();
+      await expect(button('Use')).toHaveCount(0);
+      await expect(body).toHaveValue(html);
+    } finally {
+      await deleteAddress(request, mailbox.jwt);
+    }
+  });
+
   test('keeps the Admin field order and editor placeholder aligned', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('adminAuth', 'e2e-admin-pass');

@@ -28,6 +28,7 @@ O vínculo dura até 180 dias, limitado pela validade da caixa e da assinatura d
 ## Escrever, responder e enviar {#compose-reply-and-forward}
 
 - Use **Enviar e-mail** para escolher o remetente, inserir o destinatário e o assunto, e depois escreva em texto simples ou HTML.
+- Abra **Modelos**, digite um nome e selecione **Salvar modelo**. O assunto, a mensagem e o formato são salvos para esta caixa de correio neste navegador. Use o mesmo nome para atualizar um modelo. Ao aplicá-lo, o remetente e o destinatário são mantidos.
 - Use **Responder** ou **Encaminhar** no leitor para começar com a mensagem selecionada.
 - Verifique **Caixa de saída** após o envio.
 - O site precisa de um método de envio configurado e a caixa postal precisa de acesso de envio.

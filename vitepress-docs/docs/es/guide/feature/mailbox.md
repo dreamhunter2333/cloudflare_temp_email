@@ -28,6 +28,7 @@ El vínculo dura hasta 180 días, limitado por la vigencia del buzón y de la su
 ## Redactar, responder y reenviar {#compose-reply-and-forward}
 
 - Usa **Enviar correo** para elegir el remitente, escribir el destinatario y el asunto, y luego escribir en texto plano o HTML.
+- Abre **Plantillas**, escribe un nombre y selecciona **Guardar plantilla**. El asunto, el mensaje y el formato se guardan para este buzón en este navegador. Usa el mismo nombre para actualizar una plantilla. Al aplicarla se conservan el remitente y el destinatario.
 - Usa **Responder** o **Reenviar** en el lector para comenzar con el mensaje seleccionado.
 - Verifica **Bandeja de salida** después de enviar.
 - El sitio necesita un método de envío configurado y la bandeja de correo necesita acceso para enviar.

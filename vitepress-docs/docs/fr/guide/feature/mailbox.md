@@ -28,6 +28,7 @@ La liaison dure au maximum 180 jours, dans la limite de validité de la boîte e
 ## Composez, répondez et avancez {#compose-reply-and-forward}
 
 - Utilisation **Envoyer un courriel** pour choisir l'expéditeur, entrez le destinataire et le sujet, puis écrivez en texte clair ou HTML.
+- Ouvrez **Modèles**, saisissez un nom et sélectionnez **Enregistrer le modèle**. L’objet, le message et le format sont enregistrés pour cette boîte mail dans ce navigateur. Réutilisez le même nom pour mettre à jour un modèle. Son application conserve l’expéditeur et le destinataire.
 - Utilisation **Réponse** ou **Avancer** dans le lecteur pour commencer par le message sélectionné.
 - Vérifier **Envoyé** après l'envoi.
 - Le site a besoin d'une méthode d'envoi configurée et la boîte aux lettres a besoin d'un accès d'envoi.

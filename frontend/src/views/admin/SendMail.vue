@@ -6,6 +6,7 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
 import { SendRound } from '@vicons/material'
 import { api } from '../../api'
+import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import { useGlobalState } from '../../store'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
@@ -166,6 +167,8 @@ const handleCreated = (editor) => {
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
                     <n-text depth="3">{{ t('adminComposeTip') }}</n-text>
+                    <MailTemplates scope="admin"
+                        v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
                 </div>
             </template>
 

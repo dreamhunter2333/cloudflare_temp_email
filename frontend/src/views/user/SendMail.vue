@@ -5,6 +5,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
+import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
 import { useGlobalState } from '../../store'
@@ -201,6 +202,8 @@ onMounted(async () => {
             <template #header>
                 <div class="composer-title">
                     <h2>{{ t('composeMail') }}</h2>
+                    <MailTemplates v-if="settings.send_balance > 0" :key="settings.address" :scope="settings.address"
+                        v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>

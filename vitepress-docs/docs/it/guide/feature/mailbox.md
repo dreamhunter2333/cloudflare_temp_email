@@ -28,6 +28,7 @@ Il collegamento dura fino a 180 giorni, entro la scadenza della casella e dellâ€
 ## Compose, risposta e avanti {#compose-reply-and-forward}
 
 - Uso **Invia la mail** per scegliere il mittente, inserire il destinatario e il soggetto, quindi scrivere in testo normale o HTML.
+- Apri **Modelli**, inserisci un nome e seleziona **Salva modello**. Oggetto, messaggio e formato vengono salvati per questa casella di posta in questo browser. Usa lo stesso nome per aggiornare un modello. Quando lo applichi, il mittente e il destinatario rimangono invariati.
 - Uso **Rispondi** o **Avanti** nel lettore per iniziare con il messaggio selezionato.
 - Check **Inviato** dopo l'invio.
 - Il sito ha bisogno di un metodo di invio configurato e la casella di posta ha bisogno di inviare l'accesso.
