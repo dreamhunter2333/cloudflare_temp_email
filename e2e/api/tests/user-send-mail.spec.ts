@@ -72,6 +72,24 @@ test.describe('User send mail API', () => {
       await bindAddress(request, user.jwt, bound.jwt);
       await bindAddress(request, user.jwt, accessRequest.jwt);
 
+      // Template access checks must neither grant a default balance nor renew a token.
+      const userHeaders = { 'x-user-token': user.jwt };
+      const access = await request.get(`${WORKER_URL}/api/settings?access_only=true`, {
+        headers: { Authorization: `Bearer ${bound.jwt}` },
+      });
+      const boundAccess = await request.get(
+        `${WORKER_URL}/user_api/address/${bound.address_id}/settings?access_only=true`, { headers: userHeaders },
+      );
+      for (const response of [access, boundAccess]) {
+        expect(response.ok()).toBe(true);
+        expect(await response.json()).toEqual({ address: bound.address, address_id: bound.address_id });
+      }
+      const denied = await request.get(
+        `${WORKER_URL}/user_api/address/${outsider.address_id}/settings?access_only=true`, { headers: userHeaders },
+      );
+      expect(denied.status()).toBe(400);
+      await expect(getAddressSender(request, bound.address)).rejects.toThrow('address_sender row not found');
+
       for (const mode of ['default', 'password-only', 'password-disabled']) {
         const headers = { 'x-user-token': user.jwt, 'x-admin-auth': 'e2e-admin-pass', ...(mode === 'default' ? {} : { 'x-test-address-password-mode': mode }) };
         for (const path of [`/user_api/bind_address_jwt/${bound.address_id}`, `/admin/show_password/${bound.address_id}`]) {

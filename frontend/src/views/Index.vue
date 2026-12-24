@@ -34,7 +34,7 @@ watch(jwt, () => {
 // Keep the reader while a replacement token is being validated. A confirmed
 // mailbox change remounts it, cancelling the previous reader's pending page.
 const simpleMailbox = computed(previous => settings.value.fetched
-  ? `${settings.value.addressId}:${settings.value.address}`
+  ? (settings.value.address ? `${settings.value.addressId}:${settings.value.address}` : undefined)
   : previous)
 
 const SendMail = defineAsyncComponent(() => {

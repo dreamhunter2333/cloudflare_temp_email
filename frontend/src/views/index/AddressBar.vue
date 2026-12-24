@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { useStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { User, ExchangeAlt } from '@vicons/fa'
@@ -25,7 +25,7 @@ const {
 const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
-const localAddressCache = useLocalStorage('LocalAddressCache', [], { writeDefaults: false })
+const localAddressCache = useStorage('LocalAddressCache', [], undefined, { writeDefaults: false })
 
 const onUserLogin = async () => {
     await router.push(getRouterPathWithLang("/user", locale.value))
