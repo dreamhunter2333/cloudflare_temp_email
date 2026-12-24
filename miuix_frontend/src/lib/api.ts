@@ -124,6 +124,10 @@ export const tempMailApi = {
     return request<MailboxSettings>(cfg, '/api/settings');
   },
 
+  getSendBalance(cfg: ApiClientConfig) {
+    return request<{ send_balance: number }>(cfg, '/api/send_balance');
+  },
+
   listMails(cfg: ApiClientConfig, limit = 30, offset = 0) {
     return request<{ results: RawMailRow[]; count: number }>(
       cfg,

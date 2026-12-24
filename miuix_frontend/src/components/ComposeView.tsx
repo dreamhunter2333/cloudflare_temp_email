@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Eye, Link2, Send, X } from 'lucide-react';
 import type { ApiClientConfig } from '../lib/api';
 import { tempMailApi } from '../lib/api';
@@ -10,7 +10,6 @@ export function ComposeView({
   lang,
   apiCfg,
   address,
-  sendBalance,
   draft,
   draftVersion,
   sending,
@@ -23,7 +22,6 @@ export function ComposeView({
   lang: Lang;
   apiCfg: ApiClientConfig;
   address: string;
-  sendBalance: number;
   draft: ComposeDraft;
   draftVersion: number;
   sending: boolean;
@@ -34,6 +32,16 @@ export function ComposeView({
   onToast: (msg: string) => void;
 }) {
   const [preview, setPreview] = useState(false);
+  const [sendBalance, setSendBalance] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    setSendBalance(null);
+    tempMailApi.getSendBalance(apiCfg).then(
+      ({ send_balance }) => { if (active) setSendBalance(send_balance); },
+      () => { if (active) setSendBalance(null); },
+    );
+    return () => { active = false; };
+  }, [apiCfg, address]);
   const latestVersionRef = useRef(draftVersion);
   latestVersionRef.current = draftVersion;
 
@@ -85,7 +93,7 @@ export function ComposeView({
             <h2 style={{ fontSize: 22, fontWeight: 700 }}>{lang === 'zh' ? '撰写邮件' : 'Compose Mail'}</h2>
             <div style={{ fontSize: 14, color: 'var(--miuix-on-surface-summary)', marginTop: 4 }}>
               <span style={{ fontWeight: 500 }}>{address}</span> ·{' '}
-              {lang === 'zh' ? '发件额度' : 'Quota'}: <span className="miuix-tabular">{sendBalance < 0 ? '∞' : sendBalance}</span>
+              {lang === 'zh' ? '发件额度' : 'Quota'}: <span className="miuix-tabular">{sendBalance == null ? '—' : sendBalance < 0 ? '∞' : sendBalance}</span>
             </div>
           </div>
 

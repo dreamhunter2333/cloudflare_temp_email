@@ -68,7 +68,6 @@ export const useGlobalState = createGlobalState(
             enableMailProcessing: false,
             enableCustomMailProcessing: false,
             enableMailProcessingReadFromServer: false,
-            send_balance: 0,
             address: '',
             auto_reply: {
                 subject: '',

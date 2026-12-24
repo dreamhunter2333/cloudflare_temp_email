@@ -2242,7 +2242,6 @@ export default function App() {
             lang={lang}
             apiCfg={apiCfg}
             address={mailboxSettings.address}
-            sendBalance={mailboxSettings.send_balance}
             draft={activeDraft}
             draftVersion={activeDraftVersion}
             sending={sendingMailboxes.includes(activeComposeMailboxKey)}

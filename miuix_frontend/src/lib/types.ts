@@ -56,7 +56,6 @@ export interface BoundAddress {
 
 export interface MailboxSettings {
   address: string;
-  send_balance: number;
   enableMailProcessing?: boolean;
   enableCustomMailProcessing?: boolean;
   new_address_token?: string;

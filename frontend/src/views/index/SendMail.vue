@@ -2,7 +2,7 @@
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
-import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { SendRound } from '@vicons/material'
 import UserBar from '../user/UserBar.vue'
 import AdminContact from '../common/AdminContact.vue'
@@ -22,9 +22,26 @@ const sending = ref(false)
 
 
 const {
-    settings, sendMailModel, indexTab, userSettings, userJwt, jwt,
+    sendMailModel, indexTab, userSettings, userJwt, jwt,
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
+
+const settings = ref({})
+const loadSendBalance = async () => {
+    const token = jwt.value
+    if (!token) return
+    try {
+        const result = await api.fetch('/api/send_balance')
+        if (jwt.value === token) settings.value = result
+    } catch (error) {
+        if (jwt.value === token) message.error(error.message || 'error')
+    }
+}
+
+watch(jwt, () => {
+    settings.value = {}
+    loadSendBalance()
+})
 
 const templateMailboxId = computed(() => {
     const mailbox = decodeAddressToken(jwt.value)
@@ -138,7 +155,7 @@ const canBind = computed(() => !!userJwt.value && !!userSettings.value.user_id)
 const bindForBalance = async () => {
     try {
         await api.bindUserAddress()
-        await api.getSettings()
+        await loadSendBalance()
     } catch (error) {
         message.error(error.message || 'error')
     }
@@ -153,7 +170,7 @@ const requestAccess = async () => {
             }
         )
         message.success(t("requestSuccess"))
-        await api.getSettings();
+        await loadSendBalance();
     } catch (error) {
         message.error(error.message || "error");
     }
@@ -188,7 +205,7 @@ const handleCreated = (editor) => {
 onMounted(async () => {
     // make sure user_id is fetched
     if (!userSettings.value.user_id) await api.getUserSettings(message);
-    await api.getSettings();
+    await loadSendBalance();
 })
 </script>
 
