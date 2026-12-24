@@ -18,7 +18,10 @@ for (const [locale, mails, webhook, testLabel, specified, mailId, invalid] of [
     await page.getByText(webhook, { exact: true }).click();
     await page.getByRole('button', { name: testLabel, exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByText(specified, { exact: true }).click();
+    // Activate the radio directly while the modal is animating.
+    const radio = dialog.getByRole('radio', { name: specified, exact: true });
+    await radio.press('Space');
+    await expect(radio).toBeChecked();
     await expect(dialog.getByPlaceholder(mailId, { exact: true })).toBeVisible();
     await dialog.getByRole('button', { name: testLabel, exact: true }).click();
     await expect(page.getByText(invalid, { exact: true })).toBeVisible();
