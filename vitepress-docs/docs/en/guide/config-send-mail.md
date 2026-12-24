@@ -191,7 +191,7 @@ An email address needs its own send balance to send emails. The balance mechanis
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-With these settings, a linked mailbox gets 5 credits once if it has no send-access record. Pending requests also block the grant. Automatic grants are marked Reviewed and manual requests start as Pending. Deleting a mailbox marks the record Revoked, disables sending and clears the balance. Redeeming a code on a recreated mailbox enables only the redeemed credits. Only an administrator deleting the record resets eligibility for default credits.
+With these settings, a linked mailbox gets 5 credits once if it has no send-access record. Pending requests also block the grant. Automatic grants are marked Reviewed and manual requests start as Pending. Deleting a mailbox keeps any existing record as Revoked, disables sending and clears the balance. A recreated mailbox can request manual review again with a zero balance. Only an administrator deleting the record resets eligibility for default credits.
 
 1. **Auto-initialize Default Quota**: When `DEFAULT_SEND_BALANCE > 0`, the system automatically initializes the default quota when the user opens the send page or calls the send-mail API for the first time
 2. **Manual Request**: If `DEFAULT_SEND_BALANCE = 0`, switch to the target email address in the frontend and click **Request Access** to create a pending send-access record for the current address
@@ -200,7 +200,7 @@ With these settings, a linked mailbox gets 5 credits once if it has no send-acce
    - Configure the `NO_LIMIT_SEND_ROLE` environment variable to specify roles that can send without limits
 
 > [!NOTE]
-> `DEFAULT_SEND_BALANCE` only inserts an initial quota for addresses that do not yet have an `address_sender` row (`ON CONFLICT DO NOTHING`); existing rows — including admin-disabled or admin-edited ones — are never modified by the runtime path. Restoring a previously disabled or pre-existing address must go through the admin console (enable + set balance).
+> A code adds send credits to the target mailbox. An eligible mailbox without a sender record receives default credits first. If deletion revoked an existing record, redeeming a code after recreation activates only the redeemed credits. A mailbox disabled by an administrator still needs an administrator to enable it. Admin clients must include the `mailbox_id` returned by the list when editing or deleting a sender record. Refresh the list after recreating a mailbox.
 >
 > Delivery through the compatibility channel counts toward send limits and does not deduct balance. For senders subject to balance checks, successful delivery through layers 2–4 or a backup provider deducts balance.
 >

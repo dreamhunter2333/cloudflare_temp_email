@@ -191,7 +191,7 @@ Un indirizzo e-mail ha bisogno di un proprio equilibrio di invio per inviare e-m
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Con queste impostazioni, una casella collegata riceve 5 crediti una sola volta se non esiste alcun record di autorizzazione all’invio. Anche una richiesta in sospeso blocca l’accredito. Gli accrediti automatici risultano verificati e le richieste manuali restano in sospeso. Eliminando la casella, il record viene conservato come revocato, l’invio disabilitato e il saldo azzerato. Dopo la ricreazione, il codice abilita solo i crediti riscattati. Solo un amministratore può ripristinare il diritto ai crediti iniziali eliminando il record.
+Con queste impostazioni, una casella collegata riceve 5 crediti una sola volta se non esiste alcun record di autorizzazione all’invio. Anche una richiesta in sospeso blocca l’accredito. Gli accrediti automatici risultano verificati e le richieste manuali restano in sospeso. Eliminando la casella si conserva il record esistente come revocato, si disabilita l’invio e si azzera il saldo. Dopo la ricreazione è possibile richiedere una nuova verifica con saldo zero. Solo un amministratore può ripristinare il diritto ai crediti iniziali eliminando il record.
 
 1. **Auto-initialize Predefinito Quota**Quando `DEFAULT_SEND_BALANCE > 0`, il sistema inizializza automaticamente la quota di default quando l'utente apre la pagina di invio o chiama la mail di invio API per la prima volta
 2. **Richiesta manuale**: Se `DEFAULT_SEND_BALANCE = 0`, passare all'indirizzo email di destinazione nel frontend e fare clic **Richiesta di accesso** per creare un record di accesso in attesa per l'indirizzo corrente
@@ -200,7 +200,7 @@ Con queste impostazioni, una casella collegata riceve 5 crediti una sola volta s
    - Configurare la variabile di ambiente `NO_LIMIT_SEND_ROLE` per specificare ruoli che possono inviare senza limiti
 
 > [!NOTE]
-> L’inizializzazione tramite `DEFAULT_SEND_BALANCE` inserisce la quota solo se non esiste ancora una riga `address_sender` (`ON CONFLICT DO NOTHING`). I codici di riscatto per crediti possono aumentare un saldo esistente. Per riattivare un indirizzo disabilitato serve comunque l’intervento dell’amministratore.
+> Il codice aggiunge crediti alla casella di destinazione. Una casella idonea senza record riceve prima i crediti iniziali. Se l’eliminazione ha revocato un record esistente, dopo la ricreazione si attivano solo i crediti riscattati. Solo un amministratore può riattivare una casella disabilitata manualmente. Per modificare o eliminare un record, il client di amministrazione deve inviare il `mailbox_id` dell’elenco. Aggiorna l’elenco dopo aver ricreato la casella.
 >
 > La consegna diretta tramite il canale di compatibilità conta ai fini dei limiti senza consumare saldo. Per i mittenti soggetti a verifica del saldo, gli invii riusciti tramite i livelli da 2 a 4 o un canale di riserva consumano saldo.
 >

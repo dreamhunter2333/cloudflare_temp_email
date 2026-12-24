@@ -191,7 +191,7 @@ Um endereço de e-mail precisa de seu próprio saldo de envio para enviar e-mail
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Com essa configuração, uma caixa vinculada recebe 5 créditos uma única vez se não houver registro de permissão de envio. Solicitações pendentes também impedem a concessão. Créditos automáticos constam como revisados e solicitações manuais ficam pendentes. Ao excluir a caixa, o registro é mantido como revogado, o envio é desativado e o saldo é zerado. Depois de recriar a caixa, um código libera apenas os créditos resgatados. Só a exclusão do registro por um administrador restabelece o direito aos créditos iniciais.
+Com essa configuração, uma caixa vinculada recebe 5 créditos uma única vez se não houver registro de permissão de envio. Solicitações pendentes também impedem a concessão. Créditos automáticos constam como revisados e solicitações manuais ficam pendentes. Ao excluir a caixa, o registro existente é mantido como revogado, o envio é desativado e o saldo é zerado. Ao recriar a caixa, é possível solicitar nova análise com saldo zero. Só a exclusão do registro por um administrador restabelece o direito aos créditos iniciais.
 
 1. **Auto-inicializa Quota Padrão**: Quando `DEFAULT_SEND_BALANCE > 0`, o sistema inicializa automaticamente a quota padrão quando o usuário abre a página de envio ou chama a API send-mail pela primeira vez.
 2. **Solicitação de Manual**: Se `DEFAULT_SEND_BALANCE = 0`, altere para o endereço de e-mail de destino no frontend e clique em **Request Access** para criar um registro de acesso pendente para o endereço atual.
@@ -200,7 +200,7 @@ Com essa configuração, uma caixa vinculada recebe 5 créditos uma única vez s
    - Configure a variável de ambiente `NO_LIMIT_SEND_ROLE` para especificar os papéis que podem enviar sem limites
 
 > [!NOTE]
-> `DEFAULT_SEND_BALANCE` apenas insere uma quota inicial para endereços que ainda não têm uma linha `address_sender` (`ON CONFLICT DO NOTHING`); as linhas existentes — incluindo aquelas desativadas pelo administrador ou editadas por ele — nunca são modificadas pelo caminho de execução. Para restaurar um endereço que foi desativado anteriormente ou já existente, é necessário usar o console administrativo (habilitar + definir saldo).
+> O código adiciona créditos à caixa de destino. Uma caixa elegível sem registro recebe primeiro os créditos iniciais. Se a exclusão revogou um registro existente, após a recriação apenas os créditos resgatados são ativados. Somente um administrador pode reativar uma caixa desativada manualmente. Para editar ou excluir um registro, o cliente de administração deve enviar o `mailbox_id` da lista. Atualize a lista após recriar a caixa.
 >
 > O envio direto pelo canal de compatibilidade conta para os limites sem consumir saldo. Para remetentes sujeitos à verificação de saldo, envios bem-sucedidos pelos níveis 2 a 4 ou por um canal de reserva consomem saldo.
 >

@@ -191,7 +191,7 @@ Un correo electrónico necesita su propio saldo de envío para enviar correos. E
 
 D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
 
-Con esta configuración, un buzón vinculado recibe 5 créditos una sola vez si no tiene registro de permiso de envío. Las solicitudes pendientes también impiden la asignación. Las asignaciones automáticas figuran como revisadas y las solicitudes manuales como pendientes. Al eliminar el buzón, el registro queda revocado, se desactiva el envío y se borra el saldo. Si se vuelve a crear el buzón, un código solo habilita los créditos canjeados. Solo un administrador puede restablecer la asignación inicial eliminando el registro.
+Con esta configuración, un buzón vinculado recibe 5 créditos una sola vez si no tiene registro de permiso de envío. Las solicitudes pendientes también impiden la asignación. Las asignaciones automáticas figuran como revisadas y las solicitudes manuales como pendientes. Al eliminar el buzón se conserva el registro anterior como revocado, se desactiva el envío y se borra el saldo. Al recrearlo se puede solicitar otra revisión con saldo cero. Solo un administrador puede restablecer la asignación inicial eliminando el registro.
 
 1. **Auto-inicialización del límite por defecto**: Cuando `DEFAULT_SEND_BALANCE > 0`, el sistema inicializa automáticamente el límite por defecto cuando el usuario abre la página de envío o llama a la API send-mail por primera vez.
 2. **Solicitud de Manual**: Si `DEFAULT_SEND_BALANCE = 0`, cambie a la dirección de correo electrónico objetivo en la interfaz y haga clic en **Solicitar Acceso** para crear un registro pendiente de acceso de envío para la dirección actual.
@@ -200,7 +200,7 @@ Con esta configuración, un buzón vinculado recibe 5 créditos una sola vez si 
    - Configure la variable de entorno `NO_LIMIT_SEND_ROLE` para especificar los roles que pueden enviar sin limitaciones.
 
 > [!NOTE]
-> `DEFAULT_SEND_BALANCE` solo inserta una cuota inicial para direcciones que aún no tienen una fila `address_sender` (`ON CONFLICT DO NOTHING`); las filas existentes —incluyendo las deshabilitadas por el administrador o editadas por él— nunca son modificadas por el camino de ejecución. Para restablecer una dirección que haya sido deshabilitada o existente previamente, es necesario acceder a la consola administrativa (habilitar + establecer saldo).
+> El código añade créditos al buzón de destino. Si no existe un registro y el buzón cumple los requisitos, recibe primero los créditos iniciales. Si la eliminación revocó un registro existente, al recrear el buzón solo se activan los créditos canjeados. Solo un administrador puede levantar una suspensión administrativa. Para editar o eliminar un registro se debe incluir el `mailbox_id` de la lista de administración. Actualiza la lista al recrear el buzón.
 >
 > El envío directo por el canal compatible cuenta para los límites sin consumir saldo. Para los remitentes sujetos al control de saldo, los envíos exitosos por los niveles 2 a 4 o un canal de respaldo consumen saldo.
 >

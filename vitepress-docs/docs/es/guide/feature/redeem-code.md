@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-Esto se suma a `address_sender.balance` para la dirección objetivo ingresada en la página de canje. Los buzones sin registro del remitente reciben primero `DEFAULT_SEND_BALANCE`, y luego los créditos canjeados; los registros existentes no reciben los créditos por defecto nuevamente. Los créditos pertenecen a una dirección de correo electrónico. La redención no vuelve a habilitar una dirección deshabilitada por un administrador.
+El código añade créditos al buzón de destino. Si no existe un registro y el buzón cumple los requisitos, recibe primero los créditos iniciales. Si la eliminación revocó un registro existente, al recrear el buzón solo se activan los créditos canjeados. Solo un administrador puede levantar una suspensión administrativa.
 
 ### Buzón personalizado {#custom-mailbox}
 

@@ -40,7 +40,7 @@ redeem_type = send_balance
 value = 100
 ```
 
-This adds to `address_sender.balance` for the target address entered on the redemption page. Mailboxes without a sender record first receive `DEFAULT_SEND_BALANCE`, then the redeemed credits; existing records do not receive default credits again. Credits belong to an email address. Redemption does not re-enable an address disabled by an administrator.
+A code adds send credits to the target mailbox. An eligible mailbox without a sender record receives default credits first. If deletion revoked an existing record, redeeming a code after recreation activates only the redeemed credits. A mailbox disabled by an administrator still needs an administrator to enable it.
 
 ### Custom mailbox
 
