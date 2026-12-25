@@ -35,6 +35,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Les longs libellés de liens et les URL extraits par l’IA passent à la ligne dans la vue mobile des messages.
 - fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, la page est rechargée au maximum une fois par minute.
 - fix: |Interface| Cloudflare Pages renvoie le code HTTP 404 pour les fichiers introuvables sous `/assets/`.
 - fix: |Administration| Évite les requêtes en double lors d’un changement de type ou d’une recherche de codes d’échange à partir de la deuxième page.

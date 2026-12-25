@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Os textos de links e URLs longos extraídos pela IA agora ocupam várias linhas na leitura de e-mails no celular.
 - fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, a página atual será recarregada no máximo uma vez por minuto.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
 - fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
