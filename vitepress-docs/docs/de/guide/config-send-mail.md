@@ -30,6 +30,8 @@ Jeder `/api/send_mail`-Anfrage passt die Kanäle in dieser Reihenfolge ab; **der
 > [!NOTE]
 > Hinterlegen Sie im Worker-Secret `SEND_MAIL_FALLBACK_PROVIDERS` eine geordnete JSON-Liste, etwa `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Jeder Eintrag verwendet ein eigenes Resend-Token oder SMTP-Einstellungen je Absenderdomain im Format von `SMTP_CONFIG`. Bei jedem Sendefehler wird der nächste Eintrag versucht, bis der Versand gelingt. Eine Zeitüberschreitung nach der Annahme kann zu doppelter Zustellung führen. Bei erfolgreichem Ersatzversand gelten die üblichen Guthabenregeln.
 >
+> Mit `"domains":["example.com"]` gilt ein Resend-Ersatzeintrag nur für exakt passende Absenderdomains. Groß- und Kleinschreibung sowie Leerzeichen am Anfang und Ende werden ignoriert. Ohne `domains` gilt der Eintrag für alle Domains. Bei `[]` wird er übersprungen.
+>
 > Behalten Sie in den Benutzereinstellungen der Administration den primären Absender bei und fügen Sie die Ersatzadressen unter **Ersatzabsender für Bestätigungsmails** in der gewünschten Reihenfolge hinzu. Jede Adresse muss eine eingerichtete Absenderdomain verwenden. Jeder Versuch nutzt denselben Bestätigungscode. Wer den Ordner „Gesendet“ des verwendeten Postfachs einsehen kann, kann den Code lesen. Bestätigungsmails des Systems zählen zum globalen Versandlimit, ohne das Guthaben der Absenderadresse zu belasten.
 
 ## Verwendung der Cloudflare `send_email`-Bindung (Empfohlen) {#using-the-cloudflare-send-email-binding-recommended}

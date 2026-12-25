@@ -30,6 +30,8 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 > [!NOTE]
 > 将 Worker Secret `SEND_MAIL_FALLBACK_PROVIDERS` 配成有序 JSON 数组，例如 `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`。每项使用独立的 Resend Token，或者使用与 `SMTP_CONFIG` 相同的按域名配置。发送失败就按顺序尝试下一项，成功即停止。若上游已受理但响应超时，收件人可能收到重复邮件。备用通道发送成功后按普通发信规则扣费。
 >
+> 可在备用 Resend 项中添加 `"domains":["example.com"]`，按发件人域名精确匹配，忽略大小写和首尾空格。省略 `domains` 时对所有域名生效，设为 `[]` 时跳过该项。
+>
 > 在管理后台的用户设置中，保留原验证码发件人，并在 **备用验证码发件人** 中按顺序添加地址。每个地址都应使用已配置发信的域名，每次尝试使用同一个验证码。能查看实际发件邮箱发件箱的人也能看到验证码。系统验证码不扣发件地址余额，仍计入全站发件额度。
 
 ## 使用 Cloudflare `send_email` binding（推荐）

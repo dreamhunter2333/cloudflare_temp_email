@@ -30,6 +30,8 @@ Workers Paid 每月含 3,000 封，超出部分 $0.35 / 1000 封。
 > [!NOTE]
 > 將 Worker Secret `SEND_MAIL_FALLBACK_PROVIDERS` 設為有序 JSON 陣列，例如 `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`。每項使用自己的 Resend Token，或採用與 `SMTP_CONFIG` 相同的網域設定格式。寄送失敗時依序嘗試下一項，成功即停止。若服務已受理但回應逾時，收件人可能收到重複郵件。備用管道寄送成功後依一般寄信規則扣款。
 >
+> 可在備用 Resend 項目中加入 `"domains":["example.com"]`，精確比對寄件者網域，忽略大小寫和前後空白。省略 `domains` 時適用於所有網域，設為 `[]` 時略過該項目。
+>
 > 在管理後台的使用者設定中保留原驗證碼寄件人，並在 **備用驗證碼寄件人** 中依序加入地址。每個地址都應使用已設定寄信的網域，每次嘗試使用同一組驗證碼。能查看實際寄件信箱「寄件備份」的人也能看到驗證碼。系統驗證碼不扣寄件地址餘額，仍計入全站寄件額度。
 
 ## 使用 Cloudflare `send_email` binding（推薦）

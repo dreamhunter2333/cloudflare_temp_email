@@ -30,6 +30,8 @@ Chaque `/api/send_mail` demander des canaux de correspondance en ordre; **le pre
 > [!NOTE]
 > Renseignez dans le secret Worker `SEND_MAIL_FALLBACK_PROVIDERS` un tableau JSON ordonné, par exemple `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Chaque entrée contient son propre jeton Resend ou une configuration SMTP par domaine au format `SMTP_CONFIG`. En cas d’échec, les entrées suivantes sont essayées dans l’ordre jusqu’au premier succès. Un délai de réponse dépassé après acceptation peut entraîner un double envoi. Les envois de secours réussis suivent les règles habituelles de débit du solde.
 >
+> Ajoutez `"domains":["example.com"]` à une entrée Resend de secours pour exiger une correspondance exacte du domaine de l’expéditeur, sans tenir compte de la casse ni des espaces en début et fin de chaîne. Sans `domains`, tous les domaines sont acceptés. Avec `[]`, cette entrée est ignorée.
+>
 > Dans les paramètres utilisateur de l’administration, conservez l’expéditeur principal et ajoutez les adresses de secours dans l’ordre sous **Expéditeurs de vérification de secours**. Utilisez un domaine d’envoi configuré pour chaque adresse. Chaque tentative utilise le même code de vérification. Toute personne ayant accès aux messages envoyés de la boîte utilisée peut lire le code. Les e-mails de vérification du système comptent dans le quota global sans débiter le solde de l’adresse d’envoi.
 
 ## Utilisation de la liaison Cloudflare `send_email` (Recommandé) {#using-the-cloudflare-send-email-binding-recommended}
