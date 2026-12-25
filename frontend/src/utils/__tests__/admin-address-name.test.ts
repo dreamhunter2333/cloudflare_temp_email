@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_ADDRESS_REGEX, generateRandomAddressName } from '../admin-address-name.js'
+import { DEFAULT_ADDRESS_REGEX, generateRandomAddressName } from '../admin-address-name'
 
 afterEach(() => vi.restoreAllMocks())
 
