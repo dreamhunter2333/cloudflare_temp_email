@@ -79,6 +79,7 @@ const waitForPromiseWithTimeout = async (
 let localeNavigationSeq = 0
 let isInitialNavigation = true
 let initialLocaleDeadline: number | null = null
+const timedOutLocales = new Set<SupportedLocale>()
 
 router.afterEach(() => {
   isInitialNavigation = false
@@ -92,15 +93,30 @@ router.beforeEach(async (to, _from, next) => {
   let loadedLocale = resolvedLocale
   const localeLoadPromise = ensureLocaleLoaded(resolvedLocale)
   try {
+    if (timedOutLocales.has(resolvedLocale)) {
+      throw new Error(`Locale "${resolvedLocale}" load is still pending after timeout`)
+    }
     if (isInitialNavigation) {
       if (initialLocaleDeadline === null) {
         initialLocaleDeadline = Date.now() + INITIAL_LOCALE_LOAD_TIMEOUT_MS
       }
       const remainingMs = initialLocaleDeadline - Date.now()
       if (remainingMs <= 0) {
+        timedOutLocales.add(resolvedLocale)
+        void localeLoadPromise.finally(() => {
+          timedOutLocales.delete(resolvedLocale)
+        }).catch(() => {})
         throw new Error(`Timed out loading locale "${resolvedLocale}"`)
       }
-      await waitForPromiseWithTimeout(localeLoadPromise, remainingMs, resolvedLocale)
+      try {
+        await waitForPromiseWithTimeout(localeLoadPromise, remainingMs, resolvedLocale)
+      } catch (error) {
+        timedOutLocales.add(resolvedLocale)
+        void localeLoadPromise.finally(() => {
+          timedOutLocales.delete(resolvedLocale)
+        }).catch(() => {})
+        throw error
+      }
     } else {
       await localeLoadPromise
     }

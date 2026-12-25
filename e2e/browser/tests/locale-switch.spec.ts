@@ -205,4 +205,73 @@ test.describe('Locale switching', () => {
       }
     });
   }
+
+  test('renders signed-in User Center after OAuth2 callback while default German locale stays pending', async ({ page }) => {
+    let pendingRequests = 0;
+    let releasePending: (() => void) | null = null;
+    const pendingPromise = new Promise<void>((resolve) => {
+      releasePending = resolve;
+    });
+
+    await page.route(`${FRONTEND_URL}/user/oauth2/callback*`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<script id="app-config" type="application/json">{}</script>',
+        '<script id="app-config" type="application/json">{"DEFAULT_LANG":"de"}</script>',
+      );
+      await route.fulfill({ response, body: html });
+    });
+
+    await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      pendingRequests += 1;
+      await pendingPromise;
+      await route.abort().catch(() => {});
+    });
+
+    await page.route('**/user_api/oauth2/callback', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ jwt: 'mock-oauth2-jwt' }),
+      });
+    });
+
+    await page.route('**/user_api/settings', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user_id: 1,
+          user_email: 'oauth2-pending-de@example.com',
+          is_admin: false,
+        }),
+      });
+    });
+
+    await page.route('**/user_api/bind_address*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ results: [], count: 0 }),
+      });
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('userOauth2SessionState', 'oauth2-test-state');
+      window.sessionStorage.setItem('userOauth2SessionClientID', 'oauth2-test-client');
+    });
+
+    try {
+      await page.goto(`${FRONTEND_URL}/user/oauth2/callback?state=oauth2-test-state&code=oauth2-test-code`, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      await expect.poll(() => pendingRequests).toBeGreaterThan(0);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/user`, { timeout: 10_000 });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+      await expect(page.getByText('oauth2-pending-de@example.com')).toBeVisible({ timeout: 10_000 });
+    } finally {
+      releasePending?.();
+    }
+  });
 });
