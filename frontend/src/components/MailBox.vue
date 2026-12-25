@@ -58,6 +58,7 @@ const props = defineProps({
     default: true,
     required: false
   },
+  credential: String,
   fetchMailData: {
     type: Function as PropType<(limit: number, offset: number) => Promise<FetchMailResult>>,
     default: () => Promise.resolve({ results: [] }),
@@ -103,7 +104,7 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  jwt, userJwt, autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
+  autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
 const refreshPaused = ref(false)
 const autoRefresh = computed({
@@ -297,7 +298,10 @@ const refresh = async () => {
     return true
   } catch (error) {
     if (requestedPage !== pagination) return false
-    if (error instanceof Error && 'status' in error && error.status === 401 && !('code' in error && error.code)) refreshPaused.value = true
+    if (props.credential !== undefined && error instanceof Error
+      && 'status' in error && error.status === 401 && !('code' in error && error.code)) {
+      refreshPaused.value = true
+    }
     message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
@@ -447,7 +451,7 @@ const multiActionDownload = async () => {
   }
 }
 
-watch([jwt, userJwt], () => {
+watch(() => props.credential, () => {
   refreshPaused.value = false
   if (requestedPage) refresh()
 }, { flush: 'sync' })
