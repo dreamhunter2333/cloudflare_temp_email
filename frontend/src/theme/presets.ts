@@ -48,6 +48,7 @@ export interface ResolvedThemePalette extends ThemePreset {
   brandSoft: string
   focusRing: string
   destructiveForeground: string
+  hasCustomSurfaceText: boolean
 }
 
 export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
@@ -73,7 +74,7 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     mutedForeground: '#525b68',
     placeholder: '#7b8594',
     primary: '#047857',
-    info: '#2080f0',
+    info: '#1d4ed8',
     success: '#047857',
     warning: '#d97706',
     destructive: '#dc2626',
@@ -391,6 +392,9 @@ export function getContrastForeground(hex: string): string {
   const lum = getRelativeLuminance(rgb)
   const contrastWithWhite = getContrastRatio(WHITE_LUMINANCE, lum)
   const contrastWithDark = getContrastRatio(lum, DARK_INK_LUMINANCE)
+  if (Math.max(contrastWithDark, contrastWithWhite) < 4.5) {
+    return '#000000'
+  }
   return contrastWithDark > contrastWithWhite ? '#09090b' : '#ffffff'
 }
 
@@ -417,16 +421,32 @@ export function resolveThemePalette(
     }
   }
 
-  // Keep popover, inputs, and table surfaces readable when the user customizes card/background colors
-  if (custom.card && parseHex(custom.card)) {
-    const cardHex = custom.card.trim()
+  const hasCustomCard = !!(custom.card && parseHex(custom.card))
+  const hasCustomForeground = !!(custom.foreground && parseHex(custom.foreground))
+
+  // Keep popover, inputs, table surfaces, and text colors readable when custom surfaces or foreground are configured
+  if (hasCustomCard) {
+    const cardHex = custom.card!.trim()
     const cardRgb = parseHex(cardHex)!
-    const cardIsDark = getRelativeLuminance(cardRgb) < 0.2
+    const cardLum = getRelativeLuminance(cardRgb)
+    const cardIsDark = cardLum < 0.2
     merged.popover = shiftHex(cardHex, cardIsDark ? 8 : 0)
     merged.inputBg = cardHex
     merged.inputDisabled = shiftHex(cardHex, cardIsDark ? 10 : -10)
     merged.tableHeader = shiftHex(cardHex, cardIsDark ? 6 : -6)
     merged.tableHover = shiftHex(cardHex, cardIsDark ? 12 : -10)
+    if (!hasCustomForeground) {
+      const currentFgRgb = parseHex(merged.foreground)
+      const currentContrast = currentFgRgb ? getContrastRatio(cardLum, getRelativeLuminance(currentFgRgb)) : 0
+      if (currentContrast < 4.5) {
+        merged.foreground = cardIsDark ? '#f8fafc' : '#0f172a'
+      }
+    }
+    merged.text2 = hasCustomForeground ? merged.foreground : (cardIsDark ? '#e2e8f0' : '#334155')
+    merged.mutedForeground = cardIsDark ? '#b4bfce' : '#525b68'
+    merged.placeholder = cardIsDark ? '#8c98aa' : '#7b8594'
+  } else if (hasCustomForeground) {
+    merged.text2 = merged.foreground
   }
 
   const primaryLum = (() => {
@@ -461,6 +481,7 @@ export function resolveThemePalette(
     brandSoft,
     focusRing,
     destructiveForeground: getContrastForeground(merged.destructive),
+    hasCustomSurfaceText: hasCustomCard || hasCustomForeground,
   }
 }
 

@@ -40,15 +40,23 @@ describe('theme presets and palette resolver', () => {
     expect(palette.background).toBe(LIGHT_THEME_PRESETS['emerald-light'].background)
   })
 
-  it('derives readable dark surfaces and hover foregrounds for custom colors', () => {
+  it('derives readable dark surfaces, text colors, and hover foregrounds for custom colors', () => {
     const darkCardOnLight = resolveThemePalette(
       false,
       'emerald-light',
       'emerald-dark',
-      { card: '#141418', foreground: '#ffffff' },
+      { card: '#334155' },
     )
-    expect(darkCardOnLight.inputBg).toBe('#141418')
+    expect(darkCardOnLight.inputBg).toBe('#334155')
     expect(darkCardOnLight.popover).not.toBe('#ffffff')
+    expect(darkCardOnLight.text2).toBe('#e2e8f0')
+    expect(darkCardOnLight.mutedForeground).toBe('#b4bfce')
+    expect(darkCardOnLight.hasCustomSurfaceText).toBe(true)
+
+    const overrides = getNaiveThemeOverrides(false, false, darkCardOnLight)
+    expect(overrides.common?.textColor2).toBe('#e2e8f0')
+
+    expect(getContrastForeground('#777777')).toBe('#000000')
 
     const midGrayDark = resolveThemePalette(
       true,
