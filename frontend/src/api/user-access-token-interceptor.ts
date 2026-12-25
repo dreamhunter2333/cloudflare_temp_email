@@ -13,14 +13,17 @@ export interface ResponseInterceptor {
   handle: (response: AxiosResponse) => Promise<AxiosResponse>
 }
 
-const { userJwt, userSettings, jwt } = useGlobalState()
+const { userJwt, userSettings, jwt, clearUserSession, isExpiredUserSession } = useGlobalState()
 const mailboxPaths = new Set(['/api/settings', '/api/send_balance', '/api/send_mail'])
 const paths = ['/admin/', ...mailboxPaths, '/user_api/bind_address', '/user_api/address/']
 const getPathname = (url?: string): string => new URL(url || '', window.location.origin).pathname
 
-const isCurrentSession = ({ headers }: Pick<InternalAxiosRequestConfig, 'headers'>): boolean =>
-  safeHeaderValue(headers.get('x-user-token')) === safeHeaderValue(userJwt.value)
-  && safeHeaderValue(headers.get('Authorization')) === safeBearerHeader(jwt.value)
+const isCurrentSession = ({ headers, url }: InternalAxiosRequestConfig): boolean => {
+  if (safeHeaderValue(headers.get('Authorization')) !== safeBearerHeader(jwt.value)) return false
+  const token = safeHeaderValue(headers.get('x-user-token'))
+  if (token === safeHeaderValue(userJwt.value)) return true
+  return !!token && mailboxPaths.has(getPathname(url)) && isExpiredUserSession(token)
+}
 
 const matches = (path: string, response: AxiosResponse): boolean => {
   if (!ErrorCode.isUserAccessTokenError(response)) return false
@@ -41,7 +44,11 @@ async function loadUserSettings(
 ): Promise<void> {
   const response = await client.get('/user_api/settings', { headers })
   if (response.status >= 300) {
-    throw new Error(`[${response.status}]: ${response.data?.message || response.data}`)
+    const message = `[${response.status}]: ${response.data?.message || response.data}`
+    if (response.status === 401 && !response.data?.code && safeHeaderValue(userJwt.value) === token) {
+      clearUserSession()
+    }
+    throw new Error(message)
   }
   if (safeHeaderValue(userJwt.value) === token) {
     Object.assign(userSettings.value, response.data)
@@ -86,7 +93,8 @@ export const createUserAccessTokenInterceptor = (client: AxiosInstance): Respons
       if (!isCurrentSession(config)) throw new Error('User session changed, please retry')
       const headers = new AxiosHeaders(config.headers)
       headers.delete('x-user-access-token')
-      if (accessToken) headers.set('x-user-access-token', accessToken)
+      if (!userJwt.value) headers.delete('x-user-token')
+      else if (accessToken) headers.set('x-user-access-token', accessToken)
       return await client.request({ ...config, headers })
     },
   }
