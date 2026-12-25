@@ -131,7 +131,8 @@ const openLink = () => {
         <n-text v-if="aiExtract.type === 'auth_code'" strong style="font-size: 18px; font-family: monospace;">
           {{ aiExtract.result }}
         </n-text>
-        <n-ellipsis v-else :tooltip="!isMobile" style="max-width: 400px;">
+        <span v-else-if="isMobile" style="overflow-wrap: anywhere;">{{ displayText }}</span>
+        <n-ellipsis v-else style="max-width: 400px;">
           {{ displayText }}
         </n-ellipsis>
         <n-button size="small" @click="copyToClipboard" tertiary>
