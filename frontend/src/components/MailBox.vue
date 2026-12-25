@@ -104,16 +104,9 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
+  autoRefresh, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
 const refreshPaused = ref(false)
-const autoRefresh = computed({
-  get: () => autoRefreshEnabled.value && !refreshPaused.value,
-  set: (enabled) => {
-    refreshPaused.value = false
-    autoRefreshEnabled.value = enabled
-  }
-})
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref<MailboxItem[]>([])
 const timer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -253,9 +246,11 @@ const setupAutoRefresh = async (autoRefresh: boolean) => {
   }
 }
 
-watch(autoRefresh, async (autoRefresh) => {
-  setupAutoRefresh(autoRefresh)
-}, { immediate: true })
+const autoRefreshLabel = computed(() => refreshPaused.value
+  ? `⏸ ${t('autoRefresh')}`
+  : t('refreshAfter', { msg: autoRefreshInterval.value }))
+
+watch(() => autoRefresh.value && !refreshPaused.value, setupAutoRefresh, { immediate: true })
 
 let loadedPage: PaginationState = { page: page.value, pageSize: pageSize.value }
 let requestedPage: PaginationState | null = null
@@ -497,7 +492,7 @@ onBeforeUnmount(() => {
             show-size-picker />
           <n-switch v-model:value="autoRefresh" :round="false">
             <template #checked>
-              {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
+              {{ autoRefreshLabel }}
             </template>
             <template #unchecked>
               {{ t('autoRefresh') }}
@@ -599,7 +594,7 @@ onBeforeUnmount(() => {
         <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         <n-switch v-model:value="autoRefresh" size="small" :round="false">
           <template #checked>
-            {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
+            {{ autoRefreshLabel }}
           </template>
           <template #unchecked>
             {{ t('autoRefresh') }}
