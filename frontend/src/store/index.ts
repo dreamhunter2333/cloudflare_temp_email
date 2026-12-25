@@ -74,7 +74,7 @@ export interface MailboxSettings {
   enableCustomMailProcessing: boolean
   enableMailProcessingReadFromServer: boolean
   address: string
-  auto_reply: {
+  auto_reply?: {
     subject: string
     message: string
     enabled: boolean
