@@ -175,6 +175,7 @@ test.describe('Locale switching', () => {
   ]) {
     test(`falls back to English on ${name} when initial locale chunk stays pending past timeout`, async ({ page }) => {
       let pendingRequests = 0;
+      let firstRequestAt = 0;
       let releasePending: (() => void) | null = null;
       const pendingPromise = new Promise<void>((resolve) => {
         releasePending = resolve;
@@ -182,6 +183,7 @@ test.describe('Locale switching', () => {
 
       await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
         pendingRequests += 1;
+        if (!firstRequestAt) firstRequestAt = Date.now();
         await pendingPromise;
         await route.abort().catch(() => {});
       });
@@ -190,12 +192,14 @@ test.describe('Locale switching', () => {
         await page.goto(`${FRONTEND_URL}${path}`, { waitUntil: 'domcontentloaded' });
 
         await expect.poll(() => pendingRequests).toBeGreaterThan(0);
-        await expect(page).toHaveURL(`${FRONTEND_URL}/de/`, { timeout: 10_000 });
-        await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+        await expect(page).toHaveURL(`${FRONTEND_URL}/de/`, { timeout: 5_500 });
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 5_500 });
         const userCenterButton = page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true });
-        await expect(userCenterButton).toBeVisible({ timeout: 10_000 });
+        await expect(userCenterButton).toBeVisible({ timeout: 5_500 });
+        expect(Date.now() - firstRequestAt).toBeLessThan(5_500);
         await userCenterButton.click();
         await expect(page).toHaveURL(`${FRONTEND_URL}/en/user`, { timeout: 10_000 });
+        await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
       } finally {
         releasePending?.();
       }
