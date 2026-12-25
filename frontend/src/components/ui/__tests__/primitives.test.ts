@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, h } from 'vue'
+import { createApp, h, nextTick, ref } from 'vue'
 import UiButton from '../UiButton.vue'
 import UiEmpty from '../UiEmpty.vue'
 
@@ -66,5 +66,36 @@ describe('UI primitives', () => {
 
     link.click()
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('strips capture/once listeners and reflects dynamic attrs while disabled', async () => {
+    const onClickCapture = vi.fn()
+    const onClickOnce = vi.fn()
+    const extraAttrs = ref<Record<string, unknown>>({})
+    const root = mountComponent(() =>
+      h(
+        UiButton,
+        { as: 'a', disabled: true, onClickCapture, onClickOnce, ...extraAttrs.value },
+        () => 'Disabled link',
+      ),
+    )
+    const link = root.querySelector('a')!
+    link.click()
+    expect(onClickCapture).not.toHaveBeenCalled()
+    expect(onClickOnce).not.toHaveBeenCalled()
+
+    extraAttrs.value = { 'aria-label': 'Updated label', title: 'Helpful title' }
+    await nextTick()
+    expect(link.getAttribute('aria-label')).toBe('Updated label')
+    expect(link.getAttribute('title')).toBe('Helpful title')
+  })
+
+  it('keeps link variant padding and height overrides over default size', () => {
+    const root = mountComponent(() => h(UiButton, { variant: 'link' }, () => 'Read more'))
+    const button = root.querySelector('button')!
+    expect(button.className).toContain('h-auto')
+    expect(button.className).toContain('p-0')
+    expect(button.className).not.toContain('h-9')
+    expect(button.className).not.toContain('px-3.5')
   })
 })

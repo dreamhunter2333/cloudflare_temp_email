@@ -50,17 +50,32 @@ const props = defineProps({
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
 
+const BLOCKED_DISABLED_ATTRS = new Set(['href', 'tabindex', 'tabIndex'])
+const BLOCKED_DISABLED_LISTENER_RE = /^(onClick|onDblclick|onKeydown|onKeyup|onKeypress)/
+
 const attrs = useAttrs()
 const isNativeButton = computed(() => props.as === 'button')
 const isDisabled = computed(() => props.disabled || props.loading)
 
-const rootAttrs = computed<Record<string, unknown>>(() => {
+const preventDisabledClick = (event: MouseEvent) => {
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
+const preventDisabledKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+}
+
+const getRootAttrs = (): Record<string, unknown> => {
   if (isNativeButton.value || !isDisabled.value) {
     return attrs
   }
   const filtered: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(attrs)) {
-    if (key === 'href' || key === 'onClick' || key === 'onKeydown' || key === 'onKeyup' || key === 'tabindex') {
+    if (BLOCKED_DISABLED_ATTRS.has(key) || BLOCKED_DISABLED_LISTENER_RE.test(key)) {
       continue
     }
     filtered[key] = value
@@ -69,22 +84,17 @@ const rootAttrs = computed<Record<string, unknown>>(() => {
     ...filtered,
     'aria-disabled': 'true',
     tabindex: -1,
-    onClick: (event: MouseEvent) => {
-      event.preventDefault()
-      event.stopPropagation()
-    },
-    onKeydown: (event: KeyboardEvent) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        event.stopPropagation()
-      }
-    },
+    onClick: preventDisabledClick,
+    onClickCapture: preventDisabledClick,
+    onKeydown: preventDisabledKeydown,
+    onKeydownCapture: preventDisabledKeydown,
   }
-})
+}
 
 const classes = computed(() =>
   cn(
     buttonVariants({ variant: props.variant, size: props.size }),
+    props.variant === 'link' && 'h-auto p-0',
     !isNativeButton.value && isDisabled.value && 'pointer-events-none opacity-50',
     props.block && 'w-full',
     props.class,
@@ -95,7 +105,7 @@ const classes = computed(() =>
 <template>
   <component
     :is="as"
-    v-bind="rootAttrs"
+    v-bind="getRootAttrs()"
     :type="isNativeButton ? type : undefined"
     :disabled="isNativeButton ? isDisabled : undefined"
     :aria-busy="loading || undefined"
