@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
-// @ts-ignore
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 
 const message = useMessage()
 
@@ -18,13 +18,16 @@ const settings = ref<AiExtractSettings>({
     enableAllowList: false,
     allowList: []
 })
+const initialLoading = ref(true)
 
 const fetchData = async () => {
     try {
-        const res = await api.fetch(`/admin/ai_extract/settings`) as AiExtractSettings
+        const res = await api.fetch<Partial<AiExtractSettings>>(`/admin/ai_extract/settings`)
         Object.assign(settings.value, res)
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(getErrorMessage(error));
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -36,7 +39,7 @@ const saveSettings = async () => {
         })
         message.success(t('successTip'))
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -47,7 +50,9 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px; overflow: auto;">
+        <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px; width: 100%; overflow: auto;">
+            <n-skeleton v-if="initialLoading" text :repeat="4" />
+            <template v-else>
             <n-flex justify="end">
                 <n-button @click="saveSettings" type="primary">
                     {{ t('save') }}
@@ -82,6 +87,7 @@ onMounted(async () => {
                     {{ t('allowListTip') }}
                 </n-text>
             </div>
+            </template>
         </n-card>
     </div>
 </template>

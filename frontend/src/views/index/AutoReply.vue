@@ -20,6 +20,7 @@ const enableAutoReply = ref(false)
 const autoReplyMessage = ref("")
 const subject = ref("")
 const name = ref("")
+const initialLoading = ref(true)
 
 const { settings } = useGlobalState()
 
@@ -36,6 +37,8 @@ const fetchData = async () => {
         subject.value = res.subject || ""
     } catch (error) {
         message.error(getErrorMessage(error));
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -66,7 +69,9 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded v-if="settings.address" :title='t("settings")'>
+        <n-card :bordered="false" embedded v-if="settings.address" :title='t("settings")' style="width: 100%;">
+            <n-skeleton v-if="initialLoading" text :repeat="5" />
+            <template v-else>
             <div class="right">
                 <n-button type="primary" @click="saveData">{{ t('save') }}</n-button>
             </div>
@@ -88,6 +93,7 @@ onMounted(async () => {
                     <n-input :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
                 </n-form-item>
             </div>
+            </template>
         </n-card>
     </div>
 </template>

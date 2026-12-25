@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../utils'
 const message = useMessage()
 
 const settings = ref<Record<string, unknown>>({})
+const initialLoading = ref(true)
 
 const fetchData = async () => {
     try {
@@ -14,6 +15,8 @@ const fetchData = async () => {
         Object.assign(settings.value, res)
     } catch (error) {
         message.error(getErrorMessage(error));
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -24,8 +27,9 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded style="max-width: 800px; overflow: auto;">
-            <pre>{{ JSON.stringify(settings, null, 2) }}</pre>
+        <n-card :bordered="false" embedded style="max-width: 800px; width: 100%; overflow: auto;">
+            <n-skeleton v-if="initialLoading" text :repeat="6" />
+            <pre v-else>{{ JSON.stringify(settings, null, 2) }}</pre>
         </n-card>
     </div>
 </template>

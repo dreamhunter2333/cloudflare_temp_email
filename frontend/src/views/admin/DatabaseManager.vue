@@ -33,6 +33,7 @@ const savedPlan = ref<StoragePlan | null>(null)
 const savingPlan = ref(false)
 const initializing = ref(false)
 const migrating = ref(false)
+const initialLoading = ref(true)
 
 const planOptions = computed<Array<{ label: string; value: StoragePlan; databaseLimit: number }>>(() => [
     {
@@ -92,6 +93,8 @@ const fetchData = async () => {
         }
     } catch (error) {
         message.error(getErrorMessage(error));
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -150,7 +153,9 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded>
+        <n-card :bordered="false" embedded style="width: 100%;">
+            <n-skeleton v-if="initialLoading" text :repeat="6" />
+            <template v-else>
             <n-alert v-if="dbVersionData.need_initialization" type="warning" :show-icon="false" :bordered="false">
                 <span>{{ t('need_initialization_tip') }}</span>
                 <n-button @click="initialization" type="primary" secondary block :loading="initializing">
@@ -221,6 +226,7 @@ onMounted(async () => {
                     {{ t('storage_tip') }}
                 </n-alert>
             </div>
+            </template>
 
         </n-card>
     </div>
