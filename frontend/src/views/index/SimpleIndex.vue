@@ -46,7 +46,7 @@ const showAccountSettingsCard = ref(false)
 const accountSettingsCard = ref<ComponentPublicInstance | null>(null)
 const currentAutoRefreshInterval = ref(60)
 const timer = ref<ReturnType<typeof setInterval> | null>(null)
-const pausedJwt = ref(null)
+const refreshPaused = ref(false)
 
 const { t } = useScopedI18n('views.index.SimpleIndex')
 
@@ -68,29 +68,27 @@ const copyAddress = async () => {
 // 获取邮件数据
 const fetchMails = async () => {
     if (!settings.value.address) return
-    const requestJwt = jwt.value
     const request = { page: currentPage.value }
     requestedPage = request
-    const isCurrent = () => requestedPage === request && jwt.value === requestJwt
     try {
         const pagination = inboxShowTotal.value ? '' : '&pagination=simple'
         const { results, count, hasMore: more } = await api.fetch<MailsResponse>(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
-        if (!isCurrent()) return
-        pausedJwt.value = null
+        if (requestedPage !== request) return
+        refreshPaused.value = false
         if (typeof more === 'boolean' && !results.length && request.page > 1) {
             currentPage.value = 1
             return
         }
         const rawMail = results && results.length > 0 ? results[0] : null
         const mail = rawMail ? await processItem(rawMail) : null
-        if (!isCurrent()) return
+        if (requestedPage !== request) return
         if (typeof count === 'number' && (request.page === 1 || count > 0)) totalCount.value = count
         hasMore.value = typeof more === 'boolean' ? more : undefined
         currentMail.value = mail
         return true
     } catch (error) {
-        if (!isCurrent()) return
-        if (error.status === 401 && !error.code) pausedJwt.value = requestJwt
+        if (requestedPage !== request) return
+        if (error.status === 401 && !error.code) refreshPaused.value = true
         console.error('Failed to fetch mails:', error)
         message.error('获取邮件失败')
     } finally {
@@ -146,7 +144,7 @@ const totalPages = computed(() => Math.max(1, totalCount.value))
 const canGoPrev = computed(() => currentPage.value > 1)
 const canGoNext = computed(() => hasMore.value ?? (currentPage.value < totalPages.value))
 const isFirstPage = computed(() => currentPage.value === 1)
-const canAutoRefresh = computed(() => isFirstPage.value && pausedJwt.value !== jwt.value)
+const canAutoRefresh = computed(() => isFirstPage.value && !refreshPaused.value)
 
 const prevPage = async () => {
     if (canGoPrev.value) {
@@ -164,6 +162,11 @@ const nextPage = async () => {
 watch(currentPage, () => {
     if (requestedPage?.page !== currentPage.value) fetchMails()
 })
+
+watch(jwt, () => {
+    refreshPaused.value = false
+    if (requestedPage) fetchMails()
+}, { flush: 'sync' })
 
 onMounted(async () => {
     // 启动自动刷新

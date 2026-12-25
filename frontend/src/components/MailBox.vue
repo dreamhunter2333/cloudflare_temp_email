@@ -103,13 +103,13 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  jwt, autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
+  jwt, userJwt, autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
-const pausedJwt = ref<string | null>(null)
+const refreshPaused = ref(false)
 const autoRefresh = computed({
-  get: () => autoRefreshEnabled.value && pausedJwt.value !== jwt.value,
+  get: () => autoRefreshEnabled.value && !refreshPaused.value,
   set: (enabled) => {
-    pausedJwt.value = null
+    refreshPaused.value = false
     autoRefreshEnabled.value = enabled
   }
 })
@@ -266,16 +266,14 @@ watch([page, pageSize], async ([page, pageSize]) => {
 })
 
 const refresh = async () => {
-  const requestJwt = jwt.value
   const pagination: PaginationState = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
-  const isCurrent = () => requestedPage === pagination && jwt.value === requestJwt
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
-    if (!isCurrent()) return false
-    pausedJwt.value = null
+    if (requestedPage !== pagination) return false
+    refreshPaused.value = false
     if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
@@ -285,7 +283,7 @@ const refresh = async () => {
       item.checked = false;
       return await processItem(item) as MailboxItem;
     }));
-    if (!isCurrent()) return false
+    if (requestedPage !== pagination) return false
     rawData.value = rows
     hasMore.value = typeof more === 'boolean' ? more : undefined
     loadedPage = pagination
@@ -298,8 +296,8 @@ const refresh = async () => {
     }
     return true
   } catch (error) {
-    if (!isCurrent()) return false
-    if (error instanceof Error && 'status' in error && error.status === 401 && !('code' in error && error.code)) pausedJwt.value = requestJwt
+    if (requestedPage !== pagination) return false
+    if (error instanceof Error && 'status' in error && error.status === 401 && !('code' in error && error.code)) refreshPaused.value = true
     message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
@@ -448,6 +446,11 @@ const multiActionDownload = async () => {
     loading.value = false;
   }
 }
+
+watch([jwt, userJwt], () => {
+  refreshPaused.value = false
+  if (requestedPage) refresh()
+}, { flush: 'sync' })
 
 onMounted(async () => {
   await refresh();
