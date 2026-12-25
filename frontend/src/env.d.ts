@@ -21,15 +21,15 @@ declare global {
       getResponse: (widgetId?: string) => string | undefined
     }
   }
-}
 
-interface ImportMetaEnv {
-  readonly PACKAGE_VERSION?: string
-  readonly VITE_API_BASE?: string
-  readonly VITE_IS_TELEGRAM?: string
-  readonly VITE_PWA_DISABLED?: string
-}
+  interface ImportMetaEnv {
+    readonly PACKAGE_VERSION?: string
+    readonly VITE_API_BASE?: string
+    readonly VITE_IS_TELEGRAM?: string
+    readonly VITE_PWA_DISABLED?: string
+  }
 
-interface ImportMeta {
-  readonly env: ImportMetaEnv
+  interface ImportMeta {
+    readonly env: ImportMetaEnv
+  }
 }
