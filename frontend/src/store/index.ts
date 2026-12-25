@@ -141,9 +141,7 @@ export const useGlobalState = createGlobalState(() => {
       colorMode.store.value = val ? 'dark' : 'light'
       return
     }
-    const order: ThemeMode[] = ['auto', 'light', 'dark']
-    const idx = order.indexOf(colorMode.store.value as ThemeMode)
-    colorMode.store.value = order[(idx + 1) % order.length]
+    colorMode.store.value = isDark.value ? 'light' : 'dark'
   }
   const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
   const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')

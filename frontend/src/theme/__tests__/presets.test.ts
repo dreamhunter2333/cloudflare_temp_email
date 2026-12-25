@@ -36,7 +36,28 @@ describe('theme presets and palette resolver', () => {
     expect(palette.primary).toBe('#2563eb')
     expect(palette.brand).toBe('#2563eb')
     expect(palette.card).toBe('#fefefe')
+    expect(palette.inputBg).toBe('#fefefe')
     expect(palette.background).toBe(LIGHT_THEME_PRESETS['emerald-light'].background)
+  })
+
+  it('derives readable dark surfaces and hover foregrounds for custom colors', () => {
+    const darkCardOnLight = resolveThemePalette(
+      false,
+      'emerald-light',
+      'emerald-dark',
+      { card: '#141418', foreground: '#ffffff' },
+    )
+    expect(darkCardOnLight.inputBg).toBe('#141418')
+    expect(darkCardOnLight.popover).not.toBe('#ffffff')
+
+    const midGrayDark = resolveThemePalette(
+      true,
+      'emerald-light',
+      'emerald-dark',
+      {},
+      { primary: '#777777' },
+    )
+    expect(midGrayDark.primaryHoverForeground).toBe(getContrastForeground(midGrayDark.primaryHover))
   })
 
   it('chooses readable WCAG contrast foregrounds for light and dark primary colors', () => {

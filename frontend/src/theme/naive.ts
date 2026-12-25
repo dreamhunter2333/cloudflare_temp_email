@@ -63,9 +63,9 @@ export function getNaiveThemeOverrides(
       borderRadiusTiny: '6px',
       fontWeight: '500',
       textColorPrimary: p.primaryForeground,
-      textColorHoverPrimary: p.primaryForeground,
-      textColorPressedPrimary: p.primaryForeground,
-      textColorFocusPrimary: p.primaryForeground,
+      textColorHoverPrimary: p.primaryHoverForeground,
+      textColorPressedPrimary: p.primaryPressedForeground,
+      textColorFocusPrimary: p.primaryHoverForeground,
       textColorDisabledPrimary: p.primaryForeground,
     },
     Input: {

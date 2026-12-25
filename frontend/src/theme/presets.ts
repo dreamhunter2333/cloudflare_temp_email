@@ -43,6 +43,8 @@ export interface ResolvedThemePalette extends ThemePreset {
   primaryHover: string
   primaryPressed: string
   primaryForeground: string
+  primaryHoverForeground: string
+  primaryPressedForeground: string
   brandSoft: string
   focusRing: string
   destructiveForeground: string
@@ -415,6 +417,18 @@ export function resolveThemePalette(
     }
   }
 
+  // Keep popover, inputs, and table surfaces readable when the user customizes card/background colors
+  if (custom.card && parseHex(custom.card)) {
+    const cardHex = custom.card.trim()
+    const cardRgb = parseHex(cardHex)!
+    const cardIsDark = getRelativeLuminance(cardRgb) < 0.2
+    merged.popover = shiftHex(cardHex, cardIsDark ? 8 : 0)
+    merged.inputBg = cardHex
+    merged.inputDisabled = shiftHex(cardHex, cardIsDark ? 10 : -10)
+    merged.tableHeader = shiftHex(cardHex, cardIsDark ? 6 : -6)
+    merged.tableHover = shiftHex(cardHex, cardIsDark ? 12 : -10)
+  }
+
   const primaryLum = (() => {
     const rgb = parseHex(merged.primary)
     return rgb ? getRelativeLuminance(rgb) : 0.2
@@ -428,6 +442,8 @@ export function resolveThemePalette(
     : (primaryLum < 0.05 ? shiftHex(merged.primary, 38) : shiftHex(merged.primary, -30))
 
   const primaryForeground = getContrastForeground(merged.primary)
+  const primaryHoverForeground = getContrastForeground(primaryHover)
+  const primaryPressedForeground = getContrastForeground(primaryPressed)
   const brandSoft = hexToRgba(merged.primary, isDark ? (primaryLum > 0.6 ? 0.11 : 0.16) : 0.11)
   const focusRing = hexToRgba(merged.primary, isDark ? 0.24 : 0.18)
 
@@ -440,6 +456,8 @@ export function resolveThemePalette(
     primaryHover,
     primaryPressed,
     primaryForeground,
+    primaryHoverForeground,
+    primaryPressedForeground,
     brandSoft,
     focusRing,
     destructiveForeground: getContrastForeground(merged.destructive),
