@@ -35,8 +35,8 @@ for (const scenario of [
         ? { status: 401, json: { code: 'AUTH_ADMIN_CREDENTIAL_INVALID', message: 'Admin password required' } }
         : { status: 401, body: 'Invalid credential' }));
     const result = await page.evaluate(async ({ path, needAuth }) => {
-      const apiModule = '/src/api/index.js';
-      const storeModule = '/src/store/index.js';
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
       const { api } = await import(apiModule);
       const state = (await import(storeModule)).useGlobalState();
       state.openSettings.value.needAuth = needAuth;
@@ -94,8 +94,8 @@ for (const scenario of ['expired', 'expiring', 'valid', 'no account', 'login exp
     });
 
     const result = await page.evaluate(async ({ initialToken, scenario, path }) => {
-      const apiModule = '/src/api/index.js';
-      const storeModule = '/src/store/index.js';
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
       const { api } = await import(apiModule);
       const state = (await import(storeModule)).useGlobalState();
       state.userJwt.value = scenario === 'no account' ? '' : 'account-token';
@@ -160,8 +160,8 @@ test('concurrent and late responses share one access token refresh', async ({ pa
     await route.fulfill({ json: { success: true } });
   });
   const pending = page.evaluate(async ({ initialToken, paths }) => {
-    const apiModule = '/src/api/index.js';
-    const storeModule = '/src/store/index.js';
+    const apiModule = '/src/api/index.ts';
+    const storeModule = '/src/store/index.ts';
     const { api } = await import(apiModule);
     const state = (await import(storeModule)).useGlobalState();
     state.userJwt.value = 'account-token';
@@ -224,8 +224,8 @@ for (const failure of [400, 401, 500, 'network'] as const) {
         : { json: { success: true } });
     });
     const pending = page.evaluate(async ({ paths, initialToken }) => {
-      const apiModule = '/src/api/index.js';
-      const storeModule = '/src/store/index.js';
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
       const { api } = await import(apiModule);
       const state = (await import(storeModule)).useGlobalState();
       state.userJwt.value = 'account-token';
@@ -277,7 +277,7 @@ for (const changedCredential of ['account', 'mailbox'] as const) {
     });
     await page.route('**/user_api/settings', async (route) => {
       await page.evaluate(async (changedCredential) => {
-        const storeModule = '/src/store/index.js';
+        const storeModule = '/src/store/index.ts';
         const state = (await import(storeModule)).useGlobalState();
         if (changedCredential === 'account') {
           state.userJwt.value = 'other-account';
@@ -289,8 +289,8 @@ for (const changedCredential of ['account', 'mailbox'] as const) {
       await route.fulfill({ json: { access_token: freshToken } });
     });
     const result = await page.evaluate(async ({ initialToken, path }) => {
-      const apiModule = '/src/api/index.js';
-      const storeModule = '/src/store/index.js';
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
       const { api } = await import(apiModule);
       const state = (await import(storeModule)).useGlobalState();
       state.userJwt.value = 'account-token';
@@ -366,8 +366,8 @@ for (const [scenario, query] of [
         if (url.pathname === '/api/send_mail') sendCount++;
       });
       const settings = await page.evaluate(async ({ userJwt, expiredAccessToken, mailboxJwt, query }) => {
-        const apiModule = '/src/api/index.js';
-        const storeModule = '/src/store/index.js';
+        const apiModule = '/src/api/index.ts';
+        const storeModule = '/src/store/index.ts';
         const { api } = await import(apiModule);
         const state = (await import(storeModule)).useGlobalState();
         state.userJwt.value = userJwt;
@@ -385,7 +385,7 @@ for (const [scenario, query] of [
       const [mail] = await Promise.all([
         listener.message,
         page.evaluate(async ({ subject, query }) => {
-          const apiModule = '/src/api/index.js';
+          const apiModule = '/src/api/index.ts';
           const { api } = await import(apiModule);
           await api.fetch(`/api/send_mail${query}`, {
             method: 'POST',
