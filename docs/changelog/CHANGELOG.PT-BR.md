@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
 - fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
 - fix: |E-mail| Registrar por que `/user_api/verify_code` rejeita uma solicitação com HTTP 400.
 - fix: |E-mail| Se os créditos de envio não carregarem, ainda é possível excluir modelos locais e tentar novamente em ambas as interfaces.

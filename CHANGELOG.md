@@ -35,6 +35,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
 - fix: |Admin| Avoid duplicate requests when changing the redemption code type or searching from a later page.
 - fix: |Email| Log why `/user_api/verify_code` rejects a request with HTTP 400.
 - fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
