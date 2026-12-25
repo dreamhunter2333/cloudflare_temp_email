@@ -172,6 +172,7 @@ const handlePresetSelect = (key: number) => {
 
 const webhookSettings = ref<WebhookSettings>(new WebhookSettings())
 const enableWebhook = ref(false)
+const initialLoading = ref(true)
 const showTestModal = ref(false)
 const testMode = ref('random')
 const testMailId = ref<number | null>(null)
@@ -203,6 +204,8 @@ const fetchData = async () => {
         enableWebhook.value = true
     } catch (error) {
         message.error((error as Error).message || "error");
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -279,7 +282,10 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded v-if="enableWebhook" style="max-width: 800px; overflow: auto;">
+        <n-card v-if="initialLoading" :bordered="false" embedded style="max-width: 800px; width: 100%;">
+            <n-skeleton text :repeat="5" />
+        </n-card>
+        <n-card :bordered="false" embedded v-else-if="enableWebhook" style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
                 <n-dropdown :options="presetDropdownOptions" @select="handlePresetSelect">
                     <n-button secondary>

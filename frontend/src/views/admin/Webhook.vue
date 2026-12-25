@@ -2,11 +2,9 @@
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
-// @ts-ignore
-import { useGlobalState } from '../../store'
-// @ts-ignore
 import { api } from '../../api'
-// @ts-ignore
+import { getErrorMessage } from '../../utils'
+
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.Webhook')
@@ -23,15 +21,18 @@ class WebhookSettings {
 
 const webhookSettings = ref(new WebhookSettings(false, []))
 const webhookEnabled = ref(false)
+const initialLoading = ref(true)
 const errorInfo = ref('')
 
 const getSettings = async () => {
     try {
-        const res = await api.fetch(`/admin/webhook/settings`)
+        const res = await api.fetch<Partial<WebhookSettings>>(`/admin/webhook/settings`)
         Object.assign(webhookSettings.value, res)
         webhookEnabled.value = true
     } catch (error) {
-        errorInfo.value = (error as Error).message || "error";
+        errorInfo.value = getErrorMessage(error);
+    } finally {
+        initialLoading.value = false
     }
 }
 
@@ -43,7 +44,7 @@ const saveSettings = async () => {
         })
         message.success(t('successTip'))
     } catch (error) {
-        message.error((error as Error).message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -54,7 +55,10 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card v-if="webhookEnabled" :bordered="false" embedded style="max-width: 800px; overflow: auto;">
+        <n-card v-if="initialLoading" :bordered="false" embedded style="max-width: 800px; width: 100%;">
+            <n-skeleton text :repeat="4" />
+        </n-card>
+        <n-card v-else-if="webhookEnabled" :bordered="false" embedded style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
                 <n-button @click="saveSettings" type="primary">
                     {{ t('save') }}

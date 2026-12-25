@@ -31,6 +31,7 @@ const { t } = useScopedI18n('views.admin.RoleAddressConfig')
 
 const systemRoles = ref<UserRoleItem[]>([])
 const tableData = ref<RoleConfigRow[]>([])
+const initialLoading = ref(true)
 
 const fetchUserRoles = async () => {
     try {
@@ -111,8 +112,12 @@ const columns: DataTableColumns<RoleConfigRow> = [
 ]
 
 onMounted(async () => {
-    await fetchUserRoles();
-    await fetchRoleConfigs();
+    try {
+        await fetchUserRoles();
+        await fetchRoleConfigs();
+    } finally {
+        initialLoading.value = false;
+    }
 })
 </script>
 
@@ -122,7 +127,11 @@ onMounted(async () => {
             {{ t('roleConfigDesc') }}
         </n-alert>
 
-        <n-alert v-if="systemRoles.length === 0" type="warning" :bordered="false">
+        <n-card v-if="initialLoading" :bordered="false" embedded>
+            <n-skeleton text :repeat="4" />
+        </n-card>
+
+        <n-alert v-else-if="systemRoles.length === 0" type="warning" :bordered="false">
             {{ t('noRolesAvailable') }}
         </n-alert>
 
