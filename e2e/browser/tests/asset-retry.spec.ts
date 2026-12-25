@@ -1,6 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 const entry = /\/(?:src\/main\.ts|assets\/index-[\w-]+\.js)$/;
+const frenchLocale = /\/(?:src\/i18n\/locales\/source\/fr\.ts|assets\/fr-[\w-]+\.js)$/;
+const arabicFont = (weight: number) => new RegExp(`/(?:noto-sans-arabic/${weight}|assets/${weight}-[\\w-]+)\\.css(?:\\?.*)?$`);
 const ready = { contentType: 'application/javascript', body: "document.querySelector('#app').textContent = 'Ready'" };
 
 test.beforeEach(async ({ page }) => {
@@ -16,21 +18,217 @@ test('recovers from a missing entry without losing the current URL', async ({ pa
   expect(requests).toBe(2);
 });
 
-test('entry and Vite errors share one reload per minute', async ({ page }) => {
+test('retries at 1, 3 and 8 seconds and stops after recovery', async ({ page }) => {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  let requests = 0;
+  await page.route(entry, route => route.fulfill(++requests <= 3 ? { status: 404 } : ready));
+  await page.goto('/');
+
+  for (const delay of [1000, 2000, 5000]) {
+    const before = requests;
+    await page.clock.fastForward(delay - 1);
+    expect(requests).toBe(before);
+    await Promise.all([page.waitForEvent('load'), page.clock.fastForward(1)]);
+    expect(requests).toBe(before + 1);
+  }
+  await expect(page.locator('#app')).toHaveText('Ready');
+  await page.clock.fastForward(60_000);
+  expect(requests).toBe(4);
+});
+
+test('entry and Vite errors share three retries per minute', async ({ page }) => {
   await page.clock.install();
   let requests = 0;
-  await page.route(entry, route => route.fulfill(++requests === 1 ? { status: 404 } : ready));
+  await page.route(entry, route => route.fulfill(++requests <= 4 ? { status: 404 } : ready));
   await page.goto('/');
-  await expect(page.locator('#app')).toHaveText('Ready');
   const failChunk = () => page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
   await failChunk();
+  for (const delay of [1000, 2000, 5000]) {
+    await Promise.all([page.waitForEvent('load'), page.clock.fastForward(delay)]);
+  }
+  await failChunk();
   await page.clock.fastForward(60_000);
+  expect(requests).toBe(4);
+  await failChunk();
+  await Promise.all([page.waitForEvent('load'), page.clock.fastForward(1000)]);
+  await expect(page.locator('#app')).toHaveText('Ready');
+  expect(requests).toBe(5);
+});
+
+test('slow module failures do not renew the retry budget across reloads', async ({ page }) => {
+  const start = Date.now();
+  let requests = 0;
+  await page.route(entry, route => {
+    requests++;
+    return route.fulfill(ready);
+  });
+  await page.goto('/');
+  // Keep real navigation timing across reloads; only advance the time of each failure.
+  for (const elapsed of [0, 21_000, 41_000]) {
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.evaluate(now => {
+        Date.now = () => now;
+        window.dispatchEvent(new Event('vite:preloadError'));
+      }, start + elapsed),
+    ]);
+  }
+  await page.clock.install({ time: start + 61_000 });
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('vite:preloadError'));
+    window.dispatchEvent(new Event('vite:preloadError'));
+  });
+  await page.clock.fastForward(10_000);
+  await page.waitForLoadState('networkidle');
+  expect(requests).toBe(4);
+});
+
+test('a successful fallback to English cancels the pending reload', async ({ page }) => {
+  await page.clock.install();
+  let requests = 0;
+  await page.route(frenchLocale, route => {
+    requests++;
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: "window.dispatchEvent(new Event('vite:preloadError')); throw new Error('missing locale')",
+    });
+  });
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.goto('/fr/');
+  await expect(page.getByRole('button', { name: 'English', exact: true })).toBeVisible();
+  await page.clock.fastForward(10_000);
+  await page.waitForLoadState('networkidle');
+  expect(requests).toBe(1);
+});
+
+test('a manual reload can retry again after an earlier retry window expires', async ({ page }) => {
+  let requests = 0;
+  await page.route(entry, route => route.fulfill(++requests % 2 ? { status: 404 } : ready));
+  await page.goto('/');
+  await expect(page.locator('#app')).toHaveText('Ready');
+  await page.addInitScript(now => { Date.now = () => now; }, Date.now() + 65_000);
+  await page.reload();
+  await expect(page.locator('#app')).toHaveText('Ready');
+  expect(requests).toBe(4);
+});
+
+test('cancelled reloads leave the retry budget available', async ({ page }) => {
+  await page.clock.install();
+  let requests = 0;
+  await page.route(entry, route => {
+    requests++;
+    return route.fulfill(ready);
+  });
+  await page.goto('/');
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) {
+      window.dispatchEvent(new Event('vite:preloadError'));
+      window.dispatchEvent(new Event('app:routeReady'));
+    }
+    window.dispatchEvent(new Event('vite:preloadError'));
+  });
+  await Promise.all([page.waitForEvent('load', { timeout: 5000 }), page.clock.fastForward(1000)]);
   expect(requests).toBe(2);
-  await Promise.all([page.waitForEvent('load'), failChunk()]);
-  expect(requests).toBe(3);
+});
+
+test('a locale error arriving after the English fallback does not reload the page', async ({ page }) => {
+  await page.clock.install();
+  let requests = 0;
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.route(frenchLocale, async route => {
+    requests++;
+    await page.getByRole('button', { name: 'English', exact: true }).waitFor();
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+        const error = new Error('missing locale');
+        window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: error }));
+        console.log('late locale failure');
+        throw error;
+      `,
+    });
+  });
+  const failure = page.waitForEvent('console', msg => msg.text() === 'late locale failure');
+  await page.goto('/fr/', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => requests).toBe(1);
+  await page.clock.fastForward(3200);
+  await failure;
+  await page.clock.fastForward(10_000);
+  await page.waitForLoadState('networkidle');
+  expect(requests).toBe(1);
+});
+
+async function expectSingleCodeExchange(page: Page, lang: string, asset: RegExp, failure: string) {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('userOauth2SessionState', 'test-state');
+    sessionStorage.setItem('userOauth2SessionClientID', 'test-client');
+  });
+  let exchanges = 0;
+  const exchange = page.waitForRequest('**/user_api/oauth2/callback');
+  const loadFailure = page.waitForEvent('console', msg => msg.text().includes(failure));
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.route('**/user_api/oauth2/callback', async route => {
+    exchanges++;
+    await loadFailure;
+    await page.clock.fastForward(1500);
+    await route.fulfill({ json: { jwt: 'mock-jwt' } });
+  });
+  await page.route(asset, async route => {
+    await exchange;
+    if (route.request().resourceType() === 'stylesheet') return route.fulfill({ status: 404 });
+    // Vite dev imports CSS as JS and does not emit the production preload event.
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+        const error = new Error('missing locale asset');
+        window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: error }));
+        throw error;
+      `,
+    });
+  });
+  await page.clock.install();
+  await page.goto(`/${lang}/user/oauth2/callback?state=test-state&code=test-code`, { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/user$/, { timeout: 10_000 });
+  expect(exchanges).toBe(1);
+}
+
+test('a late default locale failure does not repeat the OAuth2 code exchange', async ({ page }) => {
+  await page.route('**/en/user/oauth2/callback*', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      '<script id="app-config" type="application/json">{}</script>',
+      '<script id="app-config" type="application/json">{"DEFAULT_LANG":"fr"}</script>',
+    );
+    await route.fulfill({ response, body });
+  });
+  await expectSingleCodeExchange(page, 'en', frenchLocale, 'Failed to preload initial locale');
+});
+
+for (const weight of [400, 700]) {
+  test(`a late Arabic ${weight} font failure does not repeat the OAuth2 code exchange`, async ({ page }) => {
+    await expectSingleCodeExchange(page, 'ar', arabicFont(weight), 'Failed to load Arabic font styles');
+  });
+}
+
+test('switching to Arabic does not wait for the other font after one fails', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.route(arabicFont(400), route => route.abort());
+  const slowFont = Promise.withResolvers<Route>();
+  await page.route(arabicFont(700), route => slowFont.resolve(route));
+  await page.goto('/en/');
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await page.locator('.header-locale-dropdown').getByText('العربية', { exact: true }).click();
+  const pending = await slowFont.promise;
+  try {
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  } finally {
+    await pending.abort();
+  }
 });
 
 test('does not reload without session storage', async ({ page }) => {
+  await page.clock.install();
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => { throw new DOMException('Storage full', 'QuotaExceededError'); };
   });
@@ -38,6 +236,6 @@ test('does not reload without session storage', async ({ page }) => {
   await page.route(entry, route => route.fulfill(++requests === 1 ? { status: 404 } : ready));
   await page.goto('/');
   await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
-  await page.waitForLoadState('networkidle');
+  await page.clock.fastForward(10_000);
   expect(requests).toBe(1);
 });

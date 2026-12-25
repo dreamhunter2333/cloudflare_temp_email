@@ -37,7 +37,7 @@
 
 - fix: |Frontend| Il menu delle lingue resta accessibile quando è visibile un avviso del sito.
 - fix: |Frontend| I testi dei link e gli URL lunghi estratti dall’IA vanno a capo nella vista mobile dei messaggi.
-- fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, la pagina corrente viene ricaricata al massimo una volta al minuto.
+- fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, la pagina corrente viene ricaricata dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto.
 - fix: |Frontend| Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.
 - fix: |Amministrazione| Evita richieste duplicate quando si cambia tipo o si cercano codici di riscatto dalla seconda pagina in poi.
 - fix: |Email| Registra il motivo per cui `/user_api/verify_code` rifiuta una richiesta con HTTP 400.

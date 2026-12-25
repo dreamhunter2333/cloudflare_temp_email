@@ -37,7 +37,7 @@
 
 - fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.
 - fix: |Frontend| Os textos de links e URLs longos extraídos pela IA agora ocupam várias linhas na leitura de e-mails no celular.
-- fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, a página atual será recarregada no máximo uma vez por minuto.
+- fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, a página atual será recarregada 1, 3 e 8 segundos após a primeira falha, no máximo três vezes por minuto.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
 - fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
 - fix: |E-mail| Registrar por que `/user_api/verify_code` rejeita uma solicitação com HTTP 400.
