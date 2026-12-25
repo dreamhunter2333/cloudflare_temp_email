@@ -113,7 +113,8 @@ const apiFetch = async <T = unknown>(path: string, options: ApiFetchOptions = {}
       showAuth.value = true
     }
     if (response.status >= 300) {
-      throw new Error(`[${response.status}]: ${getResponseErrorMessage(response.data)}`)
+      const error = new Error(`[${response.status}]: ${getResponseErrorMessage(response.data)}`)
+      throw Object.assign(error, { status: response.status, code: response.data?.code })
     }
     return response.data as T
   } catch (error: unknown) {

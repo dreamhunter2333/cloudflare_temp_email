@@ -103,8 +103,16 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, configAutoRefreshInterval, sendMailModel
+  jwt, autoRefresh: autoRefreshEnabled, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
+const pausedJwt = ref<string | null>(null)
+const autoRefresh = computed({
+  get: () => autoRefreshEnabled.value && pausedJwt.value !== jwt.value,
+  set: (enabled) => {
+    pausedJwt.value = null
+    autoRefreshEnabled.value = enabled
+  }
+})
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref<MailboxItem[]>([])
 const timer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -258,6 +266,7 @@ watch([page, pageSize], async ([page, pageSize]) => {
 })
 
 const refresh = async () => {
+  const requestJwt = jwt.value
   const pagination: PaginationState = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
   try {
@@ -265,6 +274,7 @@ const refresh = async () => {
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
     if (requestedPage !== pagination) return false
+    pausedJwt.value = null
     if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
@@ -288,6 +298,7 @@ const refresh = async () => {
     return true
   } catch (error) {
     if (requestedPage !== pagination) return false
+    if (error instanceof Error && 'status' in error && error.status === 401 && !('code' in error && error.code)) pausedJwt.value = requestJwt
     message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
