@@ -12,7 +12,7 @@ import {
 } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
-import { api } from '../../api'
+import { api, UnauthorizedError } from '../../api'
 import Login from '../common/Login.vue'
 import AccountSettings from './AccountSettings.vue'
 import { processItem, type MailItem } from '../../utils/email-parser'
@@ -88,7 +88,7 @@ const fetchMails = async () => {
         return true
     } catch (error) {
         if (requestedPage !== request) return
-        if (error.status === 401 && !error.code) refreshPaused.value = true
+        if (error instanceof UnauthorizedError) refreshPaused.value = true
         console.error('Failed to fetch mails:', error)
         message.error('获取邮件失败')
     } finally {
@@ -162,11 +162,6 @@ const nextPage = async () => {
 watch(currentPage, () => {
     if (requestedPage?.page !== currentPage.value) fetchMails()
 })
-
-watch(jwt, () => {
-    refreshPaused.value = false
-    if (requestedPage) fetchMails()
-}, { flush: 'sync' })
 
 onMounted(async () => {
     // 启动自动刷新

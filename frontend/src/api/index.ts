@@ -18,6 +18,8 @@ import { APP_CONFIG } from '../config'
 import { createUserAccessTokenInterceptor } from './user-access-token-interceptor'
 import { ErrorCode } from './error-codes'
 
+export class UnauthorizedError extends Error {}
+
 export interface ApiFetchOptions {
   method?: Method
   body?: unknown
@@ -113,8 +115,9 @@ const apiFetch = async <T = unknown>(path: string, options: ApiFetchOptions = {}
       showAuth.value = true
     }
     if (response.status >= 300) {
-      const error = new Error(`[${response.status}]: ${getResponseErrorMessage(response.data)}`)
-      throw Object.assign(error, { status: response.status, code: response.data?.code })
+      const message = `[${response.status}]: ${getResponseErrorMessage(response.data)}`
+      if (response.status === 401 && !response.data?.code) throw new UnauthorizedError(message)
+      throw new Error(message)
     }
     return response.data as T
   } catch (error: unknown) {

@@ -7,7 +7,7 @@ import { useGlobalState } from '../../store'
 import MailBox from '../../components/MailBox.vue';
 
 const message = useMessage()
-const { openSettings, userJwt } = useGlobalState()
+const { openSettings } = useGlobalState()
 
 const { t } = useScopedI18n('views.user.UserMailBox')
 
@@ -70,6 +70,6 @@ onMounted(() => {
         </n-input-group>
         <div style="margin-top: 10px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData"
-            :credential="userJwt" :deleteMail="deleteMail" :showFilterInput="true" />
+            :deleteMail="deleteMail" :showFilterInput="true" />
     </div>
 </template>

@@ -3,6 +3,7 @@ import { watch, onMounted, ref, onBeforeUnmount, computed, type PropType } from 
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
+import { UnauthorizedError } from '../api'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem, type MailItem } from '../utils/email-parser'
@@ -58,7 +59,6 @@ const props = defineProps({
     default: true,
     required: false
   },
-  credential: String,
   fetchMailData: {
     type: Function as PropType<(limit: number, offset: number) => Promise<FetchMailResult>>,
     default: () => Promise.resolve({ results: [] }),
@@ -298,10 +298,7 @@ const refresh = async () => {
     return true
   } catch (error) {
     if (requestedPage !== pagination) return false
-    if (props.credential !== undefined && error instanceof Error
-      && 'status' in error && error.status === 401 && !('code' in error && error.code)) {
-      refreshPaused.value = true
-    }
+    if (error instanceof UnauthorizedError) refreshPaused.value = true
     message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
@@ -450,11 +447,6 @@ const multiActionDownload = async () => {
     loading.value = false;
   }
 }
-
-watch(() => props.credential, () => {
-  refreshPaused.value = false
-  if (requestedPage) refresh()
-}, { flush: 'sync' })
 
 onMounted(async () => {
   await refresh();
