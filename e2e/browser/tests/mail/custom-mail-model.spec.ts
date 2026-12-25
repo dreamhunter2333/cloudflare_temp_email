@@ -533,14 +533,14 @@ test('a delayed mailbox settings response cannot replace the current mailbox set
       await route.continue();
     });
     const previous = page.evaluate(async () => {
-      const { api } = await import('/src/api/index.js');
+      const { api } = await import('/src/api/index.ts');
       await api.getSettings();
     });
     try {
       await previousRequestStarted.promise;
       await page.evaluate(async token => {
-        const { useGlobalState } = await import('/src/store/index.js');
-        const { api } = await import('/src/api/index.js');
+        const { useGlobalState } = await import('/src/store/index.ts');
+        const { api } = await import('/src/api/index.ts');
         useGlobalState().jwt.value = token;
         await api.getSettings();
       }, second.jwt);

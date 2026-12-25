@@ -10,7 +10,7 @@ const keys = [
   ...Object.keys(MESSAGE_REGISTRY['views.admin.BatchExportModal']).map(key => `views.admin.BatchExportModal.${key}`),
 ]
 
-describe.each(Object.keys(I18N_MESSAGES))('admin creation translations (%s)', locale => {
+describe.each(Object.keys(I18N_MESSAGES) as Array<keyof typeof I18N_MESSAGES>)('admin creation translations (%s)', locale => {
   it('renders all creation and export messages without falling back', () => {
     const i18n = createI18n({ legacy: false, locale, fallbackLocale: false, messages: I18N_MESSAGES })
     for (const key of keys) {

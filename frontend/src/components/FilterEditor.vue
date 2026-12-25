@@ -88,7 +88,7 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
                     :aria-label="t('logic')" @update:value="changeType" />
                 <n-button v-if="model" size="small" quaternary type="error" @click="update(null)">{{ t('remove') }}</n-button>
             </n-flex>
-            <template v-if="group">
+            <template v-if="group && model">
                 <FilterEditor v-for="(child, index) in model.children" :key="index"
                     :model-value="child" :fields="fields" :operators="operators" :depth="depth + 1"
                     :allow-custom-fields="allowCustomFields" :is-field-allowed="isFieldAllowed"

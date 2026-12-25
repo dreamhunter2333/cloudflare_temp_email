@@ -74,7 +74,7 @@ Cloudflare Email Worker entry: `email()` in `worker/src/email/index.ts`. Process
 2. Auto-reply if configured → forward if configured → webhook if enabled
 3. Store in D1 database
 
-### Frontend State (`frontend/src/store/index.js`, `frontend/src/api/index.js`)
+### Frontend State (`frontend/src/store/index.ts`, `frontend/src/api/index.ts`)
 
 Global state via VueUse `useStorage` for persistence. The `api` module wraps axios with auto-attached auth headers and fingerprinting. API base URL comes from `VITE_API_BASE` env var (empty = same origin).
 

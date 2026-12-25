@@ -7,7 +7,7 @@ async function openPasswordOnlyMailbox(page: Page, token: string) {
   // Load the Worker settings before the selector reads the local credential cache.
   await page.route('**/api/settings', async route => {
     await page.waitForFunction(async () => {
-      const storeModule = '/src/store/index.js';
+      const storeModule = '/src/store/index.ts';
       const { useGlobalState } = await import(storeModule);
       return useGlobalState().openSettings.value.addressPasswordLoginOnly;
     });

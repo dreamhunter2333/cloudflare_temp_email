@@ -3554,5 +3554,5 @@ export const getMessageSource = <N extends MessageNamespace>(
   key: MessageKey<N>,
   locale: 'en' | 'zh',
 ) => {
-  return MESSAGE_REGISTRY[namespace]?.[key]?.[locale]
+  return (MESSAGE_REGISTRY[namespace]?.[key] as Record<'en' | 'zh', string> | undefined)?.[locale]
 }
