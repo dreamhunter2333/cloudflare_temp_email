@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, a página atual será recarregada até quatro vezes.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
 - fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
 - fix: |E-mail| Registrar por que `/user_api/verify_code` rejeita uma solicitação com HTTP 400.

@@ -15,6 +15,53 @@
   <link rel="icon" href="/logo.png" sizes="any">
   <link rel="apple-touch-icon" href="/logo.png">
   <script id="app-config" type="application/json">{}</script>
+  <script>
+    (() => {
+      const key = 'assetRetry'
+      let count
+      try {
+        count = Number(sessionStorage.getItem(key))
+      } catch {
+        return
+      }
+      let pending = false
+      let edited = false
+
+      function retry() {
+        const delay = [3000, 5000, 10000, 20000][count]
+        if (pending || edited || !delay) return
+        pending = true
+        const url = location.href
+        setTimeout(() => {
+          if (edited || location.href !== url) {
+            pending = false
+            return
+          }
+          try {
+            sessionStorage.setItem(key, String(count + 1))
+          } catch {
+            return
+          }
+          location.reload()
+        }, delay)
+      }
+
+      window.addEventListener('input', () => { edited = true }, { once: true })
+      window.addEventListener('error', ({ target }) => {
+        if (target instanceof HTMLScriptElement && target.type === 'module' &&
+            target.src && new URL(target.src).origin === location.origin) retry()
+      }, true)
+      window.addEventListener('vite:preloadError', ({ payload }) => {
+        if (/dynamically imported module|importing a module script failed|unable to preload css/i.test(payload?.message)) retry()
+      })
+      if (!count) return
+      window.addEventListener('load', () => setTimeout(() => {
+        if (pending) return
+        count = 0
+        sessionStorage.removeItem(key)
+      }, 60000))
+    })()
+  </script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
 </head>
 

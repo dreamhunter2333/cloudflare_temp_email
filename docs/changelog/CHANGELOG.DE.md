@@ -35,6 +35,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Wenn ein Frontend-Modul nach der Bereitstellung nicht geladen werden kann, wird die aktuelle Seite bis zu viermal neu geladen.
 - fix: |Frontend| Cloudflare Pages gibt für fehlende Dateien unter `/assets/` HTTP 404 zurück.
 - fix: |Verwaltung| Ab der zweiten Seite der Einlösecodes lösen Typwechsel und Suchen keine doppelten Anfragen mehr aus.
 - fix: |E-Mail| Protokollieren, warum `/user_api/verify_code` eine Anfrage mit HTTP 400 ablehnt.
