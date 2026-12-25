@@ -3,6 +3,7 @@ import { watch, onMounted, ref, onBeforeUnmount, computed, type PropType } from 
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
+import { UnauthorizedError } from '../api'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem, type MailItem } from '../utils/email-parser'
@@ -105,6 +106,7 @@ const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
   autoRefresh, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
+const refreshPaused = ref(false)
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref<MailboxItem[]>([])
 const timer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -244,9 +246,11 @@ const setupAutoRefresh = async (autoRefresh: boolean) => {
   }
 }
 
-watch(autoRefresh, async (autoRefresh) => {
-  setupAutoRefresh(autoRefresh)
-}, { immediate: true })
+const autoRefreshLabel = computed(() => refreshPaused.value
+  ? `⏸ ${t('autoRefresh')}`
+  : t('refreshAfter', { msg: autoRefreshInterval.value }))
+
+watch(() => autoRefresh.value && !refreshPaused.value, setupAutoRefresh, { immediate: true })
 
 let loadedPage: PaginationState = { page: page.value, pageSize: pageSize.value }
 let requestedPage: PaginationState | null = null
@@ -265,6 +269,7 @@ const refresh = async () => {
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
     if (requestedPage !== pagination) return false
+    refreshPaused.value = false
     if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
@@ -288,6 +293,7 @@ const refresh = async () => {
     return true
   } catch (error) {
     if (requestedPage !== pagination) return false
+    if (error instanceof UnauthorizedError) refreshPaused.value = true
     message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
@@ -486,7 +492,7 @@ onBeforeUnmount(() => {
             show-size-picker />
           <n-switch v-model:value="autoRefresh" :round="false">
             <template #checked>
-              {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
+              {{ autoRefreshLabel }}
             </template>
             <template #unchecked>
               {{ t('autoRefresh') }}
@@ -588,7 +594,7 @@ onBeforeUnmount(() => {
         <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         <n-switch v-model:value="autoRefresh" size="small" :round="false">
           <template #checked>
-            {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
+            {{ autoRefreshLabel }}
           </template>
           <template #unchecked>
             {{ t('autoRefresh') }}
