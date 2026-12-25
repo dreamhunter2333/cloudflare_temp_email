@@ -1,5 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import '@wangeditor/editor/dist/css/style.css'
+import type { IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
@@ -12,12 +13,19 @@ import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import { useGlobalState } from '../../store'
 import { decodeAddressToken } from '../../utils/local-address-cache'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
 
+interface SendBalanceResponse {
+    send_balance: number
+    send_access_status?: string
+    can_claim_send_balance?: boolean
+}
+
 const message = useMessage()
 const isPreview = ref(false)
-const editorRef = shallowRef()
+const editorRef = shallowRef<IDomEditor | undefined>()
 const sending = ref(false)
 
 
@@ -26,19 +34,19 @@ const {
     autoLoadRemoteImages, isDark,
 } = useGlobalState()
 
-const balance = ref(null)
+const balance = ref<SendBalanceResponse | null>(null)
 const balanceError = ref("")
 const loadSendBalance = async () => {
     balanceError.value = ""
     const token = jwt.value
     if (!token) return
     try {
-        const result = await api.fetch('/api/send_balance')
+        const result = await api.fetch<SendBalanceResponse>('/api/send_balance')
         if (jwt.value === token) balance.value = result
     } catch (error) {
         if (jwt.value !== token) return
         balance.value = null
-        balanceError.value = error.message || 'error'
+        balanceError.value = getErrorMessage(error)
     }
 }
 
@@ -68,14 +76,14 @@ const previewContent = computed(() => {
         : blockRemoteContent(content).html
 })
 
-const normalizeSendMailText = (content) => {
+const normalizeSendMailText = (content: string): string => {
     return content
         .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '')
         .replace(/\s+/g, ' ')
         .trim()
 }
 
-const hasSendMailContent = (content, contentType) => {
+const hasSendMailContent = (content: string, contentType: string): boolean => {
     if (typeof content !== 'string' || !content) {
         return false
     }
@@ -146,7 +154,7 @@ const send = async () => {
         message.success(t("successSend"));
         indexTab.value = 'sendbox'
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         sending.value = false
     }
@@ -161,7 +169,7 @@ const bindForBalance = async () => {
         await api.bindUserAddress()
         await loadSendBalance()
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
@@ -176,7 +184,7 @@ const requestAccess = async () => {
         message.success(t("requestSuccess"))
         await loadSendBalance();
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -202,7 +210,7 @@ onBeforeUnmount(() => {
     editor.destroy()
 })
 
-const handleCreated = (editor) => {
+const handleCreated = (editor: IDomEditor) => {
     editorRef.value = editor;
 }
 
@@ -222,11 +230,11 @@ onMounted(async () => {
                     <n-text depth="3">{{ settings.address }}</n-text>
                     <MailTemplates v-if="templateMailboxId" :key="templateMailboxId" :scope="`mailbox:${templateMailboxId}`"
                         :address="settings.address" v-model="sendMailModel" :disabled="sending"
-                        :delete-only="!(balance?.send_balance > 0)" @applied="isPreview = false" />
+                        :delete-only="!((balance?.send_balance ?? 0) > 0)" @applied="isPreview = false" />
                 </div>
             </template>
             <template #header-extra>
-                <n-tag v-if="balance?.send_balance > 0" type="success" round :bordered="false">
+                <n-tag v-if="(balance?.send_balance ?? 0) > 0" type="success" round :bordered="false">
                     {{ t('send_balance') }} · {{ balance?.send_balance }}
                 </n-tag>
             </template>

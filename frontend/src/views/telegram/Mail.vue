@@ -1,16 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { useRoute } from 'vue-router'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { onMounted, watch } from 'vue';
-import { processItem } from '../../utils/email-parser'
+import { onMounted, ref, watch } from 'vue';
+import { processItem, type MailItem } from '../../utils/email-parser'
 import { utcToLocalDate } from '../../utils';
+
+const props = withDefaults(defineProps<{
+    showEMailTo?: boolean
+}>(), {
+    showEMailTo: false
+})
 
 const { telegramApp, loading, useUTCDate } = useGlobalState()
 const route = useRoute()
 
-const curMail = ref({});
+const curMail = ref<Partial<MailItem>>({});
 
 watch(telegramApp, async () => {
     if (telegramApp.value.initData) {
@@ -18,9 +24,9 @@ watch(telegramApp, async () => {
     }
 });
 
-const fetchMailData = async () => {
+const fetchMailData = async (): Promise<Partial<MailItem>> => {
     try {
-        const res = await api.fetch(`/telegram/get_mail`, {
+        const res = await api.fetch<MailItem>(`/telegram/get_mail`, {
             method: 'POST',
             body: JSON.stringify({
                 initData: telegramApp.value.initData,

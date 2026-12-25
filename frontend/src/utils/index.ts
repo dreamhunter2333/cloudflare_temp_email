@@ -76,3 +76,17 @@ export const isAddressExpiredAt = (
     const ts = Date.parse(normalized);
     return Number.isFinite(ts) && ts <= nowMs;
 };
+
+export const getErrorMessage = (error: unknown, fallback = 'error'): string => {
+    if (error instanceof Error && error.message) return error.message;
+    if (
+        typeof error === 'object'
+        && error !== null
+        && 'message' in error
+        && typeof error.message === 'string'
+        && error.message
+    ) {
+        return error.message;
+    }
+    return fallback;
+};

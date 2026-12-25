@@ -1,31 +1,44 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
-import { NPopconfirm } from 'naive-ui';
+import { getErrorMessage } from '../../utils'
+import { NPopconfirm, type DataTableColumns } from 'naive-ui';
+
+interface AttachmentRow {
+    key: string
+}
+
+interface AttachmentListResponse {
+    results?: AttachmentRow[]
+}
+
+interface AttachmentUrlResponse {
+    url: string
+}
 
 const message = useMessage()
 
 const { t } = useScopedI18n('views.index.Attachment')
-const data = ref([])
+const data = ref<AttachmentRow[]>([])
 const showDownload = ref(false)
-const curRow = ref({})
+const curRow = ref<AttachmentRow>({ key: '' })
 const curDownloadUrl = ref('')
 
 const fetchData = async () => {
     try {
-        const { results } = await api.fetch(
+        const { results } = await api.fetch<AttachmentListResponse>(
             `/api/attachment/list`
         );
-        data.value = results;
+        data.value = results ?? [];
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const columns = [
+const columns: DataTableColumns<AttachmentRow> = [
     {
         title: "key",
         key: "key"
@@ -41,7 +54,7 @@ const columns = [
                         tertiary: true,
                         onClick: async () => {
                             try {
-                                const { url } = await api.fetch(`/api/attachment/get_url`, {
+                                const { url } = await api.fetch<AttachmentUrlResponse>(`/api/attachment/get_url`, {
                                     method: 'POST',
                                     body: JSON.stringify({ key: row.key })
                                 });
@@ -51,7 +64,7 @@ const columns = [
                             }
                             catch (error) {
                                 console.error(error);
-                                message.error(error.message || "error");
+                                message.error(getErrorMessage(error));
                             }
                         }
                     },
@@ -70,7 +83,7 @@ const columns = [
                             }
                             catch (error) {
                                 console.error(error);
-                                message.error(error.message || "error");
+                                message.error(getErrorMessage(error));
                             }
                         },
                     },

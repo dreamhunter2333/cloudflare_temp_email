@@ -1,5 +1,5 @@
-<script setup>
-import { ref, onMounted, computed, watch, onBeforeUnmount } from 'vue'
+<script setup lang="ts">
+import { ref, onMounted, computed, watch, onBeforeUnmount, type ComponentPublicInstance } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
 import {
@@ -15,7 +15,8 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import Login from '../common/Login.vue'
 import AccountSettings from './AccountSettings.vue'
-import { processItem } from '../../utils/email-parser'
+import { processItem, type MailItem } from '../../utils/email-parser'
+import type { MailTranslationState } from '../../components/mail-ai-processing/useMailProcessing'
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
@@ -23,18 +24,28 @@ import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading, inboxShowTotal } = useGlobalState()
 const message = useMessage()
 
+interface MailsResponse {
+    results: MailItem[]
+    count?: number
+    hasMore?: boolean
+}
+
+interface PageRequest {
+    page: number
+}
+
 // 邮件数据
 const currentPage = ref(1)
 const totalCount = ref(0)
-const hasMore = ref()
-let requestedPage = null
-const currentMail = ref(null)
-const mailTranslation = ref(null)
+const hasMore = ref<boolean | undefined>()
+let requestedPage: PageRequest | null = null
+const currentMail = ref<MailItem | null>(null)
+const mailTranslation = ref<MailTranslationState | null>(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
 const showAccountSettingsCard = ref(false)
-const accountSettingsCard = ref(null)
+const accountSettingsCard = ref<ComponentPublicInstance | null>(null)
 const currentAutoRefreshInterval = ref(60)
-const timer = ref(null)
+const timer = ref<ReturnType<typeof setInterval> | null>(null)
 
 const { t } = useScopedI18n('views.index.SimpleIndex')
 
@@ -60,7 +71,7 @@ const fetchMails = async () => {
     requestedPage = request
     try {
         const pagination = inboxShowTotal.value ? '' : '&pagination=simple'
-        const { results, count, hasMore: more } = await api.fetch(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
+        const { results, count, hasMore: more } = await api.fetch<MailsResponse>(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
         if (requestedPage !== request) return
         if (typeof more === 'boolean' && !results.length && request.page > 1) {
             currentPage.value = 1
@@ -166,8 +177,10 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-    clearInterval(timer.value)
-    timer.value = null
+    if (timer.value !== null) {
+        clearInterval(timer.value)
+        timer.value = null
+    }
     requestedPage = null
 })
 </script>
