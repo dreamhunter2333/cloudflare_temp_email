@@ -30,7 +30,11 @@ const installLocaleInitScript = async (page: Page, locales: string[], preferredL
 
 const selectLanguage = async (page: Page, selectTrigger: Locator, optionLabel: string) => {
   await selectTrigger.click();
-  const option = page.locator('.header-locale-dropdown').getByText(optionLabel, { exact: true });
+  const dropdown = page.locator('.header-locale-dropdown');
+  const options = dropdown.locator('.n-dropdown-option');
+  await expect(options.nth(0)).toHaveText('简体中文');
+  await expect(options.nth(1)).toHaveText('English');
+  const option = dropdown.getByText(optionLabel, { exact: true });
   await expect(option).toBeInViewport({ ratio: 1 });
   await option.click();
 };
