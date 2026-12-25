@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, type PropType } from 'vue'
+import { computed, useAttrs, type PropType } from 'vue'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Loader2 } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 
+defineOptions({ inheritAttrs: false })
+
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border-0 bg-transparent text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
   {
     variants: {
       variant: {
@@ -48,9 +50,42 @@ const props = defineProps({
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
 
+const attrs = useAttrs()
+const isNativeButton = computed(() => props.as === 'button')
+const isDisabled = computed(() => props.disabled || props.loading)
+
+const rootAttrs = computed<Record<string, unknown>>(() => {
+  if (isNativeButton.value || !isDisabled.value) {
+    return attrs
+  }
+  const filtered: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'href' || key === 'onClick' || key === 'onKeydown' || key === 'onKeyup' || key === 'tabindex') {
+      continue
+    }
+    filtered[key] = value
+  }
+  return {
+    ...filtered,
+    'aria-disabled': 'true',
+    tabindex: -1,
+    onClick: (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+    },
+    onKeydown: (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    },
+  }
+})
+
 const classes = computed(() =>
   cn(
     buttonVariants({ variant: props.variant, size: props.size }),
+    !isNativeButton.value && isDisabled.value && 'pointer-events-none opacity-50',
     props.block && 'w-full',
     props.class,
   ),
@@ -60,8 +95,9 @@ const classes = computed(() =>
 <template>
   <component
     :is="as"
-    :type="as === 'button' ? type : undefined"
-    :disabled="as === 'button' ? (disabled || loading) : undefined"
+    v-bind="rootAttrs"
+    :type="isNativeButton ? type : undefined"
+    :disabled="isNativeButton ? isDisabled : undefined"
     :aria-busy="loading || undefined"
     :class="classes"
   >
