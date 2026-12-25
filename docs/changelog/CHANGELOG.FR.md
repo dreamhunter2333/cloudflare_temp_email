@@ -35,6 +35,7 @@
 
 ### Corrections des bugs
 
+- fix: |Transmission des courriels| Si une destination de `FORWARD_ADDRESS_LIST` échoue (par exemple parce qu’elle n’est pas vérifiée), le transfert continue vers les autres adresses.
 - fix: |Interface| Le menu des langues reste accessible lorsqu’une annonce du site est affichée.
 - fix: |Interface| Les longs libellés de liens et les URL extraits par l’IA passent à la ligne dans la vue mobile des messages.
 - fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, la page est rechargée 1, 3 et 8 secondes après le premier échec, au maximum trois fois par minute.

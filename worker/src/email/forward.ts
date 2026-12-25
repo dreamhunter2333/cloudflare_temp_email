@@ -100,7 +100,12 @@ async function forwardToGlobalAddresses(
     try {
         const forwardAddressList = getEnvStringList(env.FORWARD_ADDRESS_LIST);
         for (const forwardAddress of forwardAddressList) {
-            await message.forward(forwardAddress);
+            // one failed destination (e.g. not verified) must not skip the others
+            try {
+                await message.forward(forwardAddress);
+            } catch (error) {
+                console.error("forward email error", forwardAddress, error);
+            }
         }
     } catch (error) {
         console.error("forward email error", error);

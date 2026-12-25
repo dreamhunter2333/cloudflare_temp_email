@@ -35,6 +35,7 @@
 
 ### Correcciones de errores
 
+- fix: |Reenvío de correos| Si falla un destino de `FORWARD_ADDRESS_LIST` (por ejemplo, porque no está verificado), se sigue reenviando a las demás direcciones.
 - fix: |Frontend| Evita que el aviso del sitio tape el menú de idiomas.
 - fix: |Frontend| Los textos de enlaces y las URL largas que extrae la IA se ajustan a varias líneas al leer correos en el móvil.
 - fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se vuelve a cargar la página actual a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto.
