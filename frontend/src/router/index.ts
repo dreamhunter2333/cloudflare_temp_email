@@ -1,9 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Index from '../views/Index.vue'
-import User from '../views/User.vue'
-import UserOauth2Callback from '../views/user/UserOauth2Callback.vue'
-import i18n from '../i18n'
+import i18n, { ensureLocaleLoaded } from '../i18n'
 import { useGlobalState } from '../store'
+import type { SupportedLocale } from '../i18n/locale-registry'
 import {
   DEFAULT_LOCALE,
   getBrowserLocales,
@@ -25,7 +24,7 @@ const router = createRouter({
     {
       path: '/user',
       alias: '/:lang/user',
-      component: User,
+      component: () => import('../views/User.vue'),
     },
     {
       path: '/redeem',
@@ -35,7 +34,7 @@ const router = createRouter({
     {
       path: '/user/oauth2/callback',
       alias: '/:lang/user/oauth2/callback',
-      component: UserOauth2Callback,
+      component: () => import('../views/user/UserOauth2Callback.vue'),
     },
     {
       path: '/admin',
@@ -55,10 +54,91 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, _from, next) => {
+const INITIAL_LOCALE_LOAD_TIMEOUT_MS = 3000
+
+const waitForPromiseWithTimeout = async (
+  promise: Promise<void>,
+  timeoutMs: number,
+  locale: SupportedLocale,
+): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Timed out loading locale "${locale}"`))
+        }, timeoutMs)
+      }),
+    ])
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
+}
+
+let localeNavigationSeq = 0
+let isInitialNavigation = true
+let initialLocaleDeadline: number | null = null
+const timedOutLocales = new Set<SupportedLocale>()
+
+router.afterEach(() => {
+  isInitialNavigation = false
+})
+
+router.beforeEach(async (to, _from, next) => {
+  const navigationSeq = ++localeNavigationSeq
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE
-  i18n.global.locale.value = resolvedLocale
+
+  let loadedLocale = resolvedLocale
+  const localeLoadPromise = ensureLocaleLoaded(resolvedLocale)
+  try {
+    if (timedOutLocales.has(resolvedLocale)) {
+      throw new Error(`Locale "${resolvedLocale}" load is still pending after timeout`)
+    }
+    if (isInitialNavigation) {
+      if (initialLocaleDeadline === null) {
+        initialLocaleDeadline = Date.now() + INITIAL_LOCALE_LOAD_TIMEOUT_MS
+      }
+      const remainingMs = initialLocaleDeadline - Date.now()
+      if (remainingMs <= 0) {
+        timedOutLocales.add(resolvedLocale)
+        void localeLoadPromise.finally(() => {
+          timedOutLocales.delete(resolvedLocale)
+        }).catch(() => {})
+        throw new Error(`Timed out loading locale "${resolvedLocale}"`)
+      }
+      try {
+        await waitForPromiseWithTimeout(localeLoadPromise, remainingMs, resolvedLocale)
+      } catch (error) {
+        timedOutLocales.add(resolvedLocale)
+        void localeLoadPromise.finally(() => {
+          timedOutLocales.delete(resolvedLocale)
+        }).catch(() => {})
+        throw error
+      }
+    } else {
+      await localeLoadPromise
+    }
+  } catch (error) {
+    console.error(`Failed to load locale "${resolvedLocale}":`, error)
+    loadedLocale = 'en'
+    void localeLoadPromise
+      .then(() => {
+        const currentRouteLocale = resolveSupportedLocale(router.currentRoute.value.path.split('/')[1]) || DEFAULT_LOCALE
+        if (navigationSeq === localeNavigationSeq && currentRouteLocale === resolvedLocale) {
+          i18n.global.locale.value = resolvedLocale
+        }
+      })
+      .catch(() => {})
+  }
+
+  if (navigationSeq !== localeNavigationSeq) {
+    next(false)
+    return
+  }
+
+  i18n.global.locale.value = loadedLocale
 
   if (routeLocale) {
     preferredLocale.value = routeLocale

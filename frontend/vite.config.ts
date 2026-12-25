@@ -13,6 +13,16 @@ import wasm from 'vite-plugin-wasm'
 export default defineConfig({
   build: {
     outDir: './dist',
+    rollupOptions: {
+      output: {
+        onlyExplicitManualChunks: true,
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('/echarts/') || id.includes('/zrender/')) return 'vendor-echarts'
+          if (id.includes('/@wangeditor/')) return 'vendor-editor'
+        },
+      },
+    },
   },
   plugins: [
     vue(),

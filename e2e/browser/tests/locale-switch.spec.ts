@@ -109,4 +109,169 @@ test.describe('Locale switching', () => {
       await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('en');
     });
   }
+
+  test('waits for a delayed locale chunk before first paint on /ja/', async ({ page }) => {
+    let delayedRequests = 0;
+    await page.route(/(?:locales\/source\/ja(?:\.ts)?|\/assets\/ja-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      delayedRequests += 1;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await route.continue();
+    });
+
+    await page.addInitScript(() => {
+      (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = false;
+      const checkText = () => {
+        const text = document.getElementById('app')?.textContent || '';
+        if (text.includes('用户中心')) {
+          (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = true;
+        }
+      };
+      const observer = new MutationObserver(checkText);
+      const startObserving = () => {
+        const root = document.getElementById('app');
+        if (root) {
+          checkText();
+          observer.observe(root, { childList: true, subtree: true, characterData: true });
+        } else {
+          requestAnimationFrame(startObserving);
+        }
+      };
+      startObserving();
+    });
+
+    await page.goto(`${FRONTEND_URL}/ja/`);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.locator('.header-extra').getByRole('button', { name: 'ユーザーセンター', exact: true })).toBeVisible();
+    expect(delayedRequests).toBeGreaterThan(0);
+    const sawChineseFallback = await page.evaluate(
+      () => (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback,
+    );
+    expect(sawChineseFallback).toBe(false);
+  });
+
+  test('falls back to English when a lazy locale chunk fails to load', async ({ page }) => {
+    let failedRequests = 0;
+    await page.route(/(?:locales\/source\/fr(?:\.ts)?|\/assets\/fr-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      failedRequests += 1;
+      await route.abort();
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('assetRetry', String(Date.now()));
+    });
+
+    await page.goto(`${FRONTEND_URL}/fr/`);
+
+    expect(failedRequests).toBeGreaterThan(0);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
+  });
+
+  for (const { name, path } of [
+    { name: 'plain /de/', path: '/de/' },
+    { name: 'JWT redirect /de/?jwt=local-fake', path: '/de/?jwt=local-fake' },
+    { name: 'canonical locale redirect /DE/', path: '/DE/' },
+  ]) {
+    test(`falls back to English on ${name} when initial locale chunk stays pending past timeout`, async ({ page }) => {
+      let pendingRequests = 0;
+      let firstRequestAt = 0;
+      let releasePending: (() => void) | null = null;
+      const pendingPromise = new Promise<void>((resolve) => {
+        releasePending = resolve;
+      });
+
+      await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+        pendingRequests += 1;
+        if (!firstRequestAt) firstRequestAt = Date.now();
+        await pendingPromise;
+        await route.abort().catch(() => {});
+      });
+
+      try {
+        await page.goto(`${FRONTEND_URL}${path}`, { waitUntil: 'domcontentloaded' });
+
+        await expect.poll(() => pendingRequests).toBeGreaterThan(0);
+        await expect(page).toHaveURL(`${FRONTEND_URL}/de/`, { timeout: 5_500 });
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 5_500 });
+        const userCenterButton = page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true });
+        await expect(userCenterButton).toBeVisible({ timeout: 5_500 });
+        expect(Date.now() - firstRequestAt).toBeLessThan(5_500);
+        await userCenterButton.click();
+        await expect(page).toHaveURL(`${FRONTEND_URL}/en/user`, { timeout: 10_000 });
+        await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
+      } finally {
+        releasePending?.();
+      }
+    });
+  }
+
+  test('renders signed-in User Center after OAuth2 callback while default German locale stays pending', async ({ page }) => {
+    let pendingRequests = 0;
+    let releasePending: (() => void) | null = null;
+    const pendingPromise = new Promise<void>((resolve) => {
+      releasePending = resolve;
+    });
+
+    await page.route(`${FRONTEND_URL}/user/oauth2/callback*`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<script id="app-config" type="application/json">{}</script>',
+        '<script id="app-config" type="application/json">{"DEFAULT_LANG":"de"}</script>',
+      );
+      await route.fulfill({ response, body: html });
+    });
+
+    await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      pendingRequests += 1;
+      await pendingPromise;
+      await route.abort().catch(() => {});
+    });
+
+    await page.route('**/user_api/oauth2/callback', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ jwt: 'mock-oauth2-jwt' }),
+      });
+    });
+
+    await page.route('**/user_api/settings', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user_id: 1,
+          user_email: 'oauth2-pending-de@example.com',
+          is_admin: false,
+        }),
+      });
+    });
+
+    await page.route('**/user_api/bind_address*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ results: [], count: 0 }),
+      });
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('userOauth2SessionState', 'oauth2-test-state');
+      window.sessionStorage.setItem('userOauth2SessionClientID', 'oauth2-test-client');
+    });
+
+    try {
+      await page.goto(`${FRONTEND_URL}/user/oauth2/callback?state=oauth2-test-state&code=oauth2-test-code`, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      await expect.poll(() => pendingRequests).toBeGreaterThan(0);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/user`, { timeout: 10_000 });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+      await expect(page.getByText('oauth2-pending-de@example.com')).toBeVisible({ timeout: 10_000 });
+    } finally {
+      releasePending?.();
+    }
+  });
 });
