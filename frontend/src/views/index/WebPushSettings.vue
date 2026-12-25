@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { inject, onMounted, ref, watch } from 'vue'
 import { NotificationsOutlined, NotificationsOffOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
+import type { useWebPush } from './useWebPush'
 
 const { t } = useScopedI18n('views.index.AccountSettings')
 const { settings } = useGlobalState()
-const { enabled, busy, supported, hint, toggle, check } = inject('webPush')
+const { enabled, busy, supported, hint, toggle, check } = inject<ReturnType<typeof useWebPush>>('webPush')!
 const showPushConfirm = ref(false)
 
 onMounted(check)

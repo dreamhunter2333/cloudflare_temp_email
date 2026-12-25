@@ -1,9 +1,25 @@
-<script setup>
+<script setup lang="ts">
 import { useScopedI18n } from '@/i18n/app'
 import { onMounted, ref } from 'vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+
+interface AutoReplyResponse {
+    source_prefix?: string
+    enabled?: boolean
+    name?: string
+    message?: string
+    subject?: string
+}
+
+const getErrorMessage = (error: unknown): string => {
+    if (error instanceof Error && error.message) return error.message;
+    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
+        return error.message;
+    }
+    return "error";
+}
 
 const message = useMessage()
 const sourcePrefix = ref("")
@@ -19,14 +35,14 @@ const { t } = useScopedI18n('views.index.AutoReply')
 
 const fetchData = async () => {
     try {
-        const res = await api.fetch("/api/auto_reply")
+        const res = await api.fetch<AutoReplyResponse>("/api/auto_reply")
         sourcePrefix.value = res.source_prefix || ""
         enableAutoReply.value = res.enabled || false
         name.value = res.name || ""
         autoReplyMessage.value = res.message || ""
         subject.value = res.subject || ""
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -46,7 +62,7 @@ const saveData = async () => {
         })
         message.success(t("success"))
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
