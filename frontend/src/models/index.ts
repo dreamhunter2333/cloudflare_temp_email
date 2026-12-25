@@ -1,3 +1,14 @@
+export type TelegramWebApp = {
+    initData?: string;
+    initDataUnsafe?: Record<string, unknown>;
+    colorScheme?: string;
+    themeParams?: Record<string, unknown>;
+    ready?: () => void;
+    expand?: () => void;
+    close?: () => void;
+    [key: string]: unknown;
+}
+
 export type UserOauth2Settings = {
     name: string;
     icon?: string;                // SVG icon string for the provider

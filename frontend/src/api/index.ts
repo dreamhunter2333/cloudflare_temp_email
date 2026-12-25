@@ -1,4 +1,10 @@
-import { useGlobalState } from '../store'
+import {
+  useGlobalState,
+  type MailboxSettings,
+  type OpenSettings,
+  type UserOpenSettings,
+  type UserSettings,
+} from '../store'
 import { h } from 'vue'
 import axios, { type AxiosResponse, type Method } from 'axios'
 import type { MessageApiInjection } from 'naive-ui/es/message/src/MessageProvider'
@@ -19,6 +25,29 @@ export interface ApiFetchOptions {
   userJwt?: string
   showLoading?: boolean
   message?: MessageApiInjection
+}
+
+interface OpenSettingsResponse extends Partial<Omit<OpenSettings, 'fetched' | 'domains'>> {
+  domains?: string[]
+  domainLabels?: string[]
+}
+
+interface MailboxSettingsResponse extends Omit<MailboxSettings, 'fetched'> {
+  new_address_token?: string
+}
+
+export interface ProxyMailProcessingResult {
+  subject?: string
+  text?: string
+  html?: string
+}
+
+const getResponseErrorMessage = (data: unknown): string => {
+  if (typeof data === 'object' && data !== null && 'message' in data) {
+    const msg = (data as { message?: unknown }).message
+    if (msg !== undefined && msg !== null) return String(msg)
+  }
+  return String(data)
 }
 
 const API_BASE = APP_CONFIG.API_BASE || ''
@@ -43,7 +72,7 @@ const interceptResponse = async (path: string, response: AxiosResponse): Promise
   return response
 }
 
-const apiFetch = async <T = any>(path: string, options: ApiFetchOptions = {}): Promise<T> => {
+const apiFetch = async <T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> => {
   const showLoading = options.showLoading !== false
   if (showLoading) loading.value = true
   try {
@@ -84,12 +113,14 @@ const apiFetch = async <T = any>(path: string, options: ApiFetchOptions = {}): P
       showAuth.value = true
     }
     if (response.status >= 300) {
-      throw new Error(`[${response.status}]: ${response.data?.message || response.data}`)
+      throw new Error(`[${response.status}]: ${getResponseErrorMessage(response.data)}`)
     }
     return response.data as T
-  } catch (error: any) {
-    if (error?.response) {
-      throw new Error(`Code ${error.response.status}: ${error.response.data?.message || error.response.data}`)
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(
+        `Code ${error.response.status}: ${getResponseErrorMessage(error.response.data)}`,
+      )
     }
     throw error
   } finally {
@@ -101,7 +132,7 @@ const proxyMailProcessing = async (
   mailId: string | number,
   body: Record<string, unknown>,
   signal: AbortSignal,
-): Promise<any> => {
+): Promise<ProxyMailProcessingResult> => {
   const url = new URL(API_BASE.replace(/\/+$/, '') + `/api/mails/${mailId}/custom-model`, window.location.origin)
   const authorization = safeBearerHeader(jwt.value)
   if (window.location.protocol !== 'https:' || url.protocol !== 'https:' || !authorization) {
@@ -125,7 +156,7 @@ const proxyMailProcessing = async (
     signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
   })
   if (!response.ok) throw new Error('Custom model proxy request failed')
-  return response.json()
+  return response.json() as Promise<ProxyMailProcessingResult>
 }
 
 const getOpenSettings = async (
@@ -133,48 +164,48 @@ const getOpenSettings = async (
   notification: NotificationApiInjection,
 ): Promise<void> => {
   try {
-    const res = await api.fetch<Record<string, any>>('/open_api/settings')
-    const domains: string[] = Array.isArray(res['domains']) ? res['domains'] : []
-    const domainLabels: string[] = res['domainLabels'] || []
+    const res = await api.fetch<OpenSettingsResponse>('/open_api/settings')
+    const domains = Array.isArray(res.domains) ? res.domains : []
+    const domainLabels = res.domainLabels || []
     if (domains.length < 1) {
       message.error('No domains found, please check your worker settings')
     }
     Object.assign(openSettings.value, {
       ...res,
-      title: res['title'] || '',
-      prefix: res['prefix'] || '',
-      minAddressLen: res['minAddressLen'] || 1,
-      maxAddressLen: res['maxAddressLen'] || 30,
-      needAuth: res['needAuth'] || false,
-      defaultDomains: res['defaultDomains'] || [],
-      randomSubdomainDomains: res['randomSubdomainDomains'] || [],
+      title: res.title || '',
+      prefix: res.prefix || '',
+      minAddressLen: res.minAddressLen || 1,
+      maxAddressLen: res.maxAddressLen || 30,
+      needAuth: res.needAuth || false,
+      defaultDomains: res.defaultDomains || [],
+      randomSubdomainDomains: res.randomSubdomainDomains || [],
       domains: domains.map((domain, index) => ({
         label: domainLabels.length > index ? domainLabels[index] : domain,
         value: domain,
       })),
-      adminContact: res['adminContact'] || '',
-      disableUserSystem: res['disableUserSystem'] === true,
-      enableUserCreateEmail: res['enableUserCreateEmail'] || false,
-      disableAnonymousUserCreateEmail: res['disableAnonymousUserCreateEmail'] || false,
-      disableCustomAddressName: res['disableCustomAddressName'] || false,
-      enableUserDeleteEmail: res['enableUserDeleteEmail'] || false,
-      enableMailReadStatus: res['enableMailReadStatus'] === true,
-      enableAddressExpiry: res['enableAddressExpiry'] === true,
-      enableAutoReply: res['enableAutoReply'] || false,
-      enableIndexAbout: res['enableIndexAbout'] || false,
-      copyright: res['copyright'] || openSettings.value.copyright,
-      cfTurnstileSiteKey: res['cfTurnstileSiteKey'] || '',
-      enableWebhook: res['enableWebhook'] || false,
-      isS3Enabled: res['isS3Enabled'] || false,
-      showGithubForUser: res['showGithubForUser'] ?? openSettings.value.showGithubForUser,
-      enableAddressPassword: res['enableAddressPassword'] || false,
-      addressPasswordLoginOnly: res['addressPasswordLoginOnly'] === true,
-      enableAgentEmailInfo: res['enableAgentEmailInfo'] || false,
-      enableRedeemCode: res['enableRedeemCode'] || false,
-      redeemCodeUrl: res['redeemCodeUrl'] || '',
-      smtpImapProxyConfig: res['smtpImapProxyConfig'] || openSettings.value.smtpImapProxyConfig,
-      statusUrl: res['statusUrl'] || '',
-      enableGlobalTurnstileCheck: res['enableGlobalTurnstileCheck'] || false,
+      adminContact: res.adminContact || '',
+      disableUserSystem: res.disableUserSystem === true,
+      enableUserCreateEmail: res.enableUserCreateEmail || false,
+      disableAnonymousUserCreateEmail: res.disableAnonymousUserCreateEmail || false,
+      disableCustomAddressName: res.disableCustomAddressName || false,
+      enableUserDeleteEmail: res.enableUserDeleteEmail || false,
+      enableMailReadStatus: res.enableMailReadStatus === true,
+      enableAddressExpiry: res.enableAddressExpiry === true,
+      enableAutoReply: res.enableAutoReply || false,
+      enableIndexAbout: res.enableIndexAbout || false,
+      copyright: res.copyright || openSettings.value.copyright,
+      cfTurnstileSiteKey: res.cfTurnstileSiteKey || '',
+      enableWebhook: res.enableWebhook || false,
+      isS3Enabled: res.isS3Enabled || false,
+      showGithubForUser: res.showGithubForUser ?? openSettings.value.showGithubForUser,
+      enableAddressPassword: res.enableAddressPassword || false,
+      addressPasswordLoginOnly: res.addressPasswordLoginOnly === true,
+      enableAgentEmailInfo: res.enableAgentEmailInfo || false,
+      enableRedeemCode: res.enableRedeemCode || false,
+      redeemCodeUrl: res.redeemCodeUrl || '',
+      smtpImapProxyConfig: res.smtpImapProxyConfig || openSettings.value.smtpImapProxyConfig,
+      statusUrl: res.statusUrl || '',
+      enableGlobalTurnstileCheck: res.enableGlobalTurnstileCheck || false,
     })
     if (openSettings.value.needAuth) {
       showAuth.value = true
@@ -206,17 +237,17 @@ const getSettings = async (): Promise<string | void> => {
     if (typeof requestJwt !== 'string' || requestJwt.trim() === '' || requestJwt === 'undefined') {
       return ''
     }
-    const res = await apiFetch<Record<string, any>>('/api/settings')
+    const res = await apiFetch<MailboxSettingsResponse>('/api/settings')
     if (jwt.value !== requestJwt) return
     if (res.new_address_token) {
       jwt.value = res.new_address_token
     }
     settings.value = {
-      address: res['address'],
-      auto_reply: res['auto_reply'],
-      enableMailProcessing: res['enableMailProcessing'],
-      enableCustomMailProcessing: res['enableCustomMailProcessing'],
-      enableMailProcessingReadFromServer: res['enableMailProcessingReadFromServer'],
+      address: res.address,
+      auto_reply: res.auto_reply,
+      enableMailProcessing: res.enableMailProcessing,
+      enableCustomMailProcessing: res.enableCustomMailProcessing,
+      enableMailProcessingReadFromServer: res.enableMailProcessingReadFromServer,
       fetched: true,
     }
   } finally {
@@ -230,7 +261,7 @@ const getSettings = async (): Promise<string | void> => {
 
 const getUserOpenSettings = async (message: MessageApiInjection): Promise<void> => {
   try {
-    const res = await api.fetch('/user_api/open_settings')
+    const res = await api.fetch<Partial<UserOpenSettings>>('/user_api/open_settings')
     Object.assign(userOpenSettings.value, res)
   } catch (error) {
     message.error((error as Error).message || 'fetch settings failed')
@@ -244,7 +275,7 @@ const getUserSettings = async (message?: MessageApiInjection): Promise<void> => 
 
   try {
     if (!showUserSystem.value || !userJwt.value) return
-    const res = await api.fetch('/user_api/settings')
+    const res = await api.fetch<Partial<UserSettings>>('/user_api/settings')
     Object.assign(userSettings.value, res)
     // auto refresh user jwt
     if (userSettings.value.new_user_token) {

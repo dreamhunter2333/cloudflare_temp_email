@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 /// <reference types="naive-ui/volar" />
 
-export {}
+import type { TelegramWebApp } from './models'
 
 declare global {
   const useMessage: typeof import('naive-ui')['useMessage']
@@ -12,19 +12,10 @@ declare global {
 
   interface Window {
     Telegram?: {
-      WebApp?: {
-        initData?: string
-        initDataUnsafe?: Record<string, any>
-        colorScheme?: string
-        themeParams?: Record<string, any>
-        ready?: () => void
-        expand?: () => void
-        close?: () => void
-        [key: string]: any
-      }
+      WebApp?: TelegramWebApp
     }
     turnstile?: {
-      render: (container: string | HTMLElement, options: Record<string, any>) => string
+      render: (container: string | HTMLElement, options: Record<string, unknown>) => string
       reset: (widgetId?: string) => void
       remove: (widgetId?: string) => void
       getResponse: (widgetId?: string) => string | undefined

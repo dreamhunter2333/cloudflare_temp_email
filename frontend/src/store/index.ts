@@ -7,6 +7,7 @@ import {
   useLocalStorage,
   useSessionStorage,
 } from '@vueuse/core'
+import type { TelegramWebApp } from '../models'
 
 export interface DomainOption {
   label: string
@@ -42,12 +43,15 @@ export interface OpenSettings {
   enableIndexAbout: boolean
   defaultDomains: string[]
   randomSubdomainDomains: string[]
+  domainLabels?: string[]
   domains: DomainOption[]
   copyright: string
   cfTurnstileSiteKey: string
+  webPushPublicKey?: string
   enableWebhook: boolean
   isS3Enabled: boolean
   enableSendMail: boolean
+  version?: string
   showGithub: boolean
   showGithubForUser: boolean
   disableAdminPasswordCheck: boolean
@@ -62,7 +66,6 @@ export interface OpenSettings {
   }
   statusUrl: string
   enableGlobalTurnstileCheck: boolean
-  [key: string]: any
 }
 
 export interface MailboxSettings {
@@ -247,7 +250,7 @@ export const useGlobalState = createGlobalState(() => {
       || userSettings.value.is_admin
       || openSettings.value.disableAdminPasswordCheck,
   )
-  const telegramApp = ref<Record<string, any>>(window.Telegram?.WebApp || {})
+  const telegramApp = ref<TelegramWebApp>(window.Telegram?.WebApp || {})
   const isTelegram = ref(!!window.Telegram?.WebApp?.initData)
   const _oauth2StateSession = useSessionStorage('userOauth2SessionState', '')
   const _oauth2StateFallback = useStorage('userOauth2SessionState_fb', '')
