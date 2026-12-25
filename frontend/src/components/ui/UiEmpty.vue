@@ -5,7 +5,7 @@ import { Inbox } from '@lucide/vue'
 defineProps({
   title: { type: String, default: '' },
   description: { type: String, default: '' },
-  icon: { type: [Object, Function] as PropType<Component>, default: () => Inbox },
+  icon: { type: [Object, Function] as PropType<Component>, default: Inbox },
 })
 </script>
 

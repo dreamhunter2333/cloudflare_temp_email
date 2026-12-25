@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* Use class-based dark mode (.dark on <html>) to sync with VueUse / Naive UI */
 @custom-variant dark (&:where(.dark, .dark *));
