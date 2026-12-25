@@ -36,6 +36,12 @@ const SendMail = defineAsyncComponent(() => {
 const { t } = useScopedI18n('views.Index')
 
 const missingMail = ref(false)
+const fetchMailPage = (limit, offset, junk = false) => {
+  const pagination = inboxShowTotal.value ? '' : '&pagination=simple';
+  const folder = junk ? '&folder=junk' : '';
+  return api.fetch(`/api/mails?limit=${limit}&offset=${offset}${pagination}${folder}`);
+}
+
 const fetchMailData = async (limit, offset) => {
   if (mailIdQuery.value > 0) {
     const query = mailBoxKey.value
@@ -44,8 +50,7 @@ const fetchMailData = async (limit, offset) => {
     if (singleMail) return { results: [singleMail], count: 1 };
     return { results: [], count: 0 };
   }
-  const pagination = inboxShowTotal.value ? '' : '&pagination=simple';
-  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}${pagination}`);
+  return fetchMailPage(limit, offset);
 };
 
 const deleteMail = async (curMailId) => {
@@ -150,6 +155,12 @@ watch(() => route.query.mail_id, () => {
             :fetchMailData="fetchMailData" :deleteMail="deleteMail" :showFilterInput="true"
             :enableMailReadStatus="openSettings.enableMailReadStatus" :updateMailReadStatus="updateMailReadStatus"
             :enableMailProcessing="settings.enableMailProcessing || settings.enableCustomMailProcessing" />
+        </n-tab-pane>
+        <n-tab-pane name="junk" :tab="t('junk')">
+          <MailBox :key="`junk:${settings.address}:${inboxShowTotal}`" junk :showEMailTo="false"
+            :fetchMailData="(limit, offset) => fetchMailPage(limit, offset, true)" :showFilterInput="true"
+            :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :deleteMail="deleteMail"
+            :enableMailReadStatus="openSettings.enableMailReadStatus" :updateMailReadStatus="updateMailReadStatus" />
         </n-tab-pane>
         <n-tab-pane v-if="openSettings.enableSendMail" name="sendbox" :tab="t('sendbox')">
           <SendBox :fetchMailData="fetchSenboxData" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"

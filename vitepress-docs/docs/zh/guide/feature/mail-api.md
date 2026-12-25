@@ -40,6 +40,8 @@ res = requests.get(
 
 轮询收件箱时可请求 `GET /api/mails?limit=20&offset=0&pagination=simple`。响应包含 `results` 和布尔值 `hasMore`，表示是否还有下一页。此模式跳过总数统计，最多返回 `limit` 封邮件。省略 `pagination` 时沿用原有的 `count` 字段。
 
+列表默认返回收件箱邮件。使用 `GET /api/mails?limit=20&offset=0&folder=junk` 查看垃圾箱。`/api/parsed_mails`、`/user_api/mails`、`/admin/mails` 和 `/admin/mails_unknow` 也支持 `folder=junk` 参数。访问和删除权限不变。迁移后，`is_junk` 为 `1` 表示垃圾箱，为 `0` 表示收件箱。
+
 [网页收件箱的分页设置](./mailbox#appearance-and-reading-layout)
 
 ## 邮件摘要或翻译
@@ -154,7 +156,7 @@ print(response.json())
 
 ## admin 清空收件箱 API
 
-通过邮箱地址 ID 清空该地址的所有收件。
+按地址 ID 清空收件箱，保留垃圾箱中的邮件。
 
 ```python
 import requests

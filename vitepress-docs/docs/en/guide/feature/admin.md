@@ -59,11 +59,35 @@ When searching for email addresses, pagination automatically resets to page 1.
 
 Open **Mailbox Management → Global Mailbox Settings** and find **Block Keywords for receive email**.
 
-The Worker checks each keyword as a case-sensitive substring of the SMTP envelope sender and every email address parsed from the `From` header. Display names are ignored. A match rejects the message before body parsing, storage or forwarding, so it never enters a trash or quarantine folder.
+Enter a sender address or part of one, such as `@example.com`. The Worker checks for a case-sensitive match anywhere in the SMTP envelope sender or any address in the `From` header. It ignores display names. By default, it rejects matches before parsing or storing the message body.
 
 **Address Block Keywords for Users (Admin can skip)** applies separately to address names when creating mailboxes.
 
 Saving a non-empty sender blocklist in the Admin Console requires a `KV` binding. Without it, the API returns HTTP 400. For a deployment without KV, set the Worker environment variable [`BLACK_LIST`](../worker-vars#email-reception-related-variables) to a comma-separated list of keywords. It uses the same matching rules.
+
+Upgrade every Worker that shares this D1 database and all connected frontends. To keep matches from either list, upgrade D1 to `v0.0.15` under **Admin → Quick Setup → Database → Migrate Database**. `GET /admin/account_settings` reports `junkFolderAvailable: true` once the migration is complete.
+
+On databases older than `v0.0.4` without the `metadata` column, Inbox delivery continues. Forwarding keeps the original until migration because the Worker cannot reliably identify it for deletion.
+
+If an existing database has no `db_version`, follow the [D1 upgrade guide](../ui/d1#update-database-schema). Check the schema, apply missing patches in release order, then run `POST /admin/db_migration`. Do not initialize a partially upgraded database.
+
+If you manually applied `db/2026-12-24-mail-junk.sql` to `v0.0.14`, still click **Migrate Database** to record the new version. The SQL file only updates the schema.
+
+In **Global Mailbox Settings**, enable **Move blocked mail to Junk** (`emailRuleSettings.moveBlockedToJunk`) and click **Save** at the top of the page.
+
+If unknown addresses are allowed, only admins can read Junk delivered before the address was registered.
+
+To clear sender keywords, first fetch the current settings with `GET /admin/account_settings`. Preserve the other values, merge `{"fromBlockList": [], "clearFromBlockList": true}` into the full settings object and submit it with `POST /admin/account_settings`. An empty list alone preserves the keywords.
+
+Before submitting, omit `emailRuleSettings.moveBlockedToJunk` if unchanged. This preserves only the current Junk switch. Coordinate other edits with fellow admins so that older values do not overwrite their changes. If `verifiedAddressList` is nonempty, restore the `SEND_MAIL` binding before saving or the API will return HTTP 400.
+
+Configured checks for unknown recipients and failed sender authentication still apply. The Worker stores matching messages in **Junk** and skips forwarding, automatic replies, AI extraction and notifications. Open Junk in the full mailbox view, User Center or Admin Console. Scheduled cleanup covers both Inbox and Junk.
+
+::: warning Rolling back to a version without Junk
+Older Workers can show Junk in the Inbox, send it in a webhook test or delete it when clearing an address’s Inbox. Older frontends may automatically preview messages and load remote images.
+
+Turn off the option, click **Save** and wait for pending deliveries to finish. Keep the upgraded versions running while you back up and remove all Junk messages from D1, including their chunks in `raw_mail_chunks`. Roll back only after confirming that no Junk data remains.
+:::
 
 ## If your website is for private access only, you can disable this check
 

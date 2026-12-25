@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 import { prepareRevokeSender } from './mails_api/send_balance';
+import { inboxRowFilter } from './email/storage';
 import { createAddressToken } from './address_auth';
 import { WorkerMailerOptions } from 'worker-mailer';
 
@@ -353,21 +354,23 @@ export const cleanup = async (
         cleanupBatchSize = 3000;
     }
     console.log(`Cleanup ${cleanType} before ${cleanDays} days`);
+    // Use the same threshold for every statement even if a batch spans a second.
+    const cutoff = new Date().toISOString();
     switch (cleanType) {
         case "inactiveAddress":
             await batchDeleteAddressWithData(
                 c,
                 `id IN (`
-                + `SELECT id FROM address WHERE updated_at < datetime('now', '-${cleanDays} day') `
-                + `ORDER BY updated_at, id LIMIT ${cleanupBatchSize})`
+                + `SELECT id FROM address WHERE updated_at < datetime(?, '-${cleanDays} day') `
+                + `ORDER BY updated_at, id LIMIT ${cleanupBatchSize})`, [cutoff]
             )
             break;
         case "addressCreated":
             await batchDeleteAddressWithData(
                 c,
                 `id IN (`
-                + `SELECT id FROM address WHERE created_at < datetime('now', '-${cleanDays} day') `
-                + `ORDER BY created_at, id LIMIT ${cleanupBatchSize})`
+                + `SELECT id FROM address WHERE created_at < datetime(?, '-${cleanDays} day') `
+                + `ORDER BY created_at, id LIMIT ${cleanupBatchSize})`, [cutoff]
             )
             break;
         case "unboundAddress":
@@ -375,9 +378,9 @@ export const cleanup = async (
                 c,
                 `id IN (`
                 + `SELECT a.id FROM address AS a `
-                + `WHERE a.created_at < datetime('now', '-${cleanDays} day') `
+                + `WHERE a.created_at < datetime(?, '-${cleanDays} day') `
                 + `AND NOT EXISTS (SELECT 1 FROM users_address AS ua WHERE ua.address_id = a.id) `
-                + `ORDER BY a.created_at, a.id LIMIT ${cleanupBatchSize})`
+                + `ORDER BY a.created_at, a.id LIMIT ${cleanupBatchSize})`, [cutoff]
             )
             break;
         case "mails":
@@ -419,9 +422,9 @@ export const cleanup = async (
                 c,
                 `id IN (`
                 + `SELECT a.id FROM address AS a `
-                + `WHERE a.created_at < datetime('now', '-${cleanDays} day') `
+                + `WHERE a.created_at < datetime(?, '-${cleanDays} day') `
                 + `AND NOT EXISTS (SELECT 1 FROM raw_mails AS rm WHERE rm.address = a.name) `
-                + `ORDER BY a.created_at, a.id LIMIT ${cleanupBatchSize})`
+                + `ORDER BY a.created_at, a.id LIMIT ${cleanupBatchSize})`, [cutoff]
             )
             break;
         case "expiredAddress": {
@@ -515,6 +518,8 @@ const cleanupExpiredAddresses = async (
     }
 };
 
+// Resolve the mailbox and remove its data in one transaction. A concurrent
+// delivery either precedes the cleanup or can no longer match the old ID.
 const batchDeleteAddressWithData = async (
     c: Context<HonoCustomType>,
     condition: string,
@@ -770,6 +775,7 @@ export async function triggerWebhook(
     address: string,
     parsedEmailContext: ParsedEmailContext,
     storedMailId: number | undefined,
+    deliveryId: string | undefined,
     aiExtract?: ExtractResult | null
 ): Promise<void> {
     if (!c.env.KV || !getBooleanValue(c.env.ENABLE_WEBHOOK)) {
@@ -808,9 +814,13 @@ export async function triggerWebhook(
             return false;
         });
     if (matchingWebhooks.length === 0) return;
+    // Old schemas without metadata store plain text. Match the original
+    // message itself when generating links for those deployments.
+    const deliveryFilter = deliveryId ? "json_extract(metadata, '$.delivery_id') = ?" : "raw = ?";
     const mailRow = storedMailId ? await c.env.DB.prepare(
-        `SELECT id, address, created_at FROM raw_mails WHERE id = ? AND address = ?`
-    ).bind(storedMailId, address).first<{ id: number, address: string, created_at: string }>() : null;
+        `SELECT id, address, created_at FROM raw_mails WHERE id = ? AND address = ? AND ${inboxRowFilter(c.env)}`
+        + ` AND ${deliveryFilter}`
+    ).bind(storedMailId, address, deliveryId ?? parsedEmailContext.rawEmail).first<{ id: number, address: string, created_at: string }>() : null;
     const mailId = String(mailRow?.id || '');
 
     const needsAttachments = matchingWebhooks.some(settings => settings.body.includes('${attachment'));

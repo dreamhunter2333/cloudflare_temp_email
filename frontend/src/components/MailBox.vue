@@ -17,6 +17,7 @@ const themeVars = useThemeVars()
 const isMobile = useIsMobile()
 
 const props = defineProps({
+  junk: Boolean,
   enableUserDeleteEmail: {
     type: Boolean,
     default: false,
@@ -224,24 +225,29 @@ const refresh = async () => {
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
     if (requestedPage !== pagination) return false
-    if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
+    // Older Workers ignore the folder parameter and return Inbox rows and pagination.
+    const mails = props.junk ? results.filter(item => item.is_junk === 1) : results;
+    const folderIgnored = mails.length !== results.length;
+    if ((folderIgnored || typeof more === 'boolean') && !mails.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
     }
     loading.value = true;
-    const rows = await Promise.all(results.map(async (item) => {
+    const rows = await Promise.all(mails.map(async (item) => {
       item.checked = false;
       return await processItem(item);
     }));
     if (requestedPage !== pagination) return false
     rawData.value = rows
-    hasMore.value = typeof more === 'boolean' ? more : undefined
+    hasMore.value = typeof more === 'boolean' ? more && !folderIgnored : undefined
     loadedPage = pagination
-    if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
+    if (folderIgnored) {
+      count.value = mails.length;
+    } else if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
       count.value = totalCount;
     }
     curMail.value = null;
-    if (!isMobile.value && !mailListView.value && data.value.length > 0) {
+    if (!isMobile.value && !mailListView.value && data.value.length > 0 && data.value[0].is_junk !== 1) {
       curMail.value = data.value[0];
     }
     return true
@@ -269,7 +275,7 @@ const backFirstPageAndRefresh = async () => {
 const clickRow = (row) => {
   if (multiActionMode.value) {
     row.checked = !row.checked;
-    curMail.value = row;
+    if (row.is_junk !== 1) curMail.value = row;
     return;
   }
   if (mailListView.value && curMail.value?.id === row.id) {
@@ -516,7 +522,7 @@ onBeforeUnmount(() => {
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result status="info" :title="page === 1 && !rawData.length ? t('emptyInbox') : t('pleaseSelectMail')">
+            <n-result status="info" :title="page === 1 && !rawData.length ? t(junk ? 'emptyJunk' : 'emptyInbox') : t('pleaseSelectMail')">
               <template #icon>
                 <n-icon :component="InboxRound" :size="100" />
               </template>

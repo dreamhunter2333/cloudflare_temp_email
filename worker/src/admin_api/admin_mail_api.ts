@@ -1,27 +1,37 @@
 import { Context } from "hono";
+import { junkFolderAvailable, mailFolderSource } from '../email/storage';
 import { handleMailListQuery } from "../common";
 import { resolveRawEmailRow } from "../gzip";
 
 export default {
     getMails: async (c: Context<HonoCustomType>) => {
-        const { address, limit, offset } = c.req.query();
-        const addressQuery = address ? `address = ?` : "";
-        const addressParams = address ? [address] : [];
-        const filterQuerys = [addressQuery].filter((item) => item).join(" and ");
-        const finalQuery = filterQuerys.length > 0 ? `where ${filterQuerys}` : "";
-        const filterParams = [...addressParams]
+        const { address, limit, offset, folder } = c.req.query();
+        // Only admins can search the original destination of unassigned Junk.
+        // The two disjoint index scans merge in rowid order without a sort.
+        if (address && folder === 'junk' && await junkFolderAvailable(c.env)) {
+            const assigned = 'FROM raw_mails WHERE address = ? AND is_junk = 1';
+            const unassigned = 'FROM raw_mails WHERE unassigned_recipient = ? AND is_junk = 1';
+            return await handleMailListQuery(c,
+                `SELECT * ${assigned} UNION ALL SELECT * ${unassigned}`,
+                `SELECT (SELECT count(*) ${assigned}) + (SELECT count(*) ${unassigned}) AS count`,
+                [address, address], limit, offset
+            );
+        }
+        const source = await mailFolderSource(c.env, folder);
+        const where = address ? ' WHERE address = ?' : '';
         return await handleMailListQuery(c,
-            `SELECT * FROM raw_mails ${finalQuery}`,
-            `SELECT count(*) as count FROM raw_mails ${finalQuery}`,
-            filterParams, limit, offset
+            `SELECT * FROM ${source}${where}`,
+            `SELECT count(*) as count FROM ${source}${where}`,
+            address ? [address] : [], limit, offset
         );
     },
     getUnknowMails: async (c: Context<HonoCustomType>) => {
-        const { limit, offset } = c.req.query();
+        const { limit, offset, folder } = c.req.query();
+        const source = await mailFolderSource(c.env, folder);
+        const where = ` WHERE address IS NULL OR address NOT IN (select name from address)`;
         return await handleMailListQuery(c,
-            `SELECT * FROM raw_mails where address NOT IN (select name from address) `,
-            `SELECT count(*) as count FROM raw_mails`
-            + ` where address NOT IN (select name from address) `,
+            `SELECT * FROM ${source}${where}`,
+            `SELECT count(*) as count FROM ${source}${where}`,
             [], limit, offset
         );
     },

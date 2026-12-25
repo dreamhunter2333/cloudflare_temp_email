@@ -32,12 +32,14 @@
 - feat: |i18n| Add Traditional Chinese, French, Russian, and Italian across the interface, Worker, Telegram, and documentation.
 - feat: |i18n| Add localized Worker errors, Telegram language selection, and Arabic documentation
 - feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target
+- feat: |Email| Admins can route blocked senders’ mail to Junk after upgrading D1 to `v0.0.15`. Rejection remains the default (#983).
 
 ### Bug Fixes
 
 - fix: |Email| Log why `/user_api/verify_code` rejects a request with HTTP 400.
 - fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
 - fix: |Email| Load send credits separately so the inbox works before the sender review migration.
+- fix: |Admin| Allow admins to clear the sender blocklist. Disable saving if mailbox settings fail to load so defaults cannot overwrite existing rules.
 - fix: |Web Push| Failed push revocation no longer blocks mailbox logout. The Telegram Mini App hides Web Push settings and leaves browser subscriptions intact when unlinking a mailbox.
 - fix: |Frontend| Refresh Turnstile after a failed mailbox creation attempt and wait for a new token before retrying.
 - fix: |IMAP Proxy| Send the full certificate chain from `imap_tls_cert` on STARTTLS instead of only the leaf certificate, so clients no longer fail with "unable to get local issuer certificate" when it is a fullchain PEM.

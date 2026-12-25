@@ -149,21 +149,22 @@ async function getMail(c: Context<HonoCustomType>): Promise<Response> {
         }
         const userId = await checkTelegramAuth(c, initData);
         const jwtList = await c.env.KV.get<string[]>(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, 'json') || [];
-        const { addressList, addressIdMap } = await jwtListToAddressData(c, jwtList, msgs);
+        const { addressIdMap } = await jwtListToAddressData(c, jwtList, msgs);
         const result = await c.env.DB.prepare(
             `SELECT * FROM raw_mails where id = ?`
         ).bind(mailId).first();
         if (!result) return c.json(null);
-        const settings = await c.env.KV.get<TelegramSettings>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
-        const superUser = settings?.enableGlobalMailPush && settings?.globalMailPushList.includes(userId);
-        if (!superUser) {
-            if (!(result.address as string in addressIdMap)) {
+        // Global push recipients may open Inbox links. Junk always requires a binding.
+        const settings = result.is_junk === 1 ? null
+            : await c.env.KV.get<TelegramSettings>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
+        if (!settings?.enableGlobalMailPush || !settings.globalMailPushList?.includes(userId)) {
+            if (!Object.hasOwn(addressIdMap, result.address as string)) {
                 return c.text(msgs.TgNoPermissionViewMailMsg, 403);
             }
             const address_id = addressIdMap[result.address as string];
             const db_address_id = await c.env.DB.prepare(
-                `SELECT id FROM address where id = ? `
-            ).bind(address_id).first("id");
+                `SELECT id FROM address WHERE id = ? AND name = ?`
+            ).bind(address_id, result.address).first("id");
             if (!db_address_id) {
                 return c.text(msgs.TgNoPermissionViewMailMsg, 403);
             }

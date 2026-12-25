@@ -82,6 +82,7 @@ const loadStorage = () => loadTsModule('../../../worker/src/email/storage.ts', {
 const dbApi = (await loadTsModule('../../../worker/src/admin_api/db_api.ts', {
   CONSTANTS,
   compareVersions,
+  invalidateMailSchema: () => {},
   utils: { getSetting: async () => null, saveSetting: async () => {} },
 })).default;
 
@@ -208,12 +209,12 @@ test('every way of deleting mail also deletes its chunks', async (t) => {
   const env = { DB: createD1Mock(db), ...CHUNKS_ON };
   const storage = await loadStorage();
   const store = async (address) => (await storage.storeRawMail(
-    env, 'sender@test', address, null, mailOfSize(2_100_000))).meta.last_row_id;
+    env, 'sender@test', address, null, mailOfSize(2_100_000), false, null, 'test-delivery')).meta.last_row_id;
   const chunkCount = () => db.prepare('SELECT COUNT(*) AS n FROM raw_mail_chunks').get().n;
 
   const kept = await store('keep@test');
   const single = await store('a@test');
-  await storage.deleteRawMail(env, single, 'a@test');
+  await storage.deleteRawMail(env, single, 'a@test', 'test-delivery');
   assert.equal(chunkCount(), 3);
 
   await store('b@test');
@@ -365,6 +366,7 @@ test('migration from v0.0.11 adds chunk storage and keeps existing mail and dele
   const migrator = (await loadTsModule('../../../worker/src/admin_api/db_api.ts', {
     CONSTANTS,
     compareVersions,
+    invalidateMailSchema: () => {},
     utils: {
       getSetting: async (_c, key) => settings.get(key) ?? null,
       saveSetting: async (_c, key, value) => { settings.set(key, value); },
@@ -425,4 +427,496 @@ test('chunked mail stays readable after the flag is turned off, while new mail u
 
   assert.equal(await gzip.resolveRawEmail(offEnv.DB, results[0]), chunkedRaw);
   assert.deepEqual((await gzip.resolveRawEmailList(offEnv.DB, results)).map((row) => row.raw), [chunkedRaw, newRaw]);
+});
+
+test('v0.0.14 migration preserves sender reviews, keeps existing mail in the inbox and isolates inline and chunked junk', async (t) => {
+  const db = await createDb(t);
+  db.exec(`DROP INDEX idx_raw_mails_address_junk;
+    DROP INDEX idx_raw_mails_junk;
+    DROP INDEX idx_raw_mails_unassigned_junk;
+    ALTER TABLE raw_mails DROP COLUMN unassigned_recipient;
+    ALTER TABLE raw_mails DROP COLUMN is_junk;
+    INSERT INTO address_sender (address, balance, review_status) VALUES ('user@test', 3, 'reviewed');
+    INSERT INTO raw_mails (address, raw) VALUES ('user@test', 'old mail');`);
+  const storage = await loadStorage();
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON, ENABLE_MAIL_READ_STATUS: 'true' };
+  const list = async (folder) => db.prepare(
+    `SELECT * FROM raw_mails WHERE ${await storage.mailFolderFilter(env, folder)} ORDER BY id`,
+  ).all();
+  // A migrated binding in the same isolate must not hide this binding's old schema.
+  assert.equal(await storage.junkFolderAvailable({ DB: createD1Mock(await createDb(t)) }), true);
+  assert.equal(await storage.junkFolderAvailable(env), false);
+  assert.equal((await list())[0].raw, 'old mail');
+  assert.deepEqual(await list('junk'), []);
+  // Simulate requests that check the schema before migration but execute after delivery.
+  const legacyInbox = await storage.mailFolderFilter(env);
+
+  let version = 'v0.0.14';
+  const migrator = (await loadTsModule('../../../worker/src/admin_api/db_api.ts', {
+    CONSTANTS, compareVersions, invalidateMailSchema: storage.invalidateMailSchema,
+    utils: {
+      getSetting: async () => version,
+      saveSetting: async (_c, _key, value) => { version = value; },
+    },
+  })).default;
+  const settingsApi = (await loadTsModule('../../../worker/src/admin_api/account_settings_api.ts', {
+    CONSTANTS, junkFolderAvailable: storage.junkFolderAvailable, saveSetting: async () => {},
+    i18n: { getMessagesbyContext: () => ({}) },
+  })).default;
+  const context = {
+    env, json: (body) => Response.json(body), text: (body, status) => new Response(body, { status }),
+    req: { json: async () => ({
+      blockList: [], sendBlockList: [], verifiedAddressList: [], emailRuleSettings: { moveBlockedToJunk: true },
+    }) },
+  };
+  await migrator.initialize(context);
+  assert.equal((await settingsApi.save(context)).status, 400);
+  await migrator.migrate(context);
+  assert.equal(version, 'v0.0.15');
+  assert.equal((await settingsApi.save(context)).status, 200);
+  const rules = db.prepare('SELECT value FROM settings WHERE key = ?').get(CONSTANTS.EMAIL_RULE_SETTINGS_KEY);
+  assert.equal(JSON.parse(rules.value).moveBlockedToJunk, true);
+  assert.deepEqual(Object.values(db.prepare('SELECT balance, review_status FROM address_sender').get()), [3, 'reviewed']);
+  assert.deepEqual(Object.values(db.prepare('SELECT raw, is_junk, unassigned_recipient FROM raw_mails').get()),
+    ['old mail', 0, null]);
+  const indexes = db.prepare('PRAGMA index_list(raw_mails)').all().map(index => index.name);
+  assert.ok(indexes.includes('idx_raw_mails_address_junk'));
+  assert.ok(indexes.includes('idx_raw_mails_junk'));
+  assert.equal(await storage.mailFolderFilter(env), 'is_junk = 0');
+  assert.equal(await storage.junkFolderAvailable(env), true);
+
+  for (const gzipEnabled of [false, true]) {
+    const settings = { ...env, ENABLE_MAIL_GZIP: gzipEnabled };
+    await storage.storeRawMail(settings, 'sender@test', 'user@test', null, 'blocked', true);
+    await storage.storeRawMail(settings, 'sender@test', 'user@test', null,
+      HEADER + randomBytes(1_100_000).toString('base64'), true);
+  }
+  const junk = await list('junk');
+  assert.deepEqual(junk.map(row => Boolean(row.raw_chunk_key)), [false, true, false, true]);
+  assert.ok(junk.every(row => row.is_unread === 1 && row.is_junk === 1));
+  assert.deepEqual(db.prepare(`SELECT raw FROM raw_mails WHERE ${legacyInbox}`).all().map(row => row.raw), ['old mail']);
+  assert.deepEqual((await list()).map(row => row.raw), ['old mail']);
+  assert.equal(db.prepare(`DELETE FROM raw_mails WHERE address = ? AND ${legacyInbox}`).run('user@test').changes, 1);
+  assert.deepEqual(await list('junk'), junk);
+});
+
+test('legacy Inbox polling caches missing columns and detects an external migration', async (t) => {
+  const db = await createDb(t, 'CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, address TEXT)');
+  const DB = createD1Mock(db);
+  const prepare = t.mock.method(DB, 'prepare');
+  const storage = await loadStorage();
+  const now = t.mock.method(Date, 'now', () => 1_000);
+  db.exec("INSERT INTO raw_mails VALUES (1, 'user@test')");
+  const checkInbox = async () => {
+    const source = await storage.mailFolderSource({ DB });
+    const list = db.prepare(`SELECT id FROM ${source} ORDER BY id DESC LIMIT 20`).all();
+    assert.deepEqual(list.map(row => row.id), [1]);
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${source}`).get().n, 1);
+  };
+  for (let i = 0; i < 10; i++) await checkInbox();
+  assert.equal(prepare.mock.callCount(), 1);
+  db.exec('ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER NOT NULL DEFAULT 0');
+  db.exec("INSERT INTO raw_mails VALUES (2, 'user@test', 1)");
+  await checkInbox();
+  assert.equal(prepare.mock.callCount(), 1);
+  now.mock.mockImplementation(() => 31_001);
+  assert.equal(await storage.mailFolderFilter({ DB }), 'is_junk = 0');
+  assert.equal(await storage.mailFolderFilter({ DB }, 'junk'), 'is_junk = 1');
+  assert.equal(prepare.mock.callCount(), 2);
+});
+
+for (const mailbox of [{ address: 'user@test' }, { id: '1' }]) {
+  test(`clear Inbox by ${Object.keys(mailbox)[0]} remains atomic across a concurrent migration`, async (t) => {
+    const db = await createDb(t, `
+      CREATE TABLE address (id INTEGER PRIMARY KEY, name TEXT);
+      INSERT INTO address VALUES (1, 'user@test');
+      CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, address TEXT);
+      INSERT INTO raw_mails VALUES (1, 'user@test'), (2, 'other@test');
+    `);
+    const env = { DB: createD1Mock(db) };
+    const storage = await loadStorage();
+    await storage.mailFolderFilter(env);
+    db.exec(`
+      ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER NOT NULL DEFAULT 0;
+      INSERT INTO raw_mails VALUES (3, 'user@test', 1);
+    `);
+    assert.equal((await storage.clearInboxMails(env, mailbox)).meta.changes, 1);
+    assert.deepEqual(db.prepare('SELECT id FROM raw_mails ORDER BY id').all().map(row => row.id), [2, 3]);
+    assert.equal((await storage.clearInboxMails(env, mailbox)).meta.changes, 0);
+  });
+}
+
+test('unassigned Junk remains admin-only after a mailbox is registered', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON };
+  const storage = await loadStorage();
+  await storage.storeRawMail(env, 'sender@test', 'unknown@test', null, 'blocked', true);
+  db.exec("INSERT INTO address (name) VALUES ('unknown@test')");
+  const source = await storage.mailFolderSource(env, 'junk');
+  assert.equal(db.prepare(`SELECT * FROM ${source} WHERE address = ?`).get('unknown@test'), undefined);
+  const admin = (await loadTsModule('../../../worker/src/admin_api/admin_mail_api.ts', {
+    ...storage,
+    handleMailListQuery: async (_, query, count, params) => ({
+      results: await gzip.resolveRawEmailList(env.DB, db.prepare(`${query} ORDER BY id DESC`).all(...params)),
+      count: db.prepare(count).get(...params).count,
+    }),
+  })).default;
+  await storage.storeRawMail(env, 'sender@test', 'unknown@test', null, 'assigned', true, 1);
+  const req = { query: () => ({ folder: 'junk', address: 'unknown@test' }) };
+  const { count, results } = await admin.getMails({ env, req });
+  assert.equal(count, 2);
+  assert.deepEqual(results.map(row => row.raw), ['assigned', 'blocked']);
+  const mail = results[1];
+  assert.equal(mail.address, 'unknown@test');
+  assert.equal(mail.raw, 'blocked');
+  assert.ok(!('unassigned_recipient' in mail));
+});
+
+test('verified Junk delivery cannot cross mailbox re-creation, even with chunks', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON };
+  const storage = await loadStorage();
+  db.exec(`INSERT INTO address (id, name) VALUES (1, 'user@test');
+    DELETE FROM address WHERE id = 1;
+    INSERT INTO address (id, name) VALUES (2, 'user@test');`);
+  const deliver = (raw, id) => storage.storeRawMail(env, 'sender@test', 'user@test', null, raw, true, id);
+  await assert.rejects(deliver('private', 1), /Recipient mailbox changed/);
+  await assert.rejects(deliver(mailOfSize(1_100_000), 1), /FOREIGN KEY constraint failed/);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM raw_mails').get().n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM raw_mail_chunks').get().n, 0);
+  assert.equal((await deliver('new mail', 2)).meta.changes, 1);
+  assert.equal((await deliver(mailOfSize(1_100_000), 2)).meta.changes, 1);
+});
+
+test('admin folder lists and counts use indexes with and without an address, even when Junk is empty', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db) };
+  const { mailFolderSource, junkFolderAvailable } = await loadStorage();
+  const admin = (await loadTsModule('../../../worker/src/admin_api/admin_mail_api.ts', {
+    mailFolderSource, junkFolderAvailable,
+    handleMailListQuery: (_, query, count, params, limit, offset) => {
+      const explain = (sql, args) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args)
+        .map(row => row.detail).join('\n');
+      return {
+        list: explain(`${query} ORDER BY id DESC LIMIT ? OFFSET ?`, [...params, limit, offset]),
+        count: explain(count, params),
+      };
+    },
+  })).default;
+  db.exec(`WITH RECURSIVE n(id) AS (VALUES(1) UNION ALL SELECT id + 1 FROM n WHERE id < 10000)
+    INSERT INTO raw_mails (id, address) SELECT id, printf('user%d@test', id % 100) FROM n`);
+  for (const hasJunk of [false, true]) {
+    if (hasJunk) db.exec('UPDATE raw_mails SET is_junk = 1 WHERE id % 101 = 0');
+    for (const folder of [undefined, 'junk']) {
+      for (const address of [undefined, 'user17@test']) {
+        const req = { query: () => ({ folder, address, limit: 20, offset: 0 }) };
+        const { list, count } = await admin.getMails({ env, req });
+        const index = address ? 'idx_raw_mails_address_junk' : 'idx_raw_mails_junk';
+        assert.ok(list.includes(`SEARCH raw_mails USING INDEX ${index} `), list);
+        assert.ok(count.includes(`SEARCH raw_mails USING COVERING INDEX ${index} `), count);
+        if (folder === 'junk' && address) {
+          assert.match(list, /SEARCH raw_mails USING INDEX idx_raw_mails_unassigned_junk/);
+          assert.match(count, /COVERING INDEX idx_raw_mails_unassigned_junk/);
+        }
+        assert.doesNotMatch(list, /USE TEMP B-TREE/);
+      }
+    }
+  }
+});
+
+test('an internal forward quarantined at the destination keeps the original inbox mail', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db), DOMAINS: ['test'] };
+  const { default: utils } = await loadTsModule('../../../worker/src/utils.ts', { CONSTANTS });
+  const { forwardEmail } = await loadTsModule('../../../worker/src/email/forward.ts', { CONSTANTS, ...utils });
+  const noop = () => {};
+  const { email } = await loadTsModule('../../../worker/src/email/index.ts', {
+    CONSTANTS, ...utils, ...await loadStorage(), forwardEmail,
+    // The blocklist changes between receiving the original and forwarding it.
+    isBlocked: message => message.to === 'target@test',
+    check_if_junk_mail: () => false, remove_attachment_if_need: noop, getWebPushAddressId: noop,
+    extractEmailInfo: noop, sendMailToTelegram: noop, triggerWebhook: noop, commonParseMail: noop,
+    triggerAnotherWorker: noop, auto_reply: noop,
+  });
+  db.exec("INSERT INTO address (name) VALUES ('user@test'), ('target@test')");
+  await utils.saveSetting({ env }, CONSTANTS.EMAIL_RULE_SETTINGS_KEY, JSON.stringify({
+    moveBlockedToJunk: true, blockReceiveUnknowAddressEmail: false,
+    emailForwardingList: [{ forward: 'target@test', deleteOriginal: true }],
+  }));
+  await email({
+    from: 'sender@test', to: 'user@test', raw: HEADER, headers: new Headers(),
+    setReject: assert.fail, forward: assert.fail, reply: assert.fail,
+  }, env, {});
+  const rows = db.prepare('SELECT address, is_junk FROM raw_mails ORDER BY id').all();
+  assert.deepEqual(rows.map(row => [row.address, row.is_junk]), [['user@test', 0], ['target@test', 1]]);
+});
+
+test('ordinary delivery checks the recipient policy after content checks', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db) };
+  const { default: utils } = await loadTsModule('../../../worker/src/utils.ts', { CONSTANTS });
+  const { email } = await loadTsModule('../../../worker/src/email/index.ts', {
+    CONSTANTS, ...utils, isBlocked: () => false,
+    getWebPushAddressId: () => assert.fail('unknown recipient must be rejected before delivery'),
+    check_if_junk_mail: async () => {
+      await utils.saveSetting({ env }, CONSTANTS.EMAIL_RULE_SETTINGS_KEY,
+        JSON.stringify({ blockReceiveUnknowAddressEmail: true }));
+      return false;
+    },
+  });
+  const rejected = [];
+  await email({
+    from: 'sender@test', to: 'unknown@test', raw: HEADER, headers: new Headers(),
+    setReject: reason => rejected.push(reason),
+  }, env, {});
+  assert.deepEqual(rejected, ['Unknown address']);
+});
+
+test('a failed rule lookup cannot permanently reject a blocked delivery', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db) };
+  const { default: utils } = await loadTsModule('../../../worker/src/utils.ts', { CONSTANTS });
+  const { email } = await loadTsModule('../../../worker/src/email/index.ts', {
+    CONSTANTS, ...utils, isBlocked: () => true,
+  });
+  const rejected = [];
+  const message = { to: 'user@test', from: 'blocked@test', setReject: reason => rejected.push(reason) };
+  db.exec('DROP TABLE settings');
+  await assert.rejects(email(message, env, {}), /no such table/);
+  assert.deepEqual(rejected, []);
+  db.exec('CREATE TABLE settings (key TEXT, value TEXT)');
+  await email(message, env, {});
+  assert.deepEqual(rejected, ['Reject from address']);
+});
+
+test('plain and chunked deliveries persist their IDs without an extra metadata probe', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const mock = createD1Mock(db);
+  const probes = [];
+  const env = { ...CHUNKS_ON, DB: { ...mock, prepare(sql) {
+    if (sql.startsWith('PRAGMA')) probes.push(sql);
+    return mock.prepare(sql);
+  } } };
+  for (const [id, raw] of [['plain', HEADER], ['chunked', mailOfSize(storage.RAW_MAIL_CHUNK_BYTES + 1)]]) {
+    const result = await storage.storeRawMail(env, 'sender@test', 'user@test', null, raw, false, null, id);
+    const row = db.prepare('SELECT metadata, raw_chunk_key FROM raw_mails WHERE id = ?').get(result.meta.last_row_id);
+    assert.equal(result.deliveryId, id);
+    assert.equal(JSON.parse(row.metadata).delivery_id, id);
+    assert.equal(Boolean(row.raw_chunk_key), id === 'chunked');
+  }
+  assert.deepEqual(probes, ['PRAGMA table_info(raw_mails)', 'PRAGMA table_info(raw_mail_chunks)']);
+});
+
+test('an ambiguous write failure never retries Inbox delivery', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const mock = createD1Mock(db);
+  const env = { DB: { ...mock, prepare(sql) {
+    const statement = mock.prepare(sql);
+    const run = statement.run.bind(statement);
+    statement.run = async () => { await run(); throw new Error('response lost'); };
+    return statement;
+  } } };
+  await assert.rejects(storage.storeRawMail(env, 'sender@test', 'user@test', null, HEADER, false, null, 'id'),
+    /response lost/);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM raw_mails').get().n, 1);
+});
+
+test('pre-v0.0.4 Inbox delivery keeps the original after forwarding until metadata is supported', async (t) => {
+  const db = await createDb(t, `CREATE TABLE raw_mails (
+    id INTEGER PRIMARY KEY, message_id TEXT, source TEXT, address TEXT, raw TEXT
+  )`);
+  const env = { DB: createD1Mock(db) };
+  const storage = await loadStorage();
+  const noop = () => {};
+  const { email } = await loadTsModule('../../../worker/src/email/index.ts', {
+    CONSTANTS, ...storage, normalizeAddressDomain: value => value, getJsonSetting: () => null,
+    isBlocked: () => false, check_if_junk_mail: () => false, forwardEmail: () => ({ deleteOriginal: true }),
+    getWebPushAddressId: noop, remove_attachment_if_need: noop, extractEmailInfo: noop,
+    sendMailToTelegram: noop, triggerWebhook: noop, commonParseMail: noop, auto_reply: noop, triggerAnotherWorker: noop,
+  });
+  const receive = () => email({
+    from: 'sender@test', to: 'user@test', raw: HEADER, headers: new Headers(), setReject: assert.fail,
+  }, env, {});
+  await receive();
+  assert.equal(db.prepare('SELECT raw FROM raw_mails').get().raw, HEADER);
+  db.exec('ALTER TABLE raw_mails ADD COLUMN metadata TEXT');
+  await receive();
+  assert.deepEqual(db.prepare('SELECT id FROM raw_mails').all().map(row => row.id), [1]);
+});
+
+test('single mail reads and mutations cannot follow a mailbox into its replacement', async (t) => {
+  const db = await createDb(t);
+  const storage = await loadStorage();
+  const mocks = { ...storage, ...gzip, getBooleanValue, i18n: { getMessagesbyContext: () => ({}) } };
+  const crud = (await loadTsModule('../../../worker/src/mails_api/mails_crud.ts', mocks)).default;
+  const parsed = (await loadTsModule('../../../worker/src/mails_api/parsed_mail_api.ts', mocks)).default;
+  db.exec(`INSERT INTO address (id, name) VALUES (2, 'user@test');
+    INSERT INTO raw_mails (id, address, is_junk, is_unread) VALUES (1, 'user@test', 1, 1);`);
+  const c = {
+    env: { DB: createD1Mock(db), ENABLE_USER_DELETE_EMAIL: true, ENABLE_MAIL_READ_STATUS: true },
+    get: () => ({ address: 'user@test', address_id: 1 }), json: value => value,
+    req: { param: () => ({ id: 1, mail_id: 1 }), json: async () => ({ isUnread: false }) },
+  };
+  assert.equal(await crud.getMail(c), null);
+  assert.equal(await parsed.getParsedMail(c), null);
+  await crud.updateMailReadStatus(c);
+  await crud.deleteMail(c);
+  assert.equal(db.prepare('SELECT is_unread FROM raw_mails').get().is_unread, 1);
+  c.get = () => ({ address: 'user@test', address_id: 2 });
+  assert.equal((await crud.getMail(c)).id, 1);
+  assert.equal((await parsed.getParsedMail(c)).id, 1);
+});
+
+test('public mail rows omit the internal delivery ID and preserve extraction metadata', async () => {
+  const row = { id: 1, raw: 'mail', metadata: JSON.stringify({ delivery_id: 'original' }) };
+  assert.equal((await gzip.resolveRawEmailRow({}, row)).metadata, null);
+  const extracted = { ai_extract: { type: 'auth_code', result: '123456' }, extracted_at: '2026-12-24' };
+  const [mail] = await gzip.resolveRawEmailList({}, [
+    { ...row, metadata: JSON.stringify({ delivery_id: 'original', ...extracted }) },
+  ]);
+  assert.deepEqual(JSON.parse(mail.metadata), extracted);
+});
+
+test('late extraction and forward completion skip reused IDs even in the same Inbox', async (t) => {
+  const db = await createDb(t, 'CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, address TEXT, metadata TEXT)');
+  const result = { type: 'auth_code', result: '123456', result_text: '' };
+  const env = {
+    DB: createD1Mock(db), ENABLE_AI_EMAIL_EXTRACT: true, AI_EXTRACT_MODE: 'ai',
+    AI: { run: async () => ({ response: result }) },
+  };
+  const { deleteRawMail, inboxRowFilter } = await loadStorage();
+  const { extractEmailInfo } = await loadTsModule('../../../worker/src/mail_ai_processing/ai_extract.ts', {
+    CONSTANTS, getBooleanValue, inboxRowFilter, getJsonSetting: () => null,
+    ...await import('../../../worker/src/mail_ai_processing/extract_mode.ts'),
+    isAddressInAiAllowlist: () => true, commonParseMail: () => ({ text: 'Code 123456' }),
+  });
+  const finish = async (id, original) => {
+    await extractEmailInfo({}, env, id, 'user@test', 'original');
+    const row = db.prepare('SELECT metadata FROM raw_mails WHERE id = ?').get(id);
+    if (original) assert.deepEqual(JSON.parse(row.metadata).ai_extract, result);
+    else assert.equal(JSON.parse(row.metadata).ai_extract, undefined);
+    await deleteRawMail(env, id, 'user@test', 'original');
+    assert.equal(db.prepare('SELECT count(*) AS n FROM raw_mails WHERE id = ?').get(id).n, original ? 0 : 1);
+  };
+  const original = JSON.stringify({ delivery_id: 'original' });
+  db.prepare("INSERT INTO raw_mails (address, metadata) VALUES ('user@test', ?)").run(original);
+  const prepare = t.mock.method(env.DB, 'prepare');
+  await finish(1, true); // Legacy schema, cold cache.
+  assert.deepEqual(prepare.mock.calls.map(call => call.arguments[0].trim().split(' ')[0]), ['UPDATE', 'DELETE']);
+  db.exec('ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER NOT NULL DEFAULT 0');
+  const insert = db.prepare('INSERT INTO raw_mails (address, is_junk, metadata) VALUES (?, ?, ?)');
+  insert.run('user@test', 1, original);
+  insert.run('other@test', 0, original);
+  insert.run('user@test', 0, original);
+  await finish(3, true);
+  await finish(1, false);
+  await finish(2, false);
+  // SQLite reuses the deleted maximum ID, even for a new mail in the same Inbox.
+  const replacement = JSON.stringify({ delivery_id: 'replacement' });
+  assert.equal(insert.run('user@test', 0, replacement).lastInsertRowid, 3);
+  prepare.mock.resetCalls();
+  await finish(3, false);
+  assert.equal(db.prepare('SELECT metadata FROM raw_mails WHERE id = 3').get().metadata, replacement);
+  assert.deepEqual(prepare.mock.calls.map(call => call.arguments[0].trim().split(' ')[0]), ['UPDATE', 'DELETE']);
+});
+
+test('a failed address deletion rolls back all Junk and chunk removal', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db), ...CHUNKS_ON, ENABLE_USER_DELETE_EMAIL: true };
+  const { prepareRevokeSender } = await loadTsModule('../../../worker/src/mails_api/send_balance.ts');
+  const { deleteAddressWithData } = await loadTsModule('../../../worker/src/common.ts', {
+    prepareRevokeSender,
+    getBooleanValue, i18n: { getMessagesbyContext: () => ({}) }, unbindTelegramByAddress: async () => {},
+  });
+  const storage = await loadStorage();
+  db.exec("INSERT INTO address (id, name) VALUES (1, 'user@test')");
+  await storage.storeRawMail(env, 'sender@test', 'user@test', null, mailOfSize(1_100_000), true, 1);
+  db.exec("CREATE TRIGGER fail BEFORE DELETE ON address BEGIN SELECT RAISE(ABORT, 'busy'); END");
+  await assert.rejects(deleteAddressWithData({ env }, 'user@test', 1), /busy/);
+  const n = table => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+  assert.deepEqual(['address', 'raw_mails', 'raw_mail_chunks'].map(n), [1, 1, 2]);
+  db.exec('DROP TRIGGER fail');
+  await deleteAddressWithData({ env }, 'user@test', 1);
+  assert.deepEqual(['address', 'raw_mails', 'raw_mail_chunks'].map(n), [0, 0, 0]);
+  db.exec("INSERT INTO address (id, name) VALUES (2, 'user@test')");
+  await storage.storeRawMail(env, 'sender@test', 'user@test', null, 'new', true, 2);
+  await deleteAddressWithData({ env }, 'user@test', 1);
+  assert.equal(n('raw_mails'), 1);
+});
+
+test('Webhook samples check the current mailbox and folder in the sample query', async (t) => {
+  const db = await createDb(t, `
+    CREATE TABLE address (id INTEGER PRIMARY KEY, name TEXT);
+    INSERT INTO address VALUES (1, 'user@test');
+    CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, address TEXT);
+    INSERT INTO raw_mails VALUES (1, 'user@test');
+  `);
+  const { webhookSample } = await loadStorage();
+  const env = { DB: createD1Mock(db) };
+  const prepare = t.mock.method(env.DB, 'prepare');
+  const mailbox = { address_id: 1, address: 'user@test' };
+  for (const id of [1, undefined]) {
+    assert.equal((await webhookSample(env, id, mailbox)).id, 1);
+  }
+  db.exec('ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER DEFAULT 0; UPDATE address SET id = 2');
+  for (const id of [1, undefined]) {
+    assert.equal(await webhookSample(env, id, mailbox), null);
+    assert.equal((await webhookSample(env, id, null)).id, 1);
+  }
+  db.exec('UPDATE raw_mails SET is_junk = 1');
+  for (const id of [1, undefined]) {
+    assert.equal(await webhookSample(env, id, null), null);
+    assert.equal(await webhookSample(env, id, { ...mailbox, address_id: 2 }), null);
+  }
+  assert.equal(prepare.mock.callCount(), 10);
+});
+
+test('live Webhooks resolve the Inbox row without a separate schema lookup', async (t) => {
+  const db = await createDb(t, 'CREATE TABLE raw_mails (id INTEGER PRIMARY KEY, address TEXT, created_at TEXT, metadata TEXT)');
+  db.prepare("INSERT INTO raw_mails VALUES (1, 'user@test', '2026-12-24', ?)").run(JSON.stringify({ delivery_id: 'original' }));
+  const settings = { enabled: true, url: 'https://example.com', headers: '{}', method: 'POST', body: '${id}' };
+  const KV = { get: key => key === CONSTANTS.WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY ? settings : null };
+  const env = { DB: createD1Mock(db), KV, ENABLE_WEBHOOK: true, JWT_SECRET: 'test', BACKEND_URL: 'https://example.com' };
+  const bodies = [];
+  const { triggerWebhook } = await loadTsModule('../../../worker/src/common.ts', {
+    CONSTANTS, ...await loadStorage(), getBooleanValue,
+    commonParseMail: () => ({ attachments: [{ filename: 'a.txt', mimeType: 'text/plain' }] }),
+    ...await import('../../../worker/src/utils/webhook.ts'),
+    validateOutboundUrl: () => null,
+    fetch: async (_, { body }) => { bodies.push(body); return new Response(); },
+  });
+  const prepare = t.mock.method(env.DB, 'prepare');
+  const deliver = () => triggerWebhook({ env }, 'user@test', {}, 1, 'original');
+  await deliver();
+  db.exec('ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER DEFAULT 0');
+  settings.body = '${attachmentLinks}';
+  await deliver();
+  db.exec('UPDATE raw_mails SET is_junk = 1');
+  await deliver();
+  assert.equal(bodies[0], '1');
+  assert.ok(bodies[1].startsWith('https://example.com/open_api/a/1/0/'));
+  assert.equal(bodies[2], '');
+  assert.deepEqual(prepare.mock.calls.map(call => call.arguments[0].trim().split(' ')[0]), ['SELECT', 'SELECT', 'SELECT']);
+});
+
+test('a Webhook attachment link cannot follow a reused Inbox ID into Junk', async (t) => {
+  const db = await createDb(t);
+  const env = { DB: createD1Mock(db), ENABLE_WEBHOOK: true, JWT_SECRET: 'test', BACKEND_URL: 'https://example.com' };
+  const webhook = await import('../../../worker/src/utils/webhook.ts');
+  const files = [{ filename: 'a.txt', mimeType: 'text/plain', content: new Uint8Array([65]) }];
+  const { getWebhookAttachment } = await loadTsModule('../../../worker/src/open_api/webhook_attachment.ts', {
+    ...webhook, ...gzip, getBooleanValue, commonParseMail: () => ({ attachments: files }),
+  });
+  db.exec("INSERT INTO raw_mails (address, raw) VALUES ('user@test', 'old')");
+  const row = () => db.prepare('SELECT * FROM raw_mails').get();
+  const [{ url }] = await webhook.getWebhookAttachments(env, row(), files);
+  const [mail_id, index, expires, signature] = new URL(url).pathname.split('/').slice(3);
+  const req = { param: key => ({ mail_id, index, expires, signature })[key] };
+  const download = () => getWebhookAttachment({ env, req, text: (text, status) => new Response(text, { status }) });
+  assert.equal((await download()).status, 200);
+  db.exec("UPDATE raw_mails SET is_junk = 1, raw = 'replacement'");
+  assert.deepEqual(await webhook.getWebhookAttachments(env, row(), files), []);
+  assert.equal((await download()).status, 404);
 });

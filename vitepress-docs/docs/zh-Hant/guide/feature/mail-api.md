@@ -40,6 +40,8 @@ res = requests.get(
 
 定期查詢收件匣時，可使用 `GET /api/mails?limit=20&offset=0&pagination=simple` 略過總數統計。`results` 最多包含 `limit` 封郵件，`hasMore` 表示是否還有下一頁。省略 `pagination` 時，回應會沿用原有的 `count` 欄位。
 
+清單預設傳回收件匣中的郵件。使用 `GET /api/mails?limit=20&offset=0&folder=junk` 查看垃圾郵件。`/api/parsed_mails`、`/user_api/mails`、`/admin/mails` 和 `/admin/mails_unknow` 也支援 `folder=junk` 參數。存取和刪除權限不變。遷移後，`is_junk` 為 `1` 表示垃圾郵件，為 `0` 表示收件匣。
+
 [網頁收件匣的分頁設定](./mailbox#appearance-and-reading-layout)
 
 ## 郵件摘要或翻譯
@@ -154,7 +156,7 @@ print(response.json())
 
 ## admin 清空收件箱 API
 
-透過郵箱地址 ID 清空該地址的所有收件。
+依地址 ID 清空收件匣，保留「垃圾郵件」中的郵件。
 
 ```python
 import requests

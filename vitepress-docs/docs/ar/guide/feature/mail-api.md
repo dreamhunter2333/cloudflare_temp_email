@@ -40,6 +40,8 @@ res = requests.get(
 
 للاستعلام الدوري، استخدم `GET /api/mails?limit=20&offset=0&pagination=simple`. يُرجع `results` ما يصل إلى `limit` رسالة بدون حساب العدد الإجمالي، ويشير `hasMore` إلى وجود صفحة تالية. احذف `pagination` لاستلام حقل `count` المعتاد.
 
+تعرض القوائم رسائل صندوق الوارد افتراضيًا. لعرض البريد العشوائي، استخدم `GET /api/mails?limit=20&offset=0&folder=junk`. تدعم المسارات `/api/parsed_mails`، `/user_api/mails`، `/admin/mails` و`/admin/mails_unknow` أيضًا المعامل `folder=junk`. تبقى أذونات الوصول والحذف كما هي. بعد الترحيل، تكون قيمة `is_junk` هي `1` للبريد العشوائي و`0` لصندوق الوارد.
+
 [إعدادات تصفح صفحات صندوق الوارد على الويب](./mailbox#appearance-and-reading-layout)
 
 ## Summarize or translate an email {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Clear Inbox API {#admin-clear-inbox-api}
 
-نظفوا جميع الرسائل من أجل عنوان بواسطة هويّة العنوان
+يفرغ صندوق الوارد للعنوان المحدد بمعرّفه ويحتفظ برسائل البريد العشوائي.
 
 ```python
 import requests

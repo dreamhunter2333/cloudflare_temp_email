@@ -32,12 +32,14 @@
 - feat: |i18n| Aggiungere cinese tradizionale, francese, russo e italiano all’interfaccia, al Worker, a Telegram e alla documentazione.
 - feat: |i18n| Aggiungi errori Worker localizzati, selezione della lingua Telegram e documentazione araba
 - feat: |Fronte| Aggiungi un linguaggio di interfaccia arabo ( `ar` ) con un layout di destra a sinistra, caratteri arabi-capable e una traduzione completa; l'arabo è disponibile anche come destinazione di traduzione per posta
+- feat: |Email| Dopo aver aggiornato D1 a `v0.0.15`, gli amministratori possono spostare i messaggi dei mittenti bloccati in Spam. Per impostazione predefinita i messaggi vengono ancora rifiutati (#983).
 
 ### Correzioni di bug
 
 - fix: |Email| Registra il motivo per cui `/user_api/verify_code` rifiuta una richiesta con HTTP 400.
 - fix: |Email| Se il caricamento dei crediti di invio non riesce, è ancora possibile eliminare i modelli locali e riprovare in entrambe le interfacce.
 - fix: |Email| Caricamento separato dei crediti di invio per mantenere accessibile la posta in arrivo prima della migrazione dello stato di approvazione.
+- fix: |Admin| Gli amministratori possono svuotare l’elenco dei mittenti bloccati. Se le impostazioni della casella di posta non vengono caricate, il salvataggio viene disabilitato per evitare che i valori predefiniti sovrascrivano le regole esistenti.
 - fix: |Web Push| La mancata revoca delle notifiche non impedisce più di uscire dalla casella. La mini app di Telegram nasconde le impostazioni Web Push e mantiene gli abbonamenti del browser quando si scollega una casella.
 - fix: |Frontend| Aggiornare Turnstile se la creazione della casella di posta non riesce e attendere un nuovo token prima di riprovare.
 - fix: |IMAP Proxy| Inviare durante STARTTLS l'intera catena di certificati di `imap_tls_cert` e non solo il certificato foglia, così i client non falliscono più con "unable to get local issuer certificate" quando si usa un PEM fullchain.

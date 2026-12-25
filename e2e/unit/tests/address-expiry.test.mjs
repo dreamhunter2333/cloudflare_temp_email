@@ -264,7 +264,7 @@ test('sender review migration preserves existing balances and tolerates a pre-ap
     if (patched) db.exec(readFileSync(new URL('../../../db/2026-12-24-sender-review.sql', import.meta.url), 'utf8'));
     let version = 'v0.0.13';
     const dbApi = (await loadTsModule('../../../worker/src/admin_api/db_api.ts', {
-      CONSTANTS, compareVersions,
+      CONSTANTS, compareVersions, invalidateMailSchema: () => {},
       utils: {
         getSetting: async () => version,
         saveSetting: async (_c, _key, value) => { version = value; },
@@ -288,6 +288,7 @@ test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column a
     CONSTANTS,
     utils: utilsMock,
     compareVersions,
+    invalidateMailSchema: () => {},
   })).default;
 
   // 1. Fresh initialization via DB_INIT_QUERIES
@@ -366,10 +367,11 @@ test('shared-auth, single-address user APIs, and transferAddress respect ENABLE_
 
   const common = await loadCommonModule();
   const msgs = createTestMessages();
+  const unbindTelegramByAddress = t.mock.fn(async () => true);
   const bindAddressMod = await loadTsModule('../../../worker/src/user_api/bind_address.ts', {
     createAddressToken: async (_c, addr, id) => `jwt:${addr}:${id}`,
     isAddressCountLimitReached: async () => false,
-    unbindTelegramByAddress: async () => true,
+    unbindTelegramByAddress,
     i18n: { getMessagesbyContext: () => msgs },
     updateAddressUpdatedAt: async () => {},
     commonGetUserRole: async () => null,
@@ -457,10 +459,34 @@ test('shared-auth, single-address user APIs, and transferAddress respect ENABLE_
   );
   assert.equal(transferExpired.status, 400);
 
+  db.exec(`INSERT INTO raw_mails (address, is_junk) VALUES ('active@example.com', 1);
+    CREATE TRIGGER fail_handoff BEFORE UPDATE ON users_address BEGIN SELECT RAISE(ABORT, 'binding failed'); END;`);
+  const junkOwner = () => db.prepare(`SELECT user_id FROM raw_mails m JOIN address a ON a.name = m.address
+    JOIN users_address ua ON a.id = ua.address_id WHERE is_junk = 1`).get().user_id;
+  const failed = await bindAddressMod.default.transferAddress(
+    createContext(db, { ...enabledEnv, jsonBody: { address_id: 2, target_user_email: 'u2@example.com' } })
+  );
+  assert.equal(failed.status, 500);
+  assert.equal(junkOwner(), 1);
+  db.exec('DROP TRIGGER fail_handoff');
+  const raced = createContext(db, { ...enabledEnv, jsonBody: { address_id: 2, target_user_email: 'u2@example.com' } });
+  const batch = raced.env.DB.batch;
+  raced.env.DB.batch = (statements) => {
+    db.exec('DELETE FROM users WHERE id = 2');
+    return batch(statements);
+  };
+  assert.equal((await bindAddressMod.default.transferAddress(raced)).status, 400);
+  assert.equal(junkOwner(), 1);
+  assert.equal(unbindTelegramByAddress.mock.callCount(), 0);
+  db.exec("INSERT INTO users(id, user_email, password) VALUES (2, 'u2@example.com', 'p')");
+
   const transferActive = await bindAddressMod.default.transferAddress(
     createContext(db, { ...enabledEnv, jsonBody: { address_id: 2, target_user_email: 'u2@example.com' } })
   );
   assert.equal(transferActive.status, 200);
+  assert.equal(junkOwner(), 2);
+  assert.equal(unbindTelegramByAddress.mock.callCount(), 1);
+  assert.deepEqual(unbindTelegramByAddress.mock.calls[0].arguments.slice(1), ['active@example.com', 2]);
   const transferred = db.prepare(`SELECT id, expires_at FROM address WHERE name = 'active@example.com'`).get();
   assert.ok(transferred.id > 2);
   assert.equal(transferred.expires_at, '2099-01-01 00:00:00');
@@ -486,6 +512,29 @@ test('inactive cleanup rolls back sender revocation if deleting the mailbox fail
   await cleanup();
   assert.equal(db.prepare('SELECT count(*) AS n FROM address').get().n, 0);
   assert.deepEqual(Object.values(sender.get()), [0, 0, 'revoked']);
+});
+
+test('Telegram delivery rejects stale KV bindings and transfer cleanup preserves a new binding', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec("CREATE TABLE address (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO address VALUES (2, 'a@test')");
+  const { validateAddressPayload } = await loadTsModule('../../../worker/src/address_auth.ts', { isAddressExpired });
+  const { hasActiveTelegramBinding, unbindTelegramByAddress } = await loadTsModule('../../../worker/src/telegram_api/common.ts', {
+    CONSTANTS, validateAddressPayload,
+    Jwt: { verify: async id => ({ type: 'telegram_binding', address: 'a@test', address_id: Number(id) }) },
+  });
+  const ownerKey = CONSTANTS.TG_KV_PREFIX + ':a@test';
+  const userKey = CONSTANTS.TG_KV_PREFIX + ':user';
+  const kv = new Map([[ownerKey, 'user'], [userKey, ['1']]]);
+  const c = { env: { DB: createD1Mock(db), KV: {
+    get: key => kv.get(key), put: (key, value) => kv.set(key, JSON.parse(value)), delete: key => kv.delete(key),
+  } } };
+  assert.equal(await hasActiveTelegramBinding(c, 'user', 'a@test'), false);
+  kv.set(userKey, ['1', '2']);
+  await unbindTelegramByAddress(c, 'a@test', 1);
+  assert.deepEqual(kv.get(userKey), ['2']);
+  assert.equal(kv.get(ownerKey), 'user');
+  assert.equal(await hasActiveTelegramBinding(c, 'user', 'a@test'), true);
 });
 
 test('expiredAddress cleanup unbinds >10 Telegram addresses, retries failures, and respects KV budget', async (t) => {

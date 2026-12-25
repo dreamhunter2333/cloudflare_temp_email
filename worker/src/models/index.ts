@@ -193,6 +193,7 @@ export type UserOauth2Settings = {
 }
 
 export type EmailRuleSettings = {
+    moveBlockedToJunk?: boolean;
     blockReceiveUnknowAddressEmail: boolean;
     emailForwardingList: SubdomainForwardAddressList[]
 }
@@ -244,8 +245,10 @@ export type RawMailRow = {
     raw?: string;
     raw_blob?: unknown;
     raw_chunk_key?: string | null;
-    metadata?: string;
+    unassigned_recipient?: string | null;
+    metadata?: string | null;
     is_unread?: number | null;
+    is_junk?: number;
     created_at?: string;
 }
 

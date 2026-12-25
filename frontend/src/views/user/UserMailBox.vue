@@ -4,7 +4,7 @@ import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
-import MailBox from '../../components/MailBox.vue';
+import MailFolders from '../../components/MailFolders.vue';
 
 const message = useMessage()
 const { openSettings } = useGlobalState()
@@ -18,15 +18,6 @@ const addressFilterOptions = ref([]);
 const queryMail = () => {
     addressFilter.value = addressFilter.value ? addressFilter.value.trim() : addressFilter.value;
     mailBoxKey.value = Date.now();
-}
-
-const fetchMailData = async (limit, offset) => {
-    return await api.fetch(
-        `/user_api/mails`
-        + `?limit=${limit}`
-        + `&offset=${offset}`
-        + (addressFilter.value ? `&address=${addressFilter.value}` : '')
-    );
 }
 
 const fetchAddresData = async () => {
@@ -69,7 +60,7 @@ onMounted(() => {
             </n-button>
         </n-input-group>
         <div style="margin-top: 10px;"></div>
-        <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData"
-            :deleteMail="deleteMail" :showFilterInput="true" />
+        <MailFolders endpoint="/user_api/mails" :queryKey="mailBoxKey" :address="addressFilter"
+            :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :deleteMail="deleteMail" :showFilterInput="true" />
     </div>
 </template>

@@ -35,7 +35,7 @@ export const getWebhookAttachment = async (
     const mail = await c.env.DB.prepare(
         `SELECT * FROM raw_mails WHERE id = ?`
     ).bind(mailId).first<RawMailRow>();
-    if (!mail?.address || !mail.created_at) return c.text('Not Found', 404);
+    if (!mail?.address || mail.is_junk === 1 || !mail.created_at) return c.text('Not Found', 404);
 
     const valid = await crypto.subtle.verify(
         'HMAC', await getSigningKey(c.env.JWT_SECRET), decodeBase32(signatureValue),

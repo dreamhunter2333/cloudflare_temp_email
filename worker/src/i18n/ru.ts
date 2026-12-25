@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "Недействительный фильтр",
     WebhookFilterEvaluationFailedMsg: "Невозможность оценить фильтр; проверить, можно ли разобрать электронную почту",
     InvalidMailIdMsg: "Недействительный почтовый идентификатор",
+    SenderBlocklistSaveFailedMsg: "Остальные настройки сохранены, но обновить список заблокированных отправителей не удалось. Проверьте действующие правила и повторите попытку.",
+    JunkFolderMigrationMsg: "Выполните миграцию базы данных перед включением папки «Спам»",
     MailNotFoundMsg: "Почта не найдена",
     CustomAuthPasswordMsg: "Вы включили пароль частного сайта, пожалуйста, укажите пароль",
     UserTokenExpiredMsg: "Ваш токен истек, пожалуйста, войдите снова",

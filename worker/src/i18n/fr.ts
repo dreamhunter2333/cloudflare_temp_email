@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "Filtre non valide",
     WebhookFilterEvaluationFailedMsg: "Impossible d'évaluer le filtre; vérifiez si l'email peut être analysé",
     InvalidMailIdMsg: "ID de courrier non valide",
+    SenderBlocklistSaveFailedMsg: "Les autres paramètres ont été enregistrés, mais la mise à jour de la liste des expéditeurs bloqués a échoué. Vérifiez les règles actives et réessayez.",
+    JunkFolderMigrationMsg: "Migrez la base de données avant d’activer le dossier des courriers indésirables",
     MailNotFoundMsg: "Mail non trouvé",
     CustomAuthPasswordMsg: "Vous avez activé le mot de passe du site privé, veuillez le fournir",
     UserTokenExpiredMsg: "Votre jeton a expiré, s'il vous plaît vous connecter à nouveau",

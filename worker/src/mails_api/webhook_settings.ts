@@ -1,6 +1,7 @@
 import { Context } from "hono";
+import { webhookSample } from '../email/storage';
 import { CONSTANTS } from "../constants";
-import { AdminWebhookSettings, WebhookSettings, RawMailRow } from "../models";
+import { AdminWebhookSettings, WebhookSettings } from "../models";
 import { sendWebhook, compileWebhookFilter } from "../common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
@@ -68,11 +69,7 @@ async function checkWebhookFilter(c: Context<HonoCustomType>): Promise<Response>
     if (requestedMailId !== undefined && (!Number.isSafeInteger(requestedMailId) || requestedMailId <= 0)) {
         return c.text(msgs.InvalidMailIdMsg, 400);
     }
-    const mailRow = requestedMailId !== undefined ? await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE id = ? AND address = ?`
-    ).bind(requestedMailId, address).first<RawMailRow>() : await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE address = ? ORDER BY RANDOM() LIMIT 1`
-    ).bind(address).first<RawMailRow>();
+    const mailRow = await webhookSample(c.env, requestedMailId, c.get("jwtPayload"));
     if (!mailRow) return c.text(msgs.MailNotFoundMsg, 404);
     const raw = await resolveRawEmail(c.env.DB, mailRow);
     const parsedEmail = await commonParseMail({ rawEmail: raw });
@@ -94,11 +91,7 @@ async function testWebhookSettings(c: Context<HonoCustomType>): Promise<Response
         return c.text(msgs.InvalidMailIdMsg, 400);
     }
     const { address } = c.get("jwtPayload");
-    const mailRow = requestedMailId !== undefined ? await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE id = ? AND address = ?`
-    ).bind(requestedMailId, address).first<RawMailRow>() : await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE address = ? ORDER BY RANDOM() LIMIT 1`
-    ).bind(address).first<RawMailRow>();
+    const mailRow = await webhookSample(c.env, requestedMailId, c.get("jwtPayload"));
     const mailId = mailRow?.id;
     if (requestedMailId !== undefined && !mailRow) {
         return c.text(msgs.MailNotFoundMsg, 404);

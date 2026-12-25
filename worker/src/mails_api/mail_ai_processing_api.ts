@@ -1,6 +1,7 @@
 import type { Context, Next } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { routePath } from 'hono/route';
+import { MAILBOX_MATCH } from '../email/storage';
 import { resolveRawEmail } from '../gzip';
 import i18n from '../i18n';
 import { getMailProcessingInputLimit, getMailProcessingProviderForAddress, isMailProcessingLanguage, summarizeMail, translateMail } from '../mail_ai_processing';
@@ -55,7 +56,7 @@ async function checkRateLimit(c: Context<HonoCustomType>): Promise<Response | un
 
 async function processMail(c: Context<HonoCustomType>, action: MailAction): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
-    const { address } = c.get('jwtPayload');
+    const { address, address_id } = c.get('jwtPayload');
     const provider = await getMailProcessingProviderForAddress(c, address);
     if (!provider) return c.text(msgs.MailProcessingDisabledMsg, 403);
 
@@ -75,9 +76,9 @@ async function processMail(c: Context<HonoCustomType>, action: MailAction): Prom
     if (!readFromServer && !clientContent) return c.text(msgs.InvalidRequestBodyMsg, 400);
 
     const row = await c.env.DB.prepare(readFromServer
-        ? 'SELECT * FROM raw_mails WHERE id = ? AND address = ?'
-        : 'SELECT id FROM raw_mails WHERE id = ? AND address = ?'
-    ).bind(mailId, address).first<RawMailRow>();
+        ? `SELECT * FROM raw_mails WHERE id = ? AND ${MAILBOX_MATCH}`
+        : `SELECT id FROM raw_mails WHERE id = ? AND ${MAILBOX_MATCH}`
+    ).bind(mailId, address_id, address).first<RawMailRow>();
     if (!row) return c.text(msgs.MailProcessingNotFoundMsg, 404);
 
     if (readFromServer) {
@@ -141,7 +142,7 @@ async function checkProxyBase(c: Context<HonoCustomType>): Promise<Response> {
 
 async function proxyCustomModel(c: Context<HonoCustomType>): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
-    const { address } = c.get('jwtPayload');
+    const { address, address_id } = c.get('jwtPayload');
     if (!await isCustomMailProxyAvailable(c)) return c.text(msgs.MailProcessingDisabledMsg, 403);
     const mailId = Number(c.req.param('mail_id'));
     if (!Number.isSafeInteger(mailId) || mailId < 1) return c.text(msgs.InvalidMailIdMsg, 400);
@@ -169,7 +170,7 @@ async function proxyCustomModel(c: Context<HonoCustomType>): Promise<Response> {
     if (input.length > 24_000) return c.text(msgs.MailProcessingTooLongMsg, 413);
     const limited = await checkRateLimit(c);
     if (limited) return limited;
-    const row = await c.env.DB.prepare('SELECT id FROM raw_mails WHERE id = ? AND address = ?').bind(mailId, address).first();
+    const row = await c.env.DB.prepare(`SELECT id FROM raw_mails WHERE id = ? AND ${MAILBOX_MATCH}`).bind(mailId, address_id, address).first();
     if (!row) return c.text(msgs.MailProcessingNotFoundMsg, 404);
 
     try {

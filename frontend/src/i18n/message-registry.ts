@@ -103,6 +103,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Your inbox is empty",
       "zh": "收件箱为空"
     },
+    "emptyJunk": {
+      "en": "Your Junk folder is empty",
+      "zh": "垃圾箱为空"
+    },
     "forwardMail": {
       "en": "Forward",
       "zh": "转发"
@@ -536,6 +540,14 @@ export const MESSAGE_REGISTRY = {
     "inbox": {
       "en": "Inbox",
       "zh": "收件箱"
+    },
+    "junk": {
+      "en": "Junk",
+      "zh": "垃圾箱"
+    },
+    "folder": {
+      "en": "Mail folder",
+      "zh": "邮件文件夹"
     },
     "query": {
       "en": "Query",
@@ -2996,6 +3008,22 @@ export const MESSAGE_REGISTRY = {
     "fromBlockList": {
       "en": "Block Keywords for receive email",
       "zh": "接收邮件地址屏蔽关键词"
+    },
+    "fromBlockListTip": {
+      "en": "Mail is blocked if the SMTP envelope sender or any From address contains a keyword from this list or BLACK_LIST. Matching is case-sensitive.",
+      "zh": "若 SMTP 信封发件人地址或任一 From 地址包含此处或 BLACK_LIST 中的关键词，邮件就会被屏蔽。匹配区分大小写。"
+    },
+    "settingsLoadFailed": {
+      "en": "Could not load mailbox settings. Refresh the page and try again.",
+      "zh": "无法加载邮箱设置，请刷新页面后重试。"
+    },
+    "moveBlockedToJunk": {
+      "en": "Move blocked mail to Junk",
+      "zh": "将屏蔽的邮件移至垃圾箱"
+    },
+    "moveBlockedToJunkTip": {
+      "en": "Blocked mail is rejected by default. When enabled, it goes to Junk without forwarding, automatic replies or notifications.",
+      "zh": "默认拒收被屏蔽的邮件。开启后，邮件将存入垃圾箱，不转发、不自动回复，也不发送通知。"
     },
     "manualInputPrompt": {
       "en": "Type and press Enter to add",

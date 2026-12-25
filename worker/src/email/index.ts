@@ -21,7 +21,13 @@ async function receiveEmail(
     allowForward: boolean = true, onStored?: () => void
 ): Promise<void> {
     const toAddress = normalizeAddressDomain(message.to);
-    if (await isBlocked(message, env)) {
+    const blocked = await isBlocked(message, env);
+    const readRules = () => getJsonSetting<EmailRuleSettings>(
+        { env } as Context<HonoCustomType>, CONSTANTS.EMAIL_RULE_SETTINGS_KEY, { throwOnError: blocked }
+    );
+    // Only blocked senders need a disposition before reading the body.
+    const blockedRules = blocked ? await readRules() : null;
+    if (blocked && blockedRules?.moveBlockedToJunk !== true) {
         message.setReject("Reject from address");
         console.log(`Reject message from ${message.from} to ${toAddress}`);
         return;
@@ -46,14 +52,12 @@ async function receiveEmail(
     // check if unknown address mail
     let db_address_id: number | null = null;
     try {
-        const emailRuleSettings = await getJsonSetting<EmailRuleSettings>(
-            { env: env } as Context<HonoCustomType>, CONSTANTS.EMAIL_RULE_SETTINGS_KEY
-        );
-        if (emailRuleSettings?.blockReceiveUnknowAddressEmail) {
+        const emailRuleSettings = blockedRules ?? await readRules();
+        if (blocked || emailRuleSettings?.blockReceiveUnknowAddressEmail) {
             db_address_id = await env.DB.prepare(
                 `SELECT id FROM address where name = ? `
             ).bind(toAddress).first<number>("id");
-            if (!db_address_id) {
+            if (!db_address_id && emailRuleSettings?.blockReceiveUnknowAddressEmail) {
                 message.setReject("Unknown address");
                 console.log(`Unknown address mail from ${message.from} to ${toAddress}`);
                 return;
@@ -61,9 +65,13 @@ async function receiveEmail(
         }
     } catch (error) {
         console.error("check unknown address mail error", error);
+        if (blocked) {
+            message.setReject("Unable to verify recipient");
+            return;
+        }
     }
 
-    const pushAddressId = await getWebPushAddressId(env, toAddress, db_address_id);
+    const pushAddressId = blocked ? null : await getWebPushAddressId(env, toAddress, db_address_id);
 
     // remove attachment if configured or size > 2MB
     try {
@@ -73,19 +81,24 @@ async function receiveEmail(
     }
 
     const message_id = message.headers.get("Message-ID");
-    // save email
-    const storedMailId = await storeRawMail(
-        env, message.from, toAddress, message_id, parsedEmailContext.rawEmail
-    ).then(({ success, meta }) => {
+    const stored = await storeRawMail(
+        env, message.from, toAddress, message_id, parsedEmailContext.rawEmail, blocked,
+        blocked ? db_address_id : null, blocked ? undefined : crypto.randomUUID()
+    ).then(({ success, meta, deliveryId }) => {
         if (!success) {
             message.setReject(`Failed save message to ${toAddress}`);
             console.error(`Failed save message from ${message.from} to ${toAddress}`);
         }
-        return success ? meta.last_row_id : undefined;
+        return success ? { id: meta.last_row_id, deliveryId } : undefined;
     }).catch((error) => {
         console.error("save email error", error);
+        if (blocked) message.setReject(`Failed save message to ${toAddress}`);
         return undefined;
     });
+    // Only Inbox delivery can authorize deleting the original after an internal forward.
+    if (blocked) return;
+    const storedMailId = stored?.id;
+    const deliveryId = stored?.deliveryId;
     if (storedMailId) onStored?.();
 
     // forward email
@@ -95,7 +108,7 @@ async function receiveEmail(
         : { deleteOriginal: false };
 
     // AI email content extraction
-    const aiExtractResult = await extractEmailInfo(parsedEmailContext, env, storedMailId, toAddress);
+    const aiExtractResult = await extractEmailInfo(parsedEmailContext, env, storedMailId, toAddress, deliveryId);
 
     // send email to telegram
     try {
@@ -110,7 +123,7 @@ async function receiveEmail(
     try {
         await triggerWebhook(
             { env: env } as Context<HonoCustomType>,
-            toAddress, parsedEmailContext, storedMailId, aiExtractResult
+            toAddress, parsedEmailContext, storedMailId, deliveryId, aiExtractResult
         );
     } catch (error) {
         console.error("send webhook error", error);
@@ -134,8 +147,10 @@ async function receiveEmail(
     // auto reply email
     if (allowForward) await auto_reply(message, env, toAddress);
 
-    const shouldDeleteMail = deleteAfterForward;
-    if (shouldDeleteMail && storedMailId) await deleteRawMail(env, storedMailId, toAddress);
+    // Pre-v0.0.4 databases cannot identify the original delivery after a
+    // forward. Keep it and notify normally rather than deleting by reused ID.
+    const shouldDeleteMail = deleteAfterForward && Boolean(deliveryId);
+    if (shouldDeleteMail && storedMailId && deliveryId) await deleteRawMail(env, storedMailId, toAddress, deliveryId);
 
     if (!shouldDeleteMail && storedMailId && pushAddressId) {
         ctx.waitUntil(sendWebPush(env, pushAddressId, storedMailId, parsedEmailContext.parsedEmail, aiExtractResult)

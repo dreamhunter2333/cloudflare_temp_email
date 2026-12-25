@@ -55,15 +55,39 @@ Utilisez le sélecteur de date pour afficher les tendances pour le courrier reç
 
 Lorsque vous recherchez des adresses e-mail, la pagination se réinitialise automatiquement à la page 1.
 
-## Liste de blocs de l'expéditeur d'emails reçus {#received-email-sender-blocklist}
+## Blocage des expéditeurs {#received-email-sender-blocklist}
 
-Ouvrir **Gestion de la boîte aux lettres → Paramètres de la boîte aux lettres globale** et trouver **Bloquer les mots-clés pour recevoir les courriels**.
+Ouvrez **Gestion des boîtes aux lettres → Paramètres de la boîte aux lettres globale** et cherchez **Bloquer les mots-clés pour recevoir les courriels**.
 
-Le Worker vérifie chaque mot-clé comme une sous-chaîne sensible à la casse de l'expéditeur d'enveloppe SMTP et chaque adresse e-mail analysée à partir de l'en-tête `From`. Les noms d'affichage sont ignorés. Un match rejette le message avant l'analyse, le stockage ou la transmission du corps, de sorte qu'il n'entre jamais dans un dossier de poubelle ou de quarantaine.
+Saisissez tout ou partie d’une adresse d’expéditeur, par exemple `@example.com`. Le Worker recherche ce texte dans l’adresse de l’expéditeur de l’enveloppe SMTP et dans toutes les adresses de l’en-tête `From`. Il respecte la casse et ignore les noms affichés. Par défaut, il rejette les messages correspondants avant d’analyser ou de stocker leur contenu.
 
-**Mots-clés de bloc d'adresse pour les utilisateurs (l'administrateur peut sauter)** s'applique séparément aux noms d'adresses lors de la création des boîtes aux lettres.
+Les mots-clés bloquant les noms de boîtes sont vérifiés séparément lors de la création d’une adresse.
 
-L'enregistrement d'une liste de blocs d'expéditeurs non vide dans la console Admin nécessite une `KV` Sans elle, la API retourne HTTP 400. Pour un déploiement sans KV, définir le Worker variable environnementale [`BLACK_LIST`](../worker-vars#email-reception-related-variables) à une liste de mots-clés séparés par des virgules. Il utilise les mêmes règles d'appariement.
+Enregistrer une liste non vide dans la console d’administration nécessite une liaison `KV`. Sans celle-ci, l’API renvoie HTTP 400. Sans KV, définissez les mots-clés séparés par des virgules dans la variable [`BLACK_LIST`](../worker-vars#email-reception-related-variables) du Worker. Les mêmes règles s’appliquent.
+
+Mettez à jour tous les Workers qui partagent cette base D1 et toutes les interfaces associées. Pour conserver les messages correspondant à l’une ou l’autre liste, mettez D1 à niveau vers `v0.0.15` dans la console d’administration sous **Configuration rapide → Base de données → Migrer la base de données**. Après la migration, `GET /admin/account_settings` renvoie `junkFolderAvailable: true`.
+
+Avec une base antérieure à `v0.0.4` sans colonne `metadata`, la réception reste possible. Jusqu’à la migration, le transfert conserve le message original, car le Worker ne peut pas l’identifier de façon fiable pour le supprimer.
+
+Si une base existante n’a pas de `db_version`, suivez le [guide de mise à niveau de D1](../ui/d1#update-database-schema). Vérifiez le schéma, appliquez les correctifs manquants dans l’ordre des versions, puis exécutez `POST /admin/db_migration`. N’initialisez pas une base partiellement mise à niveau.
+
+Si vous avez appliqué `db/2026-12-24-mail-junk.sql` manuellement sur `v0.0.14`, cliquez tout de même sur **Migrer la base de données** pour enregistrer la nouvelle version. Le fichier SQL met uniquement à jour le schéma.
+
+Dans **Paramètres de la boîte aux lettres globale**, activez **Déplacer les messages bloqués vers Courrier indésirable** (`emailRuleSettings.moveBlockedToJunk`) puis cliquez sur **Enregistrer** en haut de la page.
+
+Si les adresses inconnues sont autorisées, seuls les administrateurs peuvent lire les indésirables reçus avant l’inscription.
+
+Pour effacer les mots-clés des expéditeurs, récupérez les paramètres avec `GET /admin/account_settings`. Conservez les autres valeurs, intégrez `{"fromBlockList": [], "clearFromBlockList": true}` aux paramètres complets et envoyez le tout avec `POST /admin/account_settings`. Un tableau vide seul conserve les mots-clés.
+
+Omettez `emailRuleSettings.moveBlockedToJunk` si sa valeur est inchangée. Seule la valeur actuelle de cette option est préservée. Coordonnez les autres modifications entre administrateurs pour éviter de rétablir des valeurs obsolètes. Si `verifiedAddressList` contient des valeurs et que la liaison `SEND_MAIL` a été supprimée, rétablissez-la avant l’enregistrement pour éviter une erreur HTTP 400.
+
+Les contrôles configurés des destinataires inconnus et de l’authentification de l’expéditeur restent actifs. Les messages classés dans **Courrier indésirable** ne déclenchent ni transfert, ni réponse automatique, ni extraction par IA, ni notification. Ce dossier est accessible dans la vue complète de la boîte, le centre utilisateur et la console d’administration. Le nettoyage planifié couvre la boîte de réception et le courrier indésirable.
+
+::: warning Retour à une version sans dossier Courrier indésirable
+Un ancien Worker peut afficher les indésirables dans la boîte de réception, les envoyer lors d’un test de webhook ou les supprimer lorsque vous videz la boîte de réception d’une adresse. Une ancienne interface peut ouvrir automatiquement l’aperçu et charger des images distantes.
+
+Désactivez l’option, cliquez sur **Enregistrer** et attendez la fin des livraisons en cours. Conservez les nouvelles versions pendant que vous sauvegardez puis retirez de D1 tous les indésirables, y compris leurs fragments dans `raw_mail_chunks`. Ne revenez à l’ancienne version qu’après avoir vérifié qu’il ne reste aucune donnée de ces messages.
+:::
 
 ## Si votre site Web est réservé à un accès privé, vous pouvez désactiver cette vérification {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 

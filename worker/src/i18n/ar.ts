@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "عامل التصفية غير صالح",
     WebhookFilterEvaluationFailedMsg: "تعذر تقييم عامل التصفية؛ تحقق من إمكانية تحليل الرسالة",
     InvalidMailIdMsg: "معرّف الرسالة غير صالح",
+    SenderBlocklistSaveFailedMsg: "حُفظت الإعدادات الأخرى، لكن تعذّر تحديث قائمة المرسلين المحظورين. تحقّق من القواعد السارية وأعد المحاولة.",
+    JunkFolderMigrationMsg: "يُرجى ترحيل قاعدة البيانات قبل تفعيل مجلد البريد العشوائي",
     MailNotFoundMsg: "لم يتم العثور على الرسالة",
     CustomAuthPasswordMsg: "الموقع محمي بكلمة مرور. يرجى إدخالها",
     UserTokenExpiredMsg: "انتهت صلاحية رمزك. سجّل الدخول مجددًا",

@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "Bộ lọc không hợp lệ",
     WebhookFilterEvaluationFailedMsg: "Không thể đánh giá bộ lọc; hãy kiểm tra xem email có phân tích được không",
     InvalidMailIdMsg: "ID thư không hợp lệ",
+    SenderBlocklistSaveFailedMsg: "Đã lưu các cài đặt khác nhưng không cập nhật được danh sách người gửi bị chặn. Hãy kiểm tra các quy tắc đang áp dụng và thử lại.",
+    JunkFolderMigrationMsg: "Cập nhật cấu trúc cơ sở dữ liệu trước khi bật thư mục thư rác",
     MailNotFoundMsg: "Không tìm thấy thư",
     CustomAuthPasswordMsg: "Trang web đang bật mật khẩu riêng tư, vui lòng nhập mật khẩu",
     UserTokenExpiredMsg: "Token của bạn đã hết hạn, vui lòng đăng nhập lại",

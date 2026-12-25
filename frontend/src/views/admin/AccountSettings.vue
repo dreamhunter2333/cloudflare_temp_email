@@ -10,13 +10,19 @@ const { loading, openSettings } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.AccountSettings')
+const { t: dbT } = useScopedI18n('views.admin.DatabaseManager')
 
 const addressBlockList = ref([])
 const sendAddressBlockList = ref([])
 const noLimitSendAddressList = ref([])
 const verifiedAddressList = ref([])
 const fromBlockList = ref([])
+let loadedFromBlockList = '[]'
+let loadedMoveBlockedToJunk = false
+const settingsLoaded = ref(false)
+const junkFolderAvailable = ref(false)
 const emailRuleSettings = ref({
+    moveBlockedToJunk: false,
     blockReceiveUnknowAddressEmail: false,
     emailForwardingList: []
 })
@@ -306,14 +312,23 @@ const validateSendMailLimit = () => {
 }
 
 const fetchData = async ({ suppressErrorMessage = false } = {}) => {
+    settingsLoaded.value = false
     try {
         const res = await api.fetch(`/admin/account_settings`)
+        // Older Workers return {} on a failed read. Never save defaults over the real settings.
+        if (!Array.isArray(res?.fromBlockList)) {
+            throw new Error(t('settingsLoadFailed'))
+        }
         addressBlockList.value = res.blockList || []
         sendAddressBlockList.value = res.sendBlockList || []
         verifiedAddressList.value = res.verifiedAddressList || []
-        fromBlockList.value = res.fromBlockList || []
+        fromBlockList.value = res.fromBlockList
+        loadedFromBlockList = JSON.stringify(res.fromBlockList)
+        loadedMoveBlockedToJunk = res.emailRuleSettings?.moveBlockedToJunk === true
+        junkFolderAvailable.value = res.junkFolderAvailable === true
         noLimitSendAddressList.value = res.noLimitSendAddressList || []
         emailRuleSettings.value = {
+            moveBlockedToJunk: loadedMoveBlockedToJunk,
             blockReceiveUnknowAddressEmail: res.emailRuleSettings?.blockReceiveUnknowAddressEmail || false,
             emailForwardingList: res.emailRuleSettings?.emailForwardingList || []
         }
@@ -337,6 +352,7 @@ const fetchData = async ({ suppressErrorMessage = false } = {}) => {
         sendMailMonthlyLimit.value = sendMailMonthlyLimitEnabled.value
             ? sendMailLimitConfig.monthlyLimit
             : DEFAULT_SEND_MAIL_MONTHLY_LIMIT
+        settingsLoaded.value = true
     } catch (error) {
         if (!suppressErrorMessage) {
             message.error(error.message || "error");
@@ -346,22 +362,35 @@ const fetchData = async ({ suppressErrorMessage = false } = {}) => {
 }
 
 const save = async () => {
-    if (!validateSendMailLimit()) {
+    if (!settingsLoaded.value || !validateSendMailLimit()) {
         return
     }
     try {
+        // Omit unchanged sender settings so unrelated edits don't overwrite another admin's changes.
+        const { moveBlockedToJunk, ...rules } = emailRuleSettings.value
+        if (moveBlockedToJunk !== loadedMoveBlockedToJunk) {
+            rules.moveBlockedToJunk = moveBlockedToJunk
+        }
         const payload = {
             blockList: addressBlockList.value || [],
             sendBlockList: sendAddressBlockList.value || [],
             verifiedAddressList: verifiedAddressList.value || [],
-            fromBlockList: fromBlockList.value || [],
             noLimitSendAddressList: noLimitSendAddressList.value || [],
-            emailRuleSettings: emailRuleSettings.value,
+            emailRuleSettings: rules,
             addressCreationSettings: {
                 enableSubdomainMatch: getSubdomainMatchPayloadValue(addressCreationSubdomainMatchMode.value)
             },
             sendMailLimitConfig: getSendMailLimitPayload()
         }
+        const keywords = fromBlockList.value || []
+        if (JSON.stringify(keywords) !== loadedFromBlockList) {
+            payload.fromBlockList = keywords
+            if (!keywords.length) payload.clearFromBlockList = true
+        }
+        // D1 may commit before a KV or network failure. Retry edited fields
+        // explicitly, even when the admin changes them back before retrying.
+        if ('moveBlockedToJunk' in rules) loadedMoveBlockedToJunk = undefined
+        if ('fromBlockList' in payload) loadedFromBlockList = undefined
         await api.fetch(`/admin/account_settings`, {
             method: 'POST',
             body: JSON.stringify(payload)
@@ -397,7 +426,7 @@ onMounted(async () => {
                 <span>{{ t("tip") }}</span>
             </n-alert>
             <n-flex justify="end">
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button @click="save" type="primary" :loading="loading" :disabled="!settingsLoaded">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
@@ -471,13 +500,23 @@ onMounted(async () => {
                 </n-flex>
             </n-form-item-row>
             <n-form-item-row :label="t('fromBlockList')">
-                <n-select v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
-                    <template #empty>
-                        <n-text depth="3">
-                            {{ t('manualInputPrompt') }}
-                        </n-text>
-                    </template>
-                </n-select>
+                <n-flex vertical style="width: 100%;">
+                    <n-select v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
+                        <template #empty>
+                            <n-text depth="3">
+                                {{ t('manualInputPrompt') }}
+                            </n-text>
+                        </template>
+                    </n-select>
+                    <n-text depth="3">{{ t('fromBlockListTip') }}</n-text>
+                    <n-flex align="center" :wrap="false">
+                        <n-switch v-model:value="emailRuleSettings.moveBlockedToJunk" :round="false"
+                            :disabled="!junkFolderAvailable && !emailRuleSettings.moveBlockedToJunk" :aria-label="t('moveBlockedToJunk')" />
+                        <n-text>{{ t('moveBlockedToJunk') }}</n-text>
+                    </n-flex>
+                    <n-text v-if="settingsLoaded && !junkFolderAvailable" type="warning">{{ dbT('need_migration_tip') }}</n-text>
+                    <n-text depth="3">{{ t('moveBlockedToJunkTip') }}</n-text>
+                </n-flex>
             </n-form-item-row>
             <n-form-item-row :label="t('block_receive_unknow_address_email')">
                 <n-switch v-model:value="emailRuleSettings.blockReceiveUnknowAddressEmail" :round="false" />

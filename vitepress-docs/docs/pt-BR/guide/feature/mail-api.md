@@ -40,6 +40,8 @@ res = requests.get(
 
 Para consultar a caixa de entrada periodicamente, use `GET /api/mails?limit=20&offset=0&pagination=simple`. A resposta inclui `results` e o booleano `hasMore`, que indica se há outra página. Esse modo dispensa a contagem total e retorna até `limit` mensagens. Omita `pagination` para manter o campo `count`.
 
+Por padrão, as listas mostram a caixa de entrada. Use `GET /api/mails?limit=20&offset=0&folder=junk` para consultar a pasta Spam. O parâmetro `folder=junk` também funciona em `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` e `/admin/mails_unknow`. As permissões de acesso e exclusão permanecem as mesmas. Após a migração, `is_junk` vale `1` para Spam e `0` para a caixa de entrada.
+
 [Paginação da caixa de entrada na web](./mailbox#appearance-and-reading-layout)
 
 ## Resumir ou traduzir um e-mail {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## API de Limpar Inbox de Administrador {#admin-clear-inbox-api}
 
-Limpar todos os e-mails recebidos por endereço, por ID de endereço.
+Esvazia a caixa de entrada do endereço identificado pelo ID. As mensagens na pasta Spam são preservadas.
 
 ```python
 import requests

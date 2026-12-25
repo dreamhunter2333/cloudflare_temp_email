@@ -53,7 +53,7 @@ export const createWebhookAttachmentPath = async (
 export const getWebhookAttachments = async (
     env: Bindings, mail: RawMailRow | null, attachments: ParsedEmailAttachment[] = []
 ): Promise<NonNullable<WebhookMail['attachments']>> => {
-    if (!mail?.address || !mail.created_at) return [];
+    if (!mail?.address || mail.is_junk === 1 || !mail.created_at) return [];
     const { id, address, created_at } = mail;
     const backendUrl = env.BACKEND_URL?.replace(/\/$/, '');
     return Promise.all(attachments.map(async (attachment, index) => ({

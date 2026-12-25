@@ -59,11 +59,35 @@ Al buscar direcciones de correo electrónico, la paginación se reinicia automá
 
 Abre **Gestión de buzones → Configuración global de buzones** y busca **Palabras bloqueadas para recibir correo**.
 
-El Worker busca cada palabra clave como una subcadena que distingue mayúsculas de minúsculas en el remitente del sobre SMTP y en todas las direcciones extraídas de la cabecera `From`. Los nombres visibles quedan fuera de la comprobación. Si hay una coincidencia, el Worker rechaza el mensaje antes de analizar el cuerpo, guardarlo o reenviarlo. El mensaje no llega a la papelera ni a cuarentena.
+Introduce una dirección de remitente completa o parcial, por ejemplo `@example.com`. El Worker busca el texto en el remitente del sobre SMTP y en todas las direcciones de la cabecera `From`. Distingue mayúsculas y minúsculas e ignora los nombres visibles. Por defecto, rechaza las coincidencias antes de analizar o guardar el cuerpo del mensaje.
 
 Las palabras bloqueadas para los nombres de buzón se aplican por separado al crear direcciones.
 
 Para guardar una lista de remitentes con al menos una entrada en la consola de administración, hace falta un binding `KV`. Sin él, la API devuelve HTTP 400. Si el despliegue no usa KV, configura la variable de entorno [`BLACK_LIST`](../worker-vars#email-reception-related-variables) del Worker con palabras separadas por comas. Se aplican las mismas reglas de coincidencia.
+
+Actualiza todos los Workers que comparten esta base de datos D1 y todas las interfaces conectadas. Para conservar los mensajes que coincidan con cualquiera de las dos listas, actualiza D1 a `v0.0.15` en la consola de administración, en **Configuración rápida → Base de datos → Migrar base de datos**. Tras la migración, `GET /admin/account_settings` devuelve `junkFolderAvailable: true`.
+
+Las bases anteriores a `v0.0.4` sin la columna `metadata` siguen recibiendo correo en la bandeja de entrada. Hasta la migración, el reenvío conserva el original porque el Worker no puede identificarlo con certeza para eliminarlo.
+
+Si una base de datos existente no tiene `db_version`, sigue la [guía de actualización de D1](../ui/d1#update-database-schema). Comprueba el esquema, aplica los parches pendientes en orden de publicación y después ejecuta `POST /admin/db_migration`. No inicialices una base de datos actualizada solo en parte.
+
+Si aplicaste `db/2026-12-24-mail-junk.sql` manualmente en `v0.0.14`, también debes hacer clic en **Migrar base de datos** para registrar la nueva versión. El archivo SQL solo actualiza el esquema.
+
+En **Configuración global de buzones**, activa **Mover el correo bloqueado a Correo no deseado** (`emailRuleSettings.moveBlockedToJunk`) y haz clic en **Guardar** en la parte superior de la página.
+
+Si se permiten direcciones desconocidas, solo los administradores pueden leer el spam anterior al registro.
+
+Para borrar las palabras clave de los remitentes, consulta la configuración con `GET /admin/account_settings`. Conserva los demás valores, integra `{"fromBlockList": [], "clearFromBlockList": true}` en la configuración completa y envíala con `POST /admin/account_settings`. Un arreglo vacío por sí solo conserva las palabras clave.
+
+Omite `emailRuleSettings.moveBlockedToJunk` si no ha cambiado. Solo se conserva el valor actual de esta opción. Coordina las demás modificaciones con los otros administradores para evitar sobrescribir sus cambios con valores anteriores. Si `verifiedAddressList` contiene valores y se eliminó el enlace `SEND_MAIL`, restáuralo antes de guardar para evitar el error HTTP 400.
+
+Se mantienen las comprobaciones configuradas de destinatarios desconocidos y autenticación del remitente. Los mensajes de **Correo no deseado** no activan reenvíos, respuestas automáticas, extracción con IA ni notificaciones. Puedes verlos en el buzón completo, el centro de usuarios o la consola de administración. La limpieza programada incluye la bandeja de entrada y el correo no deseado.
+
+::: warning Volver a una versión sin la carpeta Correo no deseado
+Los Workers antiguos pueden mostrar el correo no deseado en la bandeja de entrada, enviarlo durante una prueba de webhook o eliminarlo al vaciar la bandeja de entrada de una dirección. Las interfaces antiguas pueden abrir la vista previa y cargar imágenes remotas automáticamente.
+
+Desactiva la opción, haz clic en **Guardar** y espera a que terminen las entregas en curso. Mantén las versiones nuevas activas mientras haces una copia de seguridad de todo el correo no deseado y lo retiras de D1, incluidos los fragmentos de `raw_mail_chunks`. Vuelve a la versión anterior solo después de comprobar que no quedan datos de esos mensajes.
+:::
 
 ## Si su sitio web es para acceso privado únicamente, puede desactivar esta verificación {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 

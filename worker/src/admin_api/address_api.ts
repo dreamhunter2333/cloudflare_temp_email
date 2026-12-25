@@ -1,4 +1,5 @@
 import { Context } from 'hono'
+import { clearInboxMails, mailFolderSource } from '../email/storage';
 import { createAddressToken } from '../address_auth';
 
 import i18n from '../i18n'
@@ -21,6 +22,7 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
     };
     const sortColumn = Object.hasOwn(allowedSortColumns, sort_by) ? allowedSortColumns[sort_by] : 'a.id';
     const sortDirection = sort_order === 'ascend' ? 'asc' : 'desc';
+    const inbox = await mailFolderSource(c.env);
     const orderBy = `${sortColumn} ${sortDirection}`;
     if (query) {
         // D1 caps LIKE pattern length at 50 bytes; fall back to instr() for
@@ -30,7 +32,7 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
         const param = useInstr ? query : `%${query}%`;
         return await handleListQuery(c,
             `SELECT a.*,`
-            + ` (SELECT COUNT(*) FROM raw_mails WHERE address = a.name) AS mail_count,`
+            + ` (SELECT COUNT(*) FROM ${inbox} WHERE address = a.name) AS mail_count,`
             + ` (SELECT COUNT(*) FROM sendbox WHERE address = a.name) AS send_count`
             + ` FROM address a`
             + ` where ${whereClause}`,
@@ -40,7 +42,7 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
     }
     return await handleListQuery(c,
         `SELECT a.*,`
-        + ` (SELECT COUNT(*) FROM raw_mails WHERE address = a.name) AS mail_count,`
+        + ` (SELECT COUNT(*) FROM ${inbox} WHERE address = a.name) AS mail_count,`
         + ` (SELECT COUNT(*) FROM sendbox WHERE address = a.name) AS send_count`
         + ` FROM address a`,
         `SELECT count(*) as count FROM address`,
@@ -115,10 +117,7 @@ const deleteAddress = async (c: Context<HonoCustomType>) => {
 const clearInbox = async (c: Context<HonoCustomType>) => {
     const msgs = i18n.getMessagesbyContext(c);
     const { id } = c.req.param();
-    const { success: mailSuccess } = await c.env.DB.prepare(
-        `DELETE FROM raw_mails WHERE address IN`
-        + ` (select name from address where id = ?) `
-    ).bind(id).run();
+    const { success: mailSuccess } = await clearInboxMails(c.env, { id });
     if (!mailSuccess) {
         return c.text(msgs.OperationFailedMsg, 500)
     }

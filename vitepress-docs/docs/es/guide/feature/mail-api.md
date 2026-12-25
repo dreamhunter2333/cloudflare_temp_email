@@ -40,6 +40,8 @@ res = requests.get(
 
 Para consultar periódicamente la bandeja, usa `GET /api/mails?limit=20&offset=0&pagination=simple`. La respuesta incluye `results` y un booleano `hasMore` que indica si hay otra página. Este modo omite el recuento total y devuelve hasta `limit` mensajes. Omite `pagination` para conservar el campo `count`.
 
+Las listas muestran la bandeja de entrada por defecto. Usa `GET /api/mails?limit=20&offset=0&folder=junk` para consultar el correo no deseado. El parámetro `folder=junk` también funciona en `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` y `/admin/mails_unknow`. Se mantienen los permisos de acceso y eliminación. Tras la migración, `is_junk` vale `1` para el correo no deseado y `0` para la bandeja de entrada.
+
 [Paginación de la bandeja web](./mailbox#appearance-and-reading-layout)
 
 ## Resumir o traducir un correo electrónico {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## API para limpiar la bandeja de entrada de administrador {#admin-clear-inbox-api}
 
-Borrar todos los correos recibidos por dirección, por ID de dirección.
+Vacía la bandeja de entrada de la dirección indicada por su ID. Se conserva el correo no deseado.
 
 ```python
 import requests

@@ -118,7 +118,7 @@ watch(() => props.mail.id, () => {
   showMailDetails.value = false;
 });
 
-const allowRemoteImages = computed(() => autoLoadRemoteImages.value || showRemoteImages.value);
+const allowRemoteImages = computed(() => showRemoteImages.value || (autoLoadRemoteImages.value && props.mail.is_junk !== 1));
 
 const mailHtml = computed(() => translated.value?.html ?? props.mail.message);
 const sanitizedMail = computed(() => blockRemoteContent(mailHtml.value, {

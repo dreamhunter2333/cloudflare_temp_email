@@ -40,6 +40,8 @@ res = requests.get(
 
 Für regelmäßige Abfragen eignet sich `GET /api/mails?limit=20&offset=0&pagination=simple`. Die Antwort enthält `results` und den booleschen Wert `hasMore`, der angibt, ob eine weitere Seite vorhanden ist. In diesem Modus werden höchstens `limit` Nachrichten zurückgegeben, ohne die Gesamtzahl zu ermitteln. Ohne `pagination` enthält die Antwort wie bisher das Feld `count`.
 
+Die Listen zeigen standardmäßig den Posteingang an. Mit `GET /api/mails?limit=20&offset=0&folder=junk` rufen Sie den Spam-Ordner ab. Auch `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` und `/admin/mails_unknow` unterstützen `folder=junk`. Zugriffs- und Löschrechte bleiben unverändert. Nach der Migration hat `is_junk` für Spam den Wert `1` und für den Posteingang den Wert `0`.
+
 [Seitennavigation im Web-Posteingang](./mailbox#appearance-and-reading-layout)
 
 ## Zusammenfassen oder übersetzen eines E-Mails {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Clear Inbox API {#admin-clear-inbox-api}
 
-Alle erhaltenen E-Mails für eine Adresse nach Adress-ID löschen.
+Leert den Posteingang für die angegebene Adress-ID. E-Mails im Spam-Ordner bleiben erhalten.
 
 ```python
 import requests
