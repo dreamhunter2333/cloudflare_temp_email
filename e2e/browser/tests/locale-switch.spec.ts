@@ -109,4 +109,62 @@ test.describe('Locale switching', () => {
       await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('en');
     });
   }
+
+  test('waits for a delayed locale chunk before first paint on /ja/', async ({ page }) => {
+    let delayedRequests = 0;
+    await page.route(/(?:locales\/source\/ja(?:\.ts)?|\/assets\/ja-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      delayedRequests += 1;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await route.continue();
+    });
+
+    await page.addInitScript(() => {
+      (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = false;
+      const checkText = () => {
+        const text = document.getElementById('app')?.textContent || '';
+        if (text.includes('用户中心')) {
+          (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = true;
+        }
+      };
+      const observer = new MutationObserver(checkText);
+      const startObserving = () => {
+        const root = document.getElementById('app');
+        if (root) {
+          checkText();
+          observer.observe(root, { childList: true, subtree: true, characterData: true });
+        } else {
+          requestAnimationFrame(startObserving);
+        }
+      };
+      startObserving();
+    });
+
+    await page.goto(`${FRONTEND_URL}/ja/`);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.locator('.header-extra').getByRole('button', { name: 'ユーザーセンター', exact: true })).toBeVisible();
+    expect(delayedRequests).toBeGreaterThan(0);
+    const sawChineseFallback = await page.evaluate(
+      () => (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback,
+    );
+    expect(sawChineseFallback).toBe(false);
+  });
+
+  test('falls back to English when a lazy locale chunk fails to load', async ({ page }) => {
+    let failedRequests = 0;
+    await page.route(/(?:locales\/source\/fr(?:\.ts)?|\/assets\/fr-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      failedRequests += 1;
+      await route.abort();
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('assetRetry', String(Date.now()));
+    });
+
+    await page.goto(`${FRONTEND_URL}/fr/`);
+
+    expect(failedRequests).toBeGreaterThan(0);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
+  });
 });
