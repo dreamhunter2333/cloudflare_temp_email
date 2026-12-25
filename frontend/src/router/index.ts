@@ -53,15 +53,27 @@ const router = createRouter({
   ],
 })
 
+let localeNavigationSeq = 0
+
 router.beforeEach(async (to, _from, next) => {
+  const navigationSeq = ++localeNavigationSeq
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE
+
+  let loadedLocale = resolvedLocale
   try {
     await ensureLocaleLoaded(resolvedLocale)
   } catch (error) {
     console.error(`Failed to load locale "${resolvedLocale}":`, error)
+    loadedLocale = 'en'
   }
-  i18n.global.locale.value = resolvedLocale
+
+  if (navigationSeq !== localeNavigationSeq) {
+    next(false)
+    return
+  }
+
+  i18n.global.locale.value = loadedLocale
 
   if (routeLocale) {
     preferredLocale.value = routeLocale

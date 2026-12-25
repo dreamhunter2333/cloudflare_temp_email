@@ -51,11 +51,15 @@ const additionalLocaleLoaders: Record<AdditionalLocale, () => Promise<Record<str
   ja: () => import('./locales/source/ja').then((m) => m.jaMessages),
   de: () => import('./locales/source/de').then((m) => m.deMessages),
   ar: async () => {
-    await Promise.all([
-      import('@fontsource/noto-sans-arabic/400.css'),
-      import('@fontsource/noto-sans-arabic/700.css'),
+    const [, m] = await Promise.all([
+      Promise.all([
+        import('@fontsource/noto-sans-arabic/400.css'),
+        import('@fontsource/noto-sans-arabic/700.css'),
+      ]).catch((error) => {
+        console.error('Failed to load Arabic font styles:', error)
+      }),
+      import('./locales/source/ar'),
     ])
-    const m = await import('./locales/source/ar')
     return m.arMessages
   },
   fr: () => import('./locales/source/fr').then((m) => m.frMessages),

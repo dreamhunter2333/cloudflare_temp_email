@@ -15,6 +15,7 @@ export default defineConfig({
     outDir: './dist',
     rollupOptions: {
       output: {
+        onlyExplicitManualChunks: true,
         manualChunks(id) {
           if (!id.includes('node_modules')) return
           if (id.includes('/echarts/') || id.includes('/zrender/')) return 'vendor-echarts'

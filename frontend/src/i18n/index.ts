@@ -24,6 +24,8 @@ export async function ensureLocaleLoaded(locale: SupportedLocale): Promise<void>
     })
 }
 
-void ensureLocaleLoaded(initialLocale)
+void ensureLocaleLoaded(initialLocale).catch((error) => {
+    console.error(`Failed to preload initial locale "${initialLocale}":`, error)
+})
 
 export default i18n;
