@@ -1,27 +1,46 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
+import type { SelectOption } from 'naive-ui';
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
+import { getErrorMessage } from '../../utils'
+import type { MailItem } from '../../utils/email-parser'
 import MailBox from '../../components/MailBox.vue';
+
+interface MailboxItem extends MailItem {
+    id: string | number
+    is_unread?: number
+    checked?: boolean
+}
+
+interface FetchMailResult {
+    results: MailboxItem[]
+    count?: number
+    hasMore?: boolean
+}
+
+interface BindAddressListResponse {
+    results: Array<{ name: string }>
+}
 
 const message = useMessage()
 const { openSettings } = useGlobalState()
 
 const { t } = useScopedI18n('views.user.UserMailBox')
 
-const mailBoxKey = ref("")
-const addressFilter = ref();
-const addressFilterOptions = ref([]);
+const mailBoxKey = ref<string | number>("")
+const addressFilter = ref<string | null>(null);
+const addressFilterOptions = ref<SelectOption[]>([]);
 
 const queryMail = () => {
     addressFilter.value = addressFilter.value ? addressFilter.value.trim() : addressFilter.value;
     mailBoxKey.value = Date.now();
 }
 
-const fetchMailData = async (limit, offset) => {
-    return await api.fetch(
+const fetchMailData = async (limit: number, offset: number): Promise<FetchMailResult> => {
+    return await api.fetch<FetchMailResult>(
         `/user_api/mails`
         + `?limit=${limit}`
         + `&offset=${offset}`
@@ -31,7 +50,7 @@ const fetchMailData = async (limit, offset) => {
 
 const fetchAddresData = async () => {
     try {
-        const { results } = await api.fetch(
+        const { results } = await api.fetch<BindAddressListResponse>(
             `/user_api/bind_address?limit=100&offset=0`
         );
         addressFilterOptions.value = results.map((item) => {
@@ -42,11 +61,11 @@ const fetchAddresData = async () => {
         });
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const deleteMail = async (curMailId) => {
+const deleteMail = async (curMailId: string | number) => {
     await api.fetch(`/user_api/mails/${curMailId}`, { method: 'DELETE' });
 };
 

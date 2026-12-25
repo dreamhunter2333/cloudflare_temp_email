@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useMessage } from 'naive-ui'
 import { onMounted, ref } from "vue";
 import { useScopedI18n } from '@/i18n/app'
@@ -6,8 +6,8 @@ import { KeyFilled } from '@vicons/material'
 
 import { api } from '../../api';
 import { useGlobalState } from '../../store'
-import { hashPassword } from '../../utils';
-import { startAuthentication } from '@simplewebauthn/browser';
+import { getErrorMessage, hashPassword } from '../../utils';
+import { startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 
 import Turnstile from '../../components/Turnstile.vue';
 
@@ -29,9 +29,21 @@ const user = ref({
 const signupCfToken = ref("")
 const resetCfToken = ref("")
 const loginCfToken = ref("")
-const signupTurnstileRef = ref(null)
-const resetTurnstileRef = ref(null)
-const loginTurnstileRef = ref(null)
+interface JwtResponse {
+    jwt: string
+}
+
+interface VerifyCodeResponse {
+    expirationTtl?: number
+}
+
+interface Oauth2LoginUrlResponse {
+    url: string
+}
+
+const signupTurnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
+const resetTurnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
+const loginTurnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
 
 const emailLogin = async () => {
     if (!user.value.email || !user.value.password) {
@@ -39,7 +51,7 @@ const emailLogin = async () => {
         return;
     }
     try {
-        const res = await api.fetch(`/user_api/login`, {
+        const res = await api.fetch<JwtResponse>(`/user_api/login`, {
             method: "POST",
             body: JSON.stringify({
                 email: user.value.email,
@@ -51,7 +63,7 @@ const emailLogin = async () => {
         userJwt.value = res.jwt;
         location.reload();
     } catch (error) {
-        message.error(error.message || "login failed");
+        message.error(getErrorMessage(error, "login failed"));
         loginTurnstileRef.value?.refresh?.();
     }
 };
@@ -75,7 +87,7 @@ const sendVerificationCode = async () => {
         return;
     }
     try {
-        const res = await api.fetch(`/user_api/verify_code`, {
+        const res = await api.fetch<VerifyCodeResponse>(`/user_api/verify_code`, {
             method: "POST",
             body: JSON.stringify({
                 email: user.value.email,
@@ -94,7 +106,7 @@ const sendVerificationCode = async () => {
             }, 1000);
         }
     } catch (error) {
-        message.error(error.message || "send verification code failed");
+        message.error(getErrorMessage(error, "send verification code failed"));
     }
     if (showModal.value) {
         resetTurnstileRef.value?.refresh?.();
@@ -130,13 +142,13 @@ const emailSignup = async () => {
         }
         showModal.value = false;
     } catch (error) {
-        message.error(error.message || "register failed");
+        message.error(getErrorMessage(error, "register failed"));
     }
 };
 
 const passkeyLogin = async () => {
     try {
-        const options = await api.fetch(`/user_api/passkey/authenticate_request`, {
+        const options = await api.fetch<PublicKeyCredentialRequestOptionsJSON>(`/user_api/passkey/authenticate_request`, {
             method: 'POST',
             body: JSON.stringify({
                 domain: location.hostname,
@@ -145,7 +157,7 @@ const passkeyLogin = async () => {
         const credential = await startAuthentication({ optionsJSON: options })
 
         // Send the result to the server and return the promise.
-        const res = await api.fetch(`/user_api/passkey/authenticate_response`, {
+        const res = await api.fetch<JwtResponse>(`/user_api/passkey/authenticate_response`, {
             method: 'POST',
             body: JSON.stringify({
                 origin: location.origin,
@@ -157,19 +169,19 @@ const passkeyLogin = async () => {
         location.reload();
     } catch (e) {
         console.error(e)
-        message.error(e.message)
+        message.error(getErrorMessage(e))
     }
 };
 
-const oauth2Login = async (clientID) => {
+const oauth2Login = async (clientID: string) => {
     try {
         userOauth2SessionClientID.value = clientID;
         userOauth2SessionState.value = Math.random().toString(36).substring(2);
-        const res = await api.fetch(`/user_api/oauth2/login_url?clientID=${clientID}&state=${userOauth2SessionState.value}`);
+        const res = await api.fetch<Oauth2LoginUrlResponse>(`/user_api/oauth2/login_url?clientID=${clientID}&state=${userOauth2SessionState.value}`);
         // redirect to oauth2 login page
         location.href = res.url;
     } catch (error) {
-        message.error(error.message || "login failed");
+        message.error(getErrorMessage(error, "login failed"));
     }
 };
 
