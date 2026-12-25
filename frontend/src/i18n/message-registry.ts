@@ -2847,6 +2847,62 @@ export const MESSAGE_REGISTRY = {
       "en": "left",
       "zh": "左侧"
     },
+    "themeSettings": {
+      "en": "Theme & Colors",
+      "zh": "主题与配色"
+    },
+    "themeMode": {
+      "en": "Theme Mode",
+      "zh": "主题模式"
+    },
+    "themeModeAuto": {
+      "en": "Auto (System)",
+      "zh": "自动（跟随系统）"
+    },
+    "themeModeLight": {
+      "en": "Light",
+      "zh": "浅色"
+    },
+    "themeModeDark": {
+      "en": "Dark",
+      "zh": "深色"
+    },
+    "lightTheme": {
+      "en": "Light Theme",
+      "zh": "浅色主题"
+    },
+    "darkTheme": {
+      "en": "Dark Theme",
+      "zh": "深色主题"
+    },
+    "customizeColors": {
+      "en": "Customize Colors",
+      "zh": "自定义配色"
+    },
+    "resetColors": {
+      "en": "Reset",
+      "zh": "重置"
+    },
+    "colorPrimary": {
+      "en": "Primary",
+      "zh": "主色调"
+    },
+    "colorBackground": {
+      "en": "Background",
+      "zh": "页面背景"
+    },
+    "colorCard": {
+      "en": "Surface / Card",
+      "zh": "卡片背景"
+    },
+    "colorSidebar": {
+      "en": "Sidebar",
+      "zh": "侧边栏"
+    },
+    "colorText": {
+      "en": "Text",
+      "zh": "文字颜色"
+    },
     "mailboxSplitSize": {
       "en": "Left list width in two-column mailbox view",
       "zh": "邮箱双栏视图左侧列表宽度占比"

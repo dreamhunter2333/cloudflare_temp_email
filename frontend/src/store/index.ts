@@ -2,12 +2,14 @@ import { computed, ref, watch } from 'vue'
 import {
   createGlobalState,
   useStorage,
-  useDark,
-  useToggle,
+  useColorMode,
   useLocalStorage,
   useSessionStorage,
 } from '@vueuse/core'
 import type { TelegramWebApp } from '../models'
+import type { CustomThemeOverrides } from '../theme/presets'
+
+export type ThemeMode = 'auto' | 'light' | 'dark'
 
 export interface DomainOption {
   label: string
@@ -122,8 +124,31 @@ export interface UserSettings {
 }
 
 export const useGlobalState = createGlobalState(() => {
-  const isDark = useDark()
-  const toggleDark = useToggle(isDark)
+  const colorMode = useColorMode({
+    emitAuto: true,
+    initialValue: 'auto',
+    storageKey: 'vueuse-color-scheme',
+  })
+  const themeMode = colorMode.store
+  const isDark = computed(() => colorMode.state.value === 'dark')
+  const setThemeMode = (mode: string) => {
+    if (mode === 'auto' || mode === 'light' || mode === 'dark') {
+      colorMode.store.value = mode
+    }
+  }
+  const toggleDark = (val?: boolean) => {
+    if (typeof val === 'boolean') {
+      colorMode.store.value = val ? 'dark' : 'light'
+      return
+    }
+    const order: ThemeMode[] = ['auto', 'light', 'dark']
+    const idx = order.indexOf(colorMode.store.value as ThemeMode)
+    colorMode.store.value = order[(idx + 1) % order.length]
+  }
+  const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
+  const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')
+  const customLightTheme = useLocalStorage<CustomThemeOverrides>('customLightTheme', {})
+  const customDarkTheme = useLocalStorage<CustomThemeOverrides>('customDarkTheme', {})
   const loading = ref(false)
   const announcement = useLocalStorage('announcement', '')
   const useSimpleIndex = useLocalStorage('useSimpleIndex', false)
@@ -284,8 +309,14 @@ export const useGlobalState = createGlobalState(() => {
   const browserFingerprint = ref('')
 
   return {
+    themeMode,
+    setThemeMode,
     isDark,
     toggleDark,
+    lightThemePreset,
+    darkThemePreset,
+    customLightTheme,
+    customDarkTheme,
     loading,
     settings,
     sendMailModel,

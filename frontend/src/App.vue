@@ -15,13 +15,16 @@ import { naiveRtl } from './i18n/naive-rtl'
 import { getLocaleDirection } from './i18n/locale-registry'
 import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
 import { APP_CONFIG } from './config'
+import { getNaiveThemeOverrides } from './theme/naive'
+import { resolveThemePalette, applyThemeCssVariables } from './theme/presets'
 
 interface WindowWithAdsbygoogle extends Window {
   adsbygoogle?: Array<Record<string, unknown>>
 }
 
 const {
-  isDark, loading, useSideMargin, telegramApp, isTelegram
+  isDark, loading, useSideMargin, telegramApp, isTelegram,
+  lightThemePreset, darkThemePreset, customLightTheme, customDarkTheme,
 } = useGlobalState()
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
@@ -30,8 +33,18 @@ const theme = computed(() => isDark.value ? darkTheme : null)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const direction = computed(() => getLocaleDirection(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const rtlConfig = computed(() => direction.value === 'rtl' ? naiveRtl : undefined)
-const ARABIC_FONT_FAMILY = "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif"
-const themeOverrides = computed(() => direction.value === 'rtl' ? { common: { fontFamily: ARABIC_FONT_FAMILY } } : undefined)
+const activePalette = computed(() => resolveThemePalette(
+  isDark.value,
+  lightThemePreset.value,
+  darkThemePreset.value,
+  customLightTheme.value,
+  customDarkTheme.value,
+))
+const themeOverrides = computed(() => getNaiveThemeOverrides(
+  isDark.value,
+  direction.value === 'rtl',
+  activePalette.value,
+))
 const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
 const showAd = computed(() => !isMobile.value && adClient && adSlot);
@@ -41,6 +54,7 @@ watchEffect(() => {
   if (typeof document === 'undefined') return
   document.documentElement.lang = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
   document.documentElement.dir = direction.value
+  applyThemeCssVariables(activePalette.value)
 })
 
 if (showAd.value) {
