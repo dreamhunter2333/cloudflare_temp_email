@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   createGlobalState,
   useStorage,
@@ -231,7 +231,7 @@ export const useGlobalState = createGlobalState(() => {
     enableMailVerify: false,
     oauth2ClientIDs: [],
   })
-  const userSettings = ref<UserSettings>({
+  const initialUserSettings: UserSettings = {
     fetched: false,
     user_email: '',
     user_id: 0,
@@ -239,7 +239,18 @@ export const useGlobalState = createGlobalState(() => {
     access_token: null,
     new_user_token: null,
     user_role: null,
-  })
+  }
+  const userSettings = ref({ ...initialUserSettings })
+  let expiredUserToken = ''
+  watch(userJwt, token => {
+    if (token) expiredUserToken = ''
+  }, { flush: 'sync' })
+  const isExpiredUserSession = (token: string) => !userJwt.value && token === expiredUserToken
+  const clearUserSession = () => {
+    expiredUserToken = userJwt.value
+    userJwt.value = ''
+    userSettings.value = { ...initialUserSettings, fetched: true }
+  }
   const showUserSystem = computed(
     () => openSettings.value.fetched && !openSettings.value.disableUserSystem,
   )
@@ -302,6 +313,8 @@ export const useGlobalState = createGlobalState(() => {
     indexTab,
     userOpenSettings,
     userSettings,
+    clearUserSession,
+    isExpiredUserSession,
     globalTabplacement,
     useSideMargin,
     useUTCDate,

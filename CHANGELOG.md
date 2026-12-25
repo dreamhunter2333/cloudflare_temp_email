@@ -41,6 +41,7 @@
 - fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
 - fix: |Email| Load send credits separately so the inbox works before the sender review migration.
 - fix: |Web Push| Failed push revocation no longer blocks mailbox logout. The Telegram Mini App hides Web Push settings and leaves browser subscriptions intact when unlinking a mailbox.
+- fix: |Frontend| Keep the mailbox signed in and stop retrying expired account credentials when opening Send Mail.
 - fix: |Frontend| Refresh Turnstile after a failed mailbox creation attempt and wait for a new token before retrying.
 - fix: |IMAP Proxy| Send the full certificate chain from `imap_tls_cert` on STARTTLS instead of only the leaf certificate, so clients no longer fail with "unable to get local issuer certificate" when it is a fullchain PEM.
 - fix: |Authentication| Apply the configured IP rate limit to mailbox and user password logins and use timing-safe password comparisons. Use timing-safe comparisons for admin and site passwords as well.

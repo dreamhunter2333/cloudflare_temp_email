@@ -16,6 +16,38 @@ async function openPasswordOnlyMailbox(page: Page, token: string) {
   await page.goto(`${FRONTEND_URL}/en/?jwt=${token}`);
 }
 
+test('an expired account does not interrupt anonymous mailbox creation or Send Mail', async ({ page, request }) => {
+  const expired = await sign({ user_id: 1, exp: Math.floor(Date.now() / 1000) - 60 }, 'e2e-test-secret-key', 'HS256');
+  await page.addInitScript(token => localStorage.setItem('userJwt', token), expired);
+  const settings = page.waitForResponse('**/user_api/settings');
+  await page.goto(`${FRONTEND_URL}/en/`);
+  expect((await settings).status()).toBe(401);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('userJwt'))).toBeFalsy();
+  const retries: string[] = [];
+  page.on('request', req => {
+    if (req.headers()['x-user-token'] === expired) retries.push(new URL(req.url()).pathname);
+  });
+
+  await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
+  const form = page.locator('.n-tab-pane:visible form');
+  await form.locator('.n-input-group .n-input input').fill(`expireduser${Date.now()}`);
+  const created = page.waitForResponse('**/api/new_address');
+  await form.getByRole('button', { name: 'Create Email Address', exact: true }).click();
+  const mailbox = await (await created).json();
+  try {
+    await expect(page.getByTestId('address-credential-address')).toHaveText(mailbox.address);
+    await page.keyboard.press('Escape');
+    const balance = page.waitForResponse('**/api/send_balance');
+    await page.getByText('Send Mail', { exact: true }).click();
+    expect((await balance).status()).toBe(200);
+    await expect(page.locator('.composer-title')).toContainText(mailbox.address);
+    expect(await page.evaluate(() => localStorage.getItem('jwt'))).toBe(mailbox.jwt);
+    expect(retries).toEqual([]);
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
 for (const mode of ['default', 'password-only', 'password-disabled']) {
   test(`mailbox creation and password controls: ${mode}`, async ({ page, request }, testInfo) => {
     const headers = mode === 'default' ? {} : { 'x-test-address-password-mode': mode };

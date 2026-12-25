@@ -17,6 +17,71 @@ const openApiTestPage = async (page: Page) => {
 
 const expiredTokenResponse = { status: 401, json: { code: 'AUTH_USER_ACCESS_TOKEN_EXPIRED', message: 'Access token expired' } };
 
+test('concurrent settings requests share the same account renewal', async ({ page }) => {
+  await openApiTestPage(page);
+  const tokens: string[] = [];
+  await page.route('**/user_api/settings', route => {
+    const token = route.request().headers()['x-user-token'];
+    tokens.push(token);
+    return route.fulfill({ json: { user_id: 7, new_user_token: token === 'old' ? 'renewed' : null } });
+  });
+  const token = await page.evaluate(async () => {
+    const apiModule = '/src/api/index.ts';
+    const storeModule = '/src/store/index.ts';
+    const { api } = await import(apiModule);
+    const state = (await import(storeModule)).useGlobalState();
+    state.openSettings.value.fetched = true;
+    state.userJwt.value = 'old';
+    await Promise.all([api.getUserSettings(), api.getUserSettings()]);
+    return state.userJwt.value;
+  });
+  expect(tokens).toEqual(['old', 'renewed']);
+  expect(token).toBe('renewed');
+});
+
+for (const scenario of ['expired account', 'invalid mailbox', 'site password', 'changed account'] as const) {
+  test(`account requests after login: ${scenario}`, async ({ page }) => {
+    await openApiTestPage(page);
+    const path = scenario === 'invalid mailbox' ? '/user_api/bind_address' : '/user_api/mails';
+    const rejected = { status: 401, body: 'Unauthorized' };
+    await page.route('**/user_api/settings', route => route.fulfill(
+      scenario === 'invalid mailbox' ? { json: { user_id: 7 } } : rejected,
+    ));
+    await page.route(`**${path}`, async route => {
+      if (scenario === 'changed account') {
+        await page.evaluate(async () => {
+          const storeModule = '/src/store/index.ts';
+          (await import(storeModule)).useGlobalState().userJwt.value = 'new-account';
+        });
+      }
+      await route.fulfill(scenario === 'site password'
+        ? { status: 401, json: { code: 'AUTH_SITE_PASSWORD_INVALID' } }
+        : rejected);
+    });
+    const result = await page.evaluate(async path => {
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
+      const { api } = await import(apiModule);
+      const state = (await import(storeModule)).useGlobalState();
+      state.openSettings.value.fetched = true;
+      state.jwt.value = 'mailbox';
+      state.userJwt.value = 'account';
+      state.userSettings.value.user_id = 7;
+      try {
+        if (path === '/user_api/bind_address') await api.bindUserAddress();
+        else await api.fetch(path);
+      } catch (error) {
+        return { error: String(error), token: state.userJwt.value, user: state.userSettings.value.user_id, mailbox: state.jwt.value };
+      }
+    }, path);
+    expect(result?.error).toContain('[401]');
+    expect(result?.mailbox).toBe('mailbox');
+    const currentToken = scenario === 'changed account' ? 'new-account' : 'account';
+    expect(result?.token).toBe(scenario === 'expired account' ? '' : currentToken);
+    expect(result?.user).toBe(scenario === 'expired account' ? 0 : 7);
+  });
+}
+
 for (const scenario of [
   { name: 'mailbox credential', path: '/api/settings', site: false, admin: false, needAuth: true },
   { name: 'account credential', path: '/user_api/settings', site: false, admin: false, needAuth: true },
@@ -259,16 +324,73 @@ for (const failure of [400, 401, 500, 'network'] as const) {
     expect(results[3].data).toEqual({ success: true });
     expect(results[4].error).toContain('[403]: No send balance');
     expect(flags).toEqual({ showAuth: false, showAdminAuth: false, loading: false });
-    expect(refreshCount).toBe(2);
+    expect(refreshCount).toBe(failure === 401 ? 1 : 2);
     expect(attempts.slice(0, 2).sort()).toEqual(['/api/send_mail', '/api/settings']);
     expect(attempts.slice(2)).toEqual(['/admin/db_version']);
   });
 }
 
-for (const changedCredential of ['account', 'mailbox'] as const) {
-  test(`a changed ${changedCredential} stops the waiting request after refresh`, async ({ page }) => {
+for (const timing of ['before role error', 'during refresh', 'cross-tab login and logout'] as const) {
+  test(`mailbox retry after account expiry: ${timing}`, async ({ page, context }) => {
     await openApiTestPage(page);
-    const path = changedCredential === 'mailbox' ? '/api/send_mail' : '/admin/db_version';
+    const expireAccount = () => page.evaluate(async () => {
+      const apiModule = '/src/api/index.ts';
+      await (await import(apiModule)).api.getUserSettings();
+    });
+    let settingsRequests = 0;
+    await page.route('**/user_api/settings', async route => {
+      settingsRequests++;
+      if (timing === 'during refresh' && settingsRequests === 1) await expireAccount();
+      await route.fulfill({ status: 401, body: 'Account expired' });
+    });
+    const attempts: Record<string, string>[] = [];
+    await page.route('**/api/send_mail', async route => {
+      attempts.push(route.request().headers());
+      if (attempts.length > 1) return route.fulfill({ json: { success: true } });
+      if (timing !== 'during refresh') await expireAccount();
+      if (timing === 'cross-tab login and logout') {
+        const other = await context.newPage();
+        await openApiTestPage(other);
+        for (const token of ['other-account', '']) {
+          await other.evaluate(value => localStorage.setItem('userJwt', value), token);
+          await expect.poll(() => page.evaluate(async () => {
+            const storeModule = '/src/store/index.ts';
+            return (await import(storeModule)).useGlobalState().userJwt.value;
+          })).toBe(token);
+        }
+      }
+      await route.fulfill(expiredTokenResponse);
+    });
+    const result = page.evaluate(async () => {
+      const apiModule = '/src/api/index.ts';
+      const storeModule = '/src/store/index.ts';
+      const { api } = await import(apiModule);
+      const state = (await import(storeModule)).useGlobalState();
+      state.openSettings.value.fetched = true;
+      state.userJwt.value = 'account';
+      state.jwt.value = 'mailbox';
+      state.userSettings.value.access_token = 'expired-role';
+      return api.fetch('/api/send_mail', { method: 'POST' });
+    });
+    if (timing === 'cross-tab login and logout') {
+      await expect(result).rejects.toThrow('Access token expired');
+      expect(attempts).toHaveLength(1);
+      return;
+    }
+    expect(await result).toEqual({ success: true });
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1].authorization).toBe('Bearer mailbox');
+    expect(attempts[1]['x-user-token']).toBeUndefined();
+    expect(attempts[1]['x-user-access-token']).toBeUndefined();
+    expect(settingsRequests).toBe(timing === 'before role error' ? 1 : 2);
+  });
+}
+
+for (const changedCredential of ['account', 'mailbox', 'logout'] as const) {
+  test(`session change stops the waiting request after refresh: ${changedCredential}`, async ({ page }) => {
+    await openApiTestPage(page);
+    const path = changedCredential === 'account' ? '/admin/db_version' : '/api/send_mail';
+    const initialToken = accessToken(-60);
     const freshToken = accessToken(7200);
     let attempts = 0;
     await page.route(`**${path}`, async (route) => {
@@ -282,6 +404,8 @@ for (const changedCredential of ['account', 'mailbox'] as const) {
         if (changedCredential === 'account') {
           state.userJwt.value = 'other-account';
           state.userSettings.value = { access_token: 'other-access-token' };
+        } else if (changedCredential === 'logout') {
+          state.userJwt.value = '';
         } else {
           state.jwt.value = 'other-mailbox';
         }
@@ -303,10 +427,11 @@ for (const changedCredential of ['account', 'mailbox'] as const) {
       } catch (error) {
         return { error: String(error), token: state.userSettings.value.access_token, loading: state.loading.value };
       }
-    }, { initialToken: accessToken(-60), path });
+    }, { initialToken, path });
     expect(result).toEqual({
       error: 'Error: User session changed, please retry',
-      token: changedCredential === 'account' ? 'other-access-token' : freshToken,
+      token: changedCredential === 'account' ? 'other-access-token'
+        : changedCredential === 'logout' ? initialToken : freshToken,
       loading: false,
     });
     expect(attempts).toBe(1);
@@ -363,6 +488,10 @@ for (const [scenario, query] of [
       page.on('request', (req) => {
         const url = new URL(req.url());
         if (['/api/send_balance', '/api/send_mail'].includes(url.pathname)) expect(url.search).toBe(query);
+        if (scenario === 'expired account' && url.pathname === '/api/send_mail') {
+          expect(req.headers()['x-user-token']).toBeUndefined();
+          expect(req.headers()['x-user-access-token']).toBeUndefined();
+        }
         if (url.pathname === '/api/send_mail') sendCount++;
       });
       const settings = await page.evaluate(async ({ userJwt, expiredAccessToken, mailboxJwt, query }) => {
@@ -394,7 +523,7 @@ for (const [scenario, query] of [
         }, { subject, query }),
       ]);
       expect(mail.From.Address).toBe(address.address);
-      expect(sendCount).toBe(scenario === 'valid account' || scenario === 'missing expiry' ? 1 : 2);
+      expect(sendCount).toBe(['valid account', 'missing expiry', 'expired account'].includes(scenario) ? 1 : 2);
       expect((await getAddressSender(request, address.address)).balance).toBe(9);
       const sent = await request.get(`${WORKER_URL}/admin/sendbox`, {
         params: { address: address.address, limit: 10, offset: 0 },
@@ -403,7 +532,7 @@ for (const [scenario, query] of [
       expect((await sent.json()).results).toHaveLength(1);
       expect(refreshStatuses).toEqual(scenario === 'valid account' ? [200]
         : scenario === 'missing account' || scenario === 'missing expiry' ? []
-          : scenario === 'expired account' ? [401, 401] : [400, 400]);
+          : scenario === 'expired account' ? [401] : [400, 400]);
     } finally {
       await deleteAddress(request, address.jwt);
       if (userId !== undefined) await request.delete(`${WORKER_URL}/admin/users/${userId}`);
