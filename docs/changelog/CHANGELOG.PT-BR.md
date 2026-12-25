@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.
 - fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, a página atual será recarregada no máximo uma vez por minuto.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
 - fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
