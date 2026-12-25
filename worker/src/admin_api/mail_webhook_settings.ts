@@ -1,6 +1,7 @@
 import { Context } from "hono";
+import { webhookSample } from '../email/storage';
 import { CONSTANTS } from "../constants";
-import { WebhookSettings, RawMailRow } from "../models";
+import { WebhookSettings } from "../models";
 import { sendWebhook, compileWebhookFilter } from "../common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
@@ -54,11 +55,7 @@ async function checkWebhookFilter(c: Context<HonoCustomType>): Promise<Response>
     if (requestedMailId !== undefined && (!Number.isSafeInteger(requestedMailId) || requestedMailId <= 0)) {
         return c.text(msgs.InvalidMailIdMsg, 400);
     }
-    const mailRow = requestedMailId !== undefined ? await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE id = ?`
-    ).bind(requestedMailId).first<RawMailRow>() : await c.env.DB.prepare(
-        `SELECT * FROM raw_mails ORDER BY RANDOM() LIMIT 1`
-    ).first<RawMailRow>();
+    const mailRow = await webhookSample(c.env, requestedMailId, null);
     if (!mailRow) return c.text(msgs.MailNotFoundMsg, 404);
     const raw = await resolveRawEmail(c.env.DB, mailRow);
     const parsedEmail = await commonParseMail({ rawEmail: raw });
@@ -79,11 +76,7 @@ async function testWebhookSettings(c: Context<HonoCustomType>): Promise<Response
     if (requestedMailId !== undefined && (!Number.isSafeInteger(requestedMailId) || requestedMailId <= 0)) {
         return c.text(msgs.InvalidMailIdMsg, 400);
     }
-    const mailRow = requestedMailId !== undefined ? await c.env.DB.prepare(
-        `SELECT * FROM raw_mails WHERE id = ?`
-    ).bind(requestedMailId).first<RawMailRow>() : await c.env.DB.prepare(
-        `SELECT * FROM raw_mails ORDER BY RANDOM() LIMIT 1`
-    ).first<RawMailRow>();
+    const mailRow = await webhookSample(c.env, requestedMailId, null);
     const mailId = mailRow?.id;
     if (requestedMailId !== undefined && !mailRow) {
         return c.text(msgs.MailNotFoundMsg, 404);

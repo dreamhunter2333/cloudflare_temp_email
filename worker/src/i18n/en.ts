@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "Invalid filter",
     WebhookFilterEvaluationFailedMsg: "Unable to evaluate filter; check whether the email can be parsed",
     InvalidMailIdMsg: "Invalid mail ID",
+    SenderBlocklistSaveFailedMsg: "Other settings were saved, but the sender blocklist update failed. Check the active rules and retry.",
+    JunkFolderMigrationMsg: "Migrate the database before enabling the Junk folder",
     MailNotFoundMsg: "Mail not found",
     CustomAuthPasswordMsg: "You have enabled the private site password, please provide the password",
     UserTokenExpiredMsg: "Your token has expired, please login again",

@@ -1,14 +1,6 @@
 <script setup>
 import { api } from '../../api'
-import MailBox from '../../components/MailBox.vue';
-
-const fetchMailUnknowData = async (limit, offset) => {
-    return await api.fetch(
-        `/admin/mails_unknow`
-        + `?limit=${limit}`
-        + `&offset=${offset}`
-    );
-}
+import MailFolders from '../../components/MailFolders.vue';
 
 const deleteMail = async (curMailId) => {
     await api.fetch(`/admin/mails/${curMailId}`, { method: 'DELETE' });
@@ -17,6 +9,6 @@ const deleteMail = async (curMailId) => {
 
 <template>
     <div style="margin-top: 10px;">
-        <MailBox :enableUserDeleteEmail="true" :fetchMailData="fetchMailUnknowData" :deleteMail="deleteMail" />
+        <MailFolders endpoint="/admin/mails_unknow" :enableUserDeleteEmail="true" :deleteMail="deleteMail" />
     </div>
 </template>

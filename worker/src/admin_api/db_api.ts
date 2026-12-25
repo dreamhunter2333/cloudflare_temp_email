@@ -2,6 +2,7 @@ import { Context } from "hono";
 import { CONSTANTS } from "../constants";
 import utils from "../utils";
 import { compareVersions } from "../utils/version";
+import { invalidateMailSchema } from "../email/storage";
 
 const DB_INIT_QUERIES = `
 CREATE TABLE IF NOT EXISTS raw_mails (
@@ -14,6 +15,8 @@ CREATE TABLE IF NOT EXISTS raw_mails (
     raw_chunk_key TEXT,
     metadata TEXT,
     is_unread INTEGER,
+    unassigned_recipient TEXT,
+    is_junk INTEGER NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -176,6 +179,12 @@ CREATE TABLE IF NOT EXISTS redeem_codes (
 CREATE INDEX IF NOT EXISTS idx_redeem_codes_type ON redeem_codes(redeem_type);
 `
 
+// A pre-v0.0.15 database can be initialized again before migration. Create these
+// indexes only once both folder columns exist. They use rowid for newest-first lists.
+const MAIL_FOLDER_INDEXES = `CREATE INDEX IF NOT EXISTS idx_raw_mails_address_junk ON raw_mails(address, is_junk);
+CREATE INDEX IF NOT EXISTS idx_raw_mails_junk ON raw_mails(is_junk);
+CREATE INDEX IF NOT EXISTS idx_raw_mails_unassigned_junk ON raw_mails(unassigned_recipient, is_junk) WHERE unassigned_recipient IS NOT NULL;`;
+
 export default {
     initialize: async (c: Context<HonoCustomType>) => {
         // remove all \r and \n characters from the query string
@@ -190,6 +199,8 @@ export default {
         if (version) {
             return c.json({ message: "Database already initialized" });
         }
+        await c.env.DB.exec(MAIL_FOLDER_INDEXES);
+        invalidateMailSchema(c.env.DB);
         await utils.saveSetting(c, CONSTANTS.DB_VERSION_KEY, CONSTANTS.DB_VERSION);
         return c.json({ message: "Database initialized" });
     },
@@ -286,6 +297,15 @@ export default {
                 await c.env.DB.exec(`ALTER TABLE address_sender ADD COLUMN review_status TEXT;`);
             }
         }
+        if (!version || compareVersions(version, "v0.0.15") < 0) {
+            const tableInfo = await c.env.DB.prepare(`PRAGMA table_info(raw_mails)`).all<{ name: string }>();
+            if (tableInfo.results.length && !tableInfo.results.some(col => col.name === 'unassigned_recipient')) {
+                await c.env.DB.exec(`ALTER TABLE raw_mails ADD COLUMN unassigned_recipient TEXT;`);
+            }
+            if (tableInfo.results.length && !tableInfo.results.some(col => col.name === 'is_junk')) {
+                await c.env.DB.exec(`ALTER TABLE raw_mails ADD COLUMN is_junk INTEGER NOT NULL DEFAULT 0;`);
+            }
+        }
         if (!version || compareVersions(version, CONSTANTS.DB_VERSION) < 0) {
             // remove all \r and \n characters from the query string
             // split by ; and join with a ;\n
@@ -294,6 +314,8 @@ export default {
                 .map((query) => query.trim())
                 .join(";\n");
             await c.env.DB.exec(query);
+            await c.env.DB.exec(MAIL_FOLDER_INDEXES);
+            invalidateMailSchema(c.env.DB);
             // Update the version in the settings table
             await utils.saveSetting(c, CONSTANTS.DB_VERSION_KEY, CONSTANTS.DB_VERSION);
             return c.json({

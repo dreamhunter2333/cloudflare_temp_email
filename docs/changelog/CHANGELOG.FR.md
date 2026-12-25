@@ -32,12 +32,14 @@
 - feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
 - feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe
 - feat: |Frontière| Ajouter une langue d'interface arabe ( `ar` ) avec une mise en page de droite à gauche, des polices compatibles avec l'arabe et une traduction complète; l'arabe est également disponible comme cible de traduction par courrier
+- feat: |Email| Après la mise à niveau de D1 vers `v0.0.15`, les administrateurs peuvent déplacer les messages des expéditeurs bloqués vers le courrier indésirable. Le rejet reste le comportement par défaut (#983).
 
 ### Corrections des bugs
 
 - fix: |E-mail| Journaliser le motif du rejet d’une requête par `/user_api/verify_code` avec le statut HTTP 400.
 - fix: |E-mail| Si le chargement des crédits d’envoi échoue, les modèles locaux restent supprimables et les deux interfaces proposent de réessayer.
 - fix: |E-mail| Charger les crédits d’envoi séparément pour que la boîte de réception reste accessible avant la migration du statut de validation.
+- fix: |Admin| Les administrateurs peuvent vider la liste des expéditeurs bloqués. Si le chargement des paramètres de la boîte mail échoue, l’enregistrement est désactivé pour éviter que les valeurs par défaut écrasent les règles existantes.
 - fix: |Web Push| L’échec de la révocation ne bloque plus la déconnexion de la boîte mail. La mini-app Telegram masque les paramètres Web Push et conserve les abonnements du navigateur lors de la dissociation d’une boîte mail.
 - fix: |Interface| Actualiser Turnstile en cas d’échec de la création d’une boîte mail et attendre un nouveau jeton avant de réessayer.
 - fix: |Proxy IMAP| Envoyer toute la chaîne de certificats de `imap_tls_cert` lors du STARTTLS, et plus seulement le certificat feuille, pour que les clients ne rejettent plus le certificat (« unable to get local issuer certificate ») avec un fichier fullchain.

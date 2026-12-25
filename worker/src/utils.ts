@@ -24,22 +24,23 @@ export const getJsonObjectValue = <T = any>(
 }
 
 export const getJsonSetting = async <T = any>(
-    c: Context<HonoCustomType>, key: string
+    c: Context<HonoCustomType>, key: string, options?: { throwOnError: boolean }
 ): Promise<T | null> => {
-    const value = await getSetting(c, key);
+    const value = await getSetting(c, key, options);
     if (!value) {
         return null;
     }
     try {
         return JSON.parse(value) as T;
     } catch (e) {
+        if (options?.throwOnError) throw e;
         console.error(`GetJsonSetting: Failed to parse ${key}`, e);
     }
     return null;
 }
 
 export const getSetting = async (
-    c: Context<HonoCustomType>, key: string
+    c: Context<HonoCustomType>, key: string, options?: { throwOnError: boolean }
 ): Promise<string | null> => {
     try {
         const value = await c.env.DB.prepare(
@@ -47,6 +48,7 @@ export const getSetting = async (
         ).bind(key).first<string>("value");
         return value;
     } catch (error) {
+        if (options?.throwOnError) throw error;
         console.error(`GetSetting: Failed to get ${key}`, error);
     }
     return null;

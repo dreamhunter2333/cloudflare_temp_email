@@ -91,7 +91,21 @@ export async function resolveRawEmailRow(db: D1Database, row: RawMailRow): Promi
 }
 
 function withRaw(row: RawMailRow, raw: string): RawMailRow {
-    const { raw_blob: _, raw_chunk_key: __, ...rest } = row;
+    const { raw_blob: _, raw_chunk_key: __, unassigned_recipient, ...rest } = row;
+    if (unassigned_recipient != null) rest.address = unassigned_recipient;
+    // The delivery ID is internal. Without an extraction result the public
+    // metadata field should still be null, including when AI is disabled.
+    if (rest.metadata?.includes('"delivery_id"')) {
+        try {
+            const metadata = JSON.parse(rest.metadata);
+            if (Object.hasOwn(metadata, 'delivery_id')) {
+                delete metadata.delivery_id;
+                rest.metadata = Object.keys(metadata).length ? JSON.stringify(metadata) : null;
+            }
+        } catch {
+            // Keep malformed legacy metadata unchanged so the mail remains readable.
+        }
+    }
     return { ...rest, raw };
 }
 

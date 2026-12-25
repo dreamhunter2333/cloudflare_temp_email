@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { WORKER_URL, TEST_DOMAIN, createTestAddress, deleteAddress } from '../../fixtures/test-helpers';
+import { WORKER_URL, TEST_DOMAIN, createTestAddress, deleteAddress, seedTestMail } from '../../fixtures/test-helpers';
 import { telegramInitData } from '../fixtures/init-data';
 
 const MOCK_URL = process.env.TELEGRAM_MOCK_URL!;
@@ -257,4 +257,49 @@ test('pushes mail and its attachments to the bound user and global chat', async 
 
 test('a failed Telegram send does not stop pushes or attachments to later recipients', async ({ request }) => {
   await checkMailPush(request, true);
+});
+
+test('global push recipients need a mailbox binding to open Junk in the Mini App', async ({ request }) => {
+  const bot = mockBot(request);
+  const mailbox = await createTestAddress(request, 'tg-junk-');
+  const user = Date.now();
+  const headers = { ...bot.headers, ...ADMIN_HEADERS };
+  const telegramUrl = `${WORKER_URL}/admin/telegram/settings`;
+  const accountUrl = `${WORKER_URL}/admin/account_settings`;
+  const telegram = await (await request.get(telegramUrl, { headers })).json();
+  const account = await (await request.get(accountUrl, { headers })).json();
+  const setJunk = (enabled: boolean) => request.post(accountUrl, {
+    headers, data: { ...account, fromBlockList: undefined, emailRuleSettings: { ...account.emailRuleSettings, moveBlockedToJunk: enabled } },
+  });
+  const firstId = async (folder: string) => {
+    const list = await request.get(`${WORKER_URL}/api/mails?limit=1&offset=0&folder=${folder}`, {
+      headers: { Authorization: `Bearer ${mailbox.jwt}` },
+    });
+    return (await list.json()).results[0].id;
+  };
+  const view = (mailId: number) => request.post(`${WORKER_URL}/telegram/get_mail`, {
+    headers: bot.headers, data: { initData: bot.initData(user), mailId },
+  });
+  try {
+    expect((await setJunk(true)).ok()).toBe(true);
+    await seedTestMail(request, mailbox.address, { subject: 'Inbox' });
+    await seedTestMail(request, mailbox.address, { from: 'sender@blocked-sender.e2e.invalid', subject: 'Junk' });
+    const junkId = await firstId('junk');
+    expect((await request.post(telegramUrl, { headers, data: {
+      ...telegram, enableGlobalMailPush: true, globalMailPushList: [String(user)],
+    } })).ok()).toBe(true);
+    const inboxId = await firstId('inbox');
+    expect(await (await view(inboxId)).json()).toMatchObject({ id: inboxId, is_junk: 0 });
+    expect((await view(junkId)).status()).toBe(403);
+    expect((await request.post(`${WORKER_URL}/telegram/bind_address`, {
+      headers: bot.headers, data: { initData: bot.initData(user), jwt: mailbox.jwt },
+    })).ok()).toBe(true);
+    expect(await (await view(junkId)).json()).toMatchObject({ id: junkId, is_junk: 1 });
+  } finally {
+    await setJunk(account.emailRuleSettings.moveBlockedToJunk === true);
+    await request.post(telegramUrl, { headers, data: telegram });
+    await request.delete(`${WORKER_URL}/api/delete_address`, {
+      headers: { ...bot.headers, Authorization: `Bearer ${mailbox.jwt}` },
+    });
+  }
 });

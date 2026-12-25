@@ -1,10 +1,11 @@
 import { Context } from 'hono';
+import { mailFolderSource } from '../email/storage';
 import { createAddressToken } from '../address_auth';
 
 import { isAddressCountLimitReached } from "../utils"
 import { unbindTelegramByAddress } from '../telegram_api/common';
 import i18n from '../i18n';
-import { updateAddressUpdatedAt, commonGetUserRole, handleListQuery, hideObjectFields } from '../common';
+import { commonGetUserRole, handleListQuery, hideObjectFields } from '../common';
 import { isAddressExpired } from '../utils/address_expiry';
 
 export const getBindedAddressById = async (
@@ -135,7 +136,7 @@ const UserBindAddressModule = {
         return await handleListQuery(
             c,
             `SELECT a.*,`
-                + ` (SELECT COUNT(*) FROM raw_mails WHERE address = a.name) AS mail_count,`
+                + ` (SELECT COUNT(*) FROM ${await mailFolderSource(c.env)} WHERE address = a.name) AS mail_count,`
                 + ` (SELECT COUNT(*) FROM sendbox WHERE address = a.name) AS send_count`
                 + fromQuery,
             `SELECT COUNT(*) AS count${fromQuery}`,
@@ -163,7 +164,7 @@ const UserBindAddressModule = {
         // select binded address
         const { results } = await c.env.DB.prepare(
             `SELECT a.*,`
-            + ` (SELECT COUNT(*) FROM raw_mails WHERE address = a.name) AS mail_count,`
+            + ` (SELECT COUNT(*) FROM ${await mailFolderSource(c.env)} WHERE address = a.name) AS mail_count,`
             + ` (SELECT COUNT(*) FROM sendbox WHERE address = a.name) AS send_count`
             + ` FROM address a `
             + ` JOIN users_address ua `
@@ -237,46 +238,26 @@ const UserBindAddressModule = {
             `SELECT user_id FROM users_address where user_id = ? and address_id = ?`
         ).bind(user_id, address_id).first("user_id");
         if (!db_user_address_id) return c.text(msgs.AddressNotBindedMsg, 400)
-        // unbind telegram address
-        await unbindTelegramByAddress(c, address);
-        // unbind user address
+        // Rotate the ID and hand off the binding in one transaction. Inbox and
+        // Junk are keyed by name, so the name must never be free between owners.
+        // Older databases may not have expires_at.
+        const columns = expiresAt === null ? 'name' : 'name, expires_at';
         try {
-            const { success } = await c.env.DB.prepare(
-                `DELETE FROM users_address where user_id = ? and address_id = ?`
-            ).bind(user_id, address_id).run();
-            if (!success) {
-                return c.text(msgs.OperationFailedMsg, 500)
-            }
-        } catch (e) {
-            return c.text(msgs.OperationFailedMsg, 500)
-        }
-        // delete address
-        await c.env.DB.prepare(
-            `DELETE FROM address WHERE id = ? `
-        ).bind(address_id).run();
-        // new address
-        const { success: newAddressSuccess } = await (expiresAt === null
-            ? c.env.DB.prepare(`INSERT INTO address(name) VALUES(?)`).bind(address)
-            : c.env.DB.prepare(`INSERT INTO address(name, expires_at) VALUES(?, ?)`).bind(address, expiresAt)
-        ).run();
-        if (!newAddressSuccess) {
-            throw new Error(msgs.FailedCreateAddressMsg)
-        }
-        await updateAddressUpdatedAt(c, address);
-        // find new address id
-        const new_address_id = await c.env.DB.prepare(
-            `SELECT id FROM address WHERE name = ?`
-        ).bind(address).first<number | null | undefined>("id");
-        if (!new_address_id) {
-            throw new Error(msgs.OperationFailedMsg)
-        }
-        // bind
-        try {
-            const { success } = await c.env.DB.prepare(
-                `INSERT INTO users_address (user_id, address_id) VALUES (?, ?)`
-            ).bind(target_user_id, new_address_id).run();
-            if (!success) {
-                return c.text(msgs.OperationFailedMsg, 500)
+            const [rotated, rebound] = await c.env.DB.batch([
+                c.env.DB.prepare(
+                    `INSERT OR REPLACE INTO address (${columns}) SELECT ${columns} FROM address`
+                    + ` WHERE id = ? AND name = ?`
+                    + ` AND EXISTS (SELECT 1 FROM users_address WHERE user_id = ? AND address_id = address.id)`
+                    + ` AND EXISTS (SELECT 1 FROM users WHERE id = ? AND user_email = ?)`
+                ).bind(address_id, address, user_id, target_user_id, target_user_email),
+                c.env.DB.prepare(
+                    `UPDATE users_address SET user_id = ?, address_id = (SELECT id FROM address WHERE name = ?),`
+                    + ` created_at = CURRENT_TIMESTAMP WHERE user_id = ? AND address_id = ?`
+                    + ` AND EXISTS (SELECT 1 FROM address WHERE name = ? AND id != ?)`
+                ).bind(target_user_id, address, user_id, address_id, address, address_id),
+            ]);
+            if (!rotated.meta.changes || !rebound.meta.changes) {
+                return c.text(msgs.AddressNotBindedMsg, 400)
             }
         } catch (e) {
             const error = e as Error;
@@ -284,6 +265,13 @@ const UserBindAddressModule = {
                 return c.text(msgs.AddressAlreadyBindedMsg, 400)
             }
             return c.text(msgs.OperationFailedMsg, 500)
+        }
+        // Only a committed transfer invalidates the previous Telegram binding.
+        try {
+            await unbindTelegramByAddress(c, address, Number(address_id));
+        } catch (error) {
+            // Delivery also validates the signed binding against the current mailbox.
+            console.error("Failed to remove transferred Telegram binding", error);
         }
         return c.json({ success: true })
     }

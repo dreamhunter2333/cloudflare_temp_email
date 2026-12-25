@@ -59,11 +59,35 @@ Ao buscar endereços de e-mail, a paginação é automaticamente restaurada à p
 
 Abra **Gerenciamento de caixas de correio → Configurações globais de caixas de correio** e encontre **Palavras bloqueadas para receber e-mail**.
 
-O Worker verifica se cada palavra-chave aparece como trecho no remetente do envelope SMTP ou em algum endereço extraído do cabeçalho `From`, com distinção entre maiúsculas e minúsculas. Nomes de exibição ficam fora da verificação. Uma correspondência rejeita o e-mail antes de analisar o corpo, armazenar ou encaminhar a mensagem. A mensagem não vai para a lixeira nem para quarentena.
+Digite o endereço do remetente ou parte dele, como `@example.com`. O Worker procura esse trecho no remetente do envelope SMTP e em todos os endereços do cabeçalho `From`. Ele diferencia maiúsculas de minúsculas e ignora nomes de exibição. Por padrão, recusa as mensagens correspondentes antes de analisar ou armazenar o corpo.
 
 As palavras bloqueadas para nomes de caixa postal são verificadas separadamente na criação de endereços.
 
 Para salvar uma lista de remetentes com pelo menos uma entrada pelo painel administrativo, é necessário um binding `KV`. Sem ele, a API retorna HTTP 400. Em uma implantação sem KV, configure a variável de ambiente [`BLACK_LIST`](../worker-vars#email-reception-related-variables) do Worker com palavras-chave separadas por vírgulas. As regras de correspondência são as mesmas.
+
+Atualize todos os Workers que compartilham esse banco D1 e todas as interfaces conectadas. Para guardar mensagens que correspondam a qualquer uma das listas, atualize o D1 para `v0.0.15` no painel administrativo em **Configuração rápida → Banco de dados → Migrar banco de dados**. Após a migração, `GET /admin/account_settings` retorna `junkFolderAvailable: true`.
+
+Bancos anteriores à versão `v0.0.4` sem a coluna `metadata` continuam recebendo mensagens na caixa de entrada. Até a migração, o encaminhamento mantém a mensagem original porque o Worker não consegue identificá-la com segurança para excluí-la.
+
+Se um banco existente não tiver `db_version`, siga o [guia de atualização do D1](../ui/d1#update-database-schema). Confira o esquema, aplique os patches pendentes na ordem de lançamento e execute `POST /admin/db_migration`. Não inicialize um banco atualizado apenas parcialmente.
+
+Se você executou `db/2026-12-24-mail-junk.sql` manualmente na versão `v0.0.14`, ainda precisa clicar em **Migrar banco de dados** para registrar a nova versão. O arquivo SQL atualiza apenas o esquema.
+
+Em **Configurações globais de caixas de correio**, ative **Mover mensagens bloqueadas para Spam** (`emailRuleSettings.moveBlockedToJunk`) e clique em **Salvar** no topo da página.
+
+Se endereços desconhecidos forem permitidos, somente administradores poderão ler o spam recebido antes do cadastro.
+
+Para limpar as palavras-chave dos remetentes, consulte as configurações com `GET /admin/account_settings`. Preserve os outros valores, incorpore `{"fromBlockList": [], "clearFromBlockList": true}` às configurações completas e envie tudo com `POST /admin/account_settings`. Um array vazio por si só mantém as palavras-chave.
+
+Omita `emailRuleSettings.moveBlockedToJunk` se não houver alteração. Isso protege apenas o valor atual dessa opção. Combine as demais mudanças com os outros administradores para evitar sobrescrever as atualizações com valores antigos. Se `verifiedAddressList` contiver valores e a vinculação `SEND_MAIL` tiver sido removida, restaure-a antes de salvar para evitar o erro HTTP 400.
+
+As verificações configuradas de destinatários desconhecidos e autenticação do remetente continuam valendo. As mensagens em **Spam** não acionam encaminhamento, respostas automáticas, extração por IA nem notificações. Consulte a pasta na visualização completa da caixa de correio, na central do usuário ou no painel administrativo. A limpeza agendada inclui a caixa de entrada e a pasta Spam.
+
+::: warning Retorno a uma versão sem a pasta Spam
+Workers antigos podem exibir spam na caixa de entrada, enviá-lo durante um teste de webhook ou excluí-lo ao esvaziar a caixa de entrada de um endereço. Interfaces antigas podem abrir a prévia e carregar imagens externas automaticamente.
+
+Desative a opção, clique em **Salvar** e aguarde a conclusão das entregas em andamento. Mantenha as novas versões ativas enquanto faz o backup de todas as mensagens de spam e as remove do D1, incluindo os fragmentos correspondentes em `raw_mail_chunks`. Volte à versão anterior somente após confirmar que não restam dados dessas mensagens.
+:::
 
 ## Se o seu site é apenas para acesso privado, você pode desativar esta verificação {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 

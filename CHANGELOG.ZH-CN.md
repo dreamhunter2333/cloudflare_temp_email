@@ -32,12 +32,14 @@
 - feat: |i18n| 为前端、Worker、Telegram 和文档加入繁体中文、法语、俄语和意大利语。
 - feat: |i18n| 补齐 Worker 错误提示、Telegram 语言选择和阿拉伯语文档
 - feat: |前端| 新增阿拉伯语（`ar`）界面语言，支持从右到左的布局、阿拉伯文字体和完整翻译；阿拉伯语也可作为邮件翻译的目标语言
+- feat: |Email| 管理员可将被屏蔽发件人的邮件移至垃圾箱，默认仍直接拒收。启用前需将 D1 升级至 `v0.0.15`（#983）。
 
 ### 问题修复
 
 - fix: |邮件| 记录 `/user_api/verify_code` 返回 HTTP 400 的具体原因。
 - fix: |邮件| 加载发件额度失败时仍可删除本地模板，主站和 Miuix 均支持重试。
 - fix: |邮件| 单独查询发件额度，避免审核状态迁移前打开收件箱报错。
+- fix: |Admin| 管理员可以清空发件人黑名单。邮箱设置加载失败时禁用保存，避免用默认值覆盖已有规则。
 - fix: |Web Push| 撤销推送失败不再阻止退出邮箱。Telegram 小程序隐藏推送设置，解绑邮箱不影响浏览器订阅。
 - fix: |前端| 创建邮箱失败后自动刷新 Turnstile，获取新令牌后才能重试。
 - fix: |IMAP 代理| STARTTLS 时发送 `imap_tls_cert` 中的完整证书链，而不是只发送叶子证书，修复使用 fullchain 证书时客户端无法验证证书（unable to get local issuer certificate）的问题。

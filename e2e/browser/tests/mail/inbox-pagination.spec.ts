@@ -83,6 +83,22 @@ test('a Worker returning count keeps numbered pagination usable', async ({ page 
   expect(requests.map(request => request.offset)).toEqual([0, 20, 0]);
 });
 
+for (const numbered of [true, false]) {
+  test(`Junk ignores Inbox ${numbered ? 'count' : 'hasMore'} when a Worker ignores the folder`, async ({ page }) => {
+    await openInbox(page, numbered);
+    const response = page.waitForResponse(res => new URL(res.url()).searchParams.get('folder') === 'junk');
+    await page.getByText('Junk', { exact: true }).click();
+    await response;
+    await expect(page.getByText('Your Junk folder is empty')).toBeVisible();
+    await expect(page.locator('.mail-summary-subject')).toHaveCount(0);
+    if (numbered) {
+      await expect(page.locator('.n-pagination').getByText('2', { exact: true })).toHaveCount(0);
+    } else {
+      await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+    }
+  });
+}
+
 test('Simple Mode navigates one email at a time without requesting a total', async ({ page }) => {
   await page.clock.install();
   const requests = await openInbox(page);

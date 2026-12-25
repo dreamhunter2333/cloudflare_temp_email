@@ -1,6 +1,7 @@
 import { Context } from "hono";
 import { createMimeMessage } from "mimetext";
 
+import type { RawMailRow } from "../models";
 import { compressText } from "../gzip";
 import { getBooleanValue } from "../utils";
 
@@ -8,21 +9,85 @@ import { getBooleanValue } from "../utils";
 // into raw_mail_chunks rows; this size leaves room for the other columns.
 export const RAW_MAIL_CHUNK_BYTES = 1_000_000;
 
-let rawMailTableColumns: Set<string> | undefined;
+const rawMailTableColumns = new WeakMap<D1Database, { columns: Set<string>, checkedAt: number }>();
+const LEGACY_SCHEMA_TTL_MS = 30_000;
+// A one-row table shares no columns with the legacy schema, so all old mail
+// matches. After migration NATURAL matches only is_junk = 0. CROSS preserves
+// the raw_mails scan order for LIMIT without sorting the entire legacy inbox.
+const LEGACY_SOURCE = '(SELECT raw_mails.* FROM raw_mails NATURAL CROSS JOIN (SELECT 0 AS is_junk))';
+// Test the current row inside the write. Retrying a zero-row mutation could
+// touch a different message that reused the same SQLite rowid.
+const LEGACY_INBOX = `EXISTS (SELECT 1 FROM ${LEGACY_SOURCE} AS inbox WHERE inbox.id = raw_mails.id)`;
+const INBOX = 'is_junk = 0';
+
+// Look up or mutate a specific row without an extra schema request during
+// which its ID could be reused. The fallback works on either schema.
+export const inboxRowFilter = (env: Bindings): string =>
+    rawMailTableColumns.get(env.DB)?.columns.has('is_junk') ? INBOX : LEGACY_INBOX;
+
+// Bind the authenticated ID and name in the mail query itself so an earlier
+// authorization cannot follow the address into a replacement mailbox.
+export const MAILBOX_MATCH = 'address = (SELECT name FROM address WHERE id = ? AND name = ?)';
+
+// Filter and test Webhooks against the same Inbox. Recheck the mailbox
+// instance in the sample query, including when selecting a random message.
+export const webhookSample = (
+    env: Bindings, mailId: number | undefined, mailbox: JwtPayload | null
+) => {
+    const params: (string | number)[] = [];
+    const filters = [inboxRowFilter(env)];
+    if (mailbox !== null) {
+        filters.push(MAILBOX_MATCH);
+        params.push(mailbox.address_id, mailbox.address);
+    }
+    if (mailId !== undefined) {
+        filters.push('id = ?');
+        params.push(mailId);
+    }
+    const order = mailId === undefined ? ' ORDER BY RANDOM() LIMIT 1' : '';
+    const query = env.DB.prepare(`SELECT * FROM raw_mails WHERE ${filters.join(' AND ')}${order}`);
+    return (params.length ? query.bind(...params) : query).first<RawMailRow>();
+}
+
+export const invalidateMailSchema = (db: D1Database) => rawMailTableColumns.delete(db);
 
 const getRawMailTableColumns = async (
-    env: Bindings, requiredColumns: string[]
+    env: Bindings, requiredColumns: string[], allowLegacyCache = false
 ): Promise<Set<string>> => {
-    const cachedColumns = rawMailTableColumns;
-    if (cachedColumns && requiredColumns.every(column => cachedColumns.has(column))) {
-        return cachedColumns;
+    const cached = rawMailTableColumns.get(env.DB);
+    if (cached && (requiredColumns.every(column => cached.columns.has(column))
+        || (allowLegacyCache && Date.now() - cached.checkedAt < LEGACY_SCHEMA_TTL_MS))) {
+        return cached.columns;
     }
     const tableInfo = await env.DB.prepare(`PRAGMA table_info(raw_mails)`).all<{ name: string }>();
     const columns = new Set(tableInfo.results.map(column => column.name));
-    if (requiredColumns.every(column => columns.has(column))) {
-        rawMailTableColumns = columns;
-    }
+    rawMailTableColumns.set(env.DB, { columns, checkedAt: Date.now() });
     return columns;
+}
+
+export const junkFolderAvailable = async (env: Bindings): Promise<boolean> =>
+    (await getRawMailTableColumns(env, ['is_junk'])).has('is_junk');
+
+export const mailFolderFilter = async (env: Bindings, folder?: string): Promise<string> => {
+    const junk = folder === 'junk';
+    // Cache a missing column for Inbox polling. Explicit Junk and settings requests
+    // recheck it immediately, including after a manual migration on another isolate.
+    const columns = await getRawMailTableColumns(env, ['is_junk'], !junk);
+    if (columns.has('is_junk')) return junk ? 'is_junk = 1' : INBOX;
+    return junk ? '0' : LEGACY_INBOX;
+}
+
+export const mailFolderSource = async (env: Bindings, folder?: string): Promise<string> => {
+    const filter = await mailFolderFilter(env, folder);
+    return filter === LEGACY_INBOX ? LEGACY_SOURCE : `(SELECT * FROM raw_mails WHERE ${filter})`;
+}
+
+export const clearInboxMails = async (env: Bindings, mailbox: { address: string } | { id: string }) => {
+    const byAddress = 'address' in mailbox;
+    const recipient = byAddress ? 'address = ?' : 'address IN (SELECT name FROM address WHERE id = ?)';
+    return env.DB.prepare(
+        `DELETE FROM raw_mails WHERE ${recipient} AND ${inboxRowFilter(env)}`
+    ).bind(byAddress ? mailbox.address : mailbox.id).run();
 }
 
 /**
@@ -43,20 +108,21 @@ export const storeRawMail = async (
     address: string,
     messageId: string | null,
     raw: string,
-): Promise<D1Result> => {
+    isJunk = false,
+    verifiedAddressId: number | null = null,
+    deliveryId?: string,
+): Promise<D1Result & { deliveryId?: string }> => {
     const gzipEnabled = getBooleanValue(env.ENABLE_MAIL_GZIP);
     const readStatusEnabled = getBooleanValue(env.ENABLE_MAIL_READ_STATUS);
     const requiredColumns: string[] = [];
     if (gzipEnabled) requiredColumns.push('raw_blob');
     if (readStatusEnabled) requiredColumns.push('is_unread');
 
-    let tableColumns = new Set<string>();
-    if (requiredColumns.length > 0) {
-        tableColumns = await getRawMailTableColumns(env, requiredColumns);
-    }
+    const tableColumns = requiredColumns.length
+        ? await getRawMailTableColumns(env, requiredColumns) : undefined;
 
     let rawBlob: ArrayBuffer | undefined;
-    if (gzipEnabled && tableColumns.has('raw_blob')) {
+    if (gzipEnabled && tableColumns?.has('raw_blob')) {
         try {
             rawBlob = await compressText(raw);
         } catch (error) {
@@ -64,62 +130,63 @@ export const storeRawMail = async (
         }
     }
 
-    const storeUnreadStatus = readStatusEnabled && tableColumns.has('is_unread');
-    // ENABLE_RAW_MAIL_CHUNKS only controls new writes: with it off, or before the database
-    // is migrated, large mail is stored in one row as before. Chunked mail is always readable.
-    if (getBooleanValue(env.ENABLE_RAW_MAIL_CHUNKS)) {
-        const content = rawBlob ?? raw;
-        if (exceedsChunkSize(content) && await canStoreChunks(env)) {
-            return storeChunkedRawMail(env, source, address, messageId, content, storeUnreadStatus);
-        }
-    }
-    if (rawBlob) {
-        if (!storeUnreadStatus) {
-            return env.DB.prepare(
-                `INSERT INTO raw_mails (source, address, raw_blob, message_id) VALUES (?, ?, ?, ?)`
-            ).bind(source, address, rawBlob, messageId).run();
-        }
-        return env.DB.prepare(
-            `INSERT INTO raw_mails (source, address, raw_blob, message_id, is_unread) VALUES (?, ?, ?, ?, 1)`
-        ).bind(source, address, rawBlob, messageId).run();
-    }
-    if (!storeUnreadStatus) {
-        return env.DB.prepare(
-            `INSERT INTO raw_mails (source, address, raw, message_id) VALUES (?, ?, ?, ?)`
-        ).bind(source, address, raw, messageId).run();
-    }
-    return env.DB.prepare(
-        `INSERT INTO raw_mails (source, address, raw, message_id, is_unread) VALUES (?, ?, ?, ?, 1)`
-    ).bind(source, address, raw, messageId).run();
-}
-
-/**
- * Write the mail row and its chunks in one batch, so a failure stores neither.
- */
-const storeChunkedRawMail = async (
-    env: Bindings,
-    source: string,
-    address: string,
-    messageId: string | null,
-    content: string | ArrayBuffer,
-    storeUnreadStatus: boolean,
-): Promise<D1Result> => {
-    const chunkKey = crypto.randomUUID();
-    const columns = ['source', 'address', 'message_id', 'raw_chunk_key'];
-    const values: unknown[] = [source, address, messageId, chunkKey];
-    if (storeUnreadStatus) {
+    // Mark junk in the same INSERT as the message so it can never appear in an inbox.
+    // Unknown recipients stay visible to admins without granting a future
+    // registrant access through any of the address-based mailbox queries.
+    const unassigned = isJunk && verifiedAddressId === null;
+    const columns = ['source', unassigned ? 'unassigned_recipient' : 'address'];
+    const values: unknown[] = [source, address];
+    const content = rawBlob ?? raw;
+    const chunkKey = getBooleanValue(env.ENABLE_RAW_MAIL_CHUNKS) && exceedsChunkSize(content)
+        && await canStoreChunks(env) ? crypto.randomUUID() : null;
+    columns.push(chunkKey ? 'raw_chunk_key' : rawBlob ? 'raw_blob' : 'raw', 'message_id');
+    values.push(chunkKey ?? content, messageId);
+    if (readStatusEnabled && tableColumns?.has('is_unread')) {
         columns.push('is_unread');
         values.push(1);
     }
-    const [result] = await env.DB.batch([
-        env.DB.prepare(
-            `INSERT INTO raw_mails (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`
-        ).bind(...values),
-        ...splitRawMail(content, RAW_MAIL_CHUNK_BYTES).map((chunk, seq) => env.DB.prepare(
-            `INSERT INTO raw_mail_chunks (chunk_key, seq, data) VALUES (?, ?, ?)`
-        ).bind(chunkKey, seq, chunk)),
-    ]);
-    return result;
+    // Message-ID is optional and may repeat. Persist the Worker-generated ID
+    // in the original insert so delayed callbacks can identify this delivery.
+    if (tableColumns && !tableColumns.has('metadata')) deliveryId = undefined;
+    if (deliveryId) {
+        columns.push('metadata');
+        values.push(JSON.stringify({ delivery_id: deliveryId }));
+    }
+    if (isJunk) {
+        columns.push('is_junk');
+        values.push(1);
+    }
+
+    // A verified recipient can be deleted and re-created during attachment processing.
+    // Check the same mailbox instance in the INSERT, inside the chunk transaction too.
+    const placeholders = columns.map(() => '?').join(', ');
+    const sourceSql = verifiedAddressId === null
+        ? `VALUES (${placeholders})`
+        : `SELECT ${placeholders} FROM address WHERE id = ? AND name = ?`;
+    if (verifiedAddressId !== null) values.push(verifiedAddressId, address);
+    let result: D1Result;
+    try {
+        const insert = env.DB.prepare(`INSERT INTO raw_mails (${columns.join(', ')}) ${sourceSql}`).bind(...values);
+
+        // Write the mail row and its chunks in one batch, so a failure stores neither.
+        result = chunkKey ? (await env.DB.batch([
+            insert,
+            ...splitRawMail(content, RAW_MAIL_CHUNK_BYTES).map((chunk, seq) => env.DB.prepare(
+                `INSERT INTO raw_mail_chunks (chunk_key, seq, data) VALUES (?, ?, ?)`
+            ).bind(chunkKey, seq, chunk)),
+        ]))[0] : await insert.run();
+    } catch (error) {
+        // Plain delivery needs no schema probe. Only an explicit pre-v0.0.4
+        // prepare error guarantees the first INSERT could not have committed.
+        if (deliveryId && /table raw_mails has no column named metadata\b/i.test(String(error))) {
+            return storeRawMail(env, source, address, messageId, raw, isJunk, verifiedAddressId);
+        }
+        throw error;
+    }
+    if (verifiedAddressId !== null && result.meta.changes === 0) {
+        throw new Error('Recipient mailbox changed before delivery');
+    }
+    return { ...result, deliveryId };
 }
 
 const exceedsChunkSize = (content: string | ArrayBuffer): boolean => {
@@ -155,12 +222,13 @@ export const splitRawMail = (
 }
 
 export const deleteRawMail = async (
-    env: Bindings, mailId: number, address: string
+    env: Bindings, mailId: number, address: string, deliveryId: string
 ): Promise<void> => {
     try {
         const { success } = await env.DB.prepare(
-            `DELETE FROM raw_mails WHERE id = ? AND address = ?`
-        ).bind(mailId, address).run();
+            `DELETE FROM raw_mails WHERE id = ? AND address = ? AND ${inboxRowFilter(env)}`
+            + ` AND json_extract(metadata, '$.delivery_id') = ?`
+        ).bind(mailId, address, deliveryId).run();
         if (!success) throw new Error(`Failed to delete mail ${mailId}`);
     } catch (error) {
         console.error("delete mail error", error);

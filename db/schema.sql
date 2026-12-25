@@ -8,10 +8,17 @@ CREATE TABLE IF NOT EXISTS raw_mails (
     raw_chunk_key TEXT,
     metadata TEXT,
     is_unread INTEGER,
+    unassigned_recipient TEXT,
+    is_junk INTEGER NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_raw_mails_address ON raw_mails(address);
+
+CREATE INDEX IF NOT EXISTS idx_raw_mails_address_junk ON raw_mails(address, is_junk);
+
+CREATE INDEX IF NOT EXISTS idx_raw_mails_junk ON raw_mails(is_junk);
+CREATE INDEX IF NOT EXISTS idx_raw_mails_unassigned_junk ON raw_mails(unassigned_recipient, is_junk) WHERE unassigned_recipient IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_raw_mails_created_at ON raw_mails(created_at);
 

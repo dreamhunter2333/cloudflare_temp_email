@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { onMounted, watch } from 'vue';
+import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import { processItem } from '../../utils/email-parser'
 import { utcToLocalDate } from '../../utils';
 
@@ -46,7 +47,10 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded v-if="curMail.message" style="max-width: 800px; height: 100%;">
+        <div v-if="curMail.is_junk === 1" class="junk-reader">
+            <MailContentRenderer :key="curMail.id" :mail="curMail" />
+        </div>
+        <n-card :bordered="false" embedded v-else-if="curMail.message" style="max-width: 800px; height: 100%;">
             <n-tag type="info">
                 ID: {{ curMail.id }}
             </n-tag>
@@ -73,5 +77,11 @@ onMounted(async () => {
     place-items: center;
     justify-content: center;
     height: 80vh;
+}
+
+.junk-reader {
+    width: min(100%, 800px);
+    max-height: 100%;
+    overflow: auto;
 }
 </style>

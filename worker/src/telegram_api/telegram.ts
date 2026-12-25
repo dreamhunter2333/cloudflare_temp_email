@@ -1,5 +1,6 @@
 
 import { Context } from "hono";
+import { inboxRowFilter, MAILBOX_MATCH } from '../email/storage';
 import { Telegraf, Context as TgContext, Markup } from "telegraf";
 import { callbackQuery } from "telegraf/filters";
 
@@ -7,7 +8,7 @@ import { CONSTANTS } from "../constants";
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
 import { TelegramSettings } from "./settings";
 import { sendTelegramAttachments } from "./tg_file_upload";
-import { bindTelegramAddress, deleteTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress } from "./common";
+import { bindTelegramAddress, deleteTelegramAddress, hasActiveTelegramBinding, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress } from "./common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { UserFromGetMe } from "telegraf/types";
@@ -353,10 +354,11 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
             return await ctx.reply(msgs.TgInvalidAddressMsg);
         }
         const mailRow = await c.env.DB.prepare(
-            `SELECT * FROM raw_mails where address = ? `
+            `SELECT * FROM raw_mails WHERE ${MAILBOX_MATCH}`
+            + ` AND ${inboxRowFilter(c.env)}`
             + ` order by id desc limit 1 offset ?`
         ).bind(
-            queryAddress, mailIndex
+            address_id, queryAddress, mailIndex
         ).first<RawMailRow>();
         const raw = mailRow ? await resolveRawEmail(c.env.DB, mailRow) : undefined;
         const mailId = mailRow?.id;
@@ -518,7 +520,8 @@ export async function sendMailToTelegram(
         }
     }
 
-    if (userId) {
+    // KV may still point to the previous owner after a mailbox transfer.
+    if (userId && await hasActiveTelegramBinding(c, userId, address)) {
         const userMsgs = await getTgMessages(c, undefined, userId);
         await buildAndSend(userId, userMsgs);
     }

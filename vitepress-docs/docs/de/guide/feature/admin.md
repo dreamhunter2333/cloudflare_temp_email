@@ -59,11 +59,35 @@ Bei der Suche nach E-Mail-Adressen wird die Seitenanzeige automatisch auf Seite 
 
 Öffnen Sie **Postfachverwaltung → Globale Postfacheinstellungen** und wählen Sie **Blockierbegriffe für eingehende E-Mails**.
 
-Der Worker sucht die Begriffe als Teilstrings im SMTP-Umschlagabsender und in allen aus dem `From`-Header extrahierten E-Mail-Adressen. Dabei beachtet er die Groß- und Kleinschreibung. Anzeigenamen werden ignoriert. Bei einem Treffer weist der Worker die E-Mail vor der Analyse des Nachrichtentexts, dem Speichern und der Weiterleitung ab. Die Nachricht landet weder im Papierkorb noch in Quarantäne.
+Geben Sie eine Absenderadresse oder einen Teil davon ein, etwa `@example.com`. Der Worker sucht den Begriff im SMTP-Umschlagabsender und in allen Adressen des `From`-Headers. Er beachtet die Groß- und Kleinschreibung und ignoriert Anzeigenamen. Standardmäßig weist er Treffer vor der Analyse und Speicherung des Nachrichtentexts ab.
 
 Die Sperrbegriffe für Postfachnamen werden separat beim Anlegen von Adressen geprüft.
 
 Zum Speichern einer nicht leeren Absendersperrliste in der Admin-Konsole braucht der Worker eine `KV`-Bindung. Ohne diese Bindung liefert die API HTTP 400. Bei einer Bereitstellung ohne KV können die Begriffe als kommagetrennte Liste in der Worker-Umgebungsvariable [`BLACK_LIST`](../worker-vars#email-reception-related-variables) hinterlegt werden. Dabei gelten dieselben Abgleichsregeln.
+
+Aktualisieren Sie alle Worker, die diese D1-Datenbank nutzen, und alle zugehörigen Frontends. Um Treffer aus beiden Listen zu speichern, aktualisieren Sie D1 in der Admin-Konsole unter **Schnelleinrichtung → Datenbank → Datenbank migrieren** auf `v0.0.15`. Nach der Migration liefert `GET /admin/account_settings` den Wert `junkFolderAvailable: true`.
+
+Bei Datenbanken vor `v0.0.4` ohne die Spalte `metadata` funktioniert der Posteingang weiterhin. Bis zur Migration bleibt das Original nach der Weiterleitung erhalten, da der Worker es zum Löschen nicht eindeutig identifizieren kann.
+
+Fehlt bei einer bestehenden Datenbank `db_version`, folgen Sie der [Anleitung zum D1-Upgrade](../ui/d1#update-database-schema). Prüfen Sie das Schema, spielen Sie fehlende Patches in Versionsreihenfolge ein und führen Sie dann `POST /admin/db_migration` aus. Initialisieren Sie keine unvollständig aktualisierte Datenbank.
+
+Auch wenn Sie `db/2026-12-24-mail-junk.sql` unter `v0.0.14` manuell ausgeführt haben, klicken Sie auf **Datenbank migrieren**, um die neue Version zu speichern. Die SQL-Datei aktualisiert nur das Schema.
+
+Aktivieren Sie unter **Globale Postfacheinstellungen** **Blockierte E-Mails in den Spam-Ordner verschieben** (`emailRuleSettings.moveBlockedToJunk`) und klicken Sie oben auf der Seite auf **Speichern**.
+
+Bei erlaubten unbekannten Adressen können nur Administratoren den vor der Registrierung empfangenen Spam lesen.
+
+Rufen Sie zuerst die aktuellen Einstellungen mit `GET /admin/account_settings` ab. Um die Absenderstichwörter zu löschen, übernehmen Sie `{"fromBlockList": [], "clearFromBlockList": true}` in die vollständigen Einstellungen, behalten alle anderen Werte bei und senden das Ergebnis mit `POST /admin/account_settings`. Ein leeres Array allein lässt die Stichwörter unverändert.
+
+Lassen Sie `emailRuleSettings.moveBlockedToJunk` bei unverändertem Wert weg. Dies schützt nur die aktuelle Spam-Einstellung. Stimmen Sie andere Änderungen mit den übrigen Administratoren ab, damit keine veralteten Werte gespeichert werden. Ist `verifiedAddressList` nicht leer, stellen Sie eine entfernte `SEND_MAIL`-Bindung vor dem Speichern wieder her, sonst antwortet die API mit HTTP 400.
+
+Aktivierte Prüfungen auf unbekannte Empfänger und zur Absenderauthentifizierung gelten weiterhin. Bei **Spam** entfallen Weiterleitung, automatische Antworten, KI-Extraktion und Benachrichtigungen. Der Ordner ist in der vollständigen Postfachansicht, im Benutzerzentrum und in der Admin-Konsole verfügbar. Die geplante Bereinigung erfasst sowohl den Posteingang als auch den Spam-Ordner.
+
+::: warning Rückkehr zu einer Version ohne Spam-Ordner
+Ältere Worker können Spam im Posteingang anzeigen, bei einem Webhook-Test versenden oder beim Leeren des Posteingangs einer Adresse mitlöschen. Ältere Frontends können die Vorschau automatisch öffnen und externe Bilder laden.
+
+Deaktivieren Sie die Option, klicken Sie auf **Speichern** und warten Sie, bis alle laufenden Zustellungen abgeschlossen sind. Lassen Sie die neuen Versionen aktiv, während Sie alle Spam-Nachrichten samt den zugehörigen Blöcken in `raw_mail_chunks` sichern und aus D1 entfernen. Wechseln Sie erst zurück, wenn Sie geprüft haben, dass keine Spam-Daten mehr vorhanden sind.
+:::
 
 ## Wenn Ihre Website ausschließlich für private Nutzung bestimmt ist, können Sie diese Überprüfung deaktivieren. {#if-your-website-is-for-private-access-only-you-can-disable-this-check}
 

@@ -10,6 +10,8 @@ export type LocaleMessages = {
     InvalidWebhookFilterMsg: string
     WebhookFilterEvaluationFailedMsg: string
     InvalidMailIdMsg: string
+    SenderBlocklistSaveFailedMsg: string
+    JunkFolderMigrationMsg: string
     MailNotFoundMsg: string
     CustomAuthPasswordMsg: string
     UserTokenExpiredMsg: string

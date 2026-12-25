@@ -52,7 +52,7 @@ export const validateAddressPayload = async (
     ).bind(addressId, address).first<{ expires_at?: string | null }>();
     if (!row) return null;
     // An expired mailbox can still revoke its own push binding, but cannot renew or read it.
-    const revokingPush = c.req.method === 'DELETE' && c.req.path === '/api/web_push';
+    const revokingPush = c.req?.method === 'DELETE' && c.req.path === '/api/web_push';
     if (!revokingPush && isAddressExpired(c, row.expires_at)) return null;
     return { address, address_id: addressId };
 };

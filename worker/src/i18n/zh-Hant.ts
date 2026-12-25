@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "無效的過濾規則",
     WebhookFilterEvaluationFailedMsg: "無法判斷過濾規則，請檢查郵件是否能正常解析",
     InvalidMailIdMsg: "無效的郵件 ID",
+    SenderBlocklistSaveFailedMsg: "其他設定已儲存，但寄件者黑名單更新失敗。請核對生效的規則後重試。",
+    JunkFolderMigrationMsg: "請先遷移資料庫，再啟用垃圾郵件資料夾",
     MailNotFoundMsg: "郵件不存在",
     CustomAuthPasswordMsg: "你已啟用私有站點密碼,請提供密碼",
     UserTokenExpiredMsg: "您的令牌已過期, 請重新登入",

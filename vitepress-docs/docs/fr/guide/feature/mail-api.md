@@ -40,6 +40,8 @@ res = requests.get(
 
 Pour les requêtes périodiques, utilisez `GET /api/mails?limit=20&offset=0&pagination=simple`. Le champ `results` contient au plus `limit` messages, sans calcul du total, et `hasMore` indique si une autre page est disponible. Omettez `pagination` pour recevoir le champ `count` habituel.
 
+Les listes affichent par défaut la boîte de réception. Utilisez `GET /api/mails?limit=20&offset=0&folder=junk` pour consulter le courrier indésirable. Le paramètre `folder=junk` fonctionne aussi sur `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` et `/admin/mails_unknow`. Les droits d’accès et de suppression restent inchangés. Après la migration, `is_junk` vaut `1` pour le courrier indésirable et `0` pour la boîte de réception.
+
 [Pagination de la boîte de réception web](./mailbox#appearance-and-reading-layout)
 
 ## Résumer ou traduire un courriel {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Effacer la boîte de réception API {#admin-clear-inbox-api}
 
-Effacer tous les courriels reçus pour une adresse par identifiant d'adresse.
+Vide la boîte de réception de l’adresse désignée par son identifiant. Le courrier indésirable est conservé.
 
 ```python
 import requests

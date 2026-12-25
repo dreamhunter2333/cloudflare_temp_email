@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "无效的过滤规则",
     WebhookFilterEvaluationFailedMsg: "无法判断过滤规则，请检查邮件是否能正常解析",
     InvalidMailIdMsg: "无效的邮件 ID",
+    SenderBlocklistSaveFailedMsg: "其他设置已保存，但发件人黑名单更新失败。请核对生效的规则后重试。",
+    JunkFolderMigrationMsg: "请先迁移数据库，再启用垃圾箱",
     MailNotFoundMsg: "邮件不存在",
     CustomAuthPasswordMsg: "你已启用私有站点密码,请提供密码",
     UserTokenExpiredMsg: "您的令牌已过期, 请重新登录",

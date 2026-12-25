@@ -1,4 +1,5 @@
 import { Context } from "hono";
+import { mailFolderSource } from '../email/storage';
 import i18n from "../i18n";
 import { handleMailListQuery } from "../common";
 import { getBooleanValue } from "../utils";
@@ -6,7 +7,7 @@ import { getBooleanValue } from "../utils";
 export default {
     getMails: async (c: Context<HonoCustomType>) => {
         const { user_id } = c.get("userPayload");
-        const { address, limit, offset } = c.req.query();
+        const { address, limit, offset, folder } = c.req.query();
         const filterQuerys = [`ua.user_id = ?`];
         const filterParams = [String(user_id)];
         if (address) {
@@ -15,7 +16,7 @@ export default {
         }
         const fromQuery = ` FROM users_address ua`
             + ` JOIN address a ON a.id = ua.address_id`
-            + ` JOIN raw_mails rm ON rm.address = a.name`
+            + ` JOIN ${await mailFolderSource(c.env, folder)} rm ON rm.address = a.name`
             + ` WHERE ${filterQuerys.join(" AND ")}`;
         return await handleMailListQuery(c,
             `SELECT rm.*${fromQuery}`,

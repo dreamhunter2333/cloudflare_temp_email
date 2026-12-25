@@ -40,6 +40,8 @@ res = requests.get(
 
 Per le richieste periodiche usa `GET /api/mails?limit=20&offset=0&pagination=simple`. Il campo `results` contiene al massimo `limit` messaggi senza calcolare il totale, mentre `hasMore` indica se è disponibile un’altra pagina. Ometti `pagination` per ricevere il consueto campo `count`.
 
+Gli elenchi mostrano per impostazione predefinita la posta in arrivo. Usa `GET /api/mails?limit=20&offset=0&folder=junk` per consultare la cartella Spam. Anche `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` e `/admin/mails_unknow` supportano `folder=junk`. I permessi di accesso ed eliminazione restano invariati. Dopo la migrazione, `is_junk` vale `1` per lo spam e `0` per la posta in arrivo.
+
 [Paginazione della casella di posta sul web](./mailbox#appearance-and-reading-layout)
 
 ## Summarizzare o tradurre un'email {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Cancella la casella di posta API {#admin-clear-inbox-api}
 
-Cancellare tutte le mail ricevute per un indirizzo tramite ID indirizzo.
+Svuota la posta in arrivo dell’indirizzo indicato dall’ID. I messaggi in Spam vengono conservati.
 
 ```python
 import requests

@@ -40,6 +40,8 @@ res = requests.get(
 
 Для периодического опроса используйте `GET /api/mails?limit=20&offset=0&pagination=simple`. В `results` возвращается не более `limit` писем без подсчёта общего количества, а `hasMore` указывает, есть ли следующая страница. Чтобы получить обычное поле `count`, опустите параметр `pagination`.
 
+По умолчанию списки содержат входящие письма. Для просмотра спама выполните `GET /api/mails?limit=20&offset=0&folder=junk`. Параметр `folder=junk` также поддерживают `/api/parsed_mails`, `/user_api/mails`, `/admin/mails` и `/admin/mails_unknow`. Права на просмотр и удаление не меняются. После миграции поле `is_junk` имеет значение `1` для спама и `0` для входящих писем.
+
 [Навигация по страницам веб-почты](./mailbox#appearance-and-reading-layout)
 
 ## Обобщать или переводить электронную почту {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Скриншоты из игры Clear Inbox API {#admin-clear-inbox-api}
 
-Очистить все полученные письма по адресу ID адреса.
+Очищает входящие письма по идентификатору адреса. Письма в папке «Спам» сохраняются.
 
 ```python
 import requests

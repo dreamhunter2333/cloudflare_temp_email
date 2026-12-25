@@ -7,6 +7,7 @@
  */
 
 import { commonParseMail } from "../utils/mail_parser";
+import { inboxRowFilter } from "../email/storage";
 import { extractCode, joinSubjectAndBody } from "./extract_code";
 import { ExtractMode, resolveExtractMode } from "./extract_mode";
 import { getBooleanValue, getJsonSetting } from "../utils";
@@ -146,24 +147,30 @@ async function extractWithCloudflareAI(
  *
  * @param env - Cloudflare Workers environment bindings
  * @param mailId - The stored mail row ID
+ * @param address - The original inbox address
+ * @param deliveryId - The original Worker delivery identifier
  * @param result - The extraction result to persist
  */
 async function saveExtractMetadata(
     env: Bindings,
     mailId: number | undefined,
+    address: string,
+    deliveryId: string | undefined,
     result: ExtractResult
 ): Promise<void> {
-    if (!mailId) return;
+    if (!mailId || !deliveryId) return;
     try {
         const metadata = JSON.stringify({
+            delivery_id: deliveryId,
             ai_extract: result,
             extracted_at: new Date().toISOString()
         });
 
-        // Update the raw_mails record with metadata
+        // SQLite can reuse an ID while extraction is in progress.
         await env.DB.prepare(
-            `UPDATE raw_mails SET metadata = ? WHERE id = ?`
-        ).bind(metadata, mailId).run();
+            `UPDATE raw_mails SET metadata = ? WHERE id = ? AND address = ? AND ${inboxRowFilter(env)}`
+            + ` AND json_extract(metadata, '$.delivery_id') = ?`
+        ).bind(metadata, mailId, address, deliveryId).run();
     } catch (e) {
         console.error('AI extraction metadata save error:', e);
     }
@@ -240,13 +247,15 @@ function getEmailContentForExtract(parsedEmail: Awaited<ReturnType<typeof common
  * @param env - Cloudflare Workers environment bindings
  * @param mailId - The stored mail row ID
  * @param address - The recipient email address
+ * @param deliveryId - The original Worker delivery identifier
  * @returns Promise<ExtractResult | null>
  */
 export async function extractEmailInfo(
     parsedEmailContext: ParsedEmailContext,
     env: Bindings,
     mailId: number | undefined,
-    address: string
+    address: string,
+    deliveryId: string | undefined
 ): Promise<ExtractResult | null> {
     try {
         // Check if extraction is enabled via environment variable
@@ -274,7 +283,7 @@ export async function extractEmailInfo(
             const code = localContent ? extractCode(localContent) : null;
             if (!code) return null;
             const result: ExtractResult = { type: 'auth_code', result: code, result_text: '' };
-            await saveExtractMetadata(env, mailId, result);
+            await saveExtractMetadata(env, mailId, address, deliveryId, result);
             console.log(`Local code extraction completed for ${mailId}`);
             return result;
         };
@@ -309,7 +318,7 @@ export async function extractEmailInfo(
 
         // If extraction found something useful, save it to database
         if (result.type !== 'none' && result.result) {
-            await saveExtractMetadata(env, mailId, result);
+            await saveExtractMetadata(env, mailId, address, deliveryId, result);
             console.log(`AI extraction completed for ${mailId}: ${result.type}`);
         }
         return result;

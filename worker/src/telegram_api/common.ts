@@ -128,20 +128,24 @@ const getTelegramBindings = async (c: Context<HonoCustomType>, userId: string) =
 
 const removeTelegramBinding = async (
     c: Context<HonoCustomType>, userId: string, address: string,
-    bindings: Awaited<ReturnType<typeof getTelegramBindings>>
+    bindings: Awaited<ReturnType<typeof getTelegramBindings>>, previousId?: number
 ): Promise<boolean> => {
-    const newJwtList = bindings.filter(({ payload }) => payload?.address !== address).map(({ jwt }) => jwt);
+    const remaining = bindings.filter(({ payload }) => payload?.address !== address
+        || (previousId !== undefined && Number(payload.address_id) !== previousId));
+    if (previousId !== undefined && remaining.length === bindings.length) return true;
+    const newJwtList = remaining.map(({ jwt }) => jwt);
     await c.env.KV.put(`${CONSTANTS.TG_KV_PREFIX}:${userId}`, JSON.stringify(newJwtList));
+    if (remaining.some(({ payload }) => payload?.address === address)) return true;
     const owner = await c.env.KV.get<string>(`${CONSTANTS.TG_KV_PREFIX}:${address}`);
     if (owner === userId) await c.env.KV.delete(`${CONSTANTS.TG_KV_PREFIX}:${address}`);
     return true;
 }
 
-export const unbindTelegramAddress = async (
-    c: Context<HonoCustomType>, userId: string, address: string
+export const hasActiveTelegramBinding = async (
+    c: Context<HonoCustomType>, userId: string, address: string,
+    stored?: Awaited<ReturnType<typeof getTelegramBindings>>
 ): Promise<boolean> => {
-    const msgs = i18n.getMessagesbyContext(c);
-    const bindings = await getTelegramBindings(c, userId);
+    const bindings = stored ?? await getTelegramBindings(c, userId);
     for (const { payload } of bindings) {
         if (payload?.address !== address) continue;
         if (payload.type !== undefined && payload.type !== 'telegram_binding'
@@ -152,19 +156,30 @@ export const unbindTelegramAddress = async (
             console.log(`Failed to validate Telegram binding: ${(e as Error).message}`);
             continue;
         }
+        return true;
+    }
+    return false;
+}
+
+export const unbindTelegramAddress = async (
+    c: Context<HonoCustomType>, userId: string, address: string
+): Promise<boolean> => {
+    const msgs = i18n.getMessagesbyContext(c);
+    const bindings = await getTelegramBindings(c, userId);
+    if (await hasActiveTelegramBinding(c, userId, address, bindings)) {
         return await removeTelegramBinding(c, userId, address, bindings);
     }
     throw Error(msgs.TgAddressNotYoursMsg);
 }
 
 export const unbindTelegramByAddress = async (
-    c: Context<HonoCustomType>, address: string
+    c: Context<HonoCustomType>, address: string, previousId?: number
 ): Promise<boolean> => {
     if (!c.env.KV) return true;
     const userId = await c.env.KV.get<string>(`${CONSTANTS.TG_KV_PREFIX}:${address}`)
     if (userId) {
         const bindings = await getTelegramBindings(c, userId);
-        return await removeTelegramBinding(c, userId, address, bindings);
+        return await removeTelegramBinding(c, userId, address, bindings, previousId);
     }
     return true;
 }

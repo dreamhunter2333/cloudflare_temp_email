@@ -40,6 +40,8 @@ res = requests.get(
 
 ポーリングには `GET /api/mails?limit=20&offset=0&pagination=simple` を使用できます。応答には `results` と、次のページの有無を示す真偽値 `hasMore` が含まれます。総数を集計せず、最大 `limit` 件のメールを返します。`pagination` を省略すると、従来どおり `count` を返します。
 
+既定では受信トレイの一覧を返します。迷惑メールの一覧は `GET /api/mails?limit=20&offset=0&folder=junk` で取得します。`/api/parsed_mails`、`/user_api/mails`、`/admin/mails`、`/admin/mails_unknow` でも `folder=junk` を指定できます。閲覧・削除権限は変わりません。移行後、`is_junk` は迷惑メールで `1`、受信トレイで `0` になります。
+
 [Web 受信トレイのページ送り設定](./mailbox#appearance-and-reading-layout)
 
 ## メールを要約または翻訳する {#summarize-or-translate-an-email}
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Clear Inbox API {#admin-clear-inbox-api}
 
-アドレスIDごとに受信したメールを全て削除する。
+指定したアドレス ID の受信トレイを空にします。迷惑メールは残ります。
 
 ```python
 import requests

@@ -12,6 +12,8 @@ const messages: LocaleMessages = {
     InvalidWebhookFilterMsg: "フィルターが無効です",
     WebhookFilterEvaluationFailedMsg: "フィルターを評価できません。メールを解析できるか確認してください",
     InvalidMailIdMsg: "メールIDが無効です",
+    SenderBlocklistSaveFailedMsg: "他の設定は保存されましたが、送信者ブロックリストの更新に失敗しました。有効なルールを確認して再試行してください。",
+    JunkFolderMigrationMsg: "迷惑メールフォルダーを有効にする前にデータベースを移行してください",
     MailNotFoundMsg: "メールが見つかりません",
     CustomAuthPasswordMsg: "このサイトはパスワードで保護されています。パスワードを入力してください",
     UserTokenExpiredMsg: "トークンの有効期限が切れました。再度ログインしてください",

@@ -40,6 +40,8 @@ res = requests.get(
 
 For polling, request `GET /api/mails?limit=20&offset=0&pagination=simple`. The response contains `results` and a boolean `hasMore`. This mode skips the total count and returns at most `limit` messages. Omit `pagination` to keep the existing `count` response.
 
+Lists default to the inbox. Use `GET /api/mails?limit=20&offset=0&folder=junk` to list messages in Junk. The same `folder=junk` parameter works on `/api/parsed_mails`, `/user_api/mails`, `/admin/mails`, and `/admin/mails_unknow`. Access and deletion permissions stay the same. After migration, `is_junk` is `1` for Junk and `0` for Inbox.
+
 [Pagination in the web inbox](./mailbox#appearance-and-reading-layout)
 
 ## Summarize or translate an email
@@ -154,7 +156,7 @@ print(response.json())
 
 ## Admin Clear Inbox API
 
-Clear all received mails for an address by address ID.
+Clear the inbox for the specified address ID. Messages in Junk are kept.
 
 ```python
 import requests

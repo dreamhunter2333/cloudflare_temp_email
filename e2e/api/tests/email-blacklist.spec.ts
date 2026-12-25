@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import accountSettings from '../../../worker/src/admin_api/account_settings_api';
 import { isBlocked } from '../../../worker/src/email/black_list';
 import { CONSTANTS } from '../../../worker/src/constants';
 import { WORKER_URL, createTestAddress, deleteAddress } from '../../fixtures/test-helpers';
@@ -175,5 +176,141 @@ test.describe('Sender blacklist receive pipeline', () => {
         await deleteAddress(request, jwt);
       }
     });
+  }
+});
+
+test('admin settings distinguish failed rule reads from a failed Junk capability probe', async () => {
+  let failRules = true;
+  const DB = { prepare: (sql: string) => ({
+    bind: (key: string) => ({ first: async () => {
+      if (key !== CONSTANTS.EMAIL_RULE_SETTINGS_KEY) return null;
+      if (failRules) throw new Error('rules unavailable');
+      return JSON.stringify({ moveBlockedToJunk: true });
+    } }),
+    all: async () => { throw new Error('schema unavailable: ' + sql); },
+  }) };
+  const read = () => accountSettings.get({
+    env: { DB, KV: { get: async () => [blocked] } },
+    text: (body: string, status: number) => new Response(body, { status }),
+    json: Response.json,
+  } as unknown as Parameters<typeof accountSettings.get>[0]);
+  expect((await read()).status).toBe(500);
+  failRules = false;
+  expect(await (await read()).json()).toMatchObject({
+    emailRuleSettings: { moveBlockedToJunk: true }, fromBlockList: [blocked], junkFolderAvailable: false,
+  });
+});
+
+test('explicit sender lists always replace KV even when reads are stale', async () => {
+  const writes: string[][] = [];
+  const KV = {
+    get: async () => JSON.stringify([blocked]),
+    put: async (key: string, value: string) => {
+      expect(key).toBe(CONSTANTS.EMAIL_KV_BLACK_LIST);
+      writes.push(JSON.parse(value));
+    },
+  };
+  const DB = { prepare: () => ({ bind: () => ({ run: async () => ({ success: true }) }) }) };
+  const save = (fromBlockList?: string[], clearFromBlockList = false) => accountSettings.save({
+    env: { KV, DB },
+    req: { json: async () => ({ blockList: [], sendBlockList: [], verifiedAddressList: [], fromBlockList, clearFromBlockList }) },
+    text: (body: string, status: number) => new Response(body, { status }),
+    json: Response.json,
+  } as unknown as Parameters<typeof accountSettings.save>[0]);
+  for (const fromBlockList of [[allowed], [blocked], [], undefined]) {
+    const response = await save(fromBlockList);
+    expect(response.ok).toBe(true);
+  }
+  expect(writes).toEqual([[allowed], [blocked]]);
+  expect((await save([], true)).ok).toBe(true);
+  KV.put = async () => { throw new Error('KV unavailable'); };
+  expect((await save([], true)).status).toBe(503);
+  DB.prepare = () => { throw new Error('D1 unavailable'); };
+  await expect(save([], true)).rejects.toThrow('D1 unavailable');
+  expect(writes).toEqual([[allowed], [blocked], []]);
+});
+
+test('opt-in Junk isolates blocked mail without triggering delivery or notifications', async ({ request }) => {
+  const settingsUrl = `${WORKER_URL}/admin/account_settings`;
+  const original = await (await request.get(settingsUrl)).json();
+  expect(original.junkFolderAvailable).toBe(true);
+  const originalRules = { moveBlockedToJunk: false, ...original.emailRuleSettings };
+  const mailbox = await createTestAddress(request, 'junk');
+  const other = await createTestAddress(request, 'other');
+  const headers = { Authorization: `Bearer ${mailbox.jwt}` };
+  const kvSender = 'ignored@outside.example';
+  const receive = async (from: string, headerFrom = from, to = mailbox.address) => {
+    const res = await request.post(`${WORKER_URL}/__test/receive_mail`, {
+      data: {
+        from, to,
+        raw: `From: ${headerFrom}\r\nTo: ${to}\r\nSubject: Test\r\n\r\nOriginal body`,
+        forward_address_list: ['forward@external.example'],
+        record_another_worker: true,
+        ai_extract_result: { type: 'code', result: '123456' },
+      },
+    });
+    expect(res.ok()).toBe(true);
+    return res.json();
+  };
+  const list = async (path: string, query = '', jwt = mailbox.jwt) => {
+    const res = await request.get(`${WORKER_URL}/${path}?offset=0&limit=10${query}`, {
+      headers: { Authorization: `Bearer ${jwt}` },
+    });
+    expect(res.ok()).toBe(true);
+    return res.json();
+  };
+
+  try {
+    const data = {
+      ...original, fromBlockList: [kvSender],
+      emailRuleSettings: { moveBlockedToJunk: true, blockReceiveUnknowAddressEmail: true },
+    };
+    expect((await request.post(settingsUrl, { data })).ok()).toBe(true);
+    // Older clients omit either the whole rules object or just the new switch.
+    for (const emailRuleSettings of [undefined, { blockReceiveUnknowAddressEmail: true }]) {
+      const legacy = { ...original, fromBlockList: undefined, emailRuleSettings };
+      expect((await request.post(settingsUrl, { data: legacy })).ok()).toBe(true);
+      expect((await (await request.get(settingsUrl)).json()).emailRuleSettings.moveBlockedToJunk).toBe(true);
+    }
+    expect((await request.post(`${WORKER_URL}/api/auto_reply`, {
+      headers, data: { auto_reply: { subject: 'Reply', message: 'Hello', enabled: true } },
+    })).ok()).toBe(true);
+    expect(await receive(blocked, allowed, 'unknown-junk@test.example.com')).toMatchObject({
+      success: false, rejected: 'Unknown address',
+    });
+    expect(await receive(allowed)).toMatchObject({
+      success: true, forwardedTo: ['forward@external.example'], replyCalled: true,
+    });
+    for (const result of [await receive(blocked, allowed), await receive(allowed, kvSender)]) {
+      expect(result).toMatchObject({ success: true, forwardedTo: [], replyCalled: false, workerCalls: [] });
+    }
+    for (const path of ['api/mails', 'api/parsed_mails', 'admin/mails']) {
+      const filter = path === 'admin/mails' ? `&address=${mailbox.address}` : '';
+      expect(await list(path, filter)).toMatchObject({ count: 1, results: [{ is_junk: 0 }] });
+      expect(await list(path, filter + '&folder=junk')).toMatchObject({
+        count: 2, results: [
+          { source: allowed, is_junk: 1, metadata: null },
+          { source: blocked, is_junk: 1, metadata: null },
+        ],
+      });
+    }
+    expect(await list('api/mails', '&folder=junk', other.jwt)).toEqual({ count: 0, results: [] });
+    expect(await list('api/mails', '&pagination=simple')).toMatchObject({ hasMore: false, results: [{ is_junk: 0 }] });
+
+    // Disabling quarantine and clearing the last KV keyword must leave old Junk accessible.
+    const disabled = { ...original, fromBlockList: [], clearFromBlockList: true, emailRuleSettings: { ...originalRules, moveBlockedToJunk: false } };
+    expect((await request.post(settingsUrl, { data: disabled })).ok()).toBe(true);
+    expect(await receive(blocked)).toMatchObject({ success: false, rejected: 'Reject from address' });
+    expect(await receive(kvSender)).toMatchObject({ success: true, replyCalled: true });
+    expect((await request.delete(`${WORKER_URL}/api/clear_inbox`, { headers })).ok()).toBe(true);
+    expect(await list('api/mails')).toEqual({ count: 0, results: [] });
+    const junk = await list('api/mails', '&folder=junk');
+    expect(junk.count).toBe(2);
+    expect((await request.delete(`${WORKER_URL}/api/mails/${junk.results[0].id}`, { headers })).ok()).toBe(true);
+    expect((await list('api/mails', '&folder=junk')).count).toBe(1);
+  } finally {
+    await request.post(settingsUrl, { data: { ...original, clearFromBlockList: true, emailRuleSettings: originalRules } });
+    await deleteAddress(request, mailbox.jwt);
+    await deleteAddress(request, other.jwt);
   }
 });
