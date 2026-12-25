@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useScopedI18n } from '@/i18n/app'
 
 import { useIsMobile } from '../../utils/composables'

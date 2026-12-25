@@ -37,7 +37,7 @@ const newAddressPath = async (
     cf_token: string,
     enableRandomSubdomain: boolean
 ) => {
-    return await api.fetch("/telegram/new_address", {
+    return await api.fetch<{ jwt: string; password?: string }>("/telegram/new_address", {
         method: "POST",
         body: JSON.stringify({
             initData: telegramApp.value.initData,

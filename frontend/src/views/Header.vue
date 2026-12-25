@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, computed, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
@@ -38,7 +38,7 @@ const menuValue = computed(() => {
 });
 
 const cfToken = ref('')
-const turnstileRef = ref(null)
+const turnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
 
 const authFunc = async () => {
     try {
@@ -50,8 +50,8 @@ const authFunc = async () => {
             })
         });
         location.reload()
-    } catch (error) {
-        message.error(error.message || "error");
+    } catch (error: unknown) {
+        message.error(error instanceof Error ? error.message || "error" : String(error));
         turnstileRef.value?.refresh?.();
     }
 }
@@ -68,8 +68,8 @@ const currentLocaleLabel = computed(() => {
 
 const { t, locale } = useScopedI18n('views.Header')
 
-const changeLocale = async (lang) => {
-    if (!isSupportedLocale(lang)) {
+const changeLocale = async (lang: string | number) => {
+    if (typeof lang !== 'string' || !isSupportedLocale(lang)) {
         return;
     }
 

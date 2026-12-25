@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -28,10 +28,43 @@ const {
     showAddressCredential,
 } = useGlobalState()
 
+type RedeemType = 'role' | 'send_balance' | 'address_prefix_once'
+type RedeemStatus = 'unused' | 'redeemed' | 'expired'
+
+interface RedeemCodeInfo {
+    redeem_type: RedeemType
+    value?: string
+    status: RedeemStatus
+}
+
+interface RoleRedeemResult {
+    type: 'role'
+    role: string
+    user_email: string
+}
+
+interface SendBalanceRedeemResult {
+    type: 'send_balance'
+    amount: number | string
+    address: string
+}
+
+interface AddressPrefixRedeemResult {
+    type: 'address_prefix_once'
+    address: string
+    jwt: string
+    password?: string
+}
+
+type RedeemResult =
+    | RoleRedeemResult
+    | SendBalanceRedeemResult
+    | AddressPrefixRedeemResult
+
 const code = ref('')
-const codeInfo = ref(null)
+const codeInfo = ref<RedeemCodeInfo | null>(null)
 const redeemStarted = ref(false)
-const completed = ref(null)
+const completed = ref<RedeemResult | null>(null)
 const targetUserEmail = ref('')
 const targetAddress = ref(settings.value.address || '')
 const emailName = ref('')
@@ -143,7 +176,7 @@ const queryCode = async () => {
     if (!queriedCode) return
     const requestId = ++latestQueryRequest
     try {
-        const result = await api.fetch('/redeem_api/query', {
+        const result = await api.fetch<RedeemCodeInfo>('/redeem_api/query', {
             method: 'POST',
             body: JSON.stringify({ code: queriedCode }),
         })
@@ -152,10 +185,10 @@ const queryCode = async () => {
         redeemStarted.value = false
         completed.value = null
         await loadContext()
-    } catch (error) {
+    } catch (error: unknown) {
         if (requestId !== latestQueryRequest) return
         codeInfo.value = null
-        message.error(error.message || 'error')
+        message.error(error instanceof Error ? error.message || 'error' : String(error))
     }
 }
 
@@ -169,10 +202,10 @@ const resetRedemption = () => {
 const redeem = async () => {
     if (!codeInfo.value) return
     try {
-        let result
+        let result: RedeemResult | null = null
         if (codeInfo.value.redeem_type === 'role') {
             if (!targetUserEmail.value.trim()) return
-            result = await api.fetch('/redeem_api/redeem', {
+            result = await api.fetch<RoleRedeemResult>('/redeem_api/redeem', {
                 method: 'POST',
                 body: JSON.stringify({
                     code: code.value,
@@ -181,7 +214,7 @@ const redeem = async () => {
             })
         } else if (codeInfo.value.redeem_type === 'send_balance') {
             if (!targetAddress.value.trim()) return
-            result = await api.fetch('/redeem_api/redeem', {
+            result = await api.fetch<SendBalanceRedeemResult>('/redeem_api/redeem', {
                 method: 'POST',
                 body: JSON.stringify({
                     code: code.value,
@@ -196,8 +229,8 @@ const redeem = async () => {
         ) {
             await api.getUserSettings(message)
         }
-    } catch (error) {
-        message.error(error.message || 'error')
+    } catch (error: unknown) {
+        message.error(error instanceof Error ? error.message || 'error' : String(error))
     }
 }
 
@@ -217,7 +250,7 @@ const createAddress = async () => {
         const domain = subdomainMode.value === 'custom'
             ? `${customSubdomain.value.trim()}.${emailDomain.value}`
             : emailDomain.value
-        const result = await api.fetch('/redeem_api/redeem', {
+        const result = await api.fetch<AddressPrefixRedeemResult>('/redeem_api/redeem', {
             method: 'POST',
             body: JSON.stringify({
                 code: code.value,
@@ -228,20 +261,20 @@ const createAddress = async () => {
         })
         completed.value = result
         codeInfo.value = null
-    } catch (error) {
-        message.error(error.message || 'error')
+    } catch (error: unknown) {
+        message.error(error instanceof Error ? error.message || 'error' : String(error))
     }
 }
 
 const showRedeemResult = async () => {
     try {
-        completed.value = await api.fetch('/redeem_api/result', {
+        completed.value = await api.fetch<RedeemResult>('/redeem_api/result', {
             method: 'POST',
             body: JSON.stringify({ code: code.value }),
         })
         codeInfo.value = null
-    } catch (error) {
-        message.error(error.message || 'error')
+    } catch (error: unknown) {
+        message.error(error instanceof Error ? error.message || 'error' : String(error))
     }
 }
 
