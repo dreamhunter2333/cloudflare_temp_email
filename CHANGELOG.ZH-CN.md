@@ -43,6 +43,7 @@
 - fix: |前端| 在 Cloudflare Pages 上，访问 `/assets/` 下不存在的文件时返回 HTTP 404。
 - fix: |管理后台| 修复兑换码列表在非首页切换类型或搜索时重复请求的问题。
 - fix: |邮件| 记录 `/user_api/verify_code` 返回 HTTP 400 的具体原因。
+- fix: |邮件| 记录 `/api/new_address` 返回 HTTP 400 的具体原因。
 - fix: |邮件| 加载发件额度失败时仍可删除本地模板，主站和 Miuix 均支持重试。
 - fix: |邮件| 单独查询发件额度，避免审核状态迁移前打开收件箱报错。
 - fix: |Web Push| 撤销推送失败不再阻止退出邮箱。Telegram 小程序隐藏推送设置，解绑邮箱不影响浏览器订阅。

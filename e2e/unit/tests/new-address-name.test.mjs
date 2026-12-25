@@ -193,3 +193,58 @@ test('getIntValue truncates decimals and retains the legacy interpretation of nu
   assert.equal(utils.getIntValue('0b10', 3000), 0);
   assert.equal(utils.getIntValue('1' + '0'.repeat(309) + 'e-309', 3000), 1);
 });
+
+test('new_address logs only the rejection reason and keeps the HTTP response', async (t) => {
+  const db = createDb();
+  t.after(() => db.close());
+  const warn = t.mock.method(console, 'warn', () => {});
+  const getJsonSetting = async () => ['blocked'];
+  const { checkNameBlockList, checkNameRegex } = await loadTsModule(
+    '../../../worker/src/utils/address_creation.ts', { ...utils, CONSTANTS, getJsonSetting }
+  );
+  const expiry = await loadTsModule('../../../worker/src/utils/address_expiry.ts', utils);
+  const mocks = commonMocks({ checkNameBlockList, checkNameRegex, ...expiry });
+  const common = await loadTsModule('../../../worker/src/common.ts', mocks);
+  const getAddressPrefix = t.mock.fn(async () => '');
+  const { default: api } = await loadTsModule('../../../worker/src/mails_api/new_address.ts', {
+    ...mocks, newAddress: common.newAddress, getAddressPrefix, getJsonSetting,
+    isAddressCountLimitReached: async () => true,
+    checkCfTurnstile: async (_, token) => {
+      if (token !== 'valid') throw new Error('private captcha details');
+    },
+  });
+  const create = (body, env = {}) => api.createNewAddress({
+    ...createContext(db, { ENABLE_USER_CREATE_EMAIL: true, ...env }),
+    get: key => key === 'userPayload' && env.DISABLE_ANONYMOUS_USER_CREATE_EMAIL ? { user_id: 1 } : undefined,
+    req: { json: async () => ({ name: 'private', cf_token: 'valid', ...body }), header: () => '192.0.2.1' },
+    text: (text, status) => ({ text, status }),
+    json: () => ({ status: 200 }),
+  });
+
+  assert.equal((await create({})).status, 200);
+  assert.equal((await create({}, { ENABLE_USER_CREATE_EMAIL: false })).status, 403);
+  assert.equal(warn.mock.callCount(), 0);
+  for (const [body, env, reason, text] of [
+    [{}, { DISABLE_ANONYMOUS_USER_CREATE_EMAIL: true }, 'Address limit reached', 'MaxAddressCountReachedMsg'],
+    [{ cf_token: '' }, {}, 'Missing Turnstile token', 'TurnstileCheckFailedMsg'],
+    [{ cf_token: 'private-token' }, {}, 'Turnstile verification failed', 'TurnstileCheckFailedMsg'],
+    [{ name: 'blocked' }, {}, 'Name is blocked', 'Name[blocked]is blocked'],
+    [{ name: 'BLOCKED' }, {}, 'Name is blocked', 'FailedCreateAddressMsg: Name[blocked]is blocked'],
+    [{}, { ADDRESS_CHECK_REGEX: '^secret$' }, 'Name does not match regex', 'FailedCreateAddressMsg: Name not match regex: /^secret$/'],
+    [{}, { MIN_ADDRESS_LEN: 9 }, 'Name too short', 'FailedCreateAddressMsg: NameTooShortMsg (min 9)'],
+    [{}, { MAX_ADDRESS_LEN: 3 }, 'Name too long', 'FailedCreateAddressMsg: NameTooLongMsg (max 3)'],
+    [{ domain: 'bad.invalid' }, {}, 'Invalid domain', 'FailedCreateAddressMsg: InvalidDomainMsg'],
+    [{ enableRandomSubdomain: true }, {}, 'Random subdomain not allowed', 'FailedCreateAddressMsg: RandomSubdomainNotAllowedMsg'],
+    [{ expiresAt: 'bad' }, { ENABLE_ADDRESS_EXPIRY: true }, 'Invalid expiration time', 'FailedCreateAddressMsg: InvalidExpiresAtMsg'],
+    [{}, {}, 'Address already exists', 'FailedCreateAddressMsg: AddressAlreadyExistsMsg'],
+  ]) {
+    warn.mock.resetCalls();
+    assert.deepEqual(await create(body, env), { text, status: 400 });
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments), [['new_address rejected:', reason]]);
+  }
+
+  warn.mock.resetCalls();
+  getAddressPrefix.mock.mockImplementationOnce(async () => { throw new Error('private error details'); });
+  assert.equal((await create({})).status, 400);
+  assert.deepEqual(warn.mock.calls.map(call => call.arguments), [['new_address rejected:', 'Address creation failed']]);
+});
