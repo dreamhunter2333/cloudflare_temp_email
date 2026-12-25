@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## Fallback: la parsa locale della fonte grezza {#fallback-local-parse-of-raw-source}
 
-Segnala `/api/parsed_mails` / `/api/parsed_mail/:id` restituisce `404` (distribuzione più vecchia) o un errore di parse, tornare indietro a `/api/mails` / `/api/mail/:id` (RFC822) `raw`) e **parse localmente con la stessa strategia del frontend**: `mail-parser-wasm` prima, `postal-mime` come fallback (riferimento di attuazione: `frontend/src/utils/email-parser.js`).
+Segnala `/api/parsed_mails` / `/api/parsed_mail/:id` restituisce `404` (distribuzione più vecchia) o un errore di parse, tornare indietro a `/api/mails` / `/api/mail/:id` (RFC822) `raw`) e **parse localmente con la stessa strategia del frontend**: `mail-parser-wasm` prima, `postal-mime` come fallback (riferimento di attuazione: `frontend/src/utils/email-parser.ts`).
 
 ```bash
 npm i mail-parser-wasm postal-mime

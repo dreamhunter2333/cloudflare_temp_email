@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## fallback: análisis local de la fuente bruta {#fallback-local-parse-of-raw-source}
 
-Si `/api/parsed_mails` / `/api/parsed_mail/:id` devuelve `404` (despliegue anterior) o un error de parseo, se recurrira a `/api/mails` / `/api/mail/:id` (RFC822 `raw`) y se **parseará localmente con la misma estrategia que en el frontend**: primero `mail-parser-wasm`, y como fallback `postal-mime` (referencia de implementación: `frontend/src/utils/email-parser.js`).
+Si `/api/parsed_mails` / `/api/parsed_mail/:id` devuelve `404` (despliegue anterior) o un error de parseo, se recurrira a `/api/mails` / `/api/mail/:id` (RFC822 `raw`) y se **parseará localmente con la misma estrategia que en el frontend**: primero `mail-parser-wasm`, y como fallback `postal-mime` (referencia de implementación: `frontend/src/utils/email-parser.ts`).
 
 ```bash
 npm i mail-parser-wasm postal-mime

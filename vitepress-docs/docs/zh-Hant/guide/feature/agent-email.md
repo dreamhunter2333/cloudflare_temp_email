@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## 回退方案：本地解析 raw
 
-若 `/api/parsed_mails` / `/api/parsed_mail/:id` 返回 `404`（較早部署未包含）或解析異常，回退到 `/api/mails` / `/api/mail/:id` 取 `raw`，**在本地按前端同款策略解析**：`mail-parser-wasm` 優先，失敗時退回 `postal-mime`（實現參見 `frontend/src/utils/email-parser.js`）。
+若 `/api/parsed_mails` / `/api/parsed_mail/:id` 返回 `404`（較早部署未包含）或解析異常，回退到 `/api/mails` / `/api/mail/:id` 取 `raw`，**在本地按前端同款策略解析**：`mail-parser-wasm` 優先，失敗時退回 `postal-mime`（實現參見 `frontend/src/utils/email-parser.ts`）。
 
 ```bash
 npm i mail-parser-wasm postal-mime

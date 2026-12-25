@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## التخلف: الطرود المحلية من المصدر الخام {#fallback-local-parse-of-raw-source}
 
-إذا `/api/parsed_mails` / `/api/parsed_mail/:id` العائدات `404` أو خطأ في الطقوس، يعود إلى `/api/mails` / `/api/mail/:id` (RFC822 `raw`و **الطرود محلياً مع نفس الاستراتيجية مثل المقدمة**: `mail-parser-wasm` أولاً `postal-mime` كنتيجة للتراجع (المرجع التنفيذي: `frontend/src/utils/email-parser.js`).
+إذا `/api/parsed_mails` / `/api/parsed_mail/:id` العائدات `404` أو خطأ في الطقوس، يعود إلى `/api/mails` / `/api/mail/:id` (RFC822 `raw`و **الطرود محلياً مع نفس الاستراتيجية مثل المقدمة**: `mail-parser-wasm` أولاً `postal-mime` كنتيجة للتراجع (المرجع التنفيذي: `frontend/src/utils/email-parser.ts`).
 
 ```bash
 npm i mail-parser-wasm postal-mime

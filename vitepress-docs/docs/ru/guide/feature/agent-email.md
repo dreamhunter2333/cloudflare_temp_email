@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## Fallback: местный анализ исходного сырья {#fallback-local-parse-of-raw-source}
 
-Если `/api/parsed_mails` / `/api/parsed_mail/:id` возвращение `404` (старое развертывание) или ошибка разбора, возврат к `/api/mails` / `/api/mail/:id` RFC822 `raw`и **Проанализируйте локально с той же стратегией, что и фронтенд.**: `mail-parser-wasm` Сначала, `postal-mime` в качестве запасного варианта (ссылка на осуществление: `frontend/src/utils/email-parser.js`).
+Если `/api/parsed_mails` / `/api/parsed_mail/:id` возвращение `404` (старое развертывание) или ошибка разбора, возврат к `/api/mails` / `/api/mail/:id` RFC822 `raw`и **Проанализируйте локально с той же стратегией, что и фронтенд.**: `mail-parser-wasm` Сначала, `postal-mime` в качестве запасного варианта (ссылка на осуществление: `frontend/src/utils/email-parser.ts`).
 
 ```bash
 npm i mail-parser-wasm postal-mime
