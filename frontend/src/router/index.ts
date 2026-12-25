@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Index from '../views/Index.vue'
 import i18n, { ensureLocaleLoaded } from '../i18n'
 import { useGlobalState } from '../store'
+import type { SupportedLocale } from '../i18n/locale-registry'
 import {
   DEFAULT_LOCALE,
   getBrowserLocales,
@@ -53,16 +54,41 @@ const router = createRouter({
   ],
 })
 
+const INITIAL_LOCALE_LOAD_TIMEOUT_MS = 3000
+
+const waitForLocaleWithTimeout = async (locale: SupportedLocale, timeoutMs: number): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([
+      ensureLocaleLoaded(locale),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Timed out loading locale "${locale}"`))
+        }, timeoutMs)
+      }),
+    ])
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
+}
+
 let localeNavigationSeq = 0
+let isInitialNavigation = true
 
 router.beforeEach(async (to, _from, next) => {
   const navigationSeq = ++localeNavigationSeq
+  const initialNavigation = isInitialNavigation
+  isInitialNavigation = false
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE
 
   let loadedLocale = resolvedLocale
   try {
-    await ensureLocaleLoaded(resolvedLocale)
+    if (initialNavigation) {
+      await waitForLocaleWithTimeout(resolvedLocale, INITIAL_LOCALE_LOAD_TIMEOUT_MS)
+    } else {
+      await ensureLocaleLoaded(resolvedLocale)
+    }
   } catch (error) {
     console.error(`Failed to load locale "${resolvedLocale}":`, error)
     loadedLocale = 'en'

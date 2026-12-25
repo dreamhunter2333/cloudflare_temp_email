@@ -167,4 +167,28 @@ test.describe('Locale switching', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
   });
+
+  test('falls back to English when initial locale chunk stays pending past timeout', async ({ page }) => {
+    let pendingRequests = 0;
+    let releasePending: (() => void) | null = null;
+    const pendingPromise = new Promise<void>((resolve) => {
+      releasePending = resolve;
+    });
+
+    await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+      pendingRequests += 1;
+      await pendingPromise;
+      await route.abort().catch(() => {});
+    });
+
+    try {
+      await page.goto(`${FRONTEND_URL}/de/`, { waitUntil: 'domcontentloaded' });
+
+      await expect.poll(() => pendingRequests).toBeGreaterThan(0);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+      await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible({ timeout: 10_000 });
+    } finally {
+      releasePending?.();
+    }
+  });
 });
