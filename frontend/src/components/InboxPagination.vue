@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowBackIosNewFilled, ArrowForwardIosFilled } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -11,7 +11,7 @@ const page = defineModel('page', { type: Number, required: true })
 const pageSize = defineModel('pageSize', { type: Number, required: true })
 const { t: tPage } = useScopedI18n('views.index.SimpleIndex')
 
-const changePageSize = size => {
+const changePageSize = (size: number) => {
   page.value = 1
   pageSize.value = size
 }

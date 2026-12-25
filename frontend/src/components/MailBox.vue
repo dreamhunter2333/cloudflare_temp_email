@@ -1,16 +1,47 @@
-<script setup>
-import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
+<script setup lang="ts">
+import { watch, onMounted, ref, onBeforeUnmount, computed, type PropType } from "vue";
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
-import { processItem } from '../utils/email-parser'
+import { processItem, type MailItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import { useMailboxSplit } from '../utils/mailbox-split'
 import MailContentRenderer from "./MailContentRenderer.vue";
 import MailSummary from "./MailSummary.vue";
 import InboxPagination from "./InboxPagination.vue";
+import type { MailTranslationState } from "./mail-ai-processing/useMailProcessing";
+
+interface MailboxItem extends MailItem {
+  id: string | number
+  is_unread?: number
+  checked?: boolean
+}
+
+interface FetchMailResult {
+  results: MailboxItem[]
+  count?: number
+  hasMore?: boolean
+}
+
+interface PaginationState {
+  page: number
+  pageSize: number
+}
+
+interface MultiActionDownloadZip {
+  url?: string
+  filename?: string
+}
+
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
+    return error.message;
+  }
+  return "error";
+}
 
 const message = useMessage()
 const themeVars = useThemeVars()
@@ -28,13 +59,13 @@ const props = defineProps({
     required: false
   },
   fetchMailData: {
-    type: Function,
-    default: () => { },
+    type: Function as PropType<(limit: number, offset: number) => Promise<FetchMailResult>>,
+    default: () => Promise.resolve({ results: [] }),
     required: true
   },
   deleteMail: {
-    type: Function,
-    default: () => { },
+    type: Function as PropType<(id: string | number) => Promise<void>>,
+    default: () => Promise.resolve(),
     required: false
   },
   showReply: {
@@ -48,8 +79,8 @@ const props = defineProps({
     required: false
   },
   saveToS3: {
-    type: Function,
-    default: (mail_id, filename, blob) => { },
+    type: Function as PropType<(mail_id: string | number, filename: string, blob: Blob) => Promise<void>>,
+    default: (_mail_id: string | number, _filename: string, _blob: Blob) => Promise.resolve(),
     required: false
   },
   showFilterInput: {
@@ -63,8 +94,8 @@ const props = defineProps({
   },
   enableMailProcessing: Boolean,
   updateMailReadStatus: {
-    type: Function,
-    default: () => { }
+    type: Function as PropType<(id: string | number, isUnread: boolean) => Promise<void>>,
+    default: () => Promise.resolve()
   },
 })
 
@@ -75,11 +106,11 @@ const {
   autoRefresh, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
-const rawData = ref([])
-const timer = ref(null)
+const rawData = ref<MailboxItem[]>([])
+const timer = ref<ReturnType<typeof setInterval> | null>(null)
 
 const count = ref(0)
-const hasMore = ref()
+const hasMore = ref<boolean | undefined>(undefined)
 const page = ref(1)
 const pageSize = ref(20)
 const canGoNextPage = computed(() => hasMore.value ?? (count.value > page.value * pageSize.value))
@@ -107,7 +138,7 @@ const data = computed(() => {
   });
 })
 
-const openMail = (mail) => {
+const openMail = (mail: MailboxItem) => {
   curMail.value = mail
   if (mail?.is_unread !== 1 || !props.enableMailReadStatus) return
   mail.is_unread = 0
@@ -132,19 +163,22 @@ const toggleCurrentMailUnread = async () => {
 
 const canGoPrevMail = computed(() => {
   if (!curMail.value) return false
-  const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
+  const curId = curMail.value.id
+  const currentIndex = data.value.findIndex(mail => mail.id === curId)
   return currentIndex > 0 || page.value > 1
 })
 
 const canGoNextMail = computed(() => {
   if (!curMail.value) return false
-  const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
+  const curId = curMail.value.id
+  const currentIndex = data.value.findIndex(mail => mail.id === curId)
   return currentIndex < data.value.length - 1 || canGoNextPage.value
 })
 
 const prevMail = async () => {
-  if (!canGoPrevMail.value) return
-  const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
+  if (!canGoPrevMail.value || !curMail.value) return
+  const curId = curMail.value.id
+  const currentIndex = data.value.findIndex(mail => mail.id === curId)
 
   if (currentIndex > 0) {
     openMail(data.value[currentIndex - 1])
@@ -158,8 +192,9 @@ const prevMail = async () => {
 }
 
 const nextMail = async () => {
-  if (!canGoNextMail.value) return
-  const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
+  if (!canGoNextMail.value || !curMail.value) return
+  const curId = curMail.value.id
+  const currentIndex = data.value.findIndex(mail => mail.id === curId)
 
   if (currentIndex < data.value.length - 1) {
     openMail(data.value[currentIndex + 1])
@@ -172,23 +207,29 @@ const nextMail = async () => {
   }
 }
 
-const curMail = ref(null);
-const mailTranslation = ref(null);
+const curMail = ref<MailboxItem | null>(null);
+const showMobileDrawer = computed({
+  get: () => Boolean(curMail.value),
+  set: (show: boolean) => {
+    if (!show) curMail.value = null;
+  }
+});
+const mailTranslation = ref<MailTranslationState | null>(null);
 watch([() => curMail.value?.id, isMobile], () => { mailTranslation.value = null; });
 
 const multiActionMode = ref(false)
 const showMultiActionDownload = ref(false)
 const showMultiActionDelete = ref(false)
-const multiActionDownloadZip = ref({})
+const multiActionDownloadZip = ref<MultiActionDownloadZip>({})
 const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
 
-const setupAutoRefresh = async (autoRefresh) => {
+const setupAutoRefresh = async (autoRefresh: boolean) => {
   // auto refresh every configAutoRefreshInterval seconds
   autoRefreshInterval.value = configAutoRefreshInterval.value;
   if (autoRefresh) {
-    clearInterval(timer.value);
+    if (timer.value !== null) clearInterval(timer.value);
     timer.value = setInterval(async () => {
       if (loading.value) return;
       autoRefreshInterval.value--;
@@ -198,17 +239,17 @@ const setupAutoRefresh = async (autoRefresh) => {
       }
     }, 1000)
   } else {
-    clearInterval(timer.value)
+    if (timer.value !== null) clearInterval(timer.value)
     timer.value = null
   }
 }
 
-watch(autoRefresh, async (autoRefresh, old) => {
+watch(autoRefresh, async (autoRefresh) => {
   setupAutoRefresh(autoRefresh)
 }, { immediate: true })
 
-let loadedPage = { page: page.value, pageSize: pageSize.value }
-let requestedPage = null
+let loadedPage: PaginationState = { page: page.value, pageSize: pageSize.value }
+let requestedPage: PaginationState | null = null
 watch([page, pageSize], async ([page, pageSize]) => {
   if (requestedPage?.page === page && requestedPage.pageSize === pageSize) return
   if (loadedPage.page !== page || loadedPage.pageSize !== pageSize) {
@@ -217,7 +258,7 @@ watch([page, pageSize], async ([page, pageSize]) => {
 })
 
 const refresh = async () => {
-  const pagination = { page: page.value, pageSize: pageSize.value }
+  const pagination: PaginationState = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
@@ -231,7 +272,7 @@ const refresh = async () => {
     loading.value = true;
     const rows = await Promise.all(results.map(async (item) => {
       item.checked = false;
-      return await processItem(item);
+      return await processItem(item) as MailboxItem;
     }));
     if (requestedPage !== pagination) return false
     rawData.value = rows
@@ -247,7 +288,7 @@ const refresh = async () => {
     return true
   } catch (error) {
     if (requestedPage !== pagination) return false
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
       page.value = loadedPage.page
@@ -266,7 +307,7 @@ const backFirstPageAndRefresh = async () => {
   await refresh();
 }
 
-const clickRow = (row) => {
+const clickRow = (row: MailboxItem) => {
   if (multiActionMode.value) {
     row.checked = !row.checked;
     curMail.value = row;
@@ -280,38 +321,42 @@ const clickRow = (row) => {
 };
 
 
-const mailItemClass = (row) => {
+const mailItemClass = (row: MailboxItem) => {
   return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
 };
 
 const deleteMail = async () => {
+  if (!curMail.value) return;
   try {
     await props.deleteMail(curMail.value.id);
     message.success(t("success"));
     curMail.value = null;
     await refresh();
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   }
 };
 
 const replyMail = async () => {
+  if (!curMail.value) return;
   Object.assign(sendMailModel.value, buildReplyModel(curMail.value, t('reply')));
   indexTab.value = 'sendmail';
 };
 
 const forwardMail = async () => {
+  if (!curMail.value) return;
   Object.assign(sendMailModel.value, buildForwardModel(curMail.value, t('forwardMail')));
   indexTab.value = 'sendmail';
 };
 
 const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 
-const saveToS3Proxy = async (filename, blob) => {
+const saveToS3Proxy = async (filename: string, blob: Blob) => {
+  if (!curMail.value) return;
   await props.saveToS3(curMail.value.id, filename, blob);
 }
 
-const multiActionModeClick = (enableMulti) => {
+const multiActionModeClick = (enableMulti: boolean) => {
   if (enableMulti) {
     data.value.forEach((item) => {
       item.checked = false;
@@ -325,14 +370,14 @@ const multiActionModeClick = (enableMulti) => {
   }
 }
 
-const multiActionSelectAll = (checked) => {
+const multiActionSelectAll = (checked: boolean) => {
   data.value.forEach((item) => {
     item.checked = checked;
   });
 }
 
 const multiActionDeleteMail = async () => {
-  const deletedIds = new Set()
+  const deletedIds = new Set<string | number>()
   try {
     loading.value = true;
     const selectedMails = data.value.filter((item) => item.checked);
@@ -358,8 +403,8 @@ const multiActionDeleteMail = async () => {
   } catch (error) {
     rawData.value = rawData.value.filter(mail => !deletedIds.has(mail.id))
     count.value = Math.max(0, count.value - deletedIds.size)
-    if (deletedIds.has(curMail.value?.id)) curMail.value = null
-    message.error(error.message || "error");
+    if (curMail.value && deletedIds.has(curMail.value.id)) curMail.value = null
+    message.error(getErrorMessage(error));
     if (hasMore.value && deletedIds.size > 0) await refresh()
   } finally {
     loading.value = false;
@@ -386,7 +431,7 @@ const multiActionDownload = async () => {
     }
     showMultiActionDownload.value = true;
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   } finally {
     loading.value = false;
   }
@@ -397,7 +442,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  clearInterval(timer.value)
+  if (timer.value !== null) clearInterval(timer.value)
   if (requestedPage) {
     requestedPage = null
     loading.value = false
@@ -566,10 +611,10 @@ onBeforeUnmount(() => {
           </n-list-item>
         </n-list>
       </div>
-      <n-drawer v-model:show="curMail" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
+      <n-drawer v-model:show="showMobileDrawer" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
         style="height: 80vh;">
         <n-drawer-content :title="mailTranslation?.subject ?? curMail?.subject ?? ''" closable>
-          <div class="mail-mobile-reader">
+          <div v-if="curMail" class="mail-mobile-reader">
             <MailContentRenderer v-model:translation="mailTranslation" :mail="curMail" :showEMailTo="showEMailTo"
               :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
               :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"

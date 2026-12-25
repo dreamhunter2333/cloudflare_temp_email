@@ -1,8 +1,18 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { DeleteOutlineOutlined, DescriptionOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
+
+interface MailTemplateDraft {
+    subject: string
+    content: string
+    contentType: string
+}
+
+interface MailTemplateItem extends MailTemplateDraft {
+    name: string
+}
 
 const props = defineProps({
     scope: { type: String, required: true },
@@ -10,7 +20,7 @@ const props = defineProps({
     disabled: Boolean,
     deleteOnly: Boolean,
 })
-const draft = defineModel({ type: Object })
+const draft = defineModel<MailTemplateDraft>()
 const emit = defineEmits(['applied'])
 const { t } = useScopedI18n('components.MailTemplates')
 const { t: formatLabel } = useScopedI18n('views.index.SendMail')
@@ -19,7 +29,7 @@ const show = ref(false)
 const name = ref('')
 const hasDraft = computed(() => Boolean(draft.value?.subject?.trim() || draft.value?.content?.trim()))
 const storageError = ref(false)
-const templates = useStorage(`sendMailTemplates:${props.scope}`, [], undefined, {
+const templates = useStorage<MailTemplateItem[]>(`sendMailTemplates:${props.scope}`, [], undefined, {
     writeDefaults: false,
     flush: 'sync',
     onError: () => { storageError.value = true },
@@ -33,7 +43,7 @@ const open = () => {
     show.value = true
 }
 
-const update = (items) => {
+const update = (items: MailTemplateItem[]): boolean => {
     const previous = templates.value
     templates.value = items
     if (!storageError.value) return true
@@ -43,11 +53,11 @@ const update = (items) => {
     return false
 }
 
-const remove = (target) => update(templates.value.filter(item => item.name !== target))
+const remove = (target: string) => update(templates.value.filter(item => item.name !== target))
 
 const save = () => {
     const target = name.value.trim()
-    if (!target || !hasDraft.value) return
+    if (!target || !hasDraft.value || !draft.value) return
     const others = templates.value.filter(item => item.name !== target)
     const { subject, content, contentType } = draft.value
     if (update([...others, { name: target, subject, content, contentType }])) {
@@ -56,7 +66,7 @@ const save = () => {
     }
 }
 
-const apply = ({ subject, content, contentType }) => {
+const apply = ({ subject, content, contentType }: MailTemplateDraft) => {
     draft.value = { ...draft.value, subject, content, contentType }
     emit('applied')
     show.value = false

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { useThemeVars } from 'naive-ui';
 import { useGlobalState } from '../store';

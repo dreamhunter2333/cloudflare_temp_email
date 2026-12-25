@@ -1,5 +1,5 @@
-<script setup>
-import { ref, computed, watch, nextTick } from "vue";
+<script setup lang="ts">
+import { ref, computed, watch, nextTick, type ComponentPublicInstance, type PropType } from "vue";
 import { useThemeVars } from 'naive-ui';
 import { useScopedI18n } from '@/i18n/app'
 import { CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound, ImageRound, AttachFileRound,
@@ -7,11 +7,22 @@ import { CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound, ImageR
   TranslateRound } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
-import { useMailProcessing } from "./mail-ai-processing/useMailProcessing";
-import { getDownloadEmlUrl } from '../utils/email-parser';
+import { useMailProcessing, type MailTranslationState } from "./mail-ai-processing/useMailProcessing";
+import { getDownloadEmlUrl, type MailItem, type ParsedMailAttachment } from '../utils/email-parser';
 import { blockRemoteContent } from '../utils/remote-content-policy';
 import { utcToLocalDate } from '../utils';
 import { useGlobalState } from '../store';
+
+interface RendererMailItem extends MailItem {
+  is_unread?: number
+  message_id?: string
+}
+
+const focusButton = (button: ComponentPublicInstance | null) => {
+  if (button?.$el instanceof HTMLElement) {
+    button.$el.focus();
+  }
+};
 
 const { preferShowTextMail, useIframeShowMail, useUTCDate, isDark, autoLoadRemoteImages, settings } = useGlobalState();
 
@@ -26,7 +37,7 @@ const deleteColor = computed(() => isDark.value
 
 const props = defineProps({
   mail: {
-    type: Object,
+    type: Object as PropType<RendererMailItem>,
     required: true
   },
   showEMailTo: {
@@ -52,23 +63,23 @@ const props = defineProps({
   enableMailProcessing: Boolean,
   // 回调函数 props
   onDelete: {
-    type: Function,
+    type: Function as PropType<() => void | Promise<void>>,
     default: () => { }
   },
   onReply: {
-    type: Function,
+    type: Function as PropType<() => void | Promise<void>>,
     default: () => { }
   },
   onForward: {
-    type: Function,
+    type: Function as PropType<() => void | Promise<void>>,
     default: () => { }
   },
   onSaveToS3: {
-    type: Function,
+    type: Function as PropType<(filename: string, blob: Blob) => void | Promise<void>>,
     default: () => { }
   },
   onUpdateMailReadStatus: {
-    type: Function,
+    type: Function as PropType<() => void | Promise<void>>,
     default: () => { }
   }
 });
@@ -80,16 +91,16 @@ const showTextMail = computed(() => {
   return textMode.value;
 });
 const showAttachments = ref(false);
-const curAttachments = ref([]);
+const curAttachments = ref<ParsedMailAttachment[]>([]);
 const attachmentLoding = ref(false);
 const readStatusUpdating = ref(false);
 const showFullscreen = ref(false);
 const showMoreActions = ref(false);
 const showMailDetails = ref(false);
-const moreActionsButton = ref(null);
-const downloadMailButton = ref(null);
-const summarizeButton = ref(null);
-const translation = defineModel('translation', { default: null });
+const moreActionsButton = ref<ComponentPublicInstance | null>(null);
+const downloadMailButton = ref<ComponentPublicInstance | null>(null);
+const summarizeButton = ref<ComponentPublicInstance | null>(null);
+const translation = defineModel<MailTranslationState | null>('translation', { default: null });
 const canProcessMail = computed(() => props.enableMailProcessing && props.mail?.address === settings.value.address);
 const translated = computed(() => canProcessMail.value && translation.value?.mailId === props.mail?.id
   ? translation.value : null);
@@ -99,13 +110,13 @@ const { t: aiT, pending, summary, error: processingError, processMail } = useMai
 
 const closeSummary = () => {
   summary.value = null;
-  summarizeButton.value?.$el.focus();
+  focusButton(summarizeButton.value);
 };
 
 watch(showMoreActions, async (show) => {
   if (!show) return;
   await nextTick();
-  if (showMoreActions.value) downloadMailButton.value?.$el.focus();
+  if (showMoreActions.value) focusButton(downloadMailButton.value);
 });
 
 // Per-mail consent, deliberately independent of the global setting: it only
@@ -120,7 +131,8 @@ watch(() => props.mail.id, () => {
 
 const allowRemoteImages = computed(() => autoLoadRemoteImages.value || showRemoteImages.value);
 
-const mailHtml = computed(() => translated.value?.html ?? props.mail.message);
+const mailHtml = computed(() => translated.value?.html ?? props.mail.message ?? '');
+const mailMetadata = computed(() => typeof props.mail.metadata === 'string' ? props.mail.metadata : undefined);
 const sanitizedMail = computed(() => blockRemoteContent(mailHtml.value, {
   allowRemoteImages: allowRemoteImages.value,
   preserveDirection: true,
@@ -141,7 +153,7 @@ const handleDelete = () => {
 };
 
 const handleViewAttachments = () => {
-  curAttachments.value = props.mail.attachments;
+  curAttachments.value = props.mail.attachments ?? [];
   showAttachments.value = true;
 };
 
@@ -155,7 +167,7 @@ const handleForward = () => {
 
 const closeMoreActions = () => {
   showMoreActions.value = false;
-  moreActionsButton.value?.$el.focus();
+  focusButton(moreActionsButton.value);
 };
 
 const toggleTextMail = () => {
@@ -184,7 +196,7 @@ const handleUpdateMailReadStatus = async () => {
 };
 
 
-const handleSaveToS3 = async (filename, blob) => {
+const handleSaveToS3 = async (filename: string, blob: Blob) => {
   attachmentLoding.value = true;
   try {
     await props.onSaveToS3(filename, blob);
@@ -310,7 +322,7 @@ const handleSaveToS3 = async (filename, blob) => {
     </n-alert>
 
     <!-- AI 提取信息 -->
-    <AiExtractInfo :metadata="mail.metadata" />
+    <AiExtractInfo :metadata="mailMetadata" />
 
     <!-- 邮件内容 -->
     <div class="mail-content" :class="{ 'dark-mode': isDark }" :lang="translated?.language">
@@ -321,7 +333,7 @@ const handleSaveToS3 = async (filename, blob) => {
           <div class="mail-processing-summary" :lang="summary.language">{{ summary.text }}</div>
         </n-alert>
       </div>
-      <pre v-if="showTranslatedText" class="mail-text mail-translation" :lang="translated.language">{{ translated.text }}</pre>
+      <pre v-if="showTranslatedText && translated" class="mail-text mail-translation" :lang="translated.language">{{ translated.text }}</pre>
       <pre v-else-if="showTextMail" class="mail-text">{{ mail.text }}</pre>
       <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMailHtml" class="mail-iframe" sandbox="allow-same-origin allow-popups">
       </iframe>
@@ -357,7 +369,7 @@ const handleSaveToS3 = async (filename, blob) => {
     style="height: 100vh;">
     <n-drawer-content :title="translated?.subject ?? mail.subject" closable>
       <div class="fullscreen-mail-content" :class="{ 'dark-mode': isDark }" :lang="translated?.language">
-        <pre v-if="showTranslatedText" class="mail-text mail-translation" :lang="translated.language">{{ translated.text }}</pre>
+        <pre v-if="showTranslatedText && translated" class="mail-text mail-translation" :lang="translated.language">{{ translated.text }}</pre>
         <pre v-else-if="showTextMail" class="mail-text">{{ mail.text }}</pre>
         <iframe v-else-if="useIframeShowMail" :srcdoc="iframeMailHtml" class="mail-iframe" sandbox="allow-same-origin allow-popups">
         </iframe>
