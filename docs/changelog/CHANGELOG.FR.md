@@ -35,6 +35,7 @@
 
 ### Corrections des bugs
 
+- fix: |i18n| Afficher le chinois simplifié en premier et l’anglais en deuxième dans les menus de langue sans modifier la détection de la langue du navigateur.
 - fix: |Telegram| Lors du blocage ou du déblocage du bot, le changement de statut est confirmé sans envoyer de message à l’utilisateur afin d’éviter les erreurs et les nouvelles tentatives de livraison du webhook.
 - fix: |Transmission des courriels| Si une destination de `FORWARD_ADDRESS_LIST` échoue (par exemple parce qu’elle n’est pas vérifiée), le transfert continue vers les autres adresses.
 - fix: |Interface| Le menu des langues reste accessible lorsqu’une annonce du site est affichée.

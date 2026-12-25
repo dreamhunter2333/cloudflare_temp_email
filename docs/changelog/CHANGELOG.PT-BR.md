@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |i18n| Exibir o chinês simplificado em primeiro lugar e o inglês em segundo nos menus de idiomas sem alterar a detecção do idioma do navegador.
 - fix: |Telegram| Ao bloquear ou desbloquear o bot, a mudança de status é confirmada sem enviar mensagens ao usuário, evitando erros e novas tentativas de entrega do webhook.
 - fix: |Reenvio de E-mails| Se um destino de `FORWARD_ADDRESS_LIST` falhar (por exemplo, por não estar verificado), o reenvio continua para os demais endereços.
 - fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.

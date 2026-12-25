@@ -15,7 +15,7 @@ import { useGlobalState } from '../store'
 import { api } from '../api'
 import { getRouterPathWithLang, hashPassword } from '../utils'
 import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
-import { getLocaleLabel, SUPPORTED_LOCALES } from '../i18n/locale-registry'
+import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import { NButton, NIcon } from 'naive-ui'
 
@@ -56,11 +56,7 @@ const authFunc = async () => {
     }
 }
 
-const languageOptions = SUPPORTED_LOCALES.map((locale) => ({
-    label: getLocaleLabel(locale),
-    value: locale,
-    key: locale,
-}))
+const languageOptions = getLocaleOptions()
 
 const currentLocaleLabel = computed(() => {
     return languageOptions.find(opt => opt.value === locale.value)?.label || locale.value;
