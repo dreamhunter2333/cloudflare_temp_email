@@ -35,6 +35,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Telegram| Beim Blockieren oder Entsperren des Bots werden Statusänderungen ohne Nachricht an den Nutzer bestätigt. Das verhindert Webhook-Fehler und erneute Zustellversuche.
 - fix: |E-Mail-Weiterleitung| Schlägt ein Ziel in `FORWARD_ADDRESS_LIST` fehl (etwa weil es nicht verifiziert ist), wird weiterhin an die übrigen Adressen weitergeleitet.
 - fix: |Frontend| Die Sprachauswahl bleibt auch bei eingeblendeter Website-Mitteilung bedienbar.
 - fix: |Frontend| Lange, von der KI extrahierte Linktexte und URLs werden in der mobilen Mailansicht umgebrochen.

@@ -67,6 +67,28 @@ test('rejects deliveries with a missing or incorrect secret before calling Teleg
   expect((await bot.state()).calls).toEqual(calls);
 });
 
+for (const [action, before, after] of [['block', 'member', 'kicked'], ['unblock', 'kicked', 'member']]) {
+  test(`acknowledges a private ${action} without calling Telegram`, async ({ request }) => {
+    const bot = mockBot(request, WEBHOOK_SECRET);
+    expect((await bot.register()).ok()).toBe(true);
+    const chat = { id: 123, type: 'private' };
+    const user = { id: 1, is_bot: true, first_name: 'Test Bot' };
+    const update = {
+      update_id: 1,
+      my_chat_member: {
+        chat, from: { id: chat.id, is_bot: false, first_name: 'Test' }, date: 1,
+        old_chat_member: { user, status: before },
+        new_chat_member: { user, status: after },
+      },
+    };
+    if (action === 'block') expect((await bot.failSendMessage(String(chat.id))).ok()).toBe(true);
+    const { calls } = await bot.state();
+    expect((await bot.deliver(update, 'wrong-secret')).status).toBe(401);
+    expect(await bot.deliver(update)).toEqual({ status: 200, body: '' });
+    expect((await bot.state()).calls).toEqual(calls);
+  });
+}
+
 test('reports a network failure when the mock Telegram connection drops', async ({ request }) => {
   const bot = mockBot(request, WEBHOOK_SECRET);
   expect((await bot.failRegistrationTransport()).ok()).toBe(true);
