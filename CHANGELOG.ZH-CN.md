@@ -35,6 +35,7 @@
 
 ### 问题修复
 
+- fix: |前端| 在 Cloudflare Pages 上，访问 `/assets/` 下不存在的文件时返回 HTTP 404。
 - fix: |管理后台| 修复兑换码列表在非首页切换类型或搜索时重复请求的问题。
 - fix: |邮件| 记录 `/user_api/verify_code` 返回 HTTP 400 的具体原因。
 - fix: |邮件| 加载发件额度失败时仍可删除本地模板，主站和 Miuix 均支持重试。
