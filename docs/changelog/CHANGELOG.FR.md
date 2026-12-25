@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |E-mail| Permettre de limiter chaque relais Resend de secours à certains domaines d’expédition.
 - feat: |E-mail| Limitez le solde initial aux boîtes associées et suivez les demandes. La suppression de la boîte conserve la demande et désactive les envois.
 - feat: |E-mail| Enregistrez et réutilisez des modèles de courriel personnalisés dans ce navigateur pour chaque boîte mail (#790).
 - feat: |Web Push| Recevez les notifications de nouveaux messages même si la page est fermée.

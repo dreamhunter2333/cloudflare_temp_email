@@ -217,7 +217,7 @@ export enum SendMailProvider {
 }
 
 export type SendMailFallbackProvider =
-    | { provider: SendMailProvider.Resend; resendToken: string }
+    | { provider: SendMailProvider.Resend; resendToken: string; domains?: string[] }
     | { provider: SendMailProvider.Smtp; smtpConfig: Record<string, WorkerMailerOptions> };
 
 export type SendMailFallbackProviders = SendMailFallbackProvider[];

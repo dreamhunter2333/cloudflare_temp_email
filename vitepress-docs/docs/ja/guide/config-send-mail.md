@@ -30,6 +30,8 @@ Workers Paidには月間3,000件のメッセージが含まれ、その後1,000�
 > [!NOTE]
 > Worker の Secret `SEND_MAIL_FALLBACK_PROVIDERS` に `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]` のような順序付き JSON 配列を指定します。各項目は専用の Resend トークン、または `SMTP_CONFIG` と同じ形式のドメイン別 SMTP 設定を使用します。送信に失敗すると、成功するまで順に次の経路を試します。受け付け後にタイムアウトすると、重複して届く場合があります。予備経路での送信に成功すると、通常の残高引き落としルールが適用されます。
 >
+> 予備の Resend 設定に `"domains":["example.com"]` を追加すると、大文字と小文字の違いや前後の空白を無視して送信元ドメインを完全一致で照合します。`domains` を省略するとすべてのドメインが対象になり、`[]` を指定するとその設定をスキップします。
+>
 > 管理画面のユーザー設定で主送信元を残し、**予備の確認メール送信元**に使用順でアドレスを追加します。各アドレスには送信設定済みのドメインを使用します。すべての試行で同じ確認コードを使います。実際に送信したメールボックスの送信済みフォルダーを閲覧できる人は、認証コードも確認できます。システムの確認メールは送信元アドレスの残高を消費せず、サイト全体の送信数に加算されます。
 
 ## Cloudflareの`send_email`バインディングを使用する（推奨） {#using-the-cloudflare-send-email-binding-recommended}

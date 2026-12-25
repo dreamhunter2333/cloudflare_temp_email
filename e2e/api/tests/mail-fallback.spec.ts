@@ -33,6 +33,17 @@ test.describe('Mail provider fallback', () => {
     { name: 'primary success stops the chain', mode: 'ok', backups: [working], calls: ['binding'], ok: true },
     { name: 'Cloudflare quota selects the first working token', mode: 'limited',
       backups: [limited, limited, working, smtp], calls: ['binding', 'resend-limited', 'resend-ok'], ok: true },
+    { name: 'Resend matches the sender domain, ignoring case and surrounding spaces', mode: 'limited',
+      backups: [{ ...limited, domains: ['example.test'] }, { ...working, domains: ['other.test', ' TEST.EXAMPLE.COM '] }],
+      calls: ['binding', 'resend-ok'], ok: true },
+    { name: 'a skipped domain leaves the token available for a later match', mode: 'limited',
+      backups: [{ ...working, domains: ['other.test'] }, limited, { ...working, domains: [TEST_DOMAIN] }],
+      calls: ['binding', 'resend-limited', 'resend-ok'], ok: true },
+    { name: 'a parent domain does not match a subdomain', mode: 'limited',
+      backups: [{ ...working, domains: ['example.com'] }], calls: ['binding'], ok: false },
+    { name: 'empty or malformed domain filters skip Resend', mode: 'limited',
+      backups: [{ ...working, domains: [] }, { ...working, domains: null }, { ...working, domains: TEST_DOMAIN }],
+      calls: ['binding'], ok: false },
     { name: 'primary Resend uses a distinct backup token', mode: 'resend',
       backups: [limited, working], calls: ['resend-limited', 'resend-ok'], ok: true },
     { name: 'a non-JSON Resend 503 allows the next provider', mode: 'limited',
@@ -140,6 +151,31 @@ test.describe('Verification sender fallback', () => {
       data: { ...primary, enableMailVerify: false, fallbackEmailSenders: ['old@other.example'] },
     });
     expect(disabled.ok()).toBe(true);
+  });
+
+  test('Resend checks the domain of each verification sender', async ({ request }) => {
+    const main = await createTestAddress(request, 'verify', 'manual.example.com');
+    const backup = await createTestAddress(request, 'backup');
+    try {
+      const saved = await request.post('/admin/user_settings', {
+        data: { enable: true, enableMailVerify: true, verifyMailSender: main.address,
+          fallbackEmailSenders: [backup.address] },
+      });
+      expect(saved.ok()).toBe(true);
+      const result = await request.post('/user_api/verify_code', {
+        headers: delivery('limited', [{ ...working, domains: [TEST_DOMAIN] }]),
+        data: { email: `domains-${Date.now()}@example.test` },
+      });
+      expect(result.ok(), await result.text()).toBe(true);
+      expect(JSON.parse(result.headers()['x-test-mail-attempts'])).toEqual([
+        'binding:' + main.address, 'binding:' + backup.address, 'resend-ok',
+      ]);
+      expect(await sent(request, main.jwt)).toHaveLength(0);
+      expect(await sent(request, backup.jwt)).toHaveLength(1);
+    } finally {
+      await deleteAddress(request, main.jwt);
+      await deleteAddress(request, backup.jwt);
+    }
   });
 
   test('failed attempts try every sender and leave no archive or cooldown', async ({ request }) => {

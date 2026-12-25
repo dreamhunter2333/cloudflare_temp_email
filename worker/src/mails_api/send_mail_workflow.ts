@@ -7,7 +7,7 @@ import { isSendMailBindingEnabled } from '../common';
 import { CONSTANTS } from '../constants';
 import i18n from '../i18n';
 import { SendMailProvider, type SendMailFallbackProviders, type SendMailRequest } from '../models';
-import { getDomainMapValue, getJsonObjectValue, getJsonSetting, getMailDomain, getStringValue } from '../utils';
+import { getDomainMapValue, getJsonObjectValue, getJsonSetting, getMailDomain, getStringValue, includesDomain } from '../utils';
 
 export const sendMailToVerifyAddress = async (
     c: Context<HonoCustomType>, address: string,
@@ -123,6 +123,8 @@ const sendMailByFallback = async (
     for (const fallback of fallbacks) {
         try {
             if (fallback?.provider === SendMailProvider.Resend) {
+                const { domains } = fallback;
+                if (domains !== undefined && (!Array.isArray(domains) || !includesDomain(domains, mailDomain))) continue;
                 const token = getStringValue(fallback.resendToken).trim();
                 if (!token || triedResendTokens.has(token)) continue;
                 triedResendTokens.add(token);
