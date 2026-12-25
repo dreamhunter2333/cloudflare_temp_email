@@ -63,6 +63,7 @@ api.post("/telegram/webhook", async (c) => {
         end: (data: any) => body = data ?? body,
     });
     const reqJson = await c.req.json();
+    if (reqJson.my_chat_member) return c.body(null);
     await bot.handleUpdate(reqJson, res as ServerResponse);
     return c.body(body);
 });
