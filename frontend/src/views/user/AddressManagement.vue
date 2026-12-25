@@ -1,12 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, h, onMounted, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
-import { NBadge, NPopconfirm, NButton } from 'naive-ui'
+import { NBadge, NPopconfirm, NButton, type DataTableColumns } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { getRouterPathWithLang, utcToLocalDate } from '../../utils'
+import { getErrorMessage, getRouterPathWithLang, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
@@ -20,7 +20,24 @@ const { locale, t } = useScopedI18n('views.user.AddressManagement')
 const { t: credentialT } = useScopedI18n('components.AddressCredentialModal')
 const nowMs = useNowMs()
 
-const data = ref([])
+interface BindAddressRow {
+    id: number
+    name: string
+    mail_count: number
+    send_count: number
+    expires_at?: string | null
+}
+
+interface AddressJwtResponse {
+    jwt: string
+}
+
+interface BindAddressListResponse {
+    results: BindAddressRow[]
+    count: number
+}
+
+const data = ref<BindAddressRow[]>([])
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
@@ -34,20 +51,20 @@ const showAddressCredential = ref(false)
 const currentAddressCredential = ref('')
 const credentialAddress = ref('')
 
-const showCredential = async (row) => {
+const showCredential = async (row: BindAddressRow) => {
     try {
-        const { jwt: addressCredential } = await api.fetch(`/user_api/bind_address_jwt/${row.id}`)
+        const { jwt: addressCredential } = await api.fetch<AddressJwtResponse>(`/user_api/bind_address_jwt/${row.id}`)
         currentAddressCredential.value = addressCredential
         credentialAddress.value = row.name
         showAddressCredential.value = true
     } catch (error) {
-        message.error(error.message || "error")
+        message.error(getErrorMessage(error))
     }
 }
 
-const changeMailAddress = async (address_id) => {
+const changeMailAddress = async (address_id: number) => {
     try {
-        const res = await api.fetch(`/user_api/bind_address_jwt/${address_id}`);
+        const res = await api.fetch<AddressJwtResponse>(`/user_api/bind_address_jwt/${address_id}`);
         if (!res.jwt) {
             message.error("jwt not found");
             return;
@@ -57,11 +74,11 @@ const changeMailAddress = async (address_id) => {
         location.reload();
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const unbindAddress = async (address_id) => {
+const unbindAddress = async (address_id: number) => {
     try {
         const res = await api.fetch(`/user_api/unbind_address`, {
             method: 'POST',
@@ -75,7 +92,7 @@ const unbindAddress = async (address_id) => {
         }
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -108,7 +125,7 @@ const transferAddress = async () => {
         targetUserEmail.value = "";
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -119,7 +136,7 @@ const fetchData = async () => {
             offset: String((page.value - 1) * pageSize.value),
         });
         if (activeQuery.value) params.set('query', activeQuery.value);
-        const { results, count: addressCount } = await api.fetch(
+        const { results, count: addressCount } = await api.fetch<BindAddressListResponse>(
             `/user_api/bind_address?${params.toString()}`
         );
         data.value = results;
@@ -128,7 +145,7 @@ const fetchData = async () => {
         }
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -147,7 +164,7 @@ const searchData = () => {
     }
 }
 
-const columns = computed(() => [
+const columns = computed<DataTableColumns<BindAddressRow>>(() => [
     {
         title: t('emailAddress'),
         key: "name"
@@ -179,7 +196,7 @@ const columns = computed(() => [
     ...(openSettings.value.enableAddressExpiry ? [{
         title: t('expires_at'),
         key: "expires_at",
-        render(row) {
+        render(row: BindAddressRow) {
             return renderAddressExpiryCell(row.expires_at, useUTCDate.value, t, nowMs.value);
         }
     }] : []),

@@ -1,13 +1,29 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { h, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { startRegistration } from '@simplewebauthn/browser';
-import { NButton, NPopconfirm } from 'naive-ui'
+import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
+import { NButton, NPopconfirm, type DataTableColumns } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 
-const { userJwt, userSettings, } = useGlobalState()
+interface PasskeyItem {
+    passkey_id: string
+    passkey_name: string
+    created_at: string
+    updated_at: string
+}
+
+interface NavigatorWithUserAgentData extends Navigator {
+    userAgentData?: {
+        platform?: string
+    }
+}
+
+const { userJwt, userSettings } = useGlobalState()
+const createPasskeyLoading = ref(false)
+const renamePasskeyLoading = ref(false)
 const message = useMessage()
 
 const showLogout = ref(false)
@@ -15,7 +31,7 @@ const showCreatePasskey = ref(false)
 const passkeyName = ref('')
 const showPasskeyList = ref(false)
 const showRenamePasskey = ref(false)
-const currentPasskeyId = ref(null)
+const currentPasskeyId = ref<string | null>(null)
 const currentPasskeyName = ref('')
 
 const { t } = useScopedI18n('views.user.UserSettings')
@@ -27,8 +43,9 @@ const logout = async () => {
 }
 
 const createPasskey = async () => {
+    createPasskeyLoading.value = true
     try {
-        const options = await api.fetch(`/user_api/passkey/register_request`, {
+        const options = await api.fetch<PublicKeyCredentialCreationOptionsJSON>(`/user_api/passkey/register_request`, {
             method: 'POST',
             body: JSON.stringify({
                 domain: location.hostname,
@@ -42,7 +59,7 @@ const createPasskey = async () => {
             body: JSON.stringify({
                 origin: location.origin,
                 passkey_name: passkeyName.value || (
-                    (window.navigator.userAgentData?.platform || "Unknown")
+                    ((window.navigator as NavigatorWithUserAgentData).userAgentData?.platform || "Unknown")
                     + ": " + Math.random().toString(36).substring(7)
                 ),
                 credential
@@ -51,14 +68,15 @@ const createPasskey = async () => {
         message.success(t('passkeyCreated'));
     } catch (e) {
         console.error(e)
-        message.error(e.message)
+        message.error(getErrorMessage(e))
     } finally {
+        createPasskeyLoading.value = false
         passkeyName.value = ''
         showCreatePasskey.value = false
     }
 }
 
-const passkeyColumns = [
+const passkeyColumns: DataTableColumns<PasskeyItem> = [
     {
         title: "Passkey ID",
         key: "passkey_id"
@@ -102,7 +120,7 @@ const passkeyColumns = [
                                     await fetchPasskeyList()
                                 } catch (e) {
                                     console.error(e)
-                                    message.error(e.message)
+                                    message.error(getErrorMessage(e))
                                 }
                             }
                         },
@@ -123,19 +141,20 @@ const passkeyColumns = [
     }
 ]
 
-const passkeyData = ref([])
+const passkeyData = ref<PasskeyItem[]>([])
 
 const fetchPasskeyList = async () => {
     try {
-        const data = await api.fetch(`/user_api/passkey`)
+        const data = await api.fetch<PasskeyItem[]>(`/user_api/passkey`)
         passkeyData.value = data
     } catch (e) {
         console.error(e)
-        message.error(e.message)
+        message.error(getErrorMessage(e))
     }
 }
 
 const renamePasskey = async () => {
+    renamePasskeyLoading.value = true
     try {
         await api.fetch(`/user_api/passkey/rename`, {
             method: 'POST',
@@ -147,8 +166,9 @@ const renamePasskey = async () => {
         await fetchPasskeyList()
     } catch (e) {
         console.error(e)
-        message.error(e.message)
+        message.error(getErrorMessage(e))
     } finally {
+        renamePasskeyLoading.value = false
         currentPasskeyName.value = ''
         showRenamePasskey.value = false
     }
@@ -176,7 +196,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showCreatePasskey" preset="dialog" :title="t('createPasskey')">
             <n-input v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="createPasskey" size="small" tertiary type="primary">
+                <n-button :loading="createPasskeyLoading" @click="createPasskey" size="small" tertiary type="primary">
                     {{ t('createPasskey') }}
                 </n-button>
             </template>
@@ -184,7 +204,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showRenamePasskey" preset="dialog" :title="t('renamePasskey')">
             <n-input v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="renamePasskey" size="small" tertiary type="primary">
+                <n-button :loading="renamePasskeyLoading" @click="renamePasskey" size="small" tertiary type="primary">
                     {{ t('renamePasskey') }}
                 </n-button>
             </template>
@@ -195,7 +215,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
             <p>{{ t('logoutConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="logout" size="small" tertiary type="warning">
+                <n-button @click="logout" size="small" tertiary type="warning">
                     {{ t('logout') }}
                 </n-button>
             </template>

@@ -1,10 +1,45 @@
-<script setup>
+<script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import type { SelectOption } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
+import { getErrorMessage } from '../../utils'
 import SendBox from '../../components/SendBox.vue'
+
+interface BindAddressItem {
+    id: number
+    name: string
+}
+
+interface BindAddressResponse {
+    results: BindAddressItem[]
+    count: number
+}
+
+interface AddressOption extends SelectOption {
+    label: string
+    value: number
+    address: string
+}
+
+interface SentMailItem {
+    id: string | number
+    address: string
+    raw: string
+    created_at: string
+    to_mail?: string
+    subject?: string
+    is_html?: boolean
+    content?: string
+    checked?: boolean
+}
+
+interface FetchSentMailResult {
+    results: SentMailItem[]
+    count: number
+}
 
 const SendMail = defineAsyncComponent(() => import('./SendMail.vue'))
 
@@ -24,9 +59,9 @@ const { openSettings } = useGlobalState()
 const { t } = useScopedI18n('views.user.UserSendBox')
 const { t: mailboxT } = useScopedI18n('views.user.UserMailBox')
 
-const selectedAddressId = ref(null)
-const addressFilter = ref(null)
-const addressOptions = ref([])
+const selectedAddressId = ref<number | null>(null)
+const addressFilter = ref<string | null>(null)
+const addressOptions = ref<AddressOption[]>([])
 const addressCount = ref(0)
 const addressLoading = ref(false)
 const sendboxKey = ref(0)
@@ -44,7 +79,7 @@ const fetchAddresses = async () => {
     addressLoading.value = true
     try {
         const offset = addressOptions.value.length
-        const { results, count } = await api.fetch(
+        const { results, count } = await api.fetch<BindAddressResponse>(
             `/user_api/bind_address?limit=${ADDRESS_PAGE_SIZE}&offset=${offset}`
         )
         addressOptions.value.push(...results.map((address) => ({
@@ -59,28 +94,28 @@ const fetchAddresses = async () => {
             selectedAddressId.value = addressOptions.value[0].value
         }
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     } finally {
         addressLoading.value = false
     }
 }
 
-const handleAddressScroll = async (event) => {
-    const target = event.currentTarget
+const handleAddressScroll = async (event: Event) => {
+    const target = event.currentTarget as HTMLElement | null
     if (!target || target.scrollTop + target.clientHeight < target.scrollHeight - 24) {
         return
     }
     await fetchAddresses()
 }
 
-const fetchSendbox = async (limit, offset) => {
-    return await api.fetch(
+const fetchSendbox = async (limit: number, offset: number): Promise<FetchSentMailResult> => {
+    return await api.fetch<FetchSentMailResult>(
         `/user_api/sendbox?limit=${limit}&offset=${offset}`
         + (addressFilter.value ? `&address=${encodeURIComponent(addressFilter.value)}` : '')
     )
 }
 
-const deleteSendboxMail = async (mailId) => {
+const deleteSendboxMail = async (mailId: string | number) => {
     await api.fetch(`/user_api/sendbox/${mailId}`, { method: 'DELETE' })
 }
 
