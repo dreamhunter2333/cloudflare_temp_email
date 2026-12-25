@@ -21,7 +21,8 @@ interface NavigatorWithUserAgentData extends Navigator {
     }
 }
 
-const { userJwt, userSettings, loading } = useGlobalState()
+const { userJwt, userSettings } = useGlobalState()
+const loading = ref(false)
 const message = useMessage()
 
 const showLogout = ref(false)
@@ -41,6 +42,7 @@ const logout = async () => {
 }
 
 const createPasskey = async () => {
+    loading.value = true
     try {
         const options = await api.fetch<PublicKeyCredentialCreationOptionsJSON>(`/user_api/passkey/register_request`, {
             method: 'POST',
@@ -67,6 +69,7 @@ const createPasskey = async () => {
         console.error(e)
         message.error(getErrorMessage(e))
     } finally {
+        loading.value = false
         passkeyName.value = ''
         showCreatePasskey.value = false
     }
@@ -150,6 +153,7 @@ const fetchPasskeyList = async () => {
 }
 
 const renamePasskey = async () => {
+    loading.value = true
     try {
         await api.fetch(`/user_api/passkey/rename`, {
             method: 'POST',
@@ -163,6 +167,7 @@ const renamePasskey = async () => {
         console.error(e)
         message.error(getErrorMessage(e))
     } finally {
+        loading.value = false
         currentPasskeyName.value = ''
         showRenamePasskey.value = false
     }
