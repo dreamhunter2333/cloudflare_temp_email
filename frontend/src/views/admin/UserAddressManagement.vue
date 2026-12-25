@@ -1,9 +1,20 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NBadge } from 'naive-ui'
+import { NBadge, type DataTableColumns } from 'naive-ui'
 
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
+
+interface UserBindAddressRow {
+    name: string
+    mail_count: number
+    send_count: number
+}
+
+interface UserBindAddressResponse {
+    results: UserBindAddressRow[]
+}
 
 const props = defineProps({
     user_id: {
@@ -14,23 +25,23 @@ const props = defineProps({
 
 const message = useMessage()
 
-const { locale, t } = useScopedI18n('views.admin.UserAddressManagement')
+const { t } = useScopedI18n('views.admin.UserAddressManagement')
 
-const data = ref([])
+const data = ref<UserBindAddressRow[]>([])
 
 const fetchData = async () => {
     try {
-        const { results } = await api.fetch(
+        const { results } = await api.fetch<UserBindAddressResponse>(
             `/admin/users/bind_address/${props.user_id}`,
         );
         data.value = results;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const columns = [
+const columns: DataTableColumns<UserBindAddressRow> = [
     {
         title: t('emailAddress'),
         key: "name"

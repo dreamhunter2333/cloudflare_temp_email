@@ -1,25 +1,40 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { CleaningServicesFilled } from '@vicons/material'
 
 import { api } from '../../api'
-import { init } from 'vooks/lib/on-fonts-ready';
+import { getErrorMessage } from '../../utils'
+
+type StoragePlan = 'free' | 'paid'
+
+interface DbVersionData {
+    need_initialization: boolean
+    need_migration: boolean | null
+    current_db_version: string | null
+    code_db_version: string
+    database_size: number | null
+}
+
+interface PlanConfigResponse {
+    value?: string | null
+}
 
 const message = useMessage()
 const D1_STORAGE_PLAN_CONFIG_KEY = 'd1_storage_plan'
-const dbVersionData = ref({
+const dbVersionData = ref<DbVersionData>({
     need_initialization: false,
     need_migration: false,
     current_db_version: '',
     code_db_version: '',
     database_size: null
 })
-const selectedPlan = ref(null)
-const savedPlan = ref(null)
+const selectedPlan = ref<StoragePlan | null>(null)
+const savedPlan = ref<StoragePlan | null>(null)
 const savingPlan = ref(false)
+const initializing = ref(false)
+const migrating = ref(false)
 
-const planOptions = computed(() => [
+const planOptions = computed<Array<{ label: string; value: StoragePlan; databaseLimit: number }>>(() => [
     {
         label: t('free_plan'),
         value: 'free',
@@ -43,7 +58,7 @@ const storagePercentage = computed(() => {
 
 const progressPercentage = computed(() => Math.min(storagePercentage.value, 100))
 
-const progressStatus = computed(() => {
+const progressStatus = computed<'error' | 'warning' | 'success'>(() => {
     if (storagePercentage.value >= 90) return 'error'
     if (storagePercentage.value >= 75) return 'warning'
     return 'success'
@@ -51,7 +66,7 @@ const progressStatus = computed(() => {
 
 const { t } = useScopedI18n('views.admin.DatabaseManager')
 
-const formatBytes = (bytes) => {
+const formatBytes = (bytes: number | null | undefined): string => {
     if (bytes === null || bytes === undefined) return t('unavailable')
     if (bytes === 0) return '0 B'
 
@@ -64,39 +79,41 @@ const formatBytes = (bytes) => {
 const fetchData = async () => {
     try {
         const [versionRes, configRes] = await Promise.all([
-            api.fetch('/admin/db_version'),
-            api.fetch(`/admin/config/${D1_STORAGE_PLAN_CONFIG_KEY}`)
+            api.fetch<Partial<DbVersionData>>('/admin/db_version'),
+            api.fetch<PlanConfigResponse | null>(`/admin/config/${D1_STORAGE_PLAN_CONFIG_KEY}`)
         ]);
         if (versionRes) Object.assign(dbVersionData.value, versionRes);
 
         const configuredPlan = configRes?.value
-        if (planOptions.value.some((plan) => plan.value === configuredPlan)) {
-            selectedPlan.value = configuredPlan
-            savedPlan.value = configuredPlan
+        const matchedPlan = planOptions.value.find((plan) => plan.value === configuredPlan)
+        if (matchedPlan) {
+            selectedPlan.value = matchedPlan.value
+            savedPlan.value = matchedPlan.value
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const savePlan = async (plan) => {
+const savePlan = async (plan: StoragePlan) => {
     savingPlan.value = true
     try {
         await api.fetch('/admin/config', {
             method: 'POST',
-            body: { key: D1_STORAGE_PLAN_CONFIG_KEY, value: plan }
+            body: JSON.stringify({ key: D1_STORAGE_PLAN_CONFIG_KEY, value: plan })
         })
         savedPlan.value = plan
         message.success(t('planSaved'))
     } catch (error) {
         selectedPlan.value = savedPlan.value
-        message.error(error.message || "error")
+        message.error(getErrorMessage(error))
     } finally {
         savingPlan.value = false
     }
 }
 
 const initialization = async () => {
+    initializing.value = true
     try {
         await api.fetch('/admin/db_initialize', {
             method: 'POST'
@@ -104,11 +121,14 @@ const initialization = async () => {
         await fetchData();
         message.success(t('initializationSuccess'));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
+    } finally {
+        initializing.value = false
     }
 }
 
 const migration = async () => {
+    migrating.value = true
     try {
         await api.fetch('/admin/db_migration', {
             method: 'POST'
@@ -116,7 +136,9 @@ const migration = async () => {
         await fetchData();
         message.success(t('migrationSuccess'));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
+    } finally {
+        migrating.value = false
     }
 }
 
@@ -131,13 +153,13 @@ onMounted(async () => {
         <n-card :bordered="false" embedded>
             <n-alert v-if="dbVersionData.need_initialization" type="warning" :show-icon="false" :bordered="false">
                 <span>{{ t('need_initialization_tip') }}</span>
-                <n-button @click="initialization" type="primary" secondary block :loading="loading">
+                <n-button @click="initialization" type="primary" secondary block :loading="initializing">
                     {{ t('init') }}
                 </n-button>
             </n-alert>
             <n-alert v-if="dbVersionData.need_migration" type="warning" :show-icon="false" :bordered="false">
                 <span>{{ t('need_migration_tip') }}</span>
-                <n-button @click="migration" type="primary" secondary block :loading="loading">
+                <n-button @click="migration" type="primary" secondary block :loading="migrating">
                     {{ t('migration') }}
                 </n-button>
             </n-alert>

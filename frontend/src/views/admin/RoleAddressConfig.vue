@@ -1,46 +1,64 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, h } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NInputNumber, NTag, NSpace, NButton } from 'naive-ui';
+import { NInputNumber, NTag, NSpace, NButton, type DataTableColumns } from 'naive-ui';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
+
+interface UserRoleItem {
+    role: string
+}
+
+interface RoleAddressConfigItem {
+    maxAddressCount?: number
+}
+
+interface RoleAddressConfigResponse {
+    configs: Record<string, RoleAddressConfigItem>
+}
+
+interface RoleConfigRow {
+    role: string
+    max_address_count: number | null
+}
 
 const { loading } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.RoleAddressConfig')
 
-const systemRoles = ref([])
-const tableData = ref([])
+const systemRoles = ref<UserRoleItem[]>([])
+const tableData = ref<RoleConfigRow[]>([])
 
 const fetchUserRoles = async () => {
     try {
-        const results = await api.fetch(`/admin/user_roles`);
+        const results = await api.fetch<UserRoleItem[]>(`/admin/user_roles`);
         systemRoles.value = results;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
 const fetchRoleConfigs = async () => {
     try {
-        const { configs } = await api.fetch(`/admin/role_address_config`);
+        const { configs } = await api.fetch<RoleAddressConfigResponse>(`/admin/role_address_config`);
         tableData.value = systemRoles.value.map(roleObj => ({
             role: roleObj.role,
             max_address_count: configs[roleObj.role]?.maxAddressCount ?? null,
         }));
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
 const saveConfig = async () => {
     try {
         // convert tableData to object with nested structure
-        const configs = {};
+        const configs: Record<string, { maxAddressCount: number }> = {};
         tableData.value.forEach(row => {
             if (row.max_address_count !== null && row.max_address_count !== undefined) {
                 configs[row.role] = { maxAddressCount: row.max_address_count };
@@ -55,11 +73,11 @@ const saveConfig = async () => {
         await fetchRoleConfigs();
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const columns = [
+const columns: DataTableColumns<RoleConfigRow> = [
     {
         title: t('role'),
         key: 'role',
@@ -84,7 +102,7 @@ const columns = [
                 clearable: true,
                 placeholder: t('notConfigured'),
                 style: 'width: 200px;',
-                onUpdateValue: (value) => {
+                onUpdateValue: (value: number | null) => {
                     row.max_address_count = value;
                 }
             })

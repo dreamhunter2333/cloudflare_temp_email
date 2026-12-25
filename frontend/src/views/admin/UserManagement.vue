@@ -1,20 +1,39 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, onMounted, watch, computed } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NMenu, NButton, NBadge, NTag } from 'naive-ui';
+import { NMenu, NButton, NBadge, NTag, type DataTableColumns } from 'naive-ui';
 import { MenuFilled } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { hashPassword, utcToLocalDate } from '../../utils';
+import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils';
 
 import UserAddressManagement from './UserAddressManagement.vue'
+
+interface UserRoleItem {
+    role: string
+    prefix?: string | null
+    domains?: string[] | null
+}
+
+interface AdminUserRow {
+    id: number
+    user_email: string
+    role_text: string | null
+    address_count: number
+    created_at: string
+}
+
+interface AdminUserListResponse {
+    results: AdminUserRow[]
+    count: number
+}
 
 const { loading, openSettings, useUTCDate } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.UserManagement')
-const data = ref([])
+const data = ref<AdminUserRow[]>([])
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
@@ -31,8 +50,8 @@ const user = ref({
 })
 const showChangeRole = ref(false)
 const showUserAddressManagement = ref(false)
-const userRoles = ref([])
-const curUserRole = ref('')
+const userRoles = ref<UserRoleItem[]>([])
+const curUserRole = ref<string | null>(null)
 const userRolesOptions = computed(() => {
     return userRoles.value.map(role => {
         return {
@@ -44,18 +63,18 @@ const userRolesOptions = computed(() => {
 
 const fetchUserRoles = async () => {
     try {
-        const results = await api.fetch(`/admin/user_roles`);
+        const results = await api.fetch<UserRoleItem[]>(`/admin/user_roles`);
         userRoles.value = results;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
 const fetchData = async () => {
     try {
         userQuery.value = userQuery.value.trim()
-        const { results, count: userCount } = await api.fetch(
+        const { results, count: userCount } = await api.fetch<AdminUserListResponse>(
             `/admin/users`
             + `?limit=${pageSize.value}`
             + `&offset=${(page.value - 1) * pageSize.value}`
@@ -67,7 +86,7 @@ const fetchData = async () => {
         }
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -87,7 +106,7 @@ const resetPassword = async () => {
         showResetPassword.value = false;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -109,7 +128,7 @@ const createUser = async () => {
         showCreateUser.value = false;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -122,7 +141,7 @@ const deleteUser = async () => {
         showDeleteUser.value = false;
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -140,11 +159,11 @@ const changeRole = async () => {
         await fetchData();
     } catch (error) {
         console.log(error)
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
-const columns = [
+const columns: DataTableColumns<AdminUserRow> = [
     {
         title: "ID",
         key: "id"
@@ -273,14 +292,14 @@ const columns = [
     }
 ]
 
-const getRolePrefix = (role) => {
-    const res = userRoles.value.find(r => r.role === role)?.prefix;
+const getRolePrefix = (role: string | null) => {
+    const res = role ? userRoles.value.find(r => r.role === role)?.prefix : undefined;
     if (res === undefined || res === null) return openSettings.value.prefix;
     return res;
 }
 
-const getRoleDomains = (role) => {
-    const res = userRoles.value.find(r => r.role === role)?.domains;
+const getRoleDomains = (role: string | null) => {
+    const res = role ? userRoles.value.find(r => r.role === role)?.domains : undefined;
     if (res === undefined || res === null || res.length == 0) return openSettings.value.defaultDomains;
     return res;
 }

@@ -1,20 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
-import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 
-const { loading } = useGlobalState()
 const message = useMessage()
 
-const settings = ref({})
+const settings = ref<Record<string, unknown>>({})
 
 const fetchData = async () => {
     try {
-        const res = await api.fetch(`/admin/worker/configs`)
+        const res = await api.fetch<Record<string, unknown>>(`/admin/worker/configs`)
         Object.assign(settings.value, res)
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
