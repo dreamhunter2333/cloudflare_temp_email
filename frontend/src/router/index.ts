@@ -81,8 +81,9 @@ let isInitialNavigation = true
 let initialLocaleDeadline: number | null = null
 const timedOutLocales = new Set<SupportedLocale>()
 
-router.afterEach(() => {
+router.afterEach((_to, _from, failure) => {
   isInitialNavigation = false
+  if (!failure) window.dispatchEvent(new Event('app:routeReady'))
 })
 
 router.beforeEach(async (to, _from, next) => {

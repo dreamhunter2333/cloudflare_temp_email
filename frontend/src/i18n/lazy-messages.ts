@@ -45,6 +45,11 @@ const buildFlatLocaleMessages = (source: Record<string, string>): LocaleTree => 
   return messages
 }
 
+const onLocaleLoadError = (error: unknown): never => {
+  window.dispatchEvent(new CustomEvent('app:localeFallback', { detail: error }))
+  throw error
+}
+
 const additionalLocaleLoaders: Record<AdditionalLocale, () => Promise<Record<string, string>>> = {
   es: () => import('./locales/source/es').then((m) => m.esMessages),
   'pt-BR': () => import('./locales/source/ptBR').then((m) => m.ptBRMessages),
@@ -53,8 +58,8 @@ const additionalLocaleLoaders: Record<AdditionalLocale, () => Promise<Record<str
   ar: async () => {
     const [, m] = await Promise.all([
       Promise.all([
-        import('@fontsource/noto-sans-arabic/400.css'),
-        import('@fontsource/noto-sans-arabic/700.css'),
+        import('@fontsource/noto-sans-arabic/400.css').catch(onLocaleLoadError),
+        import('@fontsource/noto-sans-arabic/700.css').catch(onLocaleLoadError),
       ]).catch((error) => {
         console.error('Failed to load Arabic font styles:', error)
       }),
@@ -91,6 +96,7 @@ export async function loadAdditionalLocaleMessages(
   if (!loader) return
 
   const task = loader()
+    .catch(onLocaleLoadError)
     .then((flat) => {
       setLocaleMessage(locale, buildFlatLocaleMessages(flat))
       loadedLocales.add(locale)
