@@ -304,7 +304,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
         sorter: true,
         sortOrder: sortBy.value === 'created_at' ? sortOrder.value : false,
         render(row) {
-            return utcToLocalDate(row.created_at, useUTCDate.value);
+            return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.created_at, useUTCDate.value));
         }
     },
     {
@@ -313,7 +313,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
         sorter: true,
         sortOrder: sortBy.value === 'updated_at' ? sortOrder.value : false,
         render(row) {
-            return utcToLocalDate(row.updated_at, useUTCDate.value);
+            return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.updated_at, useUTCDate.value));
         }
     },
     ...(openSettings.value.enableAddressExpiry ? [{

@@ -214,7 +214,7 @@ const columns: DataTableColumns<AdminUserRow> = [
         title: t('created_at'),
         key: "created_at",
         render(row) {
-            return utcToLocalDate(row.created_at, useUTCDate.value);
+            return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.created_at, useUTCDate.value));
         }
     },
     {
