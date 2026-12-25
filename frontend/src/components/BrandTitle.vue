@@ -12,14 +12,14 @@ const { t } = useScopedI18n('views.Header')
 </script>
 
 <template>
-  <span class="inline-flex items-center gap-2.5 min-w-0">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background overflow-hidden">
-      <img src="/logo.png" alt="Logo" class="h-6 w-6 object-contain" />
+  <span class="tw:inline-flex tw:items-center tw:gap-2.5 tw:min-w-0">
+    <span class="tw:flex tw:h-8 tw:w-8 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:overflow-hidden">
+      <img src="/logo.png" alt="Logo" class="tw:h-6 tw:w-6 tw:object-contain" />
     </span>
-    <span class="text-sm font-semibold tracking-tight text-foreground truncate max-w-[180px] sm:max-w-[240px]">
+    <span class="tw:text-sm tw:font-semibold tw:tracking-tight tw:text-foreground tw:truncate tw:max-w-[180px] tw:sm:max-w-[240px]">
       {{ openSettings.title || t('title') }}
     </span>
-    <UiBadge v-if="showAdminBadge" variant="brand" class="shrink-0">
+    <UiBadge v-if="showAdminBadge" variant="brand" class="tw:shrink-0">
       {{ t('admin') }}
     </UiBadge>
   </span>

@@ -7,27 +7,27 @@ import { cn } from '@/lib/utils'
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border-0 bg-transparent text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
+  'tw:box-border tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:whitespace-nowrap tw:rounded-lg tw:border-0 tw:bg-transparent tw:text-sm tw:font-medium tw:transition-colors tw:duration-150 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:focus-visible:ring-offset-1 tw:focus-visible:ring-offset-background tw:disabled:pointer-events-none tw:disabled:opacity-50 tw:cursor-pointer tw:select-none',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:opacity-90',
-        brand: 'bg-brand text-brand-foreground hover:opacity-90',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-accent border border-border/60',
-        outline: 'border border-border bg-card text-foreground hover:bg-accent',
-        ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
-        destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',
-        'destructive-outline': 'border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10',
-        link: 'text-brand underline-offset-4 hover:underline p-0 h-auto',
+        default: 'tw:bg-primary tw:text-primary-foreground tw:hover:opacity-90',
+        brand: 'tw:bg-brand tw:text-brand-foreground tw:hover:opacity-90',
+        secondary: 'tw:bg-secondary tw:text-secondary-foreground tw:hover:bg-accent tw:border tw:border-border/60',
+        outline: 'tw:border tw:border-border tw:bg-card tw:text-foreground tw:hover:bg-accent',
+        ghost: 'tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground',
+        destructive: 'tw:bg-destructive tw:text-destructive-foreground tw:hover:opacity-90',
+        'destructive-outline': 'tw:border tw:border-destructive/30 tw:bg-destructive/5 tw:text-destructive tw:dark:text-red-400 tw:hover:bg-destructive/10',
+        link: 'tw:text-brand tw:underline-offset-4 tw:hover:underline tw:p-0 tw:h-auto',
       },
       size: {
-        xs: 'h-7 px-2.5 text-xs rounded-md',
-        sm: 'h-8 px-3 text-xs rounded-lg',
-        md: 'h-9 px-3.5 text-sm rounded-lg',
-        lg: 'h-10 px-4 text-sm rounded-lg',
-        icon: 'h-9 w-9 p-0',
-        'icon-sm': 'h-8 w-8 p-0',
-        'icon-xs': 'h-7 w-7 p-0 rounded-md',
+        xs: 'tw:h-7 tw:px-2.5 tw:text-xs tw:rounded-md',
+        sm: 'tw:h-8 tw:px-3 tw:text-xs tw:rounded-lg',
+        md: 'tw:h-9 tw:px-3.5 tw:text-sm tw:rounded-lg',
+        lg: 'tw:h-10 tw:px-4 tw:text-sm tw:rounded-lg',
+        icon: 'tw:h-9 tw:w-9 tw:p-0',
+        'icon-sm': 'tw:h-8 tw:w-8 tw:p-0',
+        'icon-xs': 'tw:h-7 tw:w-7 tw:p-0 tw:rounded-md',
       },
     },
     defaultVariants: {
@@ -94,9 +94,9 @@ const getRootAttrs = (): Record<string, unknown> => {
 const classes = computed(() =>
   cn(
     buttonVariants({ variant: props.variant, size: props.size }),
-    props.variant === 'link' && 'h-auto p-0',
-    !isNativeButton.value && isDisabled.value && 'pointer-events-none opacity-50',
-    props.block && 'w-full',
+    props.variant === 'link' && 'tw:h-auto tw:p-0',
+    !isNativeButton.value && isDisabled.value && 'tw:pointer-events-none tw:opacity-50',
+    props.block && 'tw:w-full',
     props.class,
   ),
 )
@@ -111,7 +111,7 @@ const classes = computed(() =>
     :aria-busy="loading || undefined"
     :class="classes"
   >
-    <Loader2 v-if="loading" class="h-3.5 w-3.5 animate-spin shrink-0" />
+    <Loader2 v-if="loading" class="tw:h-3.5 tw:w-3.5 tw:animate-spin tw:shrink-0" />
     <slot />
   </component>
 </template>

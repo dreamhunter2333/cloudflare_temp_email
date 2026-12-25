@@ -27,15 +27,26 @@ describe('UI primitives', () => {
     const root = mountComponent(() => h(UiEmpty, { title: 'No mail', description: 'Inbox is empty' }))
     const svg = root.querySelector('svg')
     expect(svg).not.toBeNull()
-    expect(svg?.classList.contains('h-5')).toBe(true)
+    expect(svg?.classList.contains('tw:h-5')).toBe(true)
     expect(root.textContent).toContain('No mail')
   })
 
-  it('resets native button border and background on ghost UiButton', () => {
+  it('resets native button border/background and includes box-border on block anchor', () => {
     const root = mountComponent(() => h(UiButton, { variant: 'ghost' }, () => 'Ghost'))
     const button = root.querySelector('button')!
-    expect(button.className).toContain('border-0')
-    expect(button.className).toContain('bg-transparent')
+    expect(button.className).toContain('tw:border-0')
+    expect(button.className).toContain('tw:bg-transparent')
+    expect(button.className).toContain('tw:box-border')
+
+    app?.unmount()
+    container?.remove()
+
+    const linkRoot = mountComponent(() =>
+      h(UiButton, { as: 'a', href: '/next', block: true }, () => 'Full width link'),
+    )
+    const link = linkRoot.querySelector('a')!
+    expect(link.className).toContain('tw:box-border')
+    expect(link.className).toContain('tw:w-full')
   })
 
   it('blocks activation and exposes aria-disabled on disabled anchor UiButton', () => {
@@ -68,14 +79,13 @@ describe('UI primitives', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('strips capture/once listeners and reflects dynamic attrs while disabled', async () => {
+  it('strips capture/once listeners on disabled anchor UiButton', () => {
     const onClickCapture = vi.fn()
     const onClickOnce = vi.fn()
-    const extraAttrs = ref<Record<string, unknown>>({})
     const root = mountComponent(() =>
       h(
         UiButton,
-        { as: 'a', disabled: true, onClickCapture, onClickOnce, ...extraAttrs.value },
+        { as: 'a', disabled: true, onClickCapture, onClickOnce },
         () => 'Disabled link',
       ),
     )
@@ -83,6 +93,16 @@ describe('UI primitives', () => {
     link.click()
     expect(onClickCapture).not.toHaveBeenCalled()
     expect(onClickOnce).not.toHaveBeenCalled()
+  })
+
+  it('reflects aria-label and title added after mounting a disabled link with initially empty attrs', async () => {
+    const extraAttrs = ref<Record<string, unknown>>({})
+    const root = mountComponent(() =>
+      h(UiButton, { as: 'a', disabled: true, ...extraAttrs.value }, () => 'Disabled link'),
+    )
+    const link = root.querySelector('a')!
+    expect(link.getAttribute('aria-label')).toBeNull()
+    expect(link.getAttribute('title')).toBeNull()
 
     extraAttrs.value = { 'aria-label': 'Updated label', title: 'Helpful title' }
     await nextTick()
@@ -93,9 +113,9 @@ describe('UI primitives', () => {
   it('keeps link variant padding and height overrides over default size', () => {
     const root = mountComponent(() => h(UiButton, { variant: 'link' }, () => 'Read more'))
     const button = root.querySelector('button')!
-    expect(button.className).toContain('h-auto')
-    expect(button.className).toContain('p-0')
-    expect(button.className).not.toContain('h-9')
-    expect(button.className).not.toContain('px-3.5')
+    expect(button.className).toContain('tw:h-auto')
+    expect(button.className).toContain('tw:p-0')
+    expect(button.className).not.toContain('tw:h-9')
+    expect(button.className).not.toContain('tw:px-3.5')
   })
 })

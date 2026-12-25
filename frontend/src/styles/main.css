@@ -1,5 +1,5 @@
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
 /* Use class-based dark mode (.dark on <html>) to sync with VueUse / Naive UI */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -95,66 +95,6 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: clip;
-  }
-
-  body {
-    margin: 0;
-    overflow-x: clip;
-  }
-}
-
 .font-mono-addr {
   font-family: var(--font-mono);
-}
-
-/* Lock overscroll inside drawers & modals so scrolling inside menus never leaks to the page */
-.n-drawer-body-content-wrapper {
-  overscroll-behavior: contain;
-}
-
-/* Prevent iOS Safari / WKWebView auto-zoom when focusing inputs with font-size < 16px */
-@media (hover: none) and (pointer: coarse), (max-width: 768px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea,
-  select,
-  .n-input .n-input__input-el,
-  .n-input .n-input__textarea-el,
-  .n-base-selection .n-base-selection-input,
-  .n-base-selection .n-base-selection-label,
-  .w-e-text-container [contenteditable="true"] {
-    font-size: 16px !important;
-  }
-}
-
-/* Refined scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(118, 124, 130, 0.25);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(118, 124, 130, 0.45);
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(171, 178, 191, 0.25);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(171, 178, 191, 0.45);
 }
