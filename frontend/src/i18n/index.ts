@@ -4,15 +4,26 @@ import {
     FALLBACK_LOCALE,
     getInitialLocale,
 } from './utils'
-import { I18N_MESSAGES } from './messages'
+import { BASE_I18N_MESSAGES, loadAdditionalLocaleMessages } from './lazy-messages'
+import type { SupportedLocale } from './locale-registry'
+
+const initialLocale = getInitialLocale()
 
 const i18n = createI18n({
     legacy: false, // you must set `false`, to use Composition API
-    locale: getInitialLocale(),
+    locale: initialLocale,
     fallbackLocale: FALLBACK_LOCALE,
-    messages: I18N_MESSAGES,
+    messages: BASE_I18N_MESSAGES,
     missingWarn: false,
     fallbackWarn: false,
 })
+
+export async function ensureLocaleLoaded(locale: SupportedLocale): Promise<void> {
+    await loadAdditionalLocaleMessages(locale, (loc, messages) => {
+        i18n.global.setLocaleMessage(loc, messages)
+    })
+}
+
+void ensureLocaleLoaded(initialLocale)
 
 export default i18n;

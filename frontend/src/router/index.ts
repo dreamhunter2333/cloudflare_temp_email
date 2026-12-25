@@ -1,8 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Index from '../views/Index.vue'
-import User from '../views/User.vue'
-import UserOauth2Callback from '../views/user/UserOauth2Callback.vue'
-import i18n from '../i18n'
+import i18n, { ensureLocaleLoaded } from '../i18n'
 import { useGlobalState } from '../store'
 import {
   DEFAULT_LOCALE,
@@ -25,7 +23,7 @@ const router = createRouter({
     {
       path: '/user',
       alias: '/:lang/user',
-      component: User,
+      component: () => import('../views/User.vue'),
     },
     {
       path: '/redeem',
@@ -35,7 +33,7 @@ const router = createRouter({
     {
       path: '/user/oauth2/callback',
       alias: '/:lang/user/oauth2/callback',
-      component: UserOauth2Callback,
+      component: () => import('../views/user/UserOauth2Callback.vue'),
     },
     {
       path: '/admin',
@@ -55,9 +53,14 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE
+  try {
+    await ensureLocaleLoaded(resolvedLocale)
+  } catch (error) {
+    console.error(`Failed to load locale "${resolvedLocale}":`, error)
+  }
   i18n.global.locale.value = resolvedLocale
 
   if (routeLocale) {
