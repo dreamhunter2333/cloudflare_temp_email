@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Use class-based dark mode (.dark on <html>) to sync with VueUse / Naive UI */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Default Design System Tokens — Emerald (Plan C) Light & Dark
+ * Theme preset overrides and .dark class synchronization are wired in PR 3.2.
+ */
+:root {
+  --background: #f8faf9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --brand: #10b981;
+  --brand-hover: #059669;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(16, 185, 129, 0.11);
+  --secondary: #eff3f0;
+  --secondary-foreground: #0f172a;
+  --muted: #eff3f0;
+  --muted-foreground: #525b68;
+  --accent: #e6ece8;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8e5;
+  --input: #cbd5d0;
+  --ring: #10b981;
+  --sidebar: #f2f5f3;
+  --sidebar-border: #e2e8e5;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #0c0c0f;
+  --foreground: #f8fafc;
+  --card: #141418;
+  --card-foreground: #f8fafc;
+  --popover: #1b1b21;
+  --popover-foreground: #f8fafc;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --brand: #10b981;
+  --brand-hover: #059669;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(16, 185, 129, 0.15);
+  --secondary: #1e1e24;
+  --secondary-foreground: #f8fafc;
+  --muted: #19191f;
+  --muted-foreground: #b4bfce;
+  --accent: #25252d;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #27272f;
+  --input: #30303a;
+  --ring: #10b981;
+  --sidebar: #101014;
+  --sidebar-border: #23232a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+}
+
+.font-mono-addr {
+  font-family: var(--font-mono);
+}
+
+/* Lock overscroll inside drawers & modals so scrolling inside menus never leaks to the page */
+.n-drawer-body-content-wrapper {
+  overscroll-behavior: contain;
+}
+
+/* Prevent iOS Safari / WKWebView auto-zoom when focusing inputs with font-size < 16px */
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select,
+  .n-input .n-input__input-el,
+  .n-input .n-input__textarea-el,
+  .n-base-selection .n-base-selection-input,
+  .n-base-selection .n-base-selection-label,
+  .w-e-text-container [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(118, 124, 130, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 124, 130, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(171, 178, 191, 0.25);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(171, 178, 191, 0.45);
+}

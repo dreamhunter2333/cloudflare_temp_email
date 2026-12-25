@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, transformWithEsbuild } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import AutoImport from 'unplugin-auto-import/vite'
@@ -26,6 +27,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    tailwindcss(),
     wasm(),
     {
       name: 'inline-asset-retry',
