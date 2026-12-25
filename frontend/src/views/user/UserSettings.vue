@@ -22,7 +22,8 @@ interface NavigatorWithUserAgentData extends Navigator {
 }
 
 const { userJwt, userSettings } = useGlobalState()
-const loading = ref(false)
+const createPasskeyLoading = ref(false)
+const renamePasskeyLoading = ref(false)
 const message = useMessage()
 
 const showLogout = ref(false)
@@ -42,7 +43,7 @@ const logout = async () => {
 }
 
 const createPasskey = async () => {
-    loading.value = true
+    createPasskeyLoading.value = true
     try {
         const options = await api.fetch<PublicKeyCredentialCreationOptionsJSON>(`/user_api/passkey/register_request`, {
             method: 'POST',
@@ -69,7 +70,7 @@ const createPasskey = async () => {
         console.error(e)
         message.error(getErrorMessage(e))
     } finally {
-        loading.value = false
+        createPasskeyLoading.value = false
         passkeyName.value = ''
         showCreatePasskey.value = false
     }
@@ -153,7 +154,7 @@ const fetchPasskeyList = async () => {
 }
 
 const renamePasskey = async () => {
-    loading.value = true
+    renamePasskeyLoading.value = true
     try {
         await api.fetch(`/user_api/passkey/rename`, {
             method: 'POST',
@@ -167,7 +168,7 @@ const renamePasskey = async () => {
         console.error(e)
         message.error(getErrorMessage(e))
     } finally {
-        loading.value = false
+        renamePasskeyLoading.value = false
         currentPasskeyName.value = ''
         showRenamePasskey.value = false
     }
@@ -195,7 +196,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showCreatePasskey" preset="dialog" :title="t('createPasskey')">
             <n-input v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="createPasskey" size="small" tertiary type="primary">
+                <n-button :loading="createPasskeyLoading" @click="createPasskey" size="small" tertiary type="primary">
                     {{ t('createPasskey') }}
                 </n-button>
             </template>
@@ -203,7 +204,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showRenamePasskey" preset="dialog" :title="t('renamePasskey')">
             <n-input v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="renamePasskey" size="small" tertiary type="primary">
+                <n-button :loading="renamePasskeyLoading" @click="renamePasskey" size="small" tertiary type="primary">
                     {{ t('renamePasskey') }}
                 </n-button>
             </template>
@@ -214,7 +215,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
             <p>{{ t('logoutConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="logout" size="small" tertiary type="warning">
+                <n-button @click="logout" size="small" tertiary type="warning">
                     {{ t('logout') }}
                 </n-button>
             </template>
