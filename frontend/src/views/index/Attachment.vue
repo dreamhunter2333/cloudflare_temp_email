@@ -3,6 +3,7 @@ import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 import { NPopconfirm, type DataTableColumns } from 'naive-ui';
 
 interface AttachmentRow {
@@ -10,19 +11,11 @@ interface AttachmentRow {
 }
 
 interface AttachmentListResponse {
-    results: AttachmentRow[]
+    results?: AttachmentRow[]
 }
 
 interface AttachmentUrlResponse {
     url: string
-}
-
-const getErrorMessage = (error: unknown): string => {
-    if (error instanceof Error && error.message) return error.message;
-    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
-        return error.message;
-    }
-    return "error";
 }
 
 const message = useMessage()
@@ -38,7 +31,7 @@ const fetchData = async () => {
         const { results } = await api.fetch<AttachmentListResponse>(
             `/api/attachment/list`
         );
-        data.value = results;
+        data.value = results ?? [];
     } catch (error) {
         console.log(error)
         message.error(getErrorMessage(error));

@@ -13,6 +13,7 @@ import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import { useGlobalState } from '../../store'
 import { decodeAddressToken } from '../../utils/local-address-cache'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
 
@@ -20,14 +21,6 @@ interface SendBalanceResponse {
     send_balance: number
     send_access_status?: string
     can_claim_send_balance?: boolean
-}
-
-const getErrorMessage = (error: unknown): string => {
-    if (error instanceof Error && error.message) return error.message
-    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
-        return error.message
-    }
-    return 'error'
 }
 
 const message = useMessage()

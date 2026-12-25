@@ -6,18 +6,9 @@ import WebPushSettings from './WebPushSettings.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { hashPassword } from '../../utils'
-import { getRouterPathWithLang } from '../../utils'
+import { getErrorMessage, getRouterPathWithLang, hashPassword } from '../../utils'
 import MailboxAiSettings from '../../components/mail-ai-processing/MailboxAiSettings.vue'
 import type { useWebPush } from './useWebPush'
-
-const getErrorMessage = (error: unknown): string => {
-    if (error instanceof Error && error.message) return error.message;
-    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
-        return error.message;
-    }
-    return "error";
-}
 
 const {
     jwt, settings, showAddressCredential, loading, openSettings, isTelegram

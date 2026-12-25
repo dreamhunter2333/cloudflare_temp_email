@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
 
 interface AutoReplyResponse {
     source_prefix?: string
@@ -11,14 +12,6 @@ interface AutoReplyResponse {
     name?: string
     message?: string
     subject?: string
-}
-
-const getErrorMessage = (error: unknown): string => {
-    if (error instanceof Error && error.message) return error.message;
-    if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
-        return error.message;
-    }
-    return "error";
 }
 
 const message = useMessage()
