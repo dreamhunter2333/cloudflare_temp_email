@@ -1,9 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
+
+interface AdminUserSettingsModel {
+    enable: boolean
+    enableMailVerify: boolean
+    verifyMailSender: string
+    fallbackEmailSenders: string[]
+    enableMailAllowList: boolean
+    mailAllowList: string[]
+    maxAddressCount: number
+    enableEmailCheckRegex: boolean
+    emailCheckRegex: string
+}
 
 const { loading } = useGlobalState()
 const message = useMessage()
@@ -19,7 +32,7 @@ const mailAllowOptions = commonMail.map((item) => {
     return { label: item, value: item }
 })
 
-const userSettings = ref({
+const userSettings = ref<AdminUserSettingsModel>({
     enable: false,
     enableMailVerify: false,
     verifyMailSender: "",
@@ -45,10 +58,10 @@ const addSenderOnBlur = () => {
 
 const fetchData = async () => {
     try {
-        const res = await api.fetch(`/admin/user_settings`)
+        const res = await api.fetch<Partial<AdminUserSettingsModel>>(`/admin/user_settings`)
         Object.assign(userSettings.value, res)
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -60,7 +73,7 @@ const save = async () => {
         })
         message.success(t('successTip'))
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 

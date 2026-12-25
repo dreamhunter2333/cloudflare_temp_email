@@ -1,14 +1,40 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { CleaningServicesFilled, AddFilled, DeleteFilled } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
+
+interface CustomSqlCleanupItem {
+    id: string
+    name: string
+    sql: string
+    enabled: boolean
+}
+
+interface CleanupModel {
+    enableMailsAutoCleanup: boolean
+    cleanMailsDays: number
+    enableUnknowMailsAutoCleanup: boolean
+    cleanUnknowMailsDays: number
+    enableSendBoxAutoCleanup: boolean
+    cleanSendBoxDays: number
+    enableAddressAutoCleanup: boolean
+    cleanAddressDays: number
+    enableInactiveAddressAutoCleanup: boolean
+    cleanInactiveAddressDays: number
+    enableUnboundAddressAutoCleanup: boolean
+    cleanUnboundAddressDays: number
+    enableEmptyAddressAutoCleanup: boolean
+    cleanEmptyAddressDays: number
+    customSqlCleanupList: CustomSqlCleanupItem[]
+}
 
 const { loading, openSettings } = useGlobalState()
 const message = useMessage()
-const cleanupModel = ref({
+const cleanupModel = ref<CleanupModel>({
     enableMailsAutoCleanup: false,
     cleanMailsDays: 30,
     enableUnknowMailsAutoCleanup: false,
@@ -28,7 +54,7 @@ const cleanupModel = ref({
 
 const { t } = useScopedI18n('views.admin.Maintenance')
 
-const cleanup = async (cleanType, cleanDays) => {
+const cleanup = async (cleanType: string, cleanDays: number) => {
     try {
         await api.fetch('/admin/cleanup', {
             method: 'POST',
@@ -36,7 +62,7 @@ const cleanup = async (cleanType, cleanDays) => {
         });
         message.success(t('cleanupSuccess'));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -52,19 +78,19 @@ const addCustomSql = () => {
     });
 }
 
-const removeCustomSql = (index) => {
+const removeCustomSql = (index: number) => {
     cleanupModel.value.customSqlCleanupList.splice(index, 1);
 }
 
 const fetchData = async () => {
     try {
-        const res = await api.fetch('/admin/auto_cleanup');
+        const res = await api.fetch<Partial<CleanupModel>>('/admin/auto_cleanup');
         if (res) Object.assign(cleanupModel.value, res);
         if (!cleanupModel.value.customSqlCleanupList) {
             cleanupModel.value.customSqlCleanupList = [];
         }
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -76,7 +102,7 @@ const save = async () => {
         });
         message.success(t('saveSuccess'));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 

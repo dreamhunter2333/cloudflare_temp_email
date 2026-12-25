@@ -1,9 +1,21 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { getErrorMessage } from '../../utils'
+
+interface IpBlacklistSettingsResponse {
+    enabled?: boolean
+    blacklist?: string[]
+    asnBlacklist?: string[]
+    fingerprintBlacklist?: string[]
+    enableWhitelist?: boolean
+    whitelist?: string[]
+    enableDailyLimit?: boolean
+    dailyRequestLimit?: number
+}
 
 const { loading } = useGlobalState()
 const message = useMessage()
@@ -11,18 +23,18 @@ const message = useMessage()
 const { t } = useScopedI18n('views.admin.IpBlacklistSettings')
 
 const enabled = ref(false)
-const ipBlacklist = ref([])
-const asnBlacklist = ref([])
-const fingerprintBlacklist = ref([])
+const ipBlacklist = ref<string[]>([])
+const asnBlacklist = ref<string[]>([])
+const fingerprintBlacklist = ref<string[]>([])
 const enableWhitelist = ref(false)
-const ipWhitelist = ref([])
+const ipWhitelist = ref<string[]>([])
 const enableDailyLimit = ref(false)
 const dailyRequestLimit = ref(1000)
 
 const fetchData = async () => {
     try {
         loading.value = true
-        const res = await api.fetch(`/admin/ip_blacklist/settings`)
+        const res = await api.fetch<IpBlacklistSettingsResponse>(`/admin/ip_blacklist/settings`)
         enabled.value = res.enabled || false
         ipBlacklist.value = res.blacklist || []
         asnBlacklist.value = res.asnBlacklist || []
@@ -32,7 +44,7 @@ const fetchData = async () => {
         enableDailyLimit.value = res.enableDailyLimit || false
         dailyRequestLimit.value = res.dailyRequestLimit || 1000
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         loading.value = false
     }
@@ -60,7 +72,7 @@ const save = async () => {
         })
         message.success(t('successTip'))
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         loading.value = false
     }

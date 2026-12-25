@@ -1,10 +1,60 @@
-<script setup>
+<script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
-import { NButton, NEllipsis, NPopconfirm, NTag } from 'naive-ui'
+import { NButton, NEllipsis, NPopconfirm, NTag, type DataTableColumns, type SelectOption } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
+import { getErrorMessage } from '../../utils'
+
+type RedeemType = 'role' | 'send_balance' | 'address_prefix_once'
+
+interface RedeemCodeRow {
+    id: number
+    code: string
+    value: string
+    enabled: number | boolean
+    expires_at?: string | null
+    redeemed?: number | boolean
+    redeemed_at?: string | null
+    result?: string | null
+}
+
+interface RedeemCodeListResponse {
+    results?: RedeemCodeRow[]
+    count?: number
+}
+
+interface RedeemCodeForm {
+    id: number | null
+    type: RedeemType
+    count: number
+    role: string
+    amount: number | null
+    prefix: string
+    enabled: boolean
+    expires_at: number | null
+}
+
+interface BatchCreateRedeemResponse {
+    codes: string[]
+    [key: string]: unknown
+}
+
+interface CreatedCodeCsvFields {
+    redeem_type: RedeemType
+    value: string
+    enabled: boolean
+    expires_at: string
+}
+
+interface UserRoleItem {
+    role: string
+}
+
+interface WorkerConfigSubset {
+    ADMIN_USER_ROLE?: string
+}
 
 const MAX_BATCH_SIZE = 500
 const MAX_EXPORT_SIZE = 10000
@@ -17,19 +67,28 @@ const typeOptions = computed(() => [
     { label: t('typeAddress'), value: 'address_prefix_once' },
 ])
 const message = useMessage()
-const data = ref([])
-const roleOptions = ref([])
+const data = ref<RedeemCodeRow[]>([])
+const roleOptions = ref<SelectOption[]>([])
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
 const query = ref('')
-const selectedType = ref('role')
+const selectedType = ref<RedeemType>('role')
 const showEditor = ref(false)
 const showExport = ref(false)
-const editorMode = ref('create')
-const exportType = ref('role')
+const editorMode = ref<'create' | 'edit'>('create')
+const exportType = ref<RedeemType>('role')
 const exportLimit = ref(1000)
-const form = ref({})
+const form = ref<RedeemCodeForm>({
+    id: null,
+    type: 'role',
+    count: 1,
+    role: '',
+    amount: 100,
+    prefix: '',
+    enabled: true,
+    expires_at: null,
+})
 const prefixMaxLength = computed(() => Math.max((openSettings.value.maxAddressLen || 30) - 1, 0))
 let latestFetchRequest = 0
 
@@ -46,16 +105,18 @@ const resetForm = () => {
     }
 }
 
-const parseJson = (value) => {
+const parseJson = (value: string | null | undefined): Record<string, string | undefined> => {
     try {
-        const parsed = JSON.parse(value || '{}')
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+        const parsed: unknown = JSON.parse(value || '{}')
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? (parsed as Record<string, string | undefined>)
+            : {}
     } catch {
         return {}
     }
 }
 
-const parseDate = (value) => {
+const parseDate = (value: string | null | undefined): Date | null => {
     if (!value) return null
     const normalized = /(?:z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`
     const date = new Date(normalized)
@@ -65,7 +126,7 @@ const parseDate = (value) => {
 const fetchData = async () => {
     const requestId = ++latestFetchRequest
     try {
-        const result = await api.fetch(
+        const result = await api.fetch<RedeemCodeListResponse>(
             `/admin/redeem_codes?redeem_type=${encodeURIComponent(selectedType.value)}`
             + `&limit=${pageSize.value}&offset=${(page.value - 1) * pageSize.value}`
             + (query.value.trim() ? `&query=${encodeURIComponent(query.value.trim())}` : '')
@@ -75,21 +136,21 @@ const fetchData = async () => {
         count.value = result.count || 0
     } catch (error) {
         if (requestId !== latestFetchRequest) return
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
 const fetchRoleOptions = async () => {
     try {
         const [roles, config] = await Promise.all([
-            api.fetch('/admin/user_roles'),
-            api.fetch('/admin/worker/configs'),
+            api.fetch<UserRoleItem[]>('/admin/user_roles'),
+            api.fetch<WorkerConfigSubset>('/admin/worker/configs'),
         ])
         roleOptions.value = roles
             .filter((item) => item.role && item.role !== config.ADMIN_USER_ROLE)
             .map((item) => ({ label: item.role, value: item.role }))
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
@@ -104,7 +165,7 @@ const openCreate = () => {
     showEditor.value = true
 }
 
-const openEdit = (row) => {
+const openEdit = (row: RedeemCodeRow) => {
     editorMode.value = 'edit'
     form.value = {
         id: row.id,
@@ -150,7 +211,7 @@ const save = async () => {
                 message.error(t('countLimit', { max: MAX_BATCH_SIZE }))
                 return
             }
-            const result = await api.fetch('/admin/redeem_codes/batch', {
+            const result = await api.fetch<BatchCreateRedeemResponse>('/admin/redeem_codes/batch', {
                 method: 'POST',
                 body: JSON.stringify({
                     count: form.value.count,
@@ -182,20 +243,20 @@ const save = async () => {
         showEditor.value = false
         await fetchData()
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
-const remove = async (id) => {
+const remove = async (id: number) => {
     try {
         await api.fetch(`/admin/redeem_codes/${id}`, { method: 'DELETE' })
         await fetchData()
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
-const copyCode = async (code) => {
+const copyCode = async (code: string) => {
     try {
         await navigator.clipboard.writeText(code)
         message.success(t('copied'))
@@ -204,7 +265,7 @@ const copyCode = async (code) => {
     }
 }
 
-const download = (content, filename, type) => {
+const download = (content: string, filename: string, type: string) => {
     const url = URL.createObjectURL(new Blob([content], { type }))
     const anchor = document.createElement('a')
     anchor.href = url
@@ -213,15 +274,15 @@ const download = (content, filename, type) => {
     URL.revokeObjectURL(url)
 }
 
-const csvCell = (value) => {
+const csvCell = (value: unknown) => {
     let text = String(value ?? '')
     if (/^[=+\-@]/.test(text)) text = `'${text}`
     return `"${text.replace(/"/g, '""')}"`
 }
 
-const downloadCreatedCodes = (codes, fields) => {
+const downloadCreatedCodes = (codes: string[], fields: CreatedCodeCsvFields) => {
     if (!Array.isArray(codes) || !codes.length) return
-    const columns = ['code', 'redeem_type', 'value', 'enabled', 'expires_at']
+    const columns = ['code', 'redeem_type', 'value', 'enabled', 'expires_at'] as const
     const csv = [
         columns.join(','),
         ...codes.map((code) => columns.map((column) => (
@@ -231,22 +292,22 @@ const downloadCreatedCodes = (codes, fields) => {
     download(`\uFEFF${csv}`, `redeem-codes-${fields.redeem_type}.csv`, 'text/csv;charset=utf-8')
 }
 
-const formatTime = (value) => parseDate(value)?.toLocaleString() || '-'
+const formatTime = (value: string | null | undefined) => parseDate(value)?.toLocaleString() || '-'
 
 const exportList = async () => {
     try {
-        const csv = await api.fetch(
+        const csv = await api.fetch<string>(
             `/admin/redeem_codes/export?redeem_type=${encodeURIComponent(exportType.value)}`
             + `&limit=${exportLimit.value}`
         )
         download(csv, `redeem-codes-${exportType.value}.csv`, 'text/csv;charset=utf-8')
         showExport.value = false
     } catch (error) {
-        message.error(error.message || 'error')
+        message.error(getErrorMessage(error))
     }
 }
 
-const commonColumns = computed(() => [
+const commonColumns = computed<DataTableColumns<RedeemCodeRow>>(() => [
     {
         title: t('code'),
         key: 'code',
@@ -255,7 +316,7 @@ const commonColumns = computed(() => [
     },
 ])
 
-const businessColumns = computed(() => {
+const businessColumns = computed<DataTableColumns<RedeemCodeRow>>(() => {
     if (selectedType.value === 'role') {
         return [
             { title: t('role'), key: 'role', width: 140, render: (row) => row.value || '-' },
@@ -294,7 +355,7 @@ const businessColumns = computed(() => {
     ]
 })
 
-const columns = computed(() => [
+const columns = computed<DataTableColumns<RedeemCodeRow>>(() => [
     ...commonColumns.value,
     ...businessColumns.value,
     {

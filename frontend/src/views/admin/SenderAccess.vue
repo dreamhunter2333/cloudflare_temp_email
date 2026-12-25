@@ -1,22 +1,36 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, onMounted, watch } from 'vue';
-import { NTag } from 'naive-ui'
+import { NButton, NPopconfirm, NTag, type DataTableColumns } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { utcToLocalDate } from '../../utils';
+import { getErrorMessage, utcToLocalDate } from '../../utils';
+
+interface SenderAccessRow {
+  id: number
+  address: string
+  created_at: string
+  balance: number
+  enabled: number | boolean
+  review_status?: string | null
+}
+
+interface SenderAccessListResponse {
+  results: SenderAccessRow[]
+  count: number
+}
 
 const { loading, useUTCDate } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.SenderAccess')
-const data = ref([])
+const data = ref<SenderAccessRow[]>([])
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
 
-const curRow = ref({})
+const curRow = ref<Partial<SenderAccessRow>>({})
 const showModal = ref(false)
 const senderBalance = ref(0)
 const senderEnabled = ref(false)
@@ -38,14 +52,14 @@ const updateData = async () => {
     message.success(t("success"));
     await fetchData()
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   }
 }
 
 const fetchData = async () => {
   try {
     addressQuery.value = addressQuery.value.trim();
-    const { results, count: addressCount } = await api.fetch(
+    const { results, count: addressCount } = await api.fetch<SenderAccessListResponse>(
       `/admin/address_sender`
       + `?limit=${pageSize.value}`
       + `&offset=${(page.value - 1) * pageSize.value}`
@@ -57,11 +71,11 @@ const fetchData = async () => {
     }
   } catch (error) {
     console.log(error)
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   }
 }
 
-const columns = [
+const columns: DataTableColumns<SenderAccessRow> = [
   {
     title: "ID",
     key: "id"
