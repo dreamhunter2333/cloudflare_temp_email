@@ -35,6 +35,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Verwaltung| Ab der zweiten Seite der Einlösecodes lösen Typwechsel und Suchen keine doppelten Anfragen mehr aus.
 - fix: |E-Mail| Protokollieren, warum `/user_api/verify_code` eine Anfrage mit HTTP 400 ablehnt.
 - fix: |E-Mail| Bei einem Ladefehler des Sendeguthabens lassen sich lokale Vorlagen weiterhin löschen. Beide Webclients erlauben einen erneuten Versuch.
 - fix: |E-Mail| Das Sendeguthaben wird separat abgerufen, damit der Posteingang schon vor der Migration des Prüfstatus funktioniert.

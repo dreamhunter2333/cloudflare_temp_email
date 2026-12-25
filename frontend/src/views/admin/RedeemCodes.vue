@@ -170,9 +170,9 @@ const fetchRoleOptions = async () => {
     }
 }
 
-const search = async () => {
+const search = () => {
+    if (page.value === 1) return fetchData()
     page.value = 1
-    await fetchData()
 }
 
 const openCreate = () => {
@@ -423,10 +423,7 @@ const columns = computed<DataTableColumns<RedeemCodeRow>>(() => [
 ])
 
 watch([page, pageSize], fetchData)
-watch(selectedType, async () => {
-    page.value = 1
-    await fetchData()
-})
+watch(selectedType, search)
 onMounted(async () => {
     await Promise.all([fetchData(), fetchRoleOptions()])
 })

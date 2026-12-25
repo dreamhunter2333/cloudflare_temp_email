@@ -35,6 +35,7 @@
 
 ### Correcciones de errores
 
+- fix: |Administración| Evita solicitudes duplicadas al cambiar de tipo o buscar códigos de canje a partir de la segunda página.
 - fix: |Correo| Registrar el motivo por el que `/user_api/verify_code` rechaza una solicitud con HTTP 400.
 - fix: |Correo| Si falla la carga de los créditos de envío, se pueden eliminar las plantillas locales y volver a intentarlo en ambas interfaces.
 - fix: |Correo| Consultar los créditos de envío por separado para poder abrir la bandeja de entrada antes de migrar el estado de aprobación.
