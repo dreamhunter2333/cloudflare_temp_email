@@ -163,7 +163,7 @@ check_mailbox >/dev/null && mail_api /api/send_mail -H 'x-lang: en' \
 
 ## Fallback: local parse of raw source
 
-If `/api/parsed_mails` / `/api/parsed_mail/:id` returns `404` (older deployment) or a parse error, fall back to `/api/mails` / `/api/mail/:id` (RFC822 `raw`) and parse locally. Mirror the frontend strategy in `frontend/src/utils/email-parser.js`: try **`mail-parser-wasm`** first, fall back to **`postal-mime`**.
+If `/api/parsed_mails` / `/api/parsed_mail/:id` returns `404` (older deployment) or a parse error, fall back to `/api/mails` / `/api/mail/:id` (RFC822 `raw`) and parse locally. Mirror the frontend strategy in `frontend/src/utils/email-parser.ts`: try **`mail-parser-wasm`** first, fall back to **`postal-mime`**.
 
 Tested locally with Node.js 26.15.0 and these exact versions:
 

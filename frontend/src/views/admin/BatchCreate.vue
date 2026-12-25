@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { resolveExpiryPayload } from '../../utils'
-import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name.js'
+import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name'
 import BatchExportModal from './BatchExportModal.vue'
 
 const props = defineProps({

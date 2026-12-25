@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const setRuntimeConfig = (config) => {
+const setRuntimeConfig = (config: Record<string, unknown>) => {
   const element = document.createElement('script')
   element.id = 'app-config'
   element.type = 'application/json'
@@ -62,7 +62,7 @@ describe('APP_CONFIG', () => {
     setRuntimeConfig({ DEFAULT_LANG: 'en' })
     const firstImport = await import('../config')
 
-    document.querySelector('#app-config').textContent = JSON.stringify({ DEFAULT_LANG: 'de' })
+    document.querySelector('#app-config')!.textContent = JSON.stringify({ DEFAULT_LANG: 'de' })
     const secondImport = await import('../config')
 
     expect(secondImport.APP_CONFIG).toBe(firstImport.APP_CONFIG)

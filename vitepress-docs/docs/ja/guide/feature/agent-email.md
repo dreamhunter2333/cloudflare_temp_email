@@ -129,7 +129,7 @@ curl -s -X POST "$BASE/api/send_mail" \
 
 ## 代替方法：生のソースのローカル解析 {#fallback-local-parse-of-raw-source}
 
-`/api/parsed_mails` / `/api/parsed_mail/:id`が`404`(旧展開)またはパースエラーを返すと、`/api/mails` / `/api/mail/:id`(RFC822 `raw`)および**フロントエンドと同じ戦略でローカルにパース**:`mail-parser-wasm`が最初に、`postal-mime`はフォールバック(導入参照:`frontend/src/utils/email-parser.js`)として戻ります。
+`/api/parsed_mails` / `/api/parsed_mail/:id`が`404`(旧展開)またはパースエラーを返すと、`/api/mails` / `/api/mail/:id`(RFC822 `raw`)および**フロントエンドと同じ戦略でローカルにパース**:`mail-parser-wasm`が最初に、`postal-mime`はフォールバック(導入参照:`frontend/src/utils/email-parser.ts`)として戻ります。
 
 ```bash
 npm i mail-parser-wasm postal-mime

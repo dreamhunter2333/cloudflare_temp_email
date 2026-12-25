@@ -8,7 +8,7 @@ import { resolveExpiryPayload } from '../../utils'
 import {
     DEFAULT_ADDRESS_REGEX, DEFAULT_RANDOM_NAME_LENGTH, MAX_ADMIN_NAME_LENGTH,
     generateRandomAddressName, isValidAdminAddressName,
-} from '../../utils/admin-address-name.js'
+} from '../../utils/admin-address-name'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
 
