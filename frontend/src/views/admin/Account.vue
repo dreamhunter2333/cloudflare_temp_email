@@ -1,15 +1,40 @@
-<script setup>
+<script setup lang="ts">
 import { ref, h, onMounted, watch, computed } from 'vue';
-import { NBadge, useMessage } from 'naive-ui'
+import {
+    NBadge, NButton, NMenu, useMessage,
+    type DataTableColumns, type DataTableSortState
+} from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { hashPassword, utcToLocalDate } from '../../utils'
+import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
-import { NButton, NMenu } from 'naive-ui';
 import { MenuFilled } from '@vicons/material'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+
+interface AddressRow {
+    id: number
+    name: string
+    created_at: string
+    updated_at: string
+    expires_at?: string | null
+    source_meta?: string | null
+    mail_count: number
+    send_count: number
+}
+
+interface AddressListResponse {
+    results: AddressRow[]
+    count: number
+}
+
+interface BatchOperationOptions {
+    shouldSkip?: (address: AddressRow) => boolean
+    apiCall: (id: number) => Promise<unknown>
+    title: string
+    operationName?: string
+}
 
 const {
     loading, adminTab, openSettings,
@@ -32,7 +57,7 @@ const curResetPasswordAddressId = ref(0);
 const newPassword = ref('');
 
 // Multi-action mode state
-const checkedRowKeys = ref([]);
+const checkedRowKeys = ref<Array<string | number>>([]);
 const showMultiActionModal = ref(false);
 const multiActionProgress = ref({ percentage: 0, tip: '0/0' });
 const multiActionTitle = ref('');
@@ -42,9 +67,9 @@ const showMultiActionBar = computed(() => checkedRowKeys.value.length > 0);
 
 const addressQuery = ref("")
 const sortBy = ref("")
-const sortOrder = ref("")
+const sortOrder = ref<'ascend' | 'descend' | false>(false)
 
-const data = ref([])
+const data = ref<AddressRow[]>([])
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
@@ -52,13 +77,13 @@ const showDeleteAccount = ref(false)
 const showClearInbox = ref(false)
 const showClearSentItems = ref(false)
 
-const showCredential = async (row) => {
+const showCredential = async (row: AddressRow) => {
     try {
         curEmailAddress.value = row.name
         curEmailCredential.value = await api.adminShowAddressCredential(row.id)
         showEmailCredential.value = true
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
         showEmailCredential.value = false
         curEmailCredential.value = ""
         curEmailAddress.value = ""
@@ -71,7 +96,7 @@ const deleteEmail = async () => {
         message.success(t("success"));
         await fetchData()
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         showDeleteAccount.value = false
     }
@@ -85,7 +110,7 @@ const clearInbox = async () => {
         message.success(t("success"));
         await fetchData()
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         showClearInbox.value = false
     }
@@ -99,7 +124,7 @@ const clearSentItems = async () => {
         message.success(t("success"));
         await fetchData()
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         showClearSentItems.value = false
     }
@@ -122,7 +147,7 @@ const resetPassword = async () => {
         newPassword.value = '';
         showResetPassword.value = false;
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -141,7 +166,7 @@ const executeBatchOperation = async ({
     apiCall,
     title,
     operationName = 'operation'
-}) => {
+}: BatchOperationOptions) => {
     try {
         loading.value = true;
         const selectedAddresses = data.value.filter((item) =>
@@ -153,7 +178,7 @@ const executeBatchOperation = async ({
             return;
         }
 
-        const failedIds = [];
+        const failedIds: number[] = [];
         const totalCount = selectedAddresses.length;
 
         multiActionProgress.value = {
@@ -182,7 +207,7 @@ const executeBatchOperation = async ({
         checkedRowKeys.value = failedIds;
         message.success(t("success"));
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         loading.value = false;
     }
@@ -221,7 +246,7 @@ const multiActionClearSentItems = async () => {
 const fetchData = async () => {
     try {
         addressQuery.value = addressQuery.value.trim()
-        const { results, count: addressCount } = await api.fetch(
+        const { results, count: addressCount } = await api.fetch<AddressListResponse>(
             `/admin/address`
             + `?limit=${pageSize.value}`
             + `&offset=${(page.value - 1) * pageSize.value}`
@@ -235,7 +260,7 @@ const fetchData = async () => {
         }
     } catch (error) {
         console.error(error);
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     }
 }
 
@@ -247,9 +272,9 @@ const searchData = () => {
     }
 }
 
-const handleSorterChange = (sorter) => {
-    sortBy.value = sorter.columnKey || "";
-    sortOrder.value = sorter.order || "";
+const handleSorterChange = (sorter: DataTableSortState) => {
+    sortBy.value = sorter.columnKey ? String(sorter.columnKey) : "";
+    sortOrder.value = sorter.order || false;
     if (page.value === 1) {
         fetchData();
     } else {
@@ -257,7 +282,7 @@ const handleSorterChange = (sorter) => {
     }
 }
 
-const columns = computed(() => [
+const columns = computed<DataTableColumns<AddressRow>>(() => [
     {
         type: 'selection'
     },
@@ -294,7 +319,7 @@ const columns = computed(() => [
     ...(openSettings.value.enableAddressExpiry ? [{
         title: t('expires_at'),
         key: "expires_at",
-        render(row) {
+        render(row: AddressRow) {
             return renderAddressExpiryCell(row.expires_at, useUTCDate.value, t, nowMs.value);
         }
     }] : []),
@@ -578,7 +603,7 @@ onMounted(async () => {
                 </n-pagination>
             </div>
             <n-data-table v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
-                :row-key="row => row.id" remote @update:sorter="handleSorterChange" embedded />
+                :row-key="(row: AddressRow) => row.id" remote @update:sorter="handleSorterChange" embedded />
         </div>
 
         <!-- Multi-action progress modal -->

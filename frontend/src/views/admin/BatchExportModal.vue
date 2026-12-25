@@ -1,6 +1,11 @@
-<script setup>
-import { computed, ref } from 'vue'
+<script setup lang="ts">
+import { computed, ref, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+
+interface BatchExportRow {
+    address: string
+    jwt: string
+}
 
 const props = defineProps({
     show: {
@@ -8,7 +13,7 @@ const props = defineProps({
         default: false,
     },
     rows: {
-        type: Array,
+        type: Array as PropType<BatchExportRow[]>,
         default: () => [],
     },
 })
@@ -18,12 +23,12 @@ const { t } = useScopedI18n('views.admin.BatchExportModal')
 
 const modalShow = computed({
     get: () => props.show,
-    set: (value) => emit('update:show', value),
+    set: (value: boolean) => emit('update:show', value),
 })
 
 const mode = ref('spreadsheet')
 
-const quote = (value, spreadsheetSafe) => {
+const quote = (value: string, spreadsheetSafe: boolean): string => {
     let text = String(value)
     // Leading ' keeps spreadsheets from evaluating a cell (e.g. an =PREFIX address) as a formula.
     if (spreadsheetSafe) text = text.replace(/^[=+\-@\t\r]/, "'$&")

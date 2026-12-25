@@ -1,11 +1,11 @@
-<script setup>
-import { computed, onMounted, ref } from 'vue';
+<script setup lang="ts">
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
-import { getRouterPathWithLang, hashPassword } from '../utils'
+import { getErrorMessage, getRouterPathWithLang, hashPassword } from '../utils'
 import Turnstile from '../components/Turnstile.vue'
 
 import SenderAccess from './admin/SenderAccess.vue'
@@ -38,6 +38,7 @@ const {
   openSettings, showUserSystem
 } = useGlobalState()
 const message = useMessage()
+const notification = useNotification()
 const router = useRouter()
 
 const SendMail = defineAsyncComponent(() => {
@@ -47,7 +48,7 @@ const SendMail = defineAsyncComponent(() => {
 });
 
 const cfToken = ref('')
-const turnstileRef = ref(null)
+const turnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
 
 const authFunc = async () => {
   try {
@@ -61,7 +62,7 @@ const authFunc = async () => {
     adminAuth.value = tmpAdminAuth.value;
     location.reload()
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
     turnstileRef.value?.refresh?.();
   }
 }
@@ -100,7 +101,7 @@ const currentLoginMethod = computed(() => {
 
 onMounted(async () => {
   // make sure openSettings is fetched for turnstile check
-  if (!openSettings.value.fetched) await api.getOpenSettings(message);
+  if (!openSettings.value.fetched) await api.getOpenSettings(message, notification);
   // make sure user_id is fetched
   if (!userSettings.value.user_id) await api.getUserSettings(message);
 })
