@@ -16,7 +16,7 @@ const flatten = (tree: Record<string, unknown>, prefix = ''): string[] => {
   return keys
 }
 
-describe.each(Object.keys(I18N_MESSAGES))('message escaping (%s)', locale => {
+describe.each(Object.keys(I18N_MESSAGES) as Array<keyof typeof I18N_MESSAGES>)('message escaping (%s)', locale => {
   it('contains the same message keys as English', () => {
     expect(flatten(I18N_MESSAGES[locale]).sort()).toEqual(flatten(I18N_MESSAGES.en).sort())
   })
