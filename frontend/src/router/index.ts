@@ -56,11 +56,15 @@ const router = createRouter({
 
 const INITIAL_LOCALE_LOAD_TIMEOUT_MS = 3000
 
-const waitForLocaleWithTimeout = async (locale: SupportedLocale, timeoutMs: number): Promise<void> => {
+const waitForPromiseWithTimeout = async (
+  promise: Promise<void>,
+  timeoutMs: number,
+  locale: SupportedLocale,
+): Promise<void> => {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     await Promise.race([
-      ensureLocaleLoaded(locale),
+      promise,
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           reject(new Error(`Timed out loading locale "${locale}"`))
@@ -74,24 +78,43 @@ const waitForLocaleWithTimeout = async (locale: SupportedLocale, timeoutMs: numb
 
 let localeNavigationSeq = 0
 let isInitialNavigation = true
+let initialLocaleDeadline: number | null = null
+
+router.afterEach(() => {
+  isInitialNavigation = false
+})
 
 router.beforeEach(async (to, _from, next) => {
   const navigationSeq = ++localeNavigationSeq
-  const initialNavigation = isInitialNavigation
-  isInitialNavigation = false
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE
 
   let loadedLocale = resolvedLocale
+  const localeLoadPromise = ensureLocaleLoaded(resolvedLocale)
   try {
-    if (initialNavigation) {
-      await waitForLocaleWithTimeout(resolvedLocale, INITIAL_LOCALE_LOAD_TIMEOUT_MS)
+    if (isInitialNavigation) {
+      if (initialLocaleDeadline === null) {
+        initialLocaleDeadline = Date.now() + INITIAL_LOCALE_LOAD_TIMEOUT_MS
+      }
+      const remainingMs = initialLocaleDeadline - Date.now()
+      if (remainingMs <= 0) {
+        throw new Error(`Timed out loading locale "${resolvedLocale}"`)
+      }
+      await waitForPromiseWithTimeout(localeLoadPromise, remainingMs, resolvedLocale)
     } else {
-      await ensureLocaleLoaded(resolvedLocale)
+      await localeLoadPromise
     }
   } catch (error) {
     console.error(`Failed to load locale "${resolvedLocale}":`, error)
     loadedLocale = 'en'
+    void localeLoadPromise
+      .then(() => {
+        const currentRouteLocale = resolveSupportedLocale(router.currentRoute.value.path.split('/')[1]) || DEFAULT_LOCALE
+        if (navigationSeq === localeNavigationSeq && currentRouteLocale === resolvedLocale) {
+          i18n.global.locale.value = resolvedLocale
+        }
+      })
+      .catch(() => {})
   }
 
   if (navigationSeq !== localeNavigationSeq) {

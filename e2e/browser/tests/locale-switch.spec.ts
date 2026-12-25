@@ -168,27 +168,37 @@ test.describe('Locale switching', () => {
     await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
   });
 
-  test('falls back to English when initial locale chunk stays pending past timeout', async ({ page }) => {
-    let pendingRequests = 0;
-    let releasePending: (() => void) | null = null;
-    const pendingPromise = new Promise<void>((resolve) => {
-      releasePending = resolve;
+  for (const { name, path } of [
+    { name: 'plain /de/', path: '/de/' },
+    { name: 'JWT redirect /de/?jwt=local-fake', path: '/de/?jwt=local-fake' },
+    { name: 'canonical locale redirect /DE/', path: '/DE/' },
+  ]) {
+    test(`falls back to English on ${name} when initial locale chunk stays pending past timeout`, async ({ page }) => {
+      let pendingRequests = 0;
+      let releasePending: (() => void) | null = null;
+      const pendingPromise = new Promise<void>((resolve) => {
+        releasePending = resolve;
+      });
+
+      await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+        pendingRequests += 1;
+        await pendingPromise;
+        await route.abort().catch(() => {});
+      });
+
+      try {
+        await page.goto(`${FRONTEND_URL}${path}`, { waitUntil: 'domcontentloaded' });
+
+        await expect.poll(() => pendingRequests).toBeGreaterThan(0);
+        await expect(page).toHaveURL(`${FRONTEND_URL}/de/`, { timeout: 10_000 });
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+        const userCenterButton = page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true });
+        await expect(userCenterButton).toBeVisible({ timeout: 10_000 });
+        await userCenterButton.click();
+        await expect(page).toHaveURL(`${FRONTEND_URL}/en/user`, { timeout: 10_000 });
+      } finally {
+        releasePending?.();
+      }
     });
-
-    await page.route(/(?:locales\/source\/de(?:\.ts)?|\/assets\/de-[^/]+\.js)(?:\?.*)?$/, async (route) => {
-      pendingRequests += 1;
-      await pendingPromise;
-      await route.abort().catch(() => {});
-    });
-
-    try {
-      await page.goto(`${FRONTEND_URL}/de/`, { waitUntil: 'domcontentloaded' });
-
-      await expect.poll(() => pendingRequests).toBeGreaterThan(0);
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
-      await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible({ timeout: 10_000 });
-    } finally {
-      releasePending?.();
-    }
-  });
+  }
 });
