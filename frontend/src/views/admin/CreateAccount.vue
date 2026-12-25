@@ -1,16 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { resolveExpiryPayload } from '../../utils'
+import { getErrorMessage, resolveExpiryPayload } from '../../utils'
 import {
     DEFAULT_ADDRESS_REGEX, DEFAULT_RANDOM_NAME_LENGTH, MAX_ADMIN_NAME_LENGTH,
     generateRandomAddressName, isValidAdminAddressName,
 } from '../../utils/admin-address-name'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
+
+interface CreateAddressResponse {
+    jwt: string
+    password?: string
+    address?: string
+}
 
 const {
     loading, openSettings,
@@ -29,7 +35,7 @@ const customSubdomain = ref("")
 const emailName = ref("")
 const emailDomain = ref("")
 const expiryMode = ref("never")
-const expiresAt = ref(null)
+const expiresAt = ref<number | null>(null)
 const expiryOptions = computed(() => [
     { label: t('neverExpires'), value: 'never' },
     { label: t('expiry1h'), value: '1h' },
@@ -137,17 +143,18 @@ const newEmail = async () => {
         message.error(t('fillInAllFields'))
         return
     }
-    let expiryPayload = {}
+    let expiryPayload: Record<string, unknown> = {}
     if (openSettings.value.enableAddressExpiry) {
-        expiryPayload = resolveExpiryPayload(expiryMode.value, expiresAt.value)
-        if (!expiryPayload) {
+        const resolved = resolveExpiryPayload(expiryMode.value, expiresAt.value)
+        if (!resolved) {
             message.error(t('invalidExpiryDateTime'))
             return
         }
+        expiryPayload = resolved
     }
     busy.value = true
     try {
-        const res = await api.fetch('/admin/new_address', {
+        const res = await api.fetch<CreateAddressResponse>('/admin/new_address', {
             method: 'POST',
             body: JSON.stringify({ ...addressOptions.value, name: nameForRequest.value, ...expiryPayload }),
         })
@@ -157,7 +164,7 @@ const newEmail = async () => {
         message.success(t('successTip'))
         showReultModal.value = true
     } catch (error) {
-        message.error(error.message || "error");
+        message.error(getErrorMessage(error));
     } finally {
         busy.value = false
     }
@@ -252,7 +259,7 @@ onMounted(async () => {
                     <n-date-picker v-if="expiryMode === 'custom'" v-model:value="expiresAt"
                         type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable :disabled="busy"
                         :placeholder="t('selectExpiryDateTime')"
-                        :is-date-disabled="(ts) => ts < new Date().setHours(0, 0, 0, 0)"
+                        :is-date-disabled="(ts: number) => ts < new Date().setHours(0, 0, 0, 0)"
                         style="width: 100%; margin-top: 8px;" />
                 </div>
             </n-form-item-row>

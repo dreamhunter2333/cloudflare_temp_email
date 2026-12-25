@@ -1,13 +1,28 @@
-<script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
-import { resolveExpiryPayload } from '../../utils'
+import { getErrorMessage, resolveExpiryPayload } from '../../utils'
 import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name'
 import BatchExportModal from './BatchExportModal.vue'
 
+interface BatchCreateOptions {
+    enablePrefix?: boolean
+    enableRandomSubdomain?: boolean
+    domain?: string
+    randomNameLength?: number
+    customPrefix?: string
+    expiryMode?: string
+    customExpiresAt?: number | null
+}
+
+interface BatchAddressRow {
+    address: string
+    jwt: string
+}
+
 const props = defineProps({
-    options: { type: Object, required: true },
+    options: { type: Object as PropType<BatchCreateOptions>, required: true },
     addressRegex: { type: RegExp, required: true },
     disabled: Boolean,
 })
@@ -17,7 +32,7 @@ const { t: createAccountT } = useScopedI18n('views.admin.CreateAccount')
 const message = useMessage()
 const busy = ref(false)
 const batchCount = ref(5)
-const batchRows = ref([])
+const batchRows = ref<BatchAddressRow[]>([])
 const batchCompleted = ref(0)
 const batchRequested = ref(0)
 const batchError = ref('')
@@ -38,8 +53,8 @@ const createBatch = async () => {
         return
     }
     const count = batchCount.value
-    const { expiryMode, customExpiresAt, randomNameLength = DEFAULT_RANDOM_NAME_LENGTH, customPrefix = '', ...options } = props.options
-    const usedNames = options.enableRandomSubdomain ? undefined : new Set()
+    const { expiryMode = 'never', customExpiresAt = null, randomNameLength = DEFAULT_RANDOM_NAME_LENGTH, customPrefix = '', ...options } = props.options
+    const usedNames = options.enableRandomSubdomain ? undefined : new Set<string>()
     if (!resolveExpiryPayload(expiryMode, customExpiresAt)) {
         batchError.value = createAccountT('invalidExpiryDateTime')
         message.error(createAccountT('invalidExpiryDateTime'))
@@ -58,7 +73,7 @@ const createBatch = async () => {
             }
             const name = generateRandomAddressName(randomNameLength, props.addressRegex, customPrefix, usedNames)
             if (!name) throw new Error(createAccountT('randomNameUnavailable'))
-            const res = await api.fetch('/admin/new_address', {
+            const res = await api.fetch<BatchAddressRow>('/admin/new_address', {
                 method: 'POST',
                 body: JSON.stringify({ ...options, name: customPrefix + name, ...expiry }),
                 showLoading: false,
@@ -69,7 +84,7 @@ const createBatch = async () => {
             batchCompleted.value++
         }
     } catch (error) {
-        if (!unmounted) batchError.value = error.message || 'error'
+        if (!unmounted) batchError.value = getErrorMessage(error)
     } finally {
         busy.value = false
         if (!unmounted) emit('busy', false)
