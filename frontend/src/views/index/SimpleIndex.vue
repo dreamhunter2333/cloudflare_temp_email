@@ -71,10 +71,11 @@ const fetchMails = async () => {
     const requestJwt = jwt.value
     const request = { page: currentPage.value }
     requestedPage = request
+    const isCurrent = () => requestedPage === request && jwt.value === requestJwt
     try {
         const pagination = inboxShowTotal.value ? '' : '&pagination=simple'
         const { results, count, hasMore: more } = await api.fetch<MailsResponse>(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
-        if (requestedPage !== request) return
+        if (!isCurrent()) return
         pausedJwt.value = null
         if (typeof more === 'boolean' && !results.length && request.page > 1) {
             currentPage.value = 1
@@ -82,13 +83,13 @@ const fetchMails = async () => {
         }
         const rawMail = results && results.length > 0 ? results[0] : null
         const mail = rawMail ? await processItem(rawMail) : null
-        if (requestedPage !== request) return
+        if (!isCurrent()) return
         if (typeof count === 'number' && (request.page === 1 || count > 0)) totalCount.value = count
         hasMore.value = typeof more === 'boolean' ? more : undefined
         currentMail.value = mail
         return true
     } catch (error) {
-        if (requestedPage !== request) return
+        if (!isCurrent()) return
         if (error.status === 401 && !error.code) pausedJwt.value = requestJwt
         console.error('Failed to fetch mails:', error)
         message.error('获取邮件失败')

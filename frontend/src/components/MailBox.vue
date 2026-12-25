@@ -269,11 +269,12 @@ const refresh = async () => {
   const requestJwt = jwt.value
   const pagination: PaginationState = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
+  const isCurrent = () => requestedPage === pagination && jwt.value === requestJwt
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
-    if (requestedPage !== pagination) return false
+    if (!isCurrent()) return false
     pausedJwt.value = null
     if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
@@ -284,7 +285,7 @@ const refresh = async () => {
       item.checked = false;
       return await processItem(item) as MailboxItem;
     }));
-    if (requestedPage !== pagination) return false
+    if (!isCurrent()) return false
     rawData.value = rows
     hasMore.value = typeof more === 'boolean' ? more : undefined
     loadedPage = pagination
@@ -297,7 +298,7 @@ const refresh = async () => {
     }
     return true
   } catch (error) {
-    if (requestedPage !== pagination) return false
+    if (!isCurrent()) return false
     if (error instanceof Error && 'status' in error && error.status === 401 && !('code' in error && error.code)) pausedJwt.value = requestJwt
     message.error(getErrorMessage(error));
     console.error(error);
