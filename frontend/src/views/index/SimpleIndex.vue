@@ -12,7 +12,7 @@ import {
 } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
-import { api, UnauthorizedError } from '../../api'
+import { api, mailboxKey, UnauthorizedError } from '../../api'
 import Login from '../common/Login.vue'
 import AccountSettings from './AccountSettings.vue'
 import { processItem, type MailItem } from '../../utils/email-parser'
@@ -70,18 +70,19 @@ const fetchMails = async () => {
     if (!settings.value.address) return
     const request = { page: currentPage.value }
     requestedPage = request
+    const mailbox = mailboxKey.value
     try {
         const pagination = inboxShowTotal.value ? '' : '&pagination=simple'
         const { results, count, hasMore: more } = await api.fetch<MailsResponse>(`/api/mails?limit=1&offset=${request.page - 1}${pagination}`)
-        if (requestedPage !== request) return
-        refreshPaused.value = false
+        if (requestedPage !== request || mailbox !== mailboxKey.value) return
         if (typeof more === 'boolean' && !results.length && request.page > 1) {
             currentPage.value = 1
             return
         }
         const rawMail = results && results.length > 0 ? results[0] : null
         const mail = rawMail ? await processItem(rawMail) : null
-        if (requestedPage !== request) return
+        if (requestedPage !== request || mailbox !== mailboxKey.value) return
+        refreshPaused.value = false
         if (typeof count === 'number' && (request.page === 1 || count > 0)) totalCount.value = count
         hasMore.value = typeof more === 'boolean' ? more : undefined
         currentMail.value = mail
