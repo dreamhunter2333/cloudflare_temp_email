@@ -4,7 +4,7 @@ import { processWithCustomModel } from '../customMailModel'
 
 const t = (key: string) => key
 const config = {
-  protocol: 'openai-chat',
+  protocol: 'openai-chat' as const,
   baseUrl: 'https://models.example.com/v1',
   model: 'test-model',
   apiKey: 'test-key',
