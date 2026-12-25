@@ -35,6 +35,7 @@
 
 ### Correções de erros
 
+- fix: |E-mail| Registrar por que `/user_api/verify_code` rejeita uma solicitação com HTTP 400.
 - fix: |E-mail| Se os créditos de envio não carregarem, ainda é possível excluir modelos locais e tentar novamente em ambas as interfaces.
 - fix: |E-mail| Consultar os créditos de envio separadamente para permitir o acesso à caixa de entrada antes da migração do status de aprovação.
 - fix: |Web Push| Uma falha ao cancelar as notificações não impede mais a saída da caixa de correio. O miniaplicativo do Telegram oculta as configurações do Web Push e mantém as inscrições do navegador ao desvincular uma caixa de correio.

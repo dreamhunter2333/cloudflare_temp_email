@@ -16,6 +16,7 @@ export default {
         try {
             await checkCfTurnstile(c, cf_token);
         } catch (error) {
+            console.warn("verify_code rejected:", cf_token ? "Turnstile verification failed" : "Missing Turnstile token");
             return c.text(msgs.TurnstileCheckFailedMsg, 400)
         }
         const value = await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY);
@@ -26,6 +27,7 @@ export default {
             && settings.mailAllowList
             && !includesDomain(settings.mailAllowList, mailDomain)
         ) {
+            console.warn("verify_code rejected: Email domain not on the allowlist");
             return c.text(`${msgs.UserMailDomainMustInMsg} ${JSON.stringify(settings.mailAllowList, null, 2)}`, 400)
         }
         // check email regex
@@ -33,6 +35,7 @@ export default {
             try {
                 const regex = new RegExp(settings.emailCheckRegex);
                 if (!regex.test(email)) {
+                    console.warn("verify_code rejected: Email did not match the configured regex");
                     return c.text(`${msgs.UserEmailNotMatchRegexMsg}: /${settings.emailCheckRegex}/`, 400)
                 }
             } catch (e) {
@@ -40,11 +43,13 @@ export default {
             }
         }
         if (!settings.verifyMailSender) {
+            console.warn("verify_code rejected: Verification sender not configured");
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
         // check if code exists in KV
         const tmpcode = await c.env.KV.get(`temp-mail:${email}`)
         if (tmpcode) {
+            console.warn("verify_code rejected: Previous code still active");
             return c.text(msgs.CodeAlreadySentMsg, 400)
         }
         // generate code 6 digits and convert to string
