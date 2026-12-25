@@ -1,5 +1,5 @@
-<script setup>
-import { watch, onMounted, ref, computed } from "vue";
+<script setup lang="ts">
+import { watch, onMounted, ref, computed, type PropType } from "vue";
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -8,6 +8,45 @@ import { sanitizeHtml } from '../utils/sanitize-html'
 import { utcToLocalDate } from '../utils';
 import { useMailboxSplit } from '../utils/mailbox-split'
 import { SendRound } from '@vicons/material'
+
+interface SentMailItem {
+  id: string | number
+  address: string
+  raw: string
+  created_at: string
+  to_mail?: string
+  subject?: string
+  is_html?: boolean
+  content?: string
+  checked?: boolean
+}
+
+interface FetchSentMailResult {
+  results: SentMailItem[]
+  count: number
+}
+
+interface LegacyPersonalization {
+  to?: Array<{ email: string }>
+}
+
+interface ParsedSentMailPayload {
+  version?: string
+  to_name?: string
+  to_mail?: string
+  subject?: string
+  is_html?: boolean
+  content?: string | Array<{ type?: string; value?: string }>
+  personalizations?: LegacyPersonalization[]
+}
+
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string' && error.message) {
+    return error.message;
+  }
+  return "error";
+}
 
 const message = useMessage()
 const isMobile = useIsMobile()
@@ -23,25 +62,31 @@ const props = defineProps({
     default: false
   },
   fetchMailData: {
-    type: Function,
-    default: () => { },
+    type: Function as PropType<(limit: number, offset: number) => Promise<FetchSentMailResult>>,
+    default: () => Promise.resolve({ results: [], count: 0 }),
     required: true
   },
   deleteMail: {
-    type: Function,
-    default: () => { },
+    type: Function as PropType<(id: string | number) => Promise<void>>,
+    default: () => Promise.resolve(),
     required: false
   },
 })
 
 const { isDark, mailboxSplitSize, loading, useUTCDate } = useGlobalState()
-const data = ref([])
+const data = ref<SentMailItem[]>([])
 
 const count = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
 
-const curMail = ref(null);
+const curMail = ref<SentMailItem | null>(null);
+const showMobileDrawer = computed({
+  get: () => Boolean(curMail.value),
+  set: (show: boolean) => {
+    if (!show) curMail.value = null;
+  }
+});
 const sanitizedMailContent = computed(() => sanitizeHtml(curMail.value?.content));
 const showCode = ref(false)
 
@@ -64,21 +109,22 @@ const refresh = async () => {
     );
     data.value = results.map((item) => {
       try {
-        const data = JSON.parse(item.raw);
-        if (data.version == "v2") {
-          item.to_mail = data.to_name ? `${data.to_name} <${data.to_mail}>` : data.to_mail;
-          item.subject = data.subject;
-          item.is_html = data.is_html;
-          item.content = data.content;
-          item.raw = JSON.stringify(data, null, 2);
+        const parsed = JSON.parse(item.raw) as ParsedSentMailPayload;
+        if (parsed.version == "v2") {
+          item.to_mail = parsed.to_name ? `${parsed.to_name} <${parsed.to_mail}>` : parsed.to_mail;
+          item.subject = parsed.subject;
+          item.is_html = parsed.is_html;
+          item.content = typeof parsed.content === 'string' ? parsed.content : undefined;
+          item.raw = JSON.stringify(parsed, null, 2);
         } else {
-          item.to_mail = data?.personalizations?.map(
+          item.to_mail = parsed?.personalizations?.map(
             (p) => p.to?.map((t) => t.email).join(',')
           ).join(';');
-          item.subject = data.subject;
-          item.is_html = (data.content[0]?.type != 'text/plain');
-          item.content = data.content[0]?.value;
-          item.raw = JSON.stringify(data, null, 2);
+          item.subject = parsed.subject;
+          const firstContent = Array.isArray(parsed.content) ? parsed.content[0] : undefined;
+          item.is_html = (firstContent?.type != 'text/plain');
+          item.content = firstContent?.value;
+          item.raw = JSON.stringify(parsed, null, 2);
         }
       } catch (error) {
         console.log(error);
@@ -92,29 +138,30 @@ const refresh = async () => {
       curMail.value = data.value[0];
     }
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
     console.error(error);
   }
 };
 
-const clickRow = async (row) => {
+const clickRow = async (row: SentMailItem) => {
   curMail.value = row;
 };
 
-const mailItemClass = (row) => {
+const mailItemClass = (row: SentMailItem) => {
   return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
 };
 
 const { splitSize, splitMin, splitMax, onSplitUpdate } = useMailboxSplit(mailboxSplitSize);
 
 const deleteMail = async () => {
+  if (!curMail.value) return;
   try {
     await props.deleteMail(curMail.value.id);
     message.success(t("success"));
     curMail.value = null;
     await refresh();
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   }
 };
 
@@ -122,7 +169,7 @@ const showMultiActionMode = computed(() => {
   return props.enableUserDeleteEmail;
 });
 
-const multiActionModeClick = (enableMulti) => {
+const multiActionModeClick = (enableMulti: boolean) => {
   if (enableMulti) {
     data.value.forEach((item) => {
       item.checked = false;
@@ -136,7 +183,7 @@ const multiActionModeClick = (enableMulti) => {
   }
 }
 
-const multiActionSelectAll = (checked) => {
+const multiActionSelectAll = (checked: boolean) => {
   data.value.forEach((item) => {
     item.checked = checked;
   });
@@ -165,7 +212,7 @@ const multiActionDeleteMail = async () => {
     message.success(t("success"));
     await refresh();
   } catch (error) {
-    message.error(error.message || "error");
+    message.error(getErrorMessage(error));
   } finally {
     loading.value = false;
     showMultiActionDelete.value = true;
@@ -317,10 +364,10 @@ onMounted(async () => {
           </n-list-item>
         </n-list>
       </div>
-      <n-drawer v-model:show="curMail" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
+      <n-drawer v-model:show="showMobileDrawer" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
         style="height: 80vh;">
         <n-drawer-content :title="curMail ? curMail.subject : ''" closable>
-          <n-card :bordered="false" embedded style="overflow: auto;">
+          <n-card v-if="curMail" :bordered="false" embedded style="overflow: auto;">
             <n-space>
               <n-tag type="info">
                 ID: {{ curMail.id }}

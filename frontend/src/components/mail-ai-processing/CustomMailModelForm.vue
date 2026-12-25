@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { ref, useId, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { customProtocols, normalizeModelBaseUrl } from './customMailModel'
+import { customProtocols, normalizeModelBaseUrl, type CustomModelProtocol } from './customMailModel'
 import { useCustomMailModel } from './useCustomMailModel'
 
 const { t } = useScopedI18n('views.index.AccountSettings')
@@ -9,7 +9,23 @@ const { t: aiT } = useScopedI18n('components.MailProcessing')
 const { address, profile, apiKey, save, clear } = useCustomMailModel()
 const isHttps = window.location.protocol === 'https:'
 const id = useId()
-const draft = ref({})
+interface CustomMailModelDraft {
+    protocol: CustomModelProtocol
+    baseUrl: string
+    model: string
+    apiKey: string
+    summaryPrompt: string
+    useProxy: boolean
+}
+
+const draft = ref<CustomMailModelDraft>({
+    protocol: 'openai-chat',
+    baseUrl: '',
+    model: '',
+    apiKey: '',
+    summaryPrompt: '',
+    useProxy: false,
+})
 const invalidUrl = ref(false)
 const status = ref('')
 
@@ -32,12 +48,16 @@ function connectionChanged() {
     status.value = ''
 }
 
-function saveModel(event) {
+function saveModel(event: Event) {
     const { protocol, baseUrl, model, apiKey: key, summaryPrompt, useProxy } = draft.value
     const url = normalizeModelBaseUrl(baseUrl)
     if (!url) {
         invalidUrl.value = true
-        event.currentTarget.elements.namedItem('baseUrl')?.focus()
+        const form = event.currentTarget instanceof HTMLFormElement ? event.currentTarget : null
+        const input = form?.elements.namedItem('baseUrl')
+        if (input instanceof HTMLElement) {
+            input.focus()
+        }
         return
     }
     if (!model.trim() || !key.trim()) return

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { getLocaleOptions } from '@/i18n/locale-registry'

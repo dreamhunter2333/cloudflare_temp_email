@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 
 import { useScopedI18n } from '@/i18n/app'
@@ -74,7 +74,7 @@ const smtpImapText = computed(() => [
   `${t('password')}: ${props.jwt}`,
 ].join('\n'))
 
-const copyText = async (text) => {
+const copyText = async (text: string) => {
   if (!text) return
   try {
     if (navigator.clipboard?.writeText) {

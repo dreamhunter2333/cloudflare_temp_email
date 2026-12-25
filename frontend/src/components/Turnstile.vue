@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -6,7 +6,7 @@ import { getTurnstileLocale } from '../i18n/locale-registry'
 import { DEFAULT_LOCALE, isSupportedLocale } from '../i18n/utils'
 const { openSettings, isDark } = useGlobalState()
 
-const cfToken = defineModel('value')
+const cfToken = defineModel<string>('value')
 
 const { locale, t } = useScopedI18n('components.Turnstile')
 
@@ -27,7 +27,7 @@ const rerenderTurnstile = () => {
     return turnstileRenderQueue
 }
 
-const checkCfTurnstile = async (remove) => {
+const checkCfTurnstile = async (remove: boolean) => {
     if (!openSettings.value.cfTurnstileSiteKey) return;
     turnstileLoading.value = true;
     try {
@@ -41,20 +41,22 @@ const checkCfTurnstile = async (remove) => {
         while (!window.turnstile && count-- > 0) {
             await new Promise(r => setTimeout(r, 10));
         }
+        const turnstile = window.turnstile;
+        if (!turnstile) throw new Error('Turnstile script not loaded');
         if (remove && cfTurnstileId.value) {
-            window.turnstile.remove(cfTurnstileId.value);
+            turnstile.remove(cfTurnstileId.value);
         }
         // Cloudflare documents sitekey/theme/language as render-time options and
         // exposes remove()/render() for widget lifecycle updates, so recreate the
         // widget when any of those inputs change:
         // https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
-        cfTurnstileId.value = window.turnstile.render(
+        cfTurnstileId.value = turnstile.render(
             `#${containerId}`,
             {
                 sitekey: openSettings.value.cfTurnstileSiteKey,
                 language: getTurnstileLocale(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE),
                 theme: isDark.value ? 'dark' : 'light',
-                callback: function (token) {
+                callback: function (token: string) {
                     cfToken.value = token;
                 },
             }

@@ -5,7 +5,7 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 const props = defineProps({
@@ -23,8 +23,8 @@ const props = defineProps({
     },
 });
 
-const shadowHost = ref(null);
-let shadowRoot = null;
+const shadowHost = ref<HTMLDivElement | null>(null);
+let shadowRoot: ShadowRoot | null = null;
 const useFallback = ref(false);
 
 /**
