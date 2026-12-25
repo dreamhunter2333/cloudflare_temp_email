@@ -42,7 +42,7 @@ const checkCfTurnstile = async (remove: boolean) => {
             await new Promise(r => setTimeout(r, 10));
         }
         const turnstile = window.turnstile;
-        if (!turnstile) return;
+        if (!turnstile) throw new Error('Turnstile script not loaded');
         if (remove && cfTurnstileId.value) {
             turnstile.remove(cfTurnstileId.value);
         }
