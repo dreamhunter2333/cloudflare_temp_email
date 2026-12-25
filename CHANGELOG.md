@@ -35,6 +35,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Reload the current page at most once per minute if a frontend module fails to load after deployment.
 - fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
 - fix: |Admin| Avoid duplicate requests when changing the redemption code type or searching from a later page.
 - fix: |Email| Log why `/user_api/verify_code` rejects a request with HTTP 400.
