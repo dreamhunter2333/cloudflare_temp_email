@@ -1,11 +1,12 @@
-<script setup>
-import { defineAsyncComponent, provide, watch } from 'vue'
+<script setup lang="ts">
+import { defineAsyncComponent, provide, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
 import { useIsMobile } from '../utils/composables'
+import type { MailItem } from '../utils/email-parser'
 import { FullscreenExitOutlined } from '@vicons/material'
 
 import { useWebPush } from './index/useWebPush'
@@ -35,24 +36,53 @@ const SendMail = defineAsyncComponent(() => {
 
 const { t } = useScopedI18n('views.Index')
 
+interface MailboxItem extends MailItem {
+  id: string | number
+  is_unread?: number
+  checked?: boolean
+}
+
+interface FetchMailResult {
+  results: MailboxItem[]
+  count?: number
+  hasMore?: boolean
+}
+
+interface SentMailItem {
+  id: string | number
+  address: string
+  raw: string
+  created_at: string
+  to_mail?: string
+  subject?: string
+  is_html?: boolean
+  content?: string
+  checked?: boolean
+}
+
+interface FetchSentMailResult {
+  results: SentMailItem[]
+  count: number
+}
+
 const missingMail = ref(false)
-const fetchMailData = async (limit, offset) => {
-  if (mailIdQuery.value > 0) {
+const fetchMailData = async (limit: number, offset: number): Promise<FetchMailResult> => {
+  if (Number(mailIdQuery.value) > 0) {
     const query = mailBoxKey.value
-    const singleMail = await api.fetch(`/api/mail/${mailIdQuery.value}`);
+    const singleMail = await api.fetch<MailboxItem | null>(`/api/mail/${mailIdQuery.value}`);
     if (query === mailBoxKey.value) missingMail.value = !singleMail;
     if (singleMail) return { results: [singleMail], count: 1 };
     return { results: [], count: 0 };
   }
   const pagination = inboxShowTotal.value ? '' : '&pagination=simple';
-  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}${pagination}`);
+  return await api.fetch<FetchMailResult>(`/api/mails?limit=${limit}&offset=${offset}${pagination}`);
 };
 
-const deleteMail = async (curMailId) => {
+const deleteMail = async (curMailId: string | number): Promise<void> => {
   await api.fetch(`/api/mails/${curMailId}`, { method: 'DELETE' });
 };
 
-const updateMailReadStatus = async (id, isUnread) => {
+const updateMailReadStatus = async (id: string | number, isUnread: boolean): Promise<void> => {
   await api.fetch(`/api/mails/${id}/read`, {
     method: 'PATCH',
     body: JSON.stringify({ isUnread }),
@@ -60,17 +90,17 @@ const updateMailReadStatus = async (id, isUnread) => {
   })
 }
 
-const deleteSenboxMail = async (curMailId) => {
+const deleteSenboxMail = async (curMailId: string | number): Promise<void> => {
   await api.fetch(`/api/sendbox/${curMailId}`, { method: 'DELETE' });
 };
 
-const fetchSenboxData = async (limit, offset) => {
-  return await api.fetch(`/api/sendbox?limit=${limit}&offset=${offset}`);
+const fetchSenboxData = async (limit: number, offset: number): Promise<FetchSentMailResult> => {
+  return await api.fetch<FetchSentMailResult>(`/api/sendbox?limit=${limit}&offset=${offset}`);
 };
 
-const saveToS3 = async (mail_id, filename, blob) => {
+const saveToS3 = async (mail_id: string | number, filename: string, blob: Blob): Promise<void> => {
   try {
-    const { url } = await api.fetch(`/api/attachment/put_url`, {
+    const { url } = await api.fetch<{ url: string }>(`/api/attachment/put_url`, {
       method: 'POST',
       body: JSON.stringify({ key: `${mail_id}/${filename}` })
     });
@@ -82,13 +112,13 @@ const saveToS3 = async (mail_id, filename, blob) => {
       body: formData
     });
     message.success(t('saveToS3Success'));
-  } catch (error) {
+  } catch (error: unknown) {
     console.error(error);
-    message.error(error.message || "save to s3 error");
+    message.error(error instanceof Error ? error.message || "save to s3 error" : String(error));
   }
 }
 
-const mailBoxKey = ref("")
+const mailBoxKey = ref<string | number>("")
 const mailIdQuery = ref("")
 const showMailIdQuery = ref(false)
 
@@ -104,14 +134,15 @@ const enterSimpleMode = () => {
   useSimpleIndex.value = true
 }
 
-watch(() => route.query.mail_id, () => {
-  if (!route.query.mail_id) {
+watch(() => route.query.mail_id, (mailId) => {
+  const normalizedMailId = Array.isArray(mailId) ? mailId[0] : mailId;
+  if (!normalizedMailId) {
     showMailIdQuery.value = false;
     mailIdQuery.value = "";
   } else {
     indexTab.value = 'mailbox';
     showMailIdQuery.value = true;
-    mailIdQuery.value = route.query.mail_id;
+    mailIdQuery.value = normalizedMailId;
   }
   queryMail();
 }, { immediate: true })
