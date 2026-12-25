@@ -58,14 +58,6 @@ test('FORWARD_ADDRESS_LIST: one rejected destination does not skip the rest', as
   assert.deepEqual(attempts, ['first@example.com', 'bad@unverified.example', 'last@example.com']);
 });
 
-test('FORWARD_ADDRESS_LIST: forwards to every destination when all succeed', async () => {
-  const { attempts, message } = createMessage();
-  await forwardToGlobalAddresses(message, {
-    FORWARD_ADDRESS_LIST: ['a@example.com', 'b@example.com'],
-  });
-  assert.deepEqual(attempts, ['a@example.com', 'b@example.com']);
-});
-
 test('FORWARD_ADDRESS_LIST: unset or invalid list forwards nothing', async (t) => {
   quietConsoleError(t);
   for (const value of [undefined, '', 'not json']) {

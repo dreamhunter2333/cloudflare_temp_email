@@ -266,7 +266,7 @@ for (const [name, base] of [['plaintext', WORKER_URL], ['gzip', WORKER_GZIP_URL]
       }
     });
 
-    test('keeps global failure handling unchanged and still processes forwarding rules', async ({ request }) => {
+    test('continues global forwarding after one destination fails and still processes forwarding rules', async ({ request }) => {
       const source = await createTestAddress(request, 'globalfailsource', TEST_DOMAIN, base);
       const target = await createTestAddress(request, 'globalfailtarget', TEST_DOMAIN, base);
       const failed = 'failed@outside.example';
@@ -279,7 +279,7 @@ for (const [name, base] of [['plaintext', WORKER_URL], ['gzip', WORKER_GZIP_URL]
             forward_address_list: [failed, 'later@outside.example'],
           },
         });
-        expect(await response.json()).toMatchObject({ success: true, forwardedTo: [] });
+        expect(await response.json()).toMatchObject({ success: true, forwardedTo: ['later@outside.example'] });
         expect(await listMails(request, base, source.jwt)).toHaveLength(1);
         expect(await listMails(request, base, target.jwt)).toHaveLength(1);
       } finally {
