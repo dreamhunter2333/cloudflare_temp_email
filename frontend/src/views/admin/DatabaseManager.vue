@@ -9,8 +9,8 @@ type StoragePlan = 'free' | 'paid'
 
 interface DbVersionData {
     need_initialization: boolean
-    need_migration: boolean
-    current_db_version: string
+    need_migration: boolean | null
+    current_db_version: string | null
     code_db_version: string
     database_size: number | null
 }

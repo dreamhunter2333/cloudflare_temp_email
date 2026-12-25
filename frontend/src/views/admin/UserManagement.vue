@@ -19,7 +19,7 @@ interface UserRoleItem {
 interface AdminUserRow {
     id: number
     user_email: string
-    role_text: string
+    role_text: string | null
     address_count: number
     created_at: string
 }
@@ -51,7 +51,7 @@ const user = ref({
 const showChangeRole = ref(false)
 const showUserAddressManagement = ref(false)
 const userRoles = ref<UserRoleItem[]>([])
-const curUserRole = ref('')
+const curUserRole = ref<string | null>(null)
 const userRolesOptions = computed(() => {
     return userRoles.value.map(role => {
         return {
@@ -292,14 +292,14 @@ const columns: DataTableColumns<AdminUserRow> = [
     }
 ]
 
-const getRolePrefix = (role: string) => {
-    const res = userRoles.value.find(r => r.role === role)?.prefix;
+const getRolePrefix = (role: string | null) => {
+    const res = role ? userRoles.value.find(r => r.role === role)?.prefix : undefined;
     if (res === undefined || res === null) return openSettings.value.prefix;
     return res;
 }
 
-const getRoleDomains = (role: string) => {
-    const res = userRoles.value.find(r => r.role === role)?.domains;
+const getRoleDomains = (role: string | null) => {
+    const res = role ? userRoles.value.find(r => r.role === role)?.domains : undefined;
     if (res === undefined || res === null || res.length == 0) return openSettings.value.defaultDomains;
     return res;
 }

@@ -105,12 +105,28 @@ const resetForm = () => {
     }
 }
 
-const parseJson = (value: string | null | undefined): Record<string, string | undefined> => {
+interface RedeemResultPayload {
+    user_email?: string
+    address?: string
+    role?: string
+    amount?: number
+    user_id?: number
+    address_id?: number
+}
+
+const parseJson = (value: string | null | undefined): RedeemResultPayload => {
     try {
         const parsed: unknown = JSON.parse(value || '{}')
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-            ? (parsed as Record<string, string | undefined>)
-            : {}
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+        const record = parsed as Record<string, unknown>
+        return {
+            user_email: typeof record.user_email === 'string' ? record.user_email : undefined,
+            address: typeof record.address === 'string' ? record.address : undefined,
+            role: typeof record.role === 'string' ? record.role : undefined,
+            amount: typeof record.amount === 'number' ? record.amount : undefined,
+            user_id: typeof record.user_id === 'number' ? record.user_id : undefined,
+            address_id: typeof record.address_id === 'number' ? record.address_id : undefined,
+        }
     } catch {
         return {}
     }
