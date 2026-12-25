@@ -35,6 +35,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the language menu accessible while a site announcement is open.
 - fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
 - fix: |Frontend| Reload the current page at most once per minute if a frontend module fails to load after deployment.
 - fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.

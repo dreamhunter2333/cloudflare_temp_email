@@ -91,6 +91,21 @@ test.describe('Locale switching', () => {
   });
 
   for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'mobile', width: 390 }]) {
+    test(`can switch languages on ${name} without dismissing the announcement`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.route('**/open_api/settings', route => route.fulfill({
+        json: { domains: ['example.test'], announcement: 'Site announcement<br>'.repeat(9) },
+      }));
+      await page.goto(`${FRONTEND_URL}/en/`);
+      const announcement = page.locator('.n-notification').filter({ hasText: 'Site announcement' });
+      await expect(announcement).toBeVisible();
+
+      if (name === 'mobile') await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await selectLanguage(page, page.getByRole('button', { name: 'English', exact: true }), '简体中文');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+      await expect(announcement).toBeVisible();
+    });
+
     test(`switches between English and Arabic using the visible ${name} language menu`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`${FRONTEND_URL}/en/`);

@@ -35,6 +35,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Evita que el aviso del sitio tape el menú de idiomas.
 - fix: |Frontend| Los textos de enlaces y las URL largas que extrae la IA se ajustan a varias líneas al leer correos en el móvil.
 - fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se vuelve a cargar la página actual como máximo una vez por minuto.
 - fix: |Frontend| Cloudflare Pages devuelve HTTP 404 para los archivos que no existen en `/assets/`.
