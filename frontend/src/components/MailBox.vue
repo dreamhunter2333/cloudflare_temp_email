@@ -3,7 +3,7 @@ import { watch, onMounted, ref, onBeforeUnmount, computed, type PropType } from 
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { mailboxKey, UnauthorizedError } from '../api'
+import { UnauthorizedError } from '../api'
 import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem, type MailItem } from '../utils/email-parser'
@@ -269,12 +269,12 @@ watch([page, pageSize], async ([page, pageSize]) => {
 const refresh = async () => {
   const pagination: PaginationState = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
-  const mailbox = mailboxKey.value
   try {
     const { results, count: totalCount, hasMore: more } = await props.fetchMailData(
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
     );
-    if (requestedPage !== pagination || mailbox !== mailboxKey.value) return false
+    if (requestedPage !== pagination) return false
+    refreshPaused.value = false
     if (typeof more === 'boolean' && !results.length && pagination.page > 1) {
       await backFirstPageAndRefresh()
       return false
@@ -284,8 +284,7 @@ const refresh = async () => {
       item.checked = false;
       return await processItem(item) as MailboxItem;
     }));
-    if (requestedPage !== pagination || mailbox !== mailboxKey.value) return false
-    refreshPaused.value = false
+    if (requestedPage !== pagination) return false
     rawData.value = rows
     hasMore.value = typeof more === 'boolean' ? more : undefined
     loadedPage = pagination

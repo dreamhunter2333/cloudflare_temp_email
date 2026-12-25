@@ -5,13 +5,12 @@ import {
   type UserOpenSettings,
   type UserSettings,
 } from '../store'
-import { computed, h } from 'vue'
+import { h } from 'vue'
 import axios, { type AxiosResponse, type Method } from 'axios'
 import type { MessageApiInjection } from 'naive-ui/es/message/src/MessageProvider'
 import type { NotificationApiInjection } from 'naive-ui/es/notification/src/NotificationProvider'
 
 import i18n from '../i18n'
-import { decodeAddressToken } from '../utils/local-address-cache'
 import { getFingerprint } from '../utils/fingerprint'
 import { safeBearerHeader, safeHeaderValue } from '../utils/headers'
 import { sanitizeHtml } from '../utils/sanitize-html'
@@ -59,8 +58,6 @@ const {
   userOpenSettings, userSettings, announcement,
   showAuth, adminAuth, showAdminAuth, userJwt, showUserSystem,
 } = useGlobalState()
-
-export const mailboxKey = computed(() => decodeAddressToken(jwt.value)?.address_id ?? Symbol())
 
 const instance = axios.create({
   baseURL: API_BASE,
@@ -119,11 +116,7 @@ const apiFetch = async <T = unknown>(path: string, options: ApiFetchOptions = {}
     }
     if (response.status >= 300) {
       const message = `[${response.status}]: ${getResponseErrorMessage(response.data)}`
-      if (response.status === 401 && !response.data?.code
-        && authorizationHeader === safeBearerHeader(jwt.value)
-        && userTokenHeader === safeHeaderValue(userJwt.value)) {
-        throw new UnauthorizedError(message)
-      }
+      if (response.status === 401 && !response.data?.code) throw new UnauthorizedError(message)
       throw new Error(message)
     }
     return response.data as T
