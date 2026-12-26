@@ -19,7 +19,7 @@
 
 ### Features
 
-- feat: |UI| Refresh top navigation bar, footer, and page shell with sticky header, desktop tri-state theme menu, and mobile left drawer.
+- feat: |UI| Refresh top navigation bar, footer, and page shell with sticky header, quick theme toggle, and mobile left drawer with tri-state theme switcher.
 - feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
 - feat: |Email| Allow each Resend fallback to be limited to specific sender domains.
 - feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.

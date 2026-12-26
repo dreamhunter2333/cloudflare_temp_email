@@ -19,7 +19,7 @@
 
 ### Funzionalità
 
-- feat: |UI| Rinnova la barra superiore, il piè di pagina e la struttura con intestazione fissa, menu tema a tre stati su desktop e drawer laterale sinistro su mobile.
+- feat: |UI| Rinnova la barra superiore, il piè di pagina e la struttura con intestazione fissa, cambio rapido del tema e drawer laterale sinistro su mobile con selettore tema a tre stati.
 - feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
 - feat: |Email| Consenti di limitare ogni canale Resend di riserva a specifici domini del mittente.
 - feat: |Email| Limita il saldo iniziale alle caselle collegate e mostra lo stato delle richieste. Eliminando la casella si conserva la richiesta e si disattiva l’invio.

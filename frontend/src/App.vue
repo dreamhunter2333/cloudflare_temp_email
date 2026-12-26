@@ -44,20 +44,42 @@ const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
 const showAd = computed(() => showSideMargin.value && Boolean(adClient && adSlot))
 
-const initAdSenseSlots = async () => {
-  if (typeof document === 'undefined' || !showAd.value) return
+let adScriptPromise: Promise<void> | null = null
+
+const ensureAdSenseScript = (): Promise<void> => {
+  if (adScriptPromise) return adScriptPromise
   const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`
-  if (!document.querySelector(`script[src="${src}"]`)) {
+  const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`)
+  if (existing) {
+    adScriptPromise = Promise.resolve()
+    return adScriptPromise
+  }
+  adScriptPromise = new Promise((resolve) => {
     const script = document.createElement('script')
     script.async = true
     script.crossOrigin = 'anonymous'
     script.src = src
+    script.onload = () => resolve()
+    script.onerror = () => {
+      adScriptPromise = null
+      resolve()
+    }
     document.head.appendChild(script)
-  }
+  })
+  return adScriptPromise
+}
+
+const initAdSenseSlots = async () => {
+  if (typeof document === 'undefined' || !showAd.value) return
+  await ensureAdSenseScript()
   await nextTick()
+  if (!showAd.value) return
   const adWindow = window as WindowWithAdsbygoogle
-  const uninitializedSlots = document.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-adsbygoogle-status])')
-  for (let i = 0; i < uninitializedSlots.length; i++) {
+  const uninitializedSlots = document.querySelectorAll<HTMLElement>(
+    'ins.adsbygoogle:not([data-adsbygoogle-status]):not([data-ad-pushed])',
+  )
+  for (const slot of uninitializedSlots) {
+    slot.dataset.adPushed = '1'
     ;(adWindow.adsbygoogle = adWindow.adsbygoogle || []).push({})
   }
 }

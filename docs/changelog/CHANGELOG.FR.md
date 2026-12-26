@@ -19,7 +19,7 @@
 
 ### Fonctionnalités
 
-- feat: |UI| Modernise la barre supérieure, le pied de page et la structure avec en-tête fixe, menu de thème à trois états sur ordinateur et tiroir latéral gauche sur mobile.
+- feat: |UI| Modernise la barre supérieure, le pied de page et la structure avec en-tête fixe, bascule rapide du thème et tiroir latéral gauche sur mobile avec sélecteur de thème à trois états.
 - feat: |UI| Ajoute les modes de thème Automatique, Clair et Sombre ainsi que 5 thèmes prédéfinis clairs et sombres dans les paramètres d’Apparence.
 - feat: |E-mail| Permettre de limiter chaque relais Resend de secours à certains domaines d’expédition.
 - feat: |E-mail| Limitez le solde initial aux boîtes associées et suivez les demandes. La suppression de la boîte conserve la demande et désactive les envois.
