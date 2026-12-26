@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, computed, nextTick, useId, watch, type PropType } from 'vue'
+import { ref, onMounted, computed, useId, watch, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, Gift, HelpCircle, LifeBuoy, Mail, MessageSquare, PlusCircle, Sparkles } from '@lucide/vue'
+import { Gift, Mail, MessageSquare, PlusCircle, Sparkles } from '@lucide/vue'
 
 import Turnstile from '../../components/Turnstile.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiFlipCard from '@/components/ui/UiFlipCard.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
 import UiTabs from '@/components/ui/UiTabs.vue'
@@ -81,10 +80,6 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
-    card: {
-        type: Boolean,
-        default: false,
-    },
 })
 
 const message = useMessage()
@@ -97,8 +92,6 @@ const {
 } = useGlobalState()
 
 const tabValue = ref('signin')
-const showHelpView = ref(false)
-const loginRootRef = ref<HTMLElement | null>(null)
 const fieldIdPrefix = useId()
 const loginEmailId = `${fieldIdPrefix}-login-email`
 const loginPasswordId = `${fieldIdPrefix}-login-password`
@@ -363,51 +356,6 @@ const activeHeading = computed(() => (
         : loginAndBindTag.value
 ));
 
-const focusWithinLogin = (selector: string) => {
-    const el = loginRootRef.value?.querySelector<HTMLElement>(selector)
-    el?.focus()
-}
-
-const openHelp = async () => {
-    showHelpView.value = true
-    await nextTick()
-    focusWithinLogin('[data-testid="login-help-back"]')
-}
-
-const closeHelp = async () => {
-    showHelpView.value = false
-    await nextTick()
-    focusWithinLogin('[data-testid="login-help-button"]')
-}
-
-const onHelpKeydown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !showHelpView.value) return
-    event.preventDefault()
-    event.stopPropagation()
-    event.stopImmediatePropagation()
-    void closeHelp()
-}
-
-watch(showHelpView, (open) => {
-    if (typeof window === 'undefined') return
-    if (open) {
-        window.addEventListener('keydown', onHelpKeydown, true)
-    } else {
-        window.removeEventListener('keydown', onHelpKeydown, true)
-    }
-})
-
-onBeforeUnmount(() => {
-    if (typeof window !== 'undefined') {
-        window.removeEventListener('keydown', onHelpKeydown, true)
-    }
-})
-
-const goToTabFromHelp = async (target: 'signin' | 'register') => {
-    tabValue.value = target
-    await closeHelp()
-}
-
 onMounted(async () => {
     if (!openSettings.value.domains || openSettings.value.domains.length === 0) {
         await api.getOpenSettings(message, notification);
@@ -418,39 +366,25 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div ref="loginRootRef" class="tw:w-full">
-    <UiFlipCard :flipped="showHelpView" :bordered="card" :padded="card">
-        <template #front>
-            <div class="tw:w-full">
-                <slot name="before" />
-                <UiAlert v-if="userSettings.user_email" variant="info" closable class="tw:mb-4">
-                    <span>{{ t('bindUserInfo') }}</span>
-                </UiAlert>
+    <div class="tw:w-full">
+        <UiAlert v-if="userSettings.user_email" variant="info" closable class="tw:mb-4">
+            <span>{{ t('bindUserInfo') }}</span>
+        </UiAlert>
 
-                <div v-if="openSettings.fetched" class="tw:space-y-5">
-                    <!-- Header row: title + top-right Help flip trigger -->
-                    <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                        <h2 class="tw:m-0 tw:text-lg tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
-                            {{ activeHeading }}
-                        </h2>
-                        <UiButton
-                            data-testid="login-help-button"
-                            variant="ghost"
-                            size="xs"
-                            class="tw:shrink-0"
-                            @click="openHelp"
-                        >
-                            <HelpCircle class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-                            <span>{{ t('help') }}</span>
-                        </UiButton>
-                    </div>
+        <div v-if="openSettings.fetched" class="tw:space-y-5">
+            <!-- Clean SaaS header -->
+            <div class="tw:space-y-1 tw:text-start">
+                <h2 class="tw:m-0 tw:text-xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
+                    {{ activeHeading }}
+                </h2>
+            </div>
 
-                    <!-- Clean 2-tab shadcn-vue segmented switcher -->
-                    <UiTabs
-                        v-if="showNewAddressTab"
-                        v-model="tabValue"
-                        :items="authTabs"
-                    />
+            <!-- 2-tab segmented switcher -->
+            <UiTabs
+                v-if="showNewAddressTab"
+                v-model="tabValue"
+                :items="authTabs"
+            />
 
             <!-- Sign In Form -->
             <form
@@ -696,66 +630,13 @@ onMounted(async () => {
                     </UiButton>
                 </div>
                 </form>
+
+                <!-- Subtle support line only when adminContact is configured -->
+                <div v-if="openSettings.adminContact"
+                    class="tw:flex tw:items-center tw:justify-center tw:gap-1.5 tw:pt-1 tw:text-xs tw:leading-relaxed tw:text-muted-foreground tw:wrap-anywhere">
+                    <MessageSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
+                    <span>{{ adminContactT('adminContact', { msg: openSettings.adminContact }) }}</span>
                 </div>
-                <slot name="after" />
-            </div>
-        </template>
-
-        <template #back>
-            <slot
-                name="back"
-                :close="closeHelp"
-                :go-to-tab="goToTabFromHelp"
-            >
-                <div data-testid="login-help-panel" class="tw:flex tw:h-full tw:flex-col tw:justify-between tw:gap-6">
-                    <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                        <h2 class="tw:m-0 tw:text-lg tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
-                            {{ t('help') }}
-                        </h2>
-                        <UiButton
-                            data-testid="login-help-back"
-                            variant="ghost"
-                            size="xs"
-                            class="tw:shrink-0"
-                            @click="closeHelp"
-                        >
-                            <ArrowLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-                            <span>{{ loginAndBindTag }}</span>
-                        </UiButton>
-                    </div>
-
-                    <div class="tw:flex tw:flex-1 tw:flex-col tw:items-center tw:justify-center tw:gap-4 tw:py-6 tw:text-center">
-                        <div
-                            class="tw:grid tw:h-11 tw:w-11 tw:place-items-center tw:rounded-full tw:bg-brand-soft tw:text-brand"
-                        >
-                            <LifeBuoy class="tw:h-5 tw:w-5" />
-                        </div>
-
-                        <p class="tw:m-0 tw:max-w-[340px] tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere">
-                            {{ t('pleaseGetNewEmail') }}
-                        </p>
-
-                        <UiButton
-                            v-if="showNewAddressTab"
-                            variant="link"
-                            size="sm"
-                            @click="goToTabFromHelp('register')"
-                        >
-                            <PlusCircle class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-                            <span>{{ t('getNewEmail') }}</span>
-                        </UiButton>
-                    </div>
-
-                    <div v-if="openSettings.adminContact" class="tw:space-y-3">
-                        <UiSeparator />
-                        <div class="tw:flex tw:items-center tw:justify-center tw:gap-2 tw:text-xs tw:leading-relaxed tw:text-muted-foreground tw:wrap-anywhere">
-                            <MessageSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
-                            <span>{{ adminContactT('adminContact', { msg: openSettings.adminContact }) }}</span>
-                        </div>
-                    </div>
-                </div>
-            </slot>
-        </template>
-    </UiFlipCard>
+        </div>
     </div>
 </template>

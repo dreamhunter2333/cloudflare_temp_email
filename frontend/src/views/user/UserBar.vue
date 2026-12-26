@@ -36,12 +36,14 @@ onMounted(async () => {
                 </span>
             </UiAlert>
         </div>
-        <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
-            <UiCard class="tw:w-full tw:max-w-[440px] tw:shadow-xs">
-                <UiAlert v-if="userJwt" variant="warning" closable class="tw:mb-4">
-                    <span>{{ t('fetchUserSettingsError') }}</span>
-                </UiAlert>
-                <UserLogin />
+        <div v-else class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[420px] tw:shadow-sm" :padded="false">
+                <div class="tw:p-6 tw:sm:p-7">
+                    <UiAlert v-if="userJwt" variant="warning" closable class="tw:mb-4">
+                        <span>{{ t('fetchUserSettingsError') }}</span>
+                    </UiAlert>
+                    <UserLogin />
+                </div>
             </UiCard>
         </div>
     </div>

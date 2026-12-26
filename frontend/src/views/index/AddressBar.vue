@@ -65,25 +65,22 @@ onMounted(async () => {
                 <AddressManagement />
             </UiCard>
         </div>
-        <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
-            <div class="tw:w-full tw:max-w-[440px]">
-                <Login card>
-                    <template #before>
-                        <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
-                            <span>{{ t('fetchAddressError') }}</span>
-                        </UiAlert>
+        <div v-else class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[420px] tw:shadow-sm" :padded="false">
+                <div class="tw:p-6 tw:sm:p-7">
+                    <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
+                        <span>{{ t('fetchAddressError') }}</span>
+                    </UiAlert>
+                    <Login />
+                    <template v-if="showUserSystem">
+                        <UiSeparator class="tw:my-5" />
+                        <UiButton variant="secondary" size="md" block @click="onUserLogin">
+                            <User class="tw:h-4 tw:w-4 tw:shrink-0" />
+                            <span>{{ t('userCenter') }}</span>
+                        </UiButton>
                     </template>
-                    <template #after>
-                        <template v-if="showUserSystem">
-                            <UiSeparator class="tw:my-5" />
-                            <UiButton variant="secondary" size="md" block @click="onUserLogin">
-                                <User class="tw:h-4 tw:w-4 tw:shrink-0" />
-                                <span>{{ t('userCenter') }}</span>
-                            </UiButton>
-                        </template>
-                    </template>
-                </Login>
-            </div>
+                </div>
+            </UiCard>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />

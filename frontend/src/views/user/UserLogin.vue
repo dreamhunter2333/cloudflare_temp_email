@@ -230,8 +230,8 @@ onBeforeUnmount(() => {
 
 <template>
     <div v-if="userOpenSettings.fetched" class="tw:w-full tw:space-y-5 tw:text-start">
-        <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-            <h2 class="tw:m-0 tw:text-lg tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
+        <div class="tw:space-y-1 tw:text-start">
+            <h2 class="tw:m-0 tw:text-xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
                 {{ activeHeading }}
             </h2>
         </div>
