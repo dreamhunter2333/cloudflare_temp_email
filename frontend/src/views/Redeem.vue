@@ -73,6 +73,7 @@ const redeemCodeId = `${fieldIdPrefix}-redeem-code`
 const redeemUserEmailId = `${fieldIdPrefix}-redeem-user-email`
 const redeemTargetAddressId = `${fieldIdPrefix}-redeem-target-address`
 const redeemAddressNameId = `${fieldIdPrefix}-redeem-address-name`
+const redeemSubdomainName = `${fieldIdPrefix}-redeem-subdomain-mode`
 const codeInfo = ref<RedeemCodeInfo | null>(null)
 const redeemStarted = ref(false)
 const completed = ref<RedeemResult | null>(null)
@@ -572,15 +573,15 @@ onMounted(loadContext)
                                 <div v-if="canUseRandomSubdomain" class="tw:space-y-2">
                                     <div class="tw:space-y-1.5">
                                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
+                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
                                             <span>{{ t('normalDomain') }}</span>
                                         </label>
                                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
+                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
                                             <span>{{ t('randomSubdomain') }}</span>
                                         </label>
                                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
+                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
                                             <span>{{ t('customSubdomain') }}</span>
                                         </label>
                                     </div>

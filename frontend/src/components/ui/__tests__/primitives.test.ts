@@ -138,11 +138,14 @@ describe('UI primitives', () => {
     const tabs = root.querySelectorAll('[role="tab"]')
     expect(tabs).toHaveLength(2)
     expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    expect(tabs[0].getAttribute('tabindex')).toBe('0')
     expect(tabs[1].getAttribute('aria-selected')).toBe('false')
-    ;(tabs[1] as HTMLButtonElement).click()
+    expect(tabs[1].getAttribute('tabindex')).toBe('-1')
+    ;(tabs[0] as HTMLButtonElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     await nextTick()
     expect(active.value).toBe('register')
     expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+    expect(tabs[1].getAttribute('tabindex')).toBe('0')
   })
 
   it('toggles password visibility and emits updates on UiInput', async () => {

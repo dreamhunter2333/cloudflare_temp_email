@@ -101,6 +101,7 @@ const loginPasswordId = `${fieldIdPrefix}-login-password`
 const loginCredentialId = `${fieldIdPrefix}-login-credential`
 const registerNameId = `${fieldIdPrefix}-register-name`
 const registerExpiryId = `${fieldIdPrefix}-register-expiry`
+const registerSubdomainName = `${fieldIdPrefix}-subdomain-mode`
 const credential = ref('')
 const emailName = ref("")
 const emailDomain = ref("")
@@ -561,15 +562,15 @@ onMounted(async () => {
                 <div v-if="canUseRandomSubdomain" class="tw:space-y-2">
                     <div class="tw:space-y-1.5">
                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
+                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
                             <span>{{ t('normalSubdomain') }}</span>
                         </label>
                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
+                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
                             <span>{{ t('enableRandomSubdomain') }}</span>
                         </label>
                         <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
+                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
                             <span>{{ t('enableCustomSubdomain') }}</span>
                         </label>
                     </div>
