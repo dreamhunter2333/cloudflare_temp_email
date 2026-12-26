@@ -66,11 +66,7 @@ const communityLinks = [
 ]
 
 const goBack = () => {
-  if (window.history.length > 1) {
-    router.back()
-  } else {
-    router.push(getRouterPathWithLang('/', locale.value))
-  }
+  void router.push(getRouterPathWithLang('/', locale.value))
 }
 
 onMounted(async () => {
