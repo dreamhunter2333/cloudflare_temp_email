@@ -50,9 +50,12 @@ onBeforeUnmount(() => {
 })
 
 onMounted(async () => {
-    await api.getSettings();
-    ready.value = true;
-    await redirectIfUnauthenticated();
+    try {
+        await api.getSettings();
+    } finally {
+        ready.value = true;
+        void redirectIfUnauthenticated();
+    }
 });
 </script>
 

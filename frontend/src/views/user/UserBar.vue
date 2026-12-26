@@ -43,9 +43,12 @@ onBeforeUnmount(() => {
 })
 
 onMounted(async () => {
-    await api.getUserOpenSettings(message)
-    if (!userSettings.value.user_id) await api.getUserSettings(message)
-    ready.value = true
+    try {
+        await api.getUserOpenSettings(message)
+        if (!userSettings.value.user_id) await api.getUserSettings(message)
+    } finally {
+        ready.value = true
+    }
     await redirectIfUnauthenticated()
 })
 </script>
