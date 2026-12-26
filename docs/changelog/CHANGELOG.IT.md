@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
 - feat: |Email| Consenti di limitare ogni canale Resend di riserva a specifici domini del mittente.
 - feat: |Email| Limita il saldo iniziale alle caselle collegate e mostra lo stato delle richieste. Eliminando la casella si conserva la richiesta e si disattiva l’invio.
 - feat: |Email| Salva e riutilizza modelli di email personalizzati in questo browser per ciascuna casella di posta (#790).

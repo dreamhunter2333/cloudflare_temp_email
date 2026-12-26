@@ -4,7 +4,12 @@ import { useScopedI18n } from '@/i18n/app'
 import { Monitor, Sun, Moon, Check, ChevronDown } from '@lucide/vue'
 import { useIsMobile } from '../../utils/composables'
 import { useGlobalState } from '../../store'
-import { LIGHT_THEME_PRESETS, DARK_THEME_PRESETS } from '../../theme/presets'
+import {
+  LIGHT_THEME_PRESETS,
+  DARK_THEME_PRESETS,
+  getLightThemePreset,
+  getDarkThemePreset,
+} from '../../theme/presets'
 import UiCard from '../../components/ui/UiCard.vue'
 
 const props = defineProps({
@@ -36,8 +41,8 @@ const themeModeOptions = computed(() => [
   { key: 'dark', label: t('themeModeDark'), icon: Moon },
 ])
 
-const activeLightBase = computed(() => LIGHT_THEME_PRESETS[lightThemePreset.value] || LIGHT_THEME_PRESETS['emerald-light'])
-const activeDarkBase = computed(() => DARK_THEME_PRESETS[darkThemePreset.value] || DARK_THEME_PRESETS['emerald-dark'])
+const activeLightBase = computed(() => getLightThemePreset(lightThemePreset.value))
+const activeDarkBase = computed(() => getDarkThemePreset(darkThemePreset.value))
 const activeLightPresetId = computed(() => activeLightBase.value.id)
 const activeDarkPresetId = computed(() => activeDarkBase.value.id)
 </script>

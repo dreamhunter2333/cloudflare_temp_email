@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |UI| Añade los modos de tema Automático, Claro y Oscuro junto con 5 temas predefinidos claros y oscuros en la configuración de Apariencia.
 - feat: |Correo| Permitir que cada canal de respaldo de Resend se limite a determinados dominios del remitente.
 - feat: |Correo| Permite limitar el saldo inicial a buzones vinculados y ver el estado de revisión. Al eliminar el buzón se conserva la solicitud y se desactiva el envío.
 - feat: |Correo| Guarda y reutiliza plantillas de correo personalizadas en este navegador para cada buzón (#790).

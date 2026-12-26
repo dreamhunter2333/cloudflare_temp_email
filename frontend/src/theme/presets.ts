@@ -393,14 +393,28 @@ export function getContrastForeground(hex: string): string {
   return contrastWithDark > contrastWithWhite ? '#09090b' : '#ffffff'
 }
 
+export function getLightThemePreset(lightPresetId?: string): ThemePreset {
+  if (lightPresetId && Object.prototype.hasOwnProperty.call(LIGHT_THEME_PRESETS, lightPresetId)) {
+    return LIGHT_THEME_PRESETS[lightPresetId]
+  }
+  return LIGHT_THEME_PRESETS['emerald-light']
+}
+
+export function getDarkThemePreset(darkPresetId?: string): ThemePreset {
+  if (darkPresetId && Object.prototype.hasOwnProperty.call(DARK_THEME_PRESETS, darkPresetId)) {
+    return DARK_THEME_PRESETS[darkPresetId]
+  }
+  return DARK_THEME_PRESETS['emerald-dark']
+}
+
 export function resolveThemePalette(
   isDark: boolean,
   lightPresetId = 'emerald-light',
   darkPresetId = 'emerald-dark',
 ): ResolvedThemePalette {
   const base = isDark
-    ? (DARK_THEME_PRESETS[darkPresetId] || DARK_THEME_PRESETS['emerald-dark'])
-    : (LIGHT_THEME_PRESETS[lightPresetId] || LIGHT_THEME_PRESETS['emerald-light'])
+    ? getDarkThemePreset(darkPresetId)
+    : getLightThemePreset(lightPresetId)
 
   const primaryLum = (() => {
     const rgb = parseHex(base.primary)

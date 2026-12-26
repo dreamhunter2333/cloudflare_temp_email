@@ -1,17 +1,24 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
+import { createApp, h } from 'vue'
 import {
   DARK_THEME_PRESETS,
   LIGHT_THEME_PRESETS,
   applyThemeCssVariables,
   getContrastForeground,
+  getDarkThemePreset,
+  getLightThemePreset,
   resolveThemePalette,
 } from '../presets'
 import { getNaiveThemeOverrides } from '../naive'
+import { useGlobalState } from '../../store'
+import Appearance from '../../views/common/Appearance.vue'
+import i18n from '../../i18n'
 
 describe('theme presets and palette resolver', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('style')
+    window.localStorage?.clear?.()
   })
 
   it('provides 5 light presets and 5 dark presets with Emerald as default', () => {
@@ -21,9 +28,38 @@ describe('theme presets and palette resolver', () => {
     expect(resolveThemePalette(true).id).toBe('emerald-dark')
   })
 
-  it('falls back to default preset when unknown preset id is given', () => {
-    expect(resolveThemePalette(false, 'unknown-light').id).toBe('emerald-light')
-    expect(resolveThemePalette(true, 'emerald-light', 'unknown-dark').id).toBe('emerald-dark')
+  it.each(['unknown-id', 'constructor', '__proto__'])(
+    'falls back to Emerald for invalid or inherited key %s in light and dark modes',
+    (invalidId) => {
+      expect(getLightThemePreset(invalidId).id).toBe('emerald-light')
+      expect(getDarkThemePreset(invalidId).id).toBe('emerald-dark')
+      expect(resolveThemePalette(false, invalidId, invalidId).id).toBe('emerald-light')
+      expect(resolveThemePalette(true, invalidId, invalidId).id).toBe('emerald-dark')
+    },
+  )
+
+  it('keeps Appearance preview in sync with applied Emerald fallback after invalid saved preset IDs', () => {
+    const state = useGlobalState()
+    for (const invalidId of ['constructor', '__proto__']) {
+      state.lightThemePreset.value = invalidId
+      state.darkThemePreset.value = invalidId
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp({ render: () => h(Appearance) })
+      app.use(i18n)
+      app.mount(container)
+
+      const appliedLight = resolveThemePalette(false, state.lightThemePreset.value, state.darkThemePreset.value)
+      const appliedDark = resolveThemePalette(true, state.lightThemePreset.value, state.darkThemePreset.value)
+      expect(appliedLight.id).toBe('emerald-light')
+      expect(appliedDark.id).toBe('emerald-dark')
+      expect(container.textContent).toContain(appliedLight.label)
+      expect(container.textContent).toContain(appliedDark.label)
+
+      app.unmount()
+      container.remove()
+    }
   })
 
   it('chooses readable WCAG contrast foregrounds for light, dark, and mid-tone colors', () => {
