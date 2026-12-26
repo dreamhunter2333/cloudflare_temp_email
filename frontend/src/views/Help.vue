@@ -18,7 +18,6 @@ const notification = useNotification()
 const { openSettings, announcement } = useGlobalState()
 
 const { t: headerT, locale } = useScopedI18n('views.Header')
-const { t: loginT } = useScopedI18n('views.common.Login')
 const { t: adminContactT } = useScopedI18n('views.common.AdminContact')
 
 const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
@@ -90,7 +89,7 @@ onMounted(async () => {
           <span>{{ headerT('mailbox') }}</span>
         </UiButton>
         <h1 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:wrap-anywhere">
-          {{ loginT('help') }}
+          {{ headerT('aboutAndSupport') }}
         </h1>
       </div>
 

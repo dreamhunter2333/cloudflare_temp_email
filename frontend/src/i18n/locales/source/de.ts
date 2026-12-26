@@ -437,6 +437,7 @@ export const deMessages = {
   "views.common.Login.getNewEmailTip2": "Wenn es leer bleibt, wird eine zufällige E-Mail-Adresse erzeugt.",
   "views.Header.light": "Hell",
   "views.Header.themeAuto": "Auto",
+  "views.Header.aboutAndSupport": "Über & Support",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Anzahl der API-Anfragen pro IP-Adresse und Tag begrenzen",
   "components.AddressSelect.localAddresses": "Lokale Adressen",
   "views.common.Login.bindUserInfo": "Angemeldete Benutzer: Anmeldung ohne verknüpfte E-Mail oder das Erstellen einer neuen Adresse verknüpft sie mit dem aktuellen Benutzer",

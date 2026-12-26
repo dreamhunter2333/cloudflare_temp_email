@@ -203,6 +203,7 @@ export const zhHantMessages = {
   "views.Header.mailbox": "郵箱",
   "views.Header.light": "淺色",
   "views.Header.themeAuto": "自動",
+  "views.Header.aboutAndSupport": "關於與支援",
   "views.Header.menu": "選單",
   "views.Header.ok": "確定",
   "views.Header.status": "狀態",

@@ -203,6 +203,7 @@ export const frMessages = {
   "views.Header.mailbox": "Boîte mail",
   "views.Header.light": "Lumière",
   "views.Header.themeAuto": "Auto",
+  "views.Header.aboutAndSupport": "À propos et support",
   "views.Header.menu": "Menu",
   "views.Header.ok": "Très bien.",
   "views.Header.status": "État",

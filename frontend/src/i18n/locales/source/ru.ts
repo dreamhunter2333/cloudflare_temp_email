@@ -203,6 +203,7 @@ export const ruMessages = {
   "views.Header.mailbox": "Почта",
   "views.Header.light": "Свет",
   "views.Header.themeAuto": "Авто",
+  "views.Header.aboutAndSupport": "О сервисе и поддержка",
   "views.Header.menu": "Меню",
   "views.Header.ok": "Хорошо.",
   "views.Header.status": "Статус",

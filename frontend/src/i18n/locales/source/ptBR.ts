@@ -437,6 +437,7 @@ export const ptBRMessages = {
   "views.common.Login.getNewEmailTip2": "Deixar em branco gerará um endereço de e-mail aleatório.",
   "views.Header.light": "Claro",
   "views.Header.themeAuto": "Auto",
+  "views.Header.aboutAndSupport": "Sobre e suporte",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Limitar o número de requisições de API por IP por dia",
   "components.AddressSelect.localAddresses": "Endereços locais",
   "views.common.Login.bindUserInfo": "Usuário logado: entrar sem vincular e-mail ou criar um novo endereço vinculará ao usuário atual",

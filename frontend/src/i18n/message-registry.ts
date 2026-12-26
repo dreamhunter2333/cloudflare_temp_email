@@ -655,6 +655,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Auto",
       "zh": "自动"
     },
+    "aboutAndSupport": {
+      "en": "About & Support",
+      "zh": "关于与支持"
+    },
     "menu": {
       "en": "Menu",
       "zh": "菜单"

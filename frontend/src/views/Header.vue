@@ -67,7 +67,6 @@ const currentLocaleLabel = computed(() => {
 })
 
 const { t, locale } = useScopedI18n('views.Header')
-const { t: loginT } = useScopedI18n('views.common.Login')
 
 const toggleThemeLabel = computed(() => (isDark.value ? t('light') : t('dark')))
 
@@ -310,8 +309,8 @@ onMounted(async () => {
             :class="activeNav === 'help'
               ? 'tw:bg-secondary tw:text-foreground'
               : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-            :title="loginT('help')"
-            :aria-label="loginT('help')"
+            :title="t('aboutAndSupport')"
+            :aria-label="t('aboutAndSupport')"
             @click="openGlobalHelp"
           >
             <HelpCircle class="tw:h-4 tw:w-4" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
@@ -386,7 +385,7 @@ onMounted(async () => {
             @click="openGlobalHelp"
           >
             <HelpCircle class="tw:h-4 tw:w-4 tw:shrink-0" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
-            <span>{{ loginT('help') }}</span>
+            <span>{{ t('aboutAndSupport') }}</span>
           </button>
 
           <a
