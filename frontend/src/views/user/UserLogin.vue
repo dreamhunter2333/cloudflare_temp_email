@@ -83,6 +83,14 @@ const activeHeading = computed(() => {
         : t('login')
 })
 
+const getPostLoginRedirect = () => {
+    const raw = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
+    if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
+        return raw
+    }
+    return getRouterPathWithLang('/user', locale.value)
+}
+
 const emailLogin = async () => {
     if (!user.value.email || !user.value.password) {
         message.error(t('pleaseInput'))
@@ -100,7 +108,7 @@ const emailLogin = async () => {
         userJwt.value = res.jwt
         await api.getUserSettings(message)
         if (route.path.endsWith('/user/login')) {
-            await router.replace(getRouterPathWithLang('/user', locale.value))
+            await router.replace(getPostLoginRedirect())
         }
     } catch (error) {
         message.error(getErrorMessage(error, 'login failed'))
@@ -210,7 +218,7 @@ const passkeyLogin = async () => {
         userJwt.value = res.jwt
         await api.getUserSettings(message)
         if (route.path.endsWith('/user/login')) {
-            await router.replace(getRouterPathWithLang('/user', locale.value))
+            await router.replace(getPostLoginRedirect())
         }
     } catch (e) {
         console.error(e)

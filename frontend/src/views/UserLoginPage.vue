@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -11,15 +11,24 @@ import UserLogin from './user/UserLogin.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 
+const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 
 const { userSettings, userJwt } = useGlobalState()
 const { locale, t } = useScopedI18n('views.user.UserBar')
 
+const getPostLoginRedirect = () => {
+  const raw = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
+  if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw
+  }
+  return getRouterPathWithLang('/user', locale.value)
+}
+
 const redirectIfAuthenticated = async () => {
   if (userJwt.value && userSettings.value.user_email) {
-    await router.replace(getRouterPathWithLang('/user', locale.value))
+    await router.replace(getPostLoginRedirect())
   }
 }
 

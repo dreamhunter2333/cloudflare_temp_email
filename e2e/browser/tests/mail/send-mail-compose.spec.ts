@@ -347,10 +347,11 @@ test.describe('Send access for an unlinked mailbox', () => {
       const link = page.getByRole('button', { name: 'Link this mailbox' });
       const signIn = async () => {
         await login.click();
-        const modal = page.locator('.n-modal');
-        await modal.locator('input').first().fill(email);
-        await modal.locator('input[type=password]').fill(password);
-        await modal.locator('input[type=password]').press('Enter');
+        const loginPage = page.getByTestId('user-login-page');
+        await expect(loginPage).toBeVisible();
+        await loginPage.locator('input').first().fill(email);
+        await loginPage.locator('input[type=password]').fill(password);
+        await loginPage.locator('input[type=password]').press('Enter');
         await expect(link).toBeVisible();
       };
       await signIn();

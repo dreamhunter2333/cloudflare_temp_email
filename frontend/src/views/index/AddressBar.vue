@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeftRight } from '@lucide/vue'
@@ -27,8 +27,11 @@ const {
 const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
+let isActive = true
+const ready = ref(false)
 
 const redirectIfUnauthenticated = async () => {
+    if (!isActive || !ready.value) return
     if (settings.value.fetched && !settings.value.address && !isTelegram.value && !showUserMailboxes.value) {
         const targetLocale = resolveSupportedLocale(route.path.split('/')[1]) || locale.value
         await router.replace(getRouterPathWithLang('/login', targetLocale))
@@ -39,12 +42,16 @@ watch(
     () => [settings.value.fetched, settings.value.address, isTelegram.value, showUserMailboxes.value],
     () => {
         void redirectIfUnauthenticated()
-    },
-    { immediate: true }
+    }
 )
+
+onBeforeUnmount(() => {
+    isActive = false
+})
 
 onMounted(async () => {
     await api.getSettings();
+    ready.value = true;
     await redirectIfUnauthenticated();
 });
 </script>
