@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, useId, watch, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { Gift, Mail, MessageSquare, PlusCircle, Sparkles } from '@lucide/vue'
+import { ChevronRight, Gift, Mail, PlusCircle, Sparkles } from '@lucide/vue'
 
 import Turnstile from '../../components/Turnstile.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
@@ -194,7 +194,6 @@ const login = async () => {
 }
 
 const { locale, t } = useScopedI18n('views.common.Login')
-const { t: adminContactT } = useScopedI18n('views.common.AdminContact')
 
 const loginAndBindTag = computed(() => {
     if (userSettings.value.user_email) {
@@ -470,15 +469,27 @@ onMounted(async () => {
                     </UiButton>
                 </div>
 
-                <div v-if="openSettings.enableRedeemCode" class="tw:space-y-3 tw:pt-1">
+                <div v-if="openSettings.enableRedeemCode" class="tw:space-y-3.5 tw:pt-1">
                     <UiSeparator />
-                    <p class="tw:m-0 tw:text-center tw:text-xs tw:leading-relaxed tw:text-muted-foreground tw:wrap-anywhere">
-                        {{ t('redeemEntryTip') }}
-                    </p>
-                    <UiButton data-testid="redeem-entry" variant="secondary" size="md" block @click="openRedeemPage">
-                        <Gift class="tw:h-4 tw:w-4 tw:shrink-0" />
-                        <span>{{ t('useRedeemCode') }}</span>
-                    </UiButton>
+                    <button
+                        type="button"
+                        data-testid="redeem-entry"
+                        class="tw:box-border tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-muted/35 tw:px-3.5 tw:py-2.5 tw:text-start tw:transition-colors tw:hover:border-brand/40 tw:hover:bg-accent/60 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
+                        @click="openRedeemPage"
+                    >
+                        <span class="tw:grid tw:h-8 tw:w-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
+                            <Gift class="tw:h-4 tw:w-4" />
+                        </span>
+                        <span class="tw:min-w-0 tw:flex-1">
+                            <span class="tw:block tw:text-sm tw:font-medium tw:leading-snug tw:text-foreground">
+                                {{ t('useRedeemCode') }}
+                            </span>
+                            <span class="tw:mt-0.5 tw:block tw:text-xs tw:leading-snug tw:text-muted-foreground tw:wrap-anywhere">
+                                {{ t('redeemEntryTip') }}
+                            </span>
+                        </span>
+                        <ChevronRight class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground tw:rtl:rotate-180" />
+                    </button>
                 </div>
             </form>
 
@@ -618,25 +629,29 @@ onMounted(async () => {
                     </UiButton>
                 </div>
 
-                <div v-if="openSettings.enableRedeemCode" class="tw:space-y-3 tw:pt-1">
+                <div v-if="openSettings.enableRedeemCode" class="tw:space-y-3.5 tw:pt-1">
                     <UiSeparator />
-                    <p class="tw:m-0 tw:text-center tw:text-xs tw:leading-relaxed tw:text-muted-foreground tw:wrap-anywhere">
-                        {{ t('redeemEntryTip') }}
-                    </p>
-                    <UiButton data-testid="redeem-entry-register" variant="secondary" size="md" block
-                        @click="openRedeemPage">
-                        <Gift class="tw:h-4 tw:w-4 tw:shrink-0" />
-                        <span>{{ t('useRedeemCode') }}</span>
-                    </UiButton>
+                    <button
+                        type="button"
+                        data-testid="redeem-entry-register"
+                        class="tw:box-border tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-muted/35 tw:px-3.5 tw:py-2.5 tw:text-start tw:transition-colors tw:hover:border-brand/40 tw:hover:bg-accent/60 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
+                        @click="openRedeemPage"
+                    >
+                        <span class="tw:grid tw:h-8 tw:w-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
+                            <Gift class="tw:h-4 tw:w-4" />
+                        </span>
+                        <span class="tw:min-w-0 tw:flex-1">
+                            <span class="tw:block tw:text-sm tw:font-medium tw:leading-snug tw:text-foreground">
+                                {{ t('useRedeemCode') }}
+                            </span>
+                            <span class="tw:mt-0.5 tw:block tw:text-xs tw:leading-snug tw:text-muted-foreground tw:wrap-anywhere">
+                                {{ t('redeemEntryTip') }}
+                            </span>
+                        </span>
+                        <ChevronRight class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground tw:rtl:rotate-180" />
+                    </button>
                 </div>
                 </form>
-
-                <!-- Subtle support line only when adminContact is configured -->
-                <div v-if="openSettings.adminContact"
-                    class="tw:flex tw:items-center tw:justify-center tw:gap-1.5 tw:pt-1 tw:text-xs tw:leading-relaxed tw:text-muted-foreground tw:wrap-anywhere">
-                    <MessageSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
-                    <span>{{ adminContactT('adminContact', { msg: openSettings.adminContact }) }}</span>
-                </div>
         </div>
     </div>
 </template>

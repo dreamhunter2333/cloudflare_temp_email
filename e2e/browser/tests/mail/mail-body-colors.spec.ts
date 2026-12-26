@@ -181,7 +181,8 @@ for (const [fallback, colorScheme] of [
       const colorsByView = new Map();
       for (const theme of ['dark', 'light']) {
         if (theme === 'light') {
-          await page.getByRole('button', { name: 'Light', exact: true }).click();
+          await page.getByTestId('header-theme-trigger').click();
+          await page.locator('.n-dropdown-option').filter({ hasText: /^Light$/ }).click();
         }
         await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /dark/ : /^(?!.*dark)/);
         for (const fullscreen of [false, true]) {
@@ -222,7 +223,8 @@ for (const [fallback, colorScheme] of [
           if (fullscreen) await page.locator('.n-drawer-header__close').last().click();
         }
       }
-      await page.getByRole('button', { name: 'Dark', exact: true }).click();
+      await page.getByTestId('header-theme-trigger').click();
+      await page.locator('.n-dropdown-option').filter({ hasText: /^Dark$/ }).click();
       await expect(page.locator('html')).toHaveClass(/dark/);
       await page.getByRole('listitem').filter({ hasText: 'Empty document' }).click();
       await expect(reader.locator('.mail-document')).toHaveText('');
