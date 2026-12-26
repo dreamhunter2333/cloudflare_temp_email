@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { User, ExchangeAlt } from '@vicons/fa'
+import { ArrowLeftRight, User } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -14,6 +14,9 @@ import { getRouterPathWithLang } from '../../utils'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiCard from '@/components/ui/UiCard.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 const router = useRouter()
 
@@ -39,20 +42,18 @@ onMounted(async () => {
     <div>
         <div v-if="!settings.fetched" class="tw:my-3">
             <UiCard>
-                <n-skeleton style="height: 40vh" />
+                <div class="tw:h-52 tw:w-full tw:animate-pulse tw:rounded-lg tw:bg-muted" />
             </UiCard>
         </div>
         <div v-else-if="settings.address"
             class="tw:box-border tw:my-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3.5 tw:py-2.5 tw:shadow-xs">
             <AddressSelect>
                 <template #actions>
-                    <n-button class="address-manage tw:shrink-0 tw:whitespace-nowrap" size="small" tertiary
-                        type="primary" @click="showAddressManage = true">
-                        <template #icon>
-                            <n-icon :component="ExchangeAlt" />
-                        </template>
-                        {{ t('addressManage') }}
-                    </n-button>
+                    <UiButton class="address-manage tw:shrink-0 tw:whitespace-nowrap" size="sm" variant="secondary"
+                        @click="showAddressManage = true">
+                        <ArrowLeftRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('addressManage') }}</span>
+                    </UiButton>
                 </template>
             </AddressSelect>
         </div>
@@ -65,19 +66,18 @@ onMounted(async () => {
             </UiCard>
         </div>
         <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
-            <UiCard class="tw:w-full tw:max-w-[540px] tw:shadow-xs">
-                <n-alert v-if="jwt" class="tw:mb-3 tw:text-center" type="warning" :show-icon="false"
-                    :bordered="false" closable>
+            <UiCard class="tw:w-full tw:max-w-[500px] tw:shadow-xs">
+                <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
                     <span>{{ t('fetchAddressError') }}</span>
-                </n-alert>
+                </UiAlert>
                 <Login />
-                <n-divider v-if="showUserSystem" class="tw:my-4" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
-                    <template #icon>
-                        <n-icon :component="User" />
-                    </template>
-                    {{ t('userCenter') }}
-                </n-button>
+                <template v-if="showUserSystem">
+                    <UiSeparator class="tw:my-5" />
+                    <UiButton variant="secondary" size="md" block @click="onUserLogin">
+                        <User class="tw:h-4 tw:w-4 tw:shrink-0" />
+                        <span>{{ t('userCenter') }}</span>
+                    </UiButton>
+                </template>
             </UiCard>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
