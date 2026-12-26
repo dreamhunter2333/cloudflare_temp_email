@@ -244,12 +244,14 @@ const generateName = async () => {
 const expiryEnabled = computed(() => props.enableExpiry && openSettings.value.enableAddressExpiry);
 
 const createDisabled = computed(() => {
+    if (generateNameLoading.value) return true;
     if (openSettings.value.cfTurnstileSiteKey && !cfToken.value) return true;
     if (subdomainMode.value === 'custom' && !customSubdomain.value.trim()) return true;
     return expiryEnabled.value && expiryMode.value === 'custom' && !expiresAt.value;
 });
 
 const newEmail = async () => {
+    if (createDisabled.value) return;
     try {
         let expiryPayload: ExpiryPayload = {};
         if (expiryEnabled.value) {
