@@ -13,7 +13,7 @@ import { useGlobalState } from '../store'
 import { api } from '../api'
 import { getRouterPathWithLang, hashPassword } from '../utils'
 import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
-import { getLocaleDirection, getLocaleOptions } from '../i18n/locale-registry'
+import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
 import UiButton from '../components/ui/UiButton.vue'
@@ -66,11 +66,6 @@ const currentLocaleLabel = computed(() => {
 })
 
 const { t, locale } = useScopedI18n('views.Header')
-
-const drawerPlacement = computed<'left' | 'right'>(() => {
-  const current = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
-  return getLocaleDirection(current) === 'rtl' ? 'right' : 'left'
-})
 
 const toggleThemeLabel = computed(() => (isDark.value ? t('light') : t('dark')))
 
@@ -299,8 +294,8 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Mobile Left Navigation Drawer -->
-    <n-drawer v-model:show="showMobileMenu" :placement="drawerPlacement" width="min(300px, 85vw)" :block-scroll="true">
+    <!-- Mobile Fullscreen Navigation Drawer -->
+    <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true">
       <n-drawer-content closable>
         <template #header>
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />

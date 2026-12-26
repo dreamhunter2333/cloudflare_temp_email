@@ -19,7 +19,7 @@
 
 ### Novedades
 
-- feat: |UI| Renueva la barra superior, el pie de página y la estructura principal con cabecera fija, cambio rápido de tema y cajón lateral izquierdo en móvil con selector de tema de tres estados.
+- feat: |UI| Renueva la barra superior, el pie de página y la estructura principal con cabecera fija, cambio rápido de tema y cajón de pantalla completa en móvil con selector de tema de tres estados.
 - feat: |UI| Añade los modos de tema Automático, Claro y Oscuro junto con 5 temas predefinidos claros y oscuros en la configuración de Apariencia.
 - feat: |Correo| Permitir que cada canal de respaldo de Resend se limite a determinados dominios del remitente.
 - feat: |Correo| Permite limitar el saldo inicial a buzones vinculados y ver el estado de revisión. Al eliminar el buzón se conserva la solicitud y se desactiva el envío.
