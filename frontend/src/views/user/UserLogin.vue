@@ -234,12 +234,12 @@ onBeforeUnmount(() => {
             <UiButton
                 v-if="showResetView"
                 variant="ghost"
-                size="xs"
-                class="tw:-ms-2 tw:text-muted-foreground tw:hover:text-foreground"
+                size="sm"
+                class="tw:-ms-2.5 tw:text-muted-foreground tw:hover:text-foreground"
                 data-testid="reset-back-to-login"
                 @click="showResetView = false"
             >
-                <ArrowLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                <ArrowLeft class="tw:h-4 tw:w-4 tw:shrink-0 tw:rtl:rotate-180" />
                 <span>{{ t('login') }}</span>
             </UiButton>
             <h2 class="tw:m-0 tw:text-xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">

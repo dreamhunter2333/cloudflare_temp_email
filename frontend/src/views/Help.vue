@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMessage, useNotification } from 'naive-ui'
-import { ArrowLeft, MessageSquare } from '@lucide/vue'
+import { ArrowLeft, ExternalLink, Mail, Megaphone, MessageSquare } from '@lucide/vue'
 import { GithubAlt, Discord, Telegram } from '@vicons/fa'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -11,7 +11,6 @@ import { getRouterPathWithLang } from '../utils'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 const router = useRouter()
 const message = useMessage()
@@ -24,10 +23,13 @@ const { t: adminContactT } = useScopedI18n('views.common.AdminContact')
 
 const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
 
+const adminContactRaw = computed(() => (openSettings.value.adminContact || '').trim())
+const isAdminEmail = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminContactRaw.value))
+
 const adminContactHref = computed(() => {
-  const raw = (openSettings.value.adminContact || '').trim()
+  const raw = adminContactRaw.value
   if (!raw) return ''
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return `mailto:${raw}`
+  if (isAdminEmail.value) return `mailto:${raw}`
   try {
     const parsed = new URL(raw)
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href
@@ -36,6 +38,27 @@ const adminContactHref = computed(() => {
   }
   return ''
 })
+
+const communityLinks = [
+  {
+    name: 'GitHub',
+    meta: 'cloudflare_temp_email',
+    href: 'https://github.com/dreamhunter2333/cloudflare_temp_email',
+    icon: GithubAlt,
+  },
+  {
+    name: 'Discord',
+    meta: 'discord.gg',
+    href: 'https://discord.gg/dQEwTWhA6Q',
+    icon: Discord,
+  },
+  {
+    name: 'Telegram',
+    meta: '@cloudflare_temp_email',
+    href: 'https://t.me/cloudflare_temp_email',
+    icon: Telegram,
+  },
+]
 
 const goBack = () => {
   if (window.history.length > 1) {
@@ -54,73 +77,123 @@ onMounted(async () => {
 
 <template>
   <div data-testid="help-page" class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10">
-    <UiCard class="tw:w-full tw:max-w-[680px] tw:shadow-xs">
-      <div class="tw:space-y-5 tw:text-start">
-        <div class="tw:space-y-1.5">
-          <UiButton
-            variant="ghost"
-            size="xs"
-            data-testid="help-back-button"
-            class="tw:-ms-2 tw:text-muted-foreground tw:hover:text-foreground"
-            @click="goBack"
-          >
-            <ArrowLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
-            <span>{{ headerT('mailbox') }}</span>
-          </UiButton>
-          <h1 class="tw:m-0 tw:text-xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
-            {{ loginT('help') }}
-          </h1>
-        </div>
-
-        <div
-          v-if="openSettings.adminContact"
-          data-testid="help-admin-contact"
-          class="tw:box-border tw:flex tw:items-start tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-muted/40 tw:px-4 tw:py-3.5 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
+    <div class="tw:w-full tw:max-w-[720px] tw:space-y-5 tw:text-start">
+      <!-- Compact single-line breadcrumb header -->
+      <div class="tw:flex tw:items-center tw:gap-2">
+        <UiButton
+          variant="ghost"
+          size="sm"
+          data-testid="help-back-button"
+          class="tw:-ms-2.5 tw:text-muted-foreground tw:hover:text-foreground"
+          @click="goBack"
         >
-          <span class="tw:mt-0.5 tw:grid tw:h-8 tw:w-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
-            <MessageSquare class="tw:h-4 tw:w-4" />
-          </span>
-          <div class="tw:min-w-0 tw:flex-1 tw:self-center">
-            <a
-              v-if="adminContactHref"
-              :href="adminContactHref"
-              :target="adminContactHref.startsWith('http') ? '_blank' : undefined"
-              :rel="adminContactHref.startsWith('http') ? 'noopener noreferrer' : undefined"
-              class="tw:font-medium tw:text-brand tw:hover:underline tw:wrap-anywhere"
-            >
-              {{ openSettings.adminContact }}
-            </a>
-            <span v-else>{{ adminContactT('adminContact', { msg: openSettings.adminContact }) }}</span>
-          </div>
-        </div>
-
-        <div
-          v-if="safeAnnouncement"
-          data-testid="help-announcement"
-          class="tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
-          v-html="safeAnnouncement"
-        />
-
-        <UiSeparator v-if="openSettings.adminContact || safeAnnouncement" />
-
-        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-          <UiButton as="a" variant="outline" size="md" target="_blank" rel="noopener noreferrer"
-            href="https://github.com/dreamhunter2333/cloudflare_temp_email" class="tw:no-underline">
-            <GithubAlt class="tw:h-4 tw:w-4 tw:shrink-0" />
-            <span>GitHub</span>
-          </UiButton>
-          <UiButton as="a" variant="outline" size="md" target="_blank" rel="noopener noreferrer"
-            href="https://discord.gg/dQEwTWhA6Q" class="tw:no-underline">
-            <Discord class="tw:h-4 tw:w-4 tw:shrink-0" />
-            <span>Discord</span>
-          </UiButton>
-          <UiButton as="a" variant="outline" size="md" target="_blank" rel="noopener noreferrer"
-            href="https://t.me/cloudflare_temp_email" class="tw:no-underline">
-            <Telegram class="tw:h-4 tw:w-4 tw:shrink-0" />
-            <span>Telegram</span>
-          </UiButton>
-        </div>
+          <ArrowLeft class="tw:h-4 tw:w-4 tw:shrink-0 tw:rtl:rotate-180" />
+          <span>{{ headerT('mailbox') }}</span>
+        </UiButton>
+        <span class="tw:text-sm tw:text-border tw:select-none" aria-hidden="true">/</span>
+        <h1 class="tw:m-0 tw:text-sm tw:font-medium tw:text-foreground tw:wrap-anywhere">
+          {{ loginT('help') }}
+        </h1>
       </div>
-    </UiCard>
+
+      <!-- Admin Contact Card -->
+      <a
+        v-if="adminContactRaw && adminContactHref"
+        data-testid="help-admin-contact"
+        :href="adminContactHref"
+        :target="adminContactHref.startsWith('http') ? '_blank' : undefined"
+        :rel="adminContactHref.startsWith('http') ? 'noopener noreferrer' : undefined"
+        class="tw:group tw:box-border tw:flex tw:items-center tw:gap-3.5 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-2xs tw:no-underline tw:transition-colors tw:hover:border-brand/50 tw:hover:bg-accent/40 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60"
+      >
+        <span class="tw:grid tw:h-10 tw:w-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
+          <Mail v-if="isAdminEmail" class="tw:h-4.5 tw:w-4.5" />
+          <MessageSquare v-else class="tw:h-4.5 tw:w-4.5" />
+        </span>
+        <span class="tw:min-w-0 tw:flex-1">
+          <span class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground tw:wrap-anywhere">
+            {{ adminContactT('adminContact', { msg: '' }).replace(/\s*[（(]\s*[)）]\s*$/, '').replace(/[：:\s]+$/, '') }}
+          </span>
+          <span class="tw:mt-0.5 tw:block tw:text-sm tw:font-semibold tw:text-foreground tw:group-hover:text-brand tw:transition-colors tw:wrap-anywhere">
+            {{ adminContactRaw }}
+          </span>
+        </span>
+        <ExternalLink class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground tw:group-hover:text-brand tw:transition-colors" />
+      </a>
+
+      <UiCard
+        v-else-if="adminContactRaw"
+        data-testid="help-admin-contact"
+        class="tw:shadow-2xs"
+      >
+        <div class="tw:flex tw:items-start tw:gap-3.5">
+          <span class="tw:grid tw:h-10 tw:w-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
+            <MessageSquare class="tw:h-4.5 tw:w-4.5" />
+          </span>
+          <p class="tw:m-0 tw:self-center tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere">
+            {{ adminContactT('adminContact', { msg: adminContactRaw }) }}
+          </p>
+        </div>
+      </UiCard>
+
+      <!-- Site Announcement Card -->
+      <UiCard v-if="safeAnnouncement" data-testid="help-announcement" class="tw:shadow-2xs">
+        <div class="tw:flex tw:items-start tw:gap-3.5">
+          <span class="tw:mt-0.5 tw:grid tw:h-9 tw:w-9 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-muted tw:text-muted-foreground">
+            <Megaphone class="tw:h-4 tw:w-4" />
+          </span>
+          <div
+            class="help-announcement-content tw:min-w-0 tw:flex-1 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
+            v-html="safeAnnouncement"
+          />
+        </div>
+      </UiCard>
+
+      <!-- Community Links Grid -->
+      <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-3 tw:gap-3">
+        <a
+          v-for="item in communityLinks"
+          :key="item.name"
+          :href="item.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tw:group tw:box-border tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-2xs tw:no-underline tw:transition-colors tw:hover:border-brand/50 tw:hover:bg-accent/40 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60"
+        >
+          <span class="tw:grid tw:h-9 tw:w-9 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-muted tw:text-foreground tw:group-hover:bg-brand-soft tw:group-hover:text-brand tw:transition-colors">
+            <component :is="item.icon" class="tw:h-4.5 tw:w-4.5" />
+          </span>
+          <span class="tw:min-w-0 tw:flex-1">
+            <span class="tw:flex tw:items-center tw:gap-1 tw:text-sm tw:font-semibold tw:text-foreground tw:group-hover:text-brand tw:transition-colors">
+              <span class="tw:truncate">{{ item.name }}</span>
+              <ExternalLink class="tw:h-3 tw:w-3 tw:shrink-0 tw:opacity-50 tw:group-hover:opacity-100" />
+            </span>
+            <span class="tw:mt-0.5 tw:block tw:truncate tw:text-xs tw:text-muted-foreground">
+              {{ item.meta }}
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.help-announcement-content :deep(h1),
+.help-announcement-content :deep(h2),
+.help-announcement-content :deep(h3),
+.help-announcement-content :deep(h4) {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.help-announcement-content :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.help-announcement-content :deep(a) {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+</style>
