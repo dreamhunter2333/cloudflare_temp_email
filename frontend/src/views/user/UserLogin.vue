@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMessage } from 'naive-ui'
 import { computed, onBeforeUnmount, ref, useId } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
 import { ArrowLeft, KeyRound, LogIn, UserPlus } from '@lucide/vue'
 
@@ -22,6 +22,7 @@ const {
     userOauth2SessionState, userOauth2SessionClientID
 } = useGlobalState()
 const message = useMessage()
+const route = useRoute()
 const router = useRouter()
 
 const { t, locale } = useScopedI18n('views.user.UserLogin')
@@ -98,7 +99,9 @@ const emailLogin = async () => {
         })
         userJwt.value = res.jwt
         await api.getUserSettings(message)
-        await router.replace(getRouterPathWithLang('/user', locale.value))
+        if (route.path.endsWith('/user/login')) {
+            await router.replace(getRouterPathWithLang('/user', locale.value))
+        }
     } catch (error) {
         message.error(getErrorMessage(error, 'login failed'))
         loginTurnstileRef.value?.refresh?.()
@@ -206,7 +209,9 @@ const passkeyLogin = async () => {
         })
         userJwt.value = res.jwt
         await api.getUserSettings(message)
-        await router.replace(getRouterPathWithLang('/user', locale.value))
+        if (route.path.endsWith('/user/login')) {
+            await router.replace(getRouterPathWithLang('/user', locale.value))
+        }
     } catch (e) {
         console.error(e)
         message.error(getErrorMessage(e))

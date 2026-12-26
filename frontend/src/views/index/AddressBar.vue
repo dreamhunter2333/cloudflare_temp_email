@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeftRight } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
@@ -10,11 +10,13 @@ import TelegramAddress from './TelegramAddress.vue'
 import LocalAddress from './LocalAddress.vue'
 import AddressManagement from '../user/AddressManagement.vue'
 import { getRouterPathWithLang } from '../../utils'
+import { resolveSupportedLocale } from '../../i18n/utils'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 
+const route = useRoute()
 const router = useRouter()
 
 const {
@@ -28,7 +30,8 @@ const showAddressManage = ref(false)
 
 const redirectIfUnauthenticated = async () => {
     if (settings.value.fetched && !settings.value.address && !isTelegram.value && !showUserMailboxes.value) {
-        await router.replace(getRouterPathWithLang('/login', locale.value))
+        const targetLocale = resolveSupportedLocale(route.path.split('/')[1]) || locale.value
+        await router.replace(getRouterPathWithLang('/login', targetLocale))
     }
 }
 

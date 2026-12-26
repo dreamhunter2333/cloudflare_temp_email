@@ -31,7 +31,10 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
   const count = props.items.length
   if (count <= 1) return
 
-  const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+  const targetEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  const isRtl = typeof window !== 'undefined' && targetEl
+    ? window.getComputedStyle(targetEl).direction === 'rtl'
+    : typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   let nextIndex: number | null = null
 
   if (event.key === 'ArrowRight') {
