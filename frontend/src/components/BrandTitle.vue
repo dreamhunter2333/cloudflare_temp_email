@@ -19,7 +19,7 @@ const { t } = useScopedI18n('views.Header')
     <h3 class="tw:m-0 tw:text-sm tw:font-semibold tw:tracking-tight tw:text-foreground tw:truncate tw:max-w-[180px] tw:sm:max-w-[240px]">
       {{ openSettings.title || t('title') }}
     </h3>
-    <UiBadge v-if="showAdminBadge" variant="brand" class="tw:shrink-0">
+    <UiBadge v-if="showAdminBadge" variant="brand" class="tw:min-w-0 tw:max-w-[104px] tw:truncate">
       {{ t('admin') }}
     </UiBadge>
   </span>
