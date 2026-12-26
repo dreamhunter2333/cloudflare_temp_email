@@ -36,6 +36,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| In den Darstellungseinstellungen werden die Namen der Anzeigemodi und Designvorlagen auf schmalen Bildschirmen vollständig angezeigt.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.
 - fix: |i18n| Vereinfachtes Chinesisch steht in den Sprachmenüs an erster Stelle, Englisch an zweiter. Die Erkennung der Browsersprache bleibt unverändert.
 - fix: |Telegram| Beim Blockieren oder Entsperren des Bots werden Statusänderungen ohne Nachricht an den Nutzer bestätigt. Das verhindert Webhook-Fehler und erneute Zustellversuche.

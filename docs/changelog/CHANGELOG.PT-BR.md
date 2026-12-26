@@ -36,6 +36,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Exibir os nomes completos dos modos e temas predefinidos na página de aparência em telas estreitas.
 - fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.
 - fix: |i18n| Exibir o chinês simplificado em primeiro lugar e o inglês em segundo nos menus de idiomas sem alterar a detecção do idioma do navegador.
 - fix: |Telegram| Ao bloquear ou desbloquear o bot, a mudança de status é confirmada sem enviar mensagens ao usuário, evitando erros e novas tentativas de entrega do webhook.
