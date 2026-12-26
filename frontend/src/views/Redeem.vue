@@ -313,7 +313,7 @@ onMounted(loadContext)
                         <n-icon :component="RedeemOutlined" />
                     </div>
                     <div class="tw:min-w-0">
-                        <h1 class="tw:m-0 tw:text-xl tw:sm:text-2xl tw:font-semibold tw:leading-snug tw:text-foreground">
+                        <h1 class="tw:m-0 tw:text-xl tw:sm:text-2xl tw:font-semibold tw:leading-snug tw:text-foreground tw:wrap-anywhere">
                             {{ t('title') }}
                         </h1>
                     </div>
@@ -330,26 +330,26 @@ onMounted(loadContext)
                                 ? 'tw:border-brand tw:bg-brand-soft tw:text-brand'
                                 : 'tw:border-border tw:bg-muted/35 tw:text-foreground'">
                             <n-icon :component="item.icon" class="tw:shrink-0 tw:text-brand tw:text-xl" />
-                            <span class="tw:min-w-0">{{ item.title }}</span>
+                            <span class="tw:min-w-0 tw:w-full tw:sm:w-auto tw:wrap-anywhere">{{ item.title }}</span>
                         </div>
                     </div>
                 </div>
 
                 <n-divider class="tw:my-5" />
 
-                <div v-if="completed" class="tw:px-2 tw:py-6 tw:text-center">
+                <div v-if="completed" class="tw:px-2 tw:py-6 tw:text-center tw:wrap-anywhere">
                     <n-icon :component="CheckCircleOutlined" class="tw:text-brand tw:text-[50px]" />
                     <h2 class="tw:mt-2 tw:mb-1.5 tw:text-xl tw:font-semibold tw:text-foreground">
                         {{ t('success') }}
                     </h2>
-                    <p v-if="completed.type === 'role'" class="tw:m-0 tw:text-sm tw:text-muted-foreground">
+                    <p v-if="completed.type === 'role'" class="tw:m-0 tw:text-sm tw:text-muted-foreground tw:wrap-anywhere">
                         {{ t('roleSuccess', { role: completed.role, email: completed.user_email }) }}
                     </p>
-                    <p v-else-if="completed.type === 'send_balance'" class="tw:m-0 tw:text-sm tw:text-muted-foreground">
+                    <p v-else-if="completed.type === 'send_balance'" class="tw:m-0 tw:text-sm tw:text-muted-foreground tw:wrap-anywhere">
                         {{ t('balanceSuccess', { amount: completed.amount, address: completed.address }) }}
                     </p>
                     <template v-else>
-                        <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('addressSuccess') }}</p>
+                        <p class="tw:m-0 tw:text-sm tw:text-muted-foreground tw:wrap-anywhere">{{ t('addressSuccess') }}</p>
                         <AddressCredentialContent class="tw:mt-4" :address="completed.address"
                             :jwt="completed.jwt" :address-password="completed.password" />
                         <n-button class="tw:mt-3.5" type="primary" block @click="useRedeemedAddress">
@@ -383,7 +383,7 @@ onMounted(loadContext)
                         <template v-if="codeInfo.redeem_type === 'role'">
                             <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
                                 <n-icon :component="RedeemOutlined" class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
-                                <div class="tw:min-w-0">
+                                <div class="tw:min-w-0 tw:flex-1 tw:wrap-anywhere">
                                     <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
                                         {{ t('roleTitle') }}
                                     </h2>
@@ -417,7 +417,7 @@ onMounted(loadContext)
                         <template v-else-if="codeInfo.redeem_type === 'send_balance'">
                             <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
                                 <n-icon :component="SendOutlined" class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
-                                <div class="tw:min-w-0">
+                                <div class="tw:min-w-0 tw:flex-1 tw:wrap-anywhere">
                                     <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
                                         {{ t('balanceTitle') }}
                                     </h2>
@@ -452,7 +452,7 @@ onMounted(loadContext)
                             <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
                                 <n-icon :component="AlternateEmailOutlined"
                                     class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
-                                <div class="tw:min-w-0">
+                                <div class="tw:min-w-0 tw:flex-1 tw:wrap-anywhere">
                                     <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
                                         {{ t('prefixTitle') }}
                                     </h2>
