@@ -156,9 +156,16 @@ describe('UI primitives', () => {
         'onUpdate:modelValue': (v: string) => { val.value = v },
         type: 'password',
         showPasswordToggle: true,
+        name: 'password',
+        'aria-describedby': 'pwd-hint',
+        'data-testid': 'pwd-field',
       }),
     )
-    const input = root.querySelector('input')!
+    const wrapper = root.querySelector('[data-testid="pwd-field"]')!
+    expect(wrapper).not.toBeNull()
+    const input = wrapper.querySelector('input')!
+    expect(input.getAttribute('name')).toBe('password')
+    expect(input.getAttribute('aria-describedby')).toBe('pwd-hint')
     expect(input.type).toBe('password')
     const toggle = root.querySelector('button')!
     expect(toggle.getAttribute('tabindex')).toBeNull()
