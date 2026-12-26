@@ -7,17 +7,20 @@ import { useUiLabel } from './useUiLabel'
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
-const wrapperTestId = computed(() => (
+const getWrapperTestId = (): string | undefined => (
   typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : undefined
-))
-const inputAttrs = computed(() => {
+)
+const getInputAttrs = (): Record<string, unknown> => {
   const rest: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(attrs)) {
-    if (key === 'data-testid' || key === 'class') continue
+    if (key === 'data-testid' || key === 'class' || key === 'id') continue
     rest[key] = value
   }
   return rest
-})
+}
+const getResolvedId = (): string | undefined => (
+  props.inputId ?? (typeof attrs.id === 'string' ? attrs.id : undefined)
+)
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -69,7 +72,7 @@ const onKeyupEnter = (event: KeyboardEvent) => {
 
 <template>
   <div
-    :data-testid="wrapperTestId"
+    :data-testid="getWrapperTestId()"
     :class="cn(
       'tw:box-border tw:relative tw:flex tw:w-full tw:items-center tw:rounded-lg tw:border tw:border-input tw:bg-background tw:transition-colors tw:focus-within:border-brand tw:focus-within:ring-2 tw:focus-within:ring-ring/30',
       disabled && 'tw:opacity-60 tw:bg-muted/60',
@@ -78,8 +81,8 @@ const onKeyupEnter = (event: KeyboardEvent) => {
     )"
   >
     <input
-      v-bind="inputAttrs"
-      :id="inputId"
+      v-bind="getInputAttrs()"
+      :id="getResolvedId()"
       :type="resolvedType"
       :value="modelValue"
       :placeholder="placeholder"

@@ -586,9 +586,9 @@ onMounted(loadContext)
                                         </label>
                                     </div>
                                     <div v-if="subdomainMode === 'custom'" class="tw:flex tw:items-stretch tw:pt-1">
-                                        <UiInput v-model="customSubdomain" class="tw:rounded-e-none" />
+                                        <UiInput v-model="customSubdomain" class="tw:min-w-0 tw:flex-1 tw:rounded-e-none" />
                                         <span
-                                            class="tw:box-border tw:inline-flex tw:items-center tw:rounded-e-lg tw:border tw:border-s-0 tw:border-input tw:bg-muted tw:px-2.5 tw:text-xs tw:text-muted-foreground tw:shrink-0"
+                                            class="tw:box-border tw:inline-flex tw:min-w-0 tw:max-w-[55%] tw:items-center tw:rounded-e-lg tw:border tw:border-s-0 tw:border-input tw:bg-muted tw:px-2.5 tw:py-1 tw:text-xs tw:text-muted-foreground tw:wrap-anywhere"
                                         >
                                             .{{ emailDomain }}
                                         </span>
