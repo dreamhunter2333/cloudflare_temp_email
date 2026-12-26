@@ -236,6 +236,18 @@ const oauth2Login = async (clientID: string) => {
     try {
         userOauth2SessionClientID.value = clientID
         userOauth2SessionState.value = Math.random().toString(36).substring(2)
+        const rawRedirect = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
+        if (
+            typeof rawRedirect === 'string'
+            && rawRedirect.startsWith('/')
+            && !rawRedirect.startsWith('//')
+            && !rawRedirect.includes('\\')
+            && !/[\u0000-\u001f\u007f]/.test(rawRedirect)
+        ) {
+            window.sessionStorage.setItem('userOauth2Redirect', rawRedirect)
+        } else {
+            window.sessionStorage.removeItem('userOauth2Redirect')
+        }
         const res = await api.fetch<Oauth2LoginUrlResponse>(`/user_api/oauth2/login_url?clientID=${clientID}&state=${userOauth2SessionState.value}`)
         location.href = res.url
     } catch (error) {

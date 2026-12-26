@@ -33,7 +33,12 @@ const FOCUSABLE_SELECTOR = [
 const getFocusableElements = (): HTMLElement[] => {
   if (!panelRef.value) return []
   return Array.from(panelRef.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-    .filter((el) => !el.hasAttribute('aria-hidden') && !el.hasAttribute('hidden') && el.getAttribute('tabindex') !== '-1')
+    .filter((el) => (
+      !el.hasAttribute('aria-hidden')
+      && !el.hasAttribute('hidden')
+      && el.getAttribute('tabindex') !== '-1'
+      && !el.matches(':disabled')
+    ))
 }
 
 const close = () => emit('update:show', false)

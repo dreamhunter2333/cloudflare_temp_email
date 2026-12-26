@@ -43,13 +43,23 @@ onMounted(async () => {
             })
         });
         userJwt.value = res.jwt;
-        router.push('/user');
+        const savedRedirect = window.sessionStorage.getItem('userOauth2Redirect');
+        window.sessionStorage.removeItem('userOauth2Redirect');
+        const nextPath = (
+            savedRedirect
+            && savedRedirect.startsWith('/')
+            && !savedRedirect.startsWith('//')
+            && !savedRedirect.includes('\\')
+            && !/[\u0000-\u001f\u007f]/.test(savedRedirect)
+        ) ? savedRedirect : '/user';
+        router.push(nextPath);
     } catch (error) {
         console.error(error);
         message.error(getErrorMessage(error));
     } finally {
         userOauth2SessionState.value = '';
         userOauth2SessionClientID.value = '';
+        window.sessionStorage.removeItem('userOauth2Redirect');
     }
 });
 </script>

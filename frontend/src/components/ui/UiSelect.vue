@@ -68,7 +68,11 @@ const openMenu = () => {
   if (props.disabled) return
   if (rootRef.value && typeof window !== 'undefined') {
     const rect = rootRef.value.getBoundingClientRect()
-    alignEnd.value = rect.left + Math.max(rect.width, 240) > window.innerWidth - 12
+    const menuWidth = Math.max(rect.width, 240)
+    const isRtl = window.getComputedStyle(rootRef.value).direction === 'rtl'
+    alignEnd.value = isRtl
+      ? rect.right - menuWidth < 12
+      : rect.left + menuWidth > window.innerWidth - 12
   }
   open.value = true
   const currentIdx = props.options.findIndex((opt) => opt.value === props.modelValue && !opt.disabled)

@@ -48,8 +48,8 @@ onMounted(async () => {
         if (!userSettings.value.user_id) await api.getUserSettings(message)
     } finally {
         ready.value = true
+        void redirectIfUnauthenticated()
     }
-    await redirectIfUnauthenticated()
 })
 </script>
 
