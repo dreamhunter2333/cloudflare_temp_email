@@ -7,7 +7,6 @@ import {
   useSessionStorage,
 } from '@vueuse/core'
 import type { TelegramWebApp } from '../models'
-import type { CustomThemeOverrides } from '../theme/presets'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 
@@ -145,8 +144,6 @@ export const useGlobalState = createGlobalState(() => {
   }
   const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
   const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')
-  const customLightTheme = useLocalStorage<CustomThemeOverrides>('customLightTheme', {})
-  const customDarkTheme = useLocalStorage<CustomThemeOverrides>('customDarkTheme', {})
   const loading = ref(false)
   const announcement = useLocalStorage('announcement', '')
   const useSimpleIndex = useLocalStorage('useSimpleIndex', false)
@@ -313,8 +310,6 @@ export const useGlobalState = createGlobalState(() => {
     toggleDark,
     lightThemePreset,
     darkThemePreset,
-    customLightTheme,
-    customDarkTheme,
     loading,
     settings,
     sendMailModel,

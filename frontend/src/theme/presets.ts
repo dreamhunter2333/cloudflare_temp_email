@@ -1,5 +1,5 @@
 /**
- * 5 Curated Light & Dark Theme Presets + Custom Color Resolver.
+ * 5 Curated Light & Dark Theme Presets.
  * Default pair: Emerald (Plan C).
  */
 
@@ -31,10 +31,6 @@ export interface ThemePreset {
   destructive: string
 }
 
-export type CustomThemeOverrides = Partial<
-  Pick<ThemePreset, 'primary' | 'background' | 'card' | 'sidebar' | 'foreground'>
->
-
 export interface ResolvedThemePalette extends ThemePreset {
   brand: string
   brandHover: string
@@ -48,7 +44,6 @@ export interface ResolvedThemePalette extends ThemePreset {
   brandSoft: string
   focusRing: string
   destructiveForeground: string
-  hasCustomSurfaceText: boolean
 }
 
 export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
@@ -76,8 +71,8 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     primary: '#047857',
     info: '#1d4ed8',
     success: '#047857',
-    warning: '#d97706',
-    destructive: '#dc2626',
+    warning: '#b45309',
+    destructive: '#b91c1c',
   },
   'monochrome-light': {
     id: 'monochrome-light',
@@ -101,10 +96,10 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     mutedForeground: '#52525b',
     placeholder: '#7c7c85',
     primary: '#18181b',
-    info: '#2563eb',
+    info: '#1d4ed8',
     success: '#15803d',
-    warning: '#d97706',
-    destructive: '#dc2626',
+    warning: '#b45309',
+    destructive: '#b91c1c',
   },
   'apple-light': {
     id: 'apple-light',
@@ -130,8 +125,8 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     primary: '#0066cc',
     info: '#0066cc',
     success: '#15803d',
-    warning: '#d97706',
-    destructive: '#dc2626',
+    warning: '#b45309',
+    destructive: '#b91c1c',
   },
   'indigo-light': {
     id: 'indigo-light',
@@ -157,8 +152,8 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     primary: '#4f46e5',
     info: '#4f46e5',
     success: '#15803d',
-    warning: '#d97706',
-    destructive: '#dc2626',
+    warning: '#b45309',
+    destructive: '#b91c1c',
   },
   'amber-light': {
     id: 'amber-light',
@@ -182,10 +177,10 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
     mutedForeground: '#5d5752',
     placeholder: '#87807a',
     primary: '#c2410c',
-    info: '#2563eb',
+    info: '#1d4ed8',
     success: '#15803d',
-    warning: '#d97706',
-    destructive: '#dc2626',
+    warning: '#b45309',
+    destructive: '#b91c1c',
   },
 }
 
@@ -215,7 +210,7 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
     info: '#38bdf8',
     success: '#10b981',
     warning: '#f59e0b',
-    destructive: '#dc2626',
+    destructive: '#f87171',
   },
   'monochrome-dark': {
     id: 'monochrome-dark',
@@ -242,7 +237,7 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
     info: '#60a5fa',
     success: '#22c55e',
     warning: '#f59e0b',
-    destructive: '#dc2626',
+    destructive: '#f87171',
   },
   'apple-dark': {
     id: 'apple-dark',
@@ -265,11 +260,11 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
     text2: '#e2e6ed',
     mutedForeground: '#b4bcc8',
     placeholder: '#8c94a3',
-    primary: '#0a84ff',
-    info: '#0a84ff',
+    primary: '#38bdf8',
+    info: '#60a5fa',
     success: '#30d158',
     warning: '#ff9f0a',
-    destructive: '#dc2626',
+    destructive: '#f87171',
   },
   'indigo-dark': {
     id: 'indigo-dark',
@@ -296,7 +291,7 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
     info: '#60a5fa',
     success: '#22c55e',
     warning: '#f59e0b',
-    destructive: '#dc2626',
+    destructive: '#f87171',
   },
   'amber-dark': {
     id: 'amber-dark',
@@ -323,7 +318,7 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
     info: '#60a5fa',
     success: '#22c55e',
     warning: '#f59e0b',
-    destructive: '#dc2626',
+    destructive: '#f87171',
   },
 }
 
@@ -398,78 +393,36 @@ export function getContrastForeground(hex: string): string {
   return contrastWithDark > contrastWithWhite ? '#09090b' : '#ffffff'
 }
 
-const CUSTOMIZABLE_KEYS = ['primary', 'background', 'card', 'sidebar', 'foreground'] as const
-
 export function resolveThemePalette(
   isDark: boolean,
   lightPresetId = 'emerald-light',
   darkPresetId = 'emerald-dark',
-  customLight: CustomThemeOverrides = {},
-  customDark: CustomThemeOverrides = {},
 ): ResolvedThemePalette {
   const base = isDark
     ? (DARK_THEME_PRESETS[darkPresetId] || DARK_THEME_PRESETS['emerald-dark'])
     : (LIGHT_THEME_PRESETS[lightPresetId] || LIGHT_THEME_PRESETS['emerald-light'])
 
-  const custom = isDark ? (customDark || {}) : (customLight || {})
-  const merged: ThemePreset = { ...base }
-
-  for (const key of CUSTOMIZABLE_KEYS) {
-    const val = custom[key]
-    if (val && parseHex(val)) {
-      merged[key] = val.trim()
-    }
-  }
-
-  const hasCustomCard = !!(custom.card && parseHex(custom.card))
-  const hasCustomForeground = !!(custom.foreground && parseHex(custom.foreground))
-
-  // Keep popover, inputs, table surfaces, and text colors readable when custom surfaces or foreground are configured
-  if (hasCustomCard) {
-    const cardHex = custom.card!.trim()
-    const cardRgb = parseHex(cardHex)!
-    const cardLum = getRelativeLuminance(cardRgb)
-    const cardIsDark = cardLum < 0.2
-    merged.popover = shiftHex(cardHex, cardIsDark ? 8 : 0)
-    merged.inputBg = cardHex
-    merged.inputDisabled = shiftHex(cardHex, cardIsDark ? 10 : -10)
-    merged.tableHeader = shiftHex(cardHex, cardIsDark ? 6 : -6)
-    merged.tableHover = shiftHex(cardHex, cardIsDark ? 12 : -10)
-    if (!hasCustomForeground) {
-      const currentFgRgb = parseHex(merged.foreground)
-      const currentContrast = currentFgRgb ? getContrastRatio(cardLum, getRelativeLuminance(currentFgRgb)) : 0
-      if (currentContrast < 4.5) {
-        merged.foreground = cardIsDark ? '#f8fafc' : '#0f172a'
-      }
-    }
-    merged.text2 = hasCustomForeground ? merged.foreground : (cardIsDark ? '#e2e8f0' : '#334155')
-    merged.mutedForeground = cardIsDark ? '#b4bfce' : '#525b68'
-    merged.placeholder = cardIsDark ? '#8c98aa' : '#7b8594'
-  } else if (hasCustomForeground) {
-    merged.text2 = merged.foreground
-  }
-
   const primaryLum = (() => {
-    const rgb = parseHex(merged.primary)
+    const rgb = parseHex(base.primary)
     return rgb ? getRelativeLuminance(rgb) : 0.2
   })()
 
   const primaryHover = isDark
-    ? (primaryLum > 0.6 ? shiftHex(merged.primary, -22) : shiftHex(merged.primary, 18))
-    : (primaryLum < 0.05 ? shiftHex(merged.primary, 24) : shiftHex(merged.primary, -16))
+    ? (primaryLum > 0.6 ? shiftHex(base.primary, -22) : shiftHex(base.primary, 18))
+    : (primaryLum < 0.05 ? shiftHex(base.primary, 24) : shiftHex(base.primary, -16))
   const primaryPressed = isDark
-    ? (primaryLum > 0.6 ? shiftHex(merged.primary, -38) : shiftHex(merged.primary, -14))
-    : (primaryLum < 0.05 ? shiftHex(merged.primary, 38) : shiftHex(merged.primary, -30))
+    ? (primaryLum > 0.6 ? shiftHex(base.primary, -38) : shiftHex(base.primary, -14))
+    : (primaryLum < 0.05 ? shiftHex(base.primary, 38) : shiftHex(base.primary, -30))
 
-  const primaryForeground = getContrastForeground(merged.primary)
+  const primaryForeground = getContrastForeground(base.primary)
   const primaryHoverForeground = getContrastForeground(primaryHover)
   const primaryPressedForeground = getContrastForeground(primaryPressed)
-  const brandSoft = hexToRgba(merged.primary, isDark ? (primaryLum > 0.6 ? 0.11 : 0.16) : 0.11)
-  const focusRing = hexToRgba(merged.primary, isDark ? 0.24 : 0.18)
+  const brandSoft = hexToRgba(base.primary, isDark ? (primaryLum > 0.6 ? 0.11 : 0.16) : 0.11)
+  const focusRing = hexToRgba(base.primary, isDark ? 0.24 : 0.18)
 
   return {
-    ...merged,
-    brand: merged.primary,
+    ...base,
+    brand: base.primary,
     brandHover: primaryHover,
     brandPressed: primaryPressed,
     brandForeground: primaryForeground,
@@ -480,8 +433,7 @@ export function resolveThemePalette(
     primaryPressedForeground,
     brandSoft,
     focusRing,
-    destructiveForeground: getContrastForeground(merged.destructive),
-    hasCustomSurfaceText: hasCustomCard || hasCustomForeground,
+    destructiveForeground: getContrastForeground(base.destructive),
   }
 }
 

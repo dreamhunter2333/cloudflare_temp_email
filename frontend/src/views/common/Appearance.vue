@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { Monitor, Sun, Moon, RotateCcw, SlidersHorizontal, Check, ChevronDown } from '@lucide/vue'
+import { Monitor, Sun, Moon, Check, ChevronDown } from '@lucide/vue'
 import { useIsMobile } from '../../utils/composables'
 import { useGlobalState } from '../../store'
-import { LIGHT_THEME_PRESETS, DARK_THEME_PRESETS, type CustomThemeOverrides } from '../../theme/presets'
+import { LIGHT_THEME_PRESETS, DARK_THEME_PRESETS } from '../../theme/presets'
 import UiCard from '../../components/ui/UiCard.vue'
-import UiButton from '../../components/ui/UiButton.vue'
 
 const props = defineProps({
   showUseSimpleIndex: {
@@ -17,7 +16,7 @@ const props = defineProps({
 
 const {
   themeMode, setThemeMode,
-  lightThemePreset, darkThemePreset, customLightTheme, customDarkTheme,
+  lightThemePreset, darkThemePreset,
   mailboxSplitSize, mailListView, inboxShowTotal, mailListPreviewLineClamp, useIframeShowMail,
   preferShowTextMail, configAutoRefreshInterval, globalTabplacement, useSideMargin, useUTCDate,
   useSimpleIndex, autoLoadRemoteImages
@@ -27,8 +26,6 @@ const { t } = useScopedI18n('views.common.Appearance')
 
 const showLightPresets = ref(false)
 const showDarkPresets = ref(false)
-const showCustomLight = ref(false)
-const showCustomDark = ref(false)
 
 const lightPresets = Object.values(LIGHT_THEME_PRESETS)
 const darkPresets = Object.values(DARK_THEME_PRESETS)
@@ -39,54 +36,10 @@ const themeModeOptions = computed(() => [
   { key: 'dark', label: t('themeModeDark'), icon: Moon },
 ])
 
-type CustomColorKey = keyof CustomThemeOverrides
-
-const colorFields = computed<Array<{ key: CustomColorKey; label: string }>>(() => [
-  { key: 'primary', label: t('colorPrimary') },
-  { key: 'background', label: t('colorBackground') },
-  { key: 'card', label: t('colorCard') },
-  { key: 'sidebar', label: t('colorSidebar') },
-  { key: 'foreground', label: t('colorText') },
-])
-
 const activeLightBase = computed(() => LIGHT_THEME_PRESETS[lightThemePreset.value] || LIGHT_THEME_PRESETS['emerald-light'])
 const activeDarkBase = computed(() => DARK_THEME_PRESETS[darkThemePreset.value] || DARK_THEME_PRESETS['emerald-dark'])
 const activeLightPresetId = computed(() => activeLightBase.value.id)
 const activeDarkPresetId = computed(() => activeDarkBase.value.id)
-
-const activeLightPreview = computed(() => ({
-  background: customLightTheme.value?.background || activeLightBase.value.background,
-  sidebar: customLightTheme.value?.sidebar || activeLightBase.value.sidebar,
-  primary: customLightTheme.value?.primary || activeLightBase.value.primary,
-}))
-
-const activeDarkPreview = computed(() => ({
-  background: customDarkTheme.value?.background || activeDarkBase.value.background,
-  sidebar: customDarkTheme.value?.sidebar || activeDarkBase.value.sidebar,
-  primary: customDarkTheme.value?.primary || activeDarkBase.value.primary,
-}))
-
-const hasCustomLight = computed(() => Object.keys(customLightTheme.value || {}).length > 0)
-const hasCustomDark = computed(() => Object.keys(customDarkTheme.value || {}).length > 0)
-
-const selectLightPreset = (id: string) => {
-  lightThemePreset.value = id
-  customLightTheme.value = {}
-}
-
-const selectDarkPreset = (id: string) => {
-  darkThemePreset.value = id
-  customDarkTheme.value = {}
-}
-
-const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: string) => {
-  if (!val) return
-  if (target === 'light') {
-    customLightTheme.value = { ...(customLightTheme.value || {}), [key]: val }
-  } else {
-    customDarkTheme.value = { ...(customDarkTheme.value || {}), [key]: val }
-  }
-}
 </script>
 
 <template>
@@ -129,9 +82,9 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
             </div>
             <div class="tw:flex tw:items-center tw:gap-2.5 tw:min-w-0">
               <div class="tw:flex tw:-space-x-1 tw:shrink-0">
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightPreview.background }" />
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightPreview.sidebar }" />
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightPreview.primary }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightBase.background }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightBase.sidebar }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightBase.primary }" />
               </div>
               <span class="tw:text-xs tw:text-muted-foreground tw:truncate">{{ activeLightBase.label }}</span>
               <ChevronDown
@@ -141,7 +94,7 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
             </div>
           </button>
 
-          <div v-if="showLightPresets" class="tw:px-5 tw:pb-4 tw:pt-1 tw:space-y-3">
+          <div v-if="showLightPresets" class="tw:px-5 tw:pb-4 tw:pt-1">
             <div class="tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2">
               <button
                 v-for="preset in lightPresets"
@@ -152,7 +105,7 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
                 :class="activeLightPresetId === preset.id
                   ? 'tw:border-brand tw:ring-1 tw:ring-brand/40'
                   : 'tw:border-border tw:hover:border-foreground/30'"
-                @click="selectLightPreset(preset.id)"
+                @click="lightThemePreset = preset.id"
               >
                 <div class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
                   <div class="tw:flex tw:-space-x-1 tw:shrink-0">
@@ -164,40 +117,6 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
                 </div>
                 <Check v-if="activeLightPresetId === preset.id" class="tw:h-3.5 tw:w-3.5 tw:text-brand tw:shrink-0" />
               </button>
-            </div>
-
-            <div class="tw:flex tw:items-center tw:justify-end tw:gap-1.5">
-              <UiButton
-                v-if="hasCustomLight"
-                variant="ghost"
-                size="xs"
-                @click="customLightTheme = {}"
-              >
-                <RotateCcw class="tw:h-3 tw:w-3" />
-                {{ t('resetColors') }}
-              </UiButton>
-              <UiButton
-                variant="outline"
-                size="xs"
-                @click="showCustomLight = !showCustomLight"
-              >
-                <SlidersHorizontal class="tw:h-3 tw:w-3" />
-                {{ t('customizeColors') }}
-              </UiButton>
-            </div>
-
-            <div v-if="showCustomLight" class="tw:grid tw:grid-cols-2 tw:sm:grid-cols-5 tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-3">
-              <div v-for="field in colorFields" :key="field.key" class="tw:space-y-1">
-                <label class="tw:block tw:text-[11px] tw:text-muted-foreground">{{ field.label }}</label>
-                <n-color-picker
-                  size="small"
-                  :aria-label="`${t('lightTheme')} ${field.label}`"
-                  :show-alpha="false"
-                  :modes="['hex']"
-                  :value="customLightTheme?.[field.key] || activeLightBase[field.key]"
-                  @update:value="(v: string) => updateCustomColor('light', field.key, v)"
-                />
-              </div>
             </div>
           </div>
         </div>
@@ -216,9 +135,9 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
             </div>
             <div class="tw:flex tw:items-center tw:gap-2.5 tw:min-w-0">
               <div class="tw:flex tw:-space-x-1 tw:shrink-0">
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkPreview.background }" />
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkPreview.sidebar }" />
-                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkPreview.primary }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkBase.background }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkBase.sidebar }" />
+                <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkBase.primary }" />
               </div>
               <span class="tw:text-xs tw:text-muted-foreground tw:truncate">{{ activeDarkBase.label }}</span>
               <ChevronDown
@@ -228,7 +147,7 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
             </div>
           </button>
 
-          <div v-if="showDarkPresets" class="tw:px-5 tw:pb-4 tw:pt-1 tw:space-y-3">
+          <div v-if="showDarkPresets" class="tw:px-5 tw:pb-4 tw:pt-1">
             <div class="tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2">
               <button
                 v-for="preset in darkPresets"
@@ -239,7 +158,7 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
                 :class="activeDarkPresetId === preset.id
                   ? 'tw:border-brand tw:ring-1 tw:ring-brand/40'
                   : 'tw:border-border tw:hover:border-foreground/30'"
-                @click="selectDarkPreset(preset.id)"
+                @click="darkThemePreset = preset.id"
               >
                 <div class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
                   <div class="tw:flex tw:-space-x-1 tw:shrink-0">
@@ -251,40 +170,6 @@ const updateCustomColor = (target: 'light' | 'dark', key: CustomColorKey, val: s
                 </div>
                 <Check v-if="activeDarkPresetId === preset.id" class="tw:h-3.5 tw:w-3.5 tw:text-brand tw:shrink-0" />
               </button>
-            </div>
-
-            <div class="tw:flex tw:items-center tw:justify-end tw:gap-1.5">
-              <UiButton
-                v-if="hasCustomDark"
-                variant="ghost"
-                size="xs"
-                @click="customDarkTheme = {}"
-              >
-                <RotateCcw class="tw:h-3 tw:w-3" />
-                {{ t('resetColors') }}
-              </UiButton>
-              <UiButton
-                variant="outline"
-                size="xs"
-                @click="showCustomDark = !showCustomDark"
-              >
-                <SlidersHorizontal class="tw:h-3 tw:w-3" />
-                {{ t('customizeColors') }}
-              </UiButton>
-            </div>
-
-            <div v-if="showCustomDark" class="tw:grid tw:grid-cols-2 tw:sm:grid-cols-5 tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-3">
-              <div v-for="field in colorFields" :key="field.key" class="tw:space-y-1">
-                <label class="tw:block tw:text-[11px] tw:text-muted-foreground">{{ field.label }}</label>
-                <n-color-picker
-                  size="small"
-                  :aria-label="`${t('darkTheme')} ${field.label}`"
-                  :show-alpha="false"
-                  :modes="['hex']"
-                  :value="customDarkTheme?.[field.key] || activeDarkBase[field.key]"
-                  @update:value="(v: string) => updateCustomColor('dark', field.key, v)"
-                />
-              </div>
             </div>
           </div>
         </div>

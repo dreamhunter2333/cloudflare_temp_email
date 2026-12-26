@@ -24,7 +24,7 @@ interface WindowWithAdsbygoogle extends Window {
 
 const {
   isDark, loading, useSideMargin, telegramApp, isTelegram,
-  lightThemePreset, darkThemePreset, customLightTheme, customDarkTheme,
+  lightThemePreset, darkThemePreset,
 } = useGlobalState()
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
@@ -37,8 +37,6 @@ const activePalette = computed(() => resolveThemePalette(
   isDark.value,
   lightThemePreset.value,
   darkThemePreset.value,
-  customLightTheme.value,
-  customDarkTheme.value,
 ))
 const themeOverrides = computed(() => getNaiveThemeOverrides(
   isDark.value,
