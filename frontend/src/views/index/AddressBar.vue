@@ -66,19 +66,24 @@ onMounted(async () => {
             </UiCard>
         </div>
         <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
-            <UiCard class="tw:w-full tw:max-w-[500px] tw:shadow-xs">
-                <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
-                    <span>{{ t('fetchAddressError') }}</span>
-                </UiAlert>
-                <Login />
-                <template v-if="showUserSystem">
-                    <UiSeparator class="tw:my-5" />
-                    <UiButton variant="secondary" size="md" block @click="onUserLogin">
-                        <User class="tw:h-4 tw:w-4 tw:shrink-0" />
-                        <span>{{ t('userCenter') }}</span>
-                    </UiButton>
-                </template>
-            </UiCard>
+            <div class="tw:w-full tw:max-w-[500px]">
+                <Login card>
+                    <template #before>
+                        <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
+                            <span>{{ t('fetchAddressError') }}</span>
+                        </UiAlert>
+                    </template>
+                    <template #after>
+                        <template v-if="showUserSystem">
+                            <UiSeparator class="tw:my-5" />
+                            <UiButton variant="secondary" size="md" block @click="onUserLogin">
+                                <User class="tw:h-4 tw:w-4 tw:shrink-0" />
+                                <span>{{ t('userCenter') }}</span>
+                            </UiButton>
+                        </template>
+                    </template>
+                </Login>
+            </div>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />

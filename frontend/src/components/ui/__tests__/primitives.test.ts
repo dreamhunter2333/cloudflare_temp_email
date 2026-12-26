@@ -5,6 +5,7 @@ import UiAlert from '../UiAlert.vue'
 import UiButton from '../UiButton.vue'
 import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
+import UiFlipCard from '../UiFlipCard.vue'
 import UiInput from '../UiInput.vue'
 import UiTabs from '../UiTabs.vue'
 
@@ -211,5 +212,30 @@ describe('UI primitives', () => {
     expect(open.value).toBe(false)
     expect(document.activeElement).toBe(trigger)
     trigger.remove()
+  })
+
+  it('toggles front and back slot visibility and aria-hidden on UiFlipCard', async () => {
+    const flipped = ref(false)
+    const root = mountComponent(() =>
+      h(
+        UiFlipCard,
+        { flipped: flipped.value },
+        {
+          front: () => 'Front face',
+          back: () => 'Back face',
+        },
+      ),
+    )
+    const front = root.querySelector('.ui-flip-card-front')!
+    const back = root.querySelector('.ui-flip-card-back')!
+    expect(front.getAttribute('aria-hidden')).toBeNull()
+    expect(back.getAttribute('aria-hidden')).toBe('true')
+    expect(root.querySelector('.ui-flip-card-inner')?.classList.contains('is-flipped')).toBe(false)
+
+    flipped.value = true
+    await nextTick()
+    expect(front.getAttribute('aria-hidden')).toBe('true')
+    expect(back.getAttribute('aria-hidden')).toBeNull()
+    expect(root.querySelector('.ui-flip-card-inner')?.classList.contains('is-flipped')).toBe(true)
   })
 })
