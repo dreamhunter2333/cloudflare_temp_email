@@ -10,6 +10,8 @@ function readAssetRetry() {
 }
 
 const retry = readAssetRetry()
+const retryDelays = [1000, 3000, 8000]
+const stylesheetRetries = new WeakMap<HTMLLinkElement, { start: number; attempt: number }>()
 let pending: { timer: number; error: unknown } | undefined
 
 function retryAssetLoad(error?: unknown) {
@@ -21,7 +23,7 @@ function retryAssetLoad(error?: unknown) {
     start = now
     attempt = 0
   }
-  const delay = [1000, 3000, 8000][attempt]
+  const delay = retryDelays[attempt]
   if (delay === undefined) {
     retry.reloading = false
     return
@@ -53,4 +55,17 @@ window.addEventListener('vite:preloadError', (event: Event & { payload?: unknown
 window.addEventListener('error', ({ target }) => {
   if (target instanceof HTMLScriptElement && target.type === 'module'
     && target.src && new URL(target.src).origin === location.origin) retryAssetLoad()
+  if (!(target instanceof HTMLLinkElement) || target.rel !== 'stylesheet' || !target.href) return
+  const { href } = target
+  const url = new URL(href)
+  if (url.origin !== location.origin || !/^\/assets\/index-[\w-]+\.css$/.test(url.pathname)) return
+
+  const { start = Date.now(), attempt = 0 } = stylesheetRetries.get(target) || {}
+  const delay = retryDelays[attempt]
+  if (delay === undefined) return
+  stylesheetRetries.set(target, { start, attempt: attempt + 1 })
+  url.searchParams.set('retry', String(attempt + 1))
+  window.setTimeout(() => {
+    if (target.isConnected && target.href === href) target.href = url.href
+  }, Math.max(0, start + delay - Date.now()))
 }, true)

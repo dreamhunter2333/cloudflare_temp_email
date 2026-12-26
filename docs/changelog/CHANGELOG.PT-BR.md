@@ -36,6 +36,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Tentar carregar a folha de estilos principal novamente até três vezes sem recarregar a página.
 - fix: |Frontend| Exibir os nomes completos dos modos e temas predefinidos na página de aparência em telas estreitas.
 - fix: |Frontend| Alinhar o texto do aviso na página Sobre conforme a direção de leitura.
 - fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.
