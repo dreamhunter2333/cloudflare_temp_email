@@ -101,8 +101,12 @@ app.all('*', async c => {
   const kvFailure = c.req.header('x-test-fail-kv');
   const allowlistFailure = c.req.header('x-test-fail-ai-allowlist');
   const mockedMailProvider = c.req.header('x-test-mail-processing-provider');
-  const DB = batchFailure || allowlistFailure || mockedMailProvider ? {
+  const invalidPasskey = c.req.header('x-test-invalid-passkey-json');
+  const DB = batchFailure || allowlistFailure || mockedMailProvider || invalidPasskey ? {
     prepare(query: string) {
+      if (invalidPasskey && query.includes('FROM user_passkeys')) {
+        return { bind: () => ({ first: async () => ({ passkey: '{invalid-json' }) }) };
+      }
       if ((allowlistFailure || mockedMailProvider) && query === 'SELECT value FROM settings WHERE key = ?') {
         return { bind: (key: string) => {
           if (key !== CONSTANTS.AI_EXTRACT_SETTINGS_KEY) return c.env.DB.prepare(query).bind(key);

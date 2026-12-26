@@ -207,8 +207,8 @@ test('requires an enabled feature, configured provider, and mailbox ownership', 
       const response = await request.post(url, {
         headers: { ...resultHeaders, ...auth(owner.jwt), 'content-type': 'application/json' }, data: Buffer.from(malformed),
       });
-      expect(response.status()).toBe(500);
-      expect((await response.json()).code).toBe('INTERNAL_SERVER_ERROR');
+      expect(response.status()).toBe(400);
+      expect((await response.json()).code).toBe('INVALID_JSON');
     }
   } finally {
     await deleteAddress(request, owner.jwt);
