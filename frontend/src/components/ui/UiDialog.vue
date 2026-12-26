@@ -38,6 +38,7 @@ const getFocusableElements = (): HTMLElement[] => {
       && !el.hasAttribute('hidden')
       && el.getAttribute('tabindex') !== '-1'
       && !el.matches(':disabled')
+      && el.getClientRects().length > 0
     ))
 }
 

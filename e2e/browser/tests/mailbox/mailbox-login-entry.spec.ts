@@ -53,3 +53,17 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
     }
   });
 }
+
+test('standalone user login page fetches /user_api/open_settings only once', async ({ page }) => {
+  let openSettingsRequests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/user_api/open_settings') {
+      openSettingsRequests += 1;
+    }
+  });
+  await page.goto(`${FRONTEND_URL}/en/user/login`);
+  const loginPage = page.getByTestId('user-login-page');
+  await expect(loginPage.getByRole('button', { name: 'Login', exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(openSettingsRequests).toBe(1);
+});

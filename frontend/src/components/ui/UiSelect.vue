@@ -66,18 +66,20 @@ const enabledIndices = computed(() =>
 
 const openMenu = () => {
   if (props.disabled) return
-  if (rootRef.value && typeof window !== 'undefined') {
-    const rect = rootRef.value.getBoundingClientRect()
-    const menuWidth = Math.max(rect.width, 240)
-    const isRtl = window.getComputedStyle(rootRef.value).direction === 'rtl'
-    alignEnd.value = isRtl
-      ? rect.right - menuWidth < 12
-      : rect.left + menuWidth > window.innerWidth - 12
-  }
   open.value = true
   const currentIdx = props.options.findIndex((opt) => opt.value === props.modelValue && !opt.disabled)
   activeIndex.value = currentIdx >= 0 ? currentIdx : (enabledIndices.value[0] ?? -1)
-  scrollActiveOptionIntoView()
+  nextTick(() => {
+    if (rootRef.value && listboxRef.value && typeof window !== 'undefined') {
+      const rect = rootRef.value.getBoundingClientRect()
+      const menuWidth = listboxRef.value.getBoundingClientRect().width || Math.max(rect.width, 240)
+      const isRtl = window.getComputedStyle(rootRef.value).direction === 'rtl'
+      alignEnd.value = isRtl
+        ? rect.right - menuWidth < 12
+        : rect.left + menuWidth > window.innerWidth - 12
+    }
+    scrollActiveOptionIntoView()
+  })
 }
 
 const closeMenu = (restoreFocus = false) => {

@@ -53,7 +53,6 @@ watch(
 )
 
 onMounted(async () => {
-  await api.getUserOpenSettings(message)
   if (!userSettings.value.fetched || (!userSettings.value.user_id && userJwt.value)) {
     await api.getUserSettings(message)
   }
