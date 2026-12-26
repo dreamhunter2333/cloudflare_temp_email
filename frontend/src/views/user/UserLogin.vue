@@ -2,7 +2,7 @@
 import { useMessage } from 'naive-ui'
 import { computed, onBeforeUnmount, ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { KeyRound, LogIn, UserPlus } from '@lucide/vue'
+import { ArrowLeft, KeyRound, LogIn, UserPlus } from '@lucide/vue'
 
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
@@ -12,7 +12,6 @@ import { startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from 
 import Turnstile from '../../components/Turnstile.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
 import UiTabs from '@/components/ui/UiTabs.vue'
@@ -26,7 +25,7 @@ const message = useMessage()
 const { t } = useScopedI18n('views.user.UserLogin')
 
 const tabValue = ref('signin')
-const showModal = ref(false)
+const showResetView = ref(false)
 const user = ref({
     email: '',
     password: '',
@@ -74,11 +73,12 @@ const authTabs = computed(() => {
     return items
 })
 
-const activeHeading = computed(() => (
-    tabValue.value === 'signup' && userOpenSettings.value.enable
+const activeHeading = computed(() => {
+    if (showResetView.value) return t('forgotPassword')
+    return tabValue.value === 'signup' && userOpenSettings.value.enable
         ? t('register')
         : t('login')
-))
+})
 
 const emailLogin = async () => {
     if (!user.value.email || !user.value.password) {
@@ -116,7 +116,7 @@ const sendVerificationCode = async () => {
         message.error(t('pleaseInputEmail'))
         return
     }
-    const currentCfToken = showModal.value ? resetCfToken.value : signupCfToken.value
+    const currentCfToken = showResetView.value ? resetCfToken.value : signupCfToken.value
     if (openSettings.value.cfTurnstileSiteKey && !currentCfToken && userOpenSettings.value.enableMailVerify) {
         message.error(t('pleaseCompleteTurnstile'))
         return
@@ -146,7 +146,7 @@ const sendVerificationCode = async () => {
     } catch (error) {
         message.error(getErrorMessage(error, 'send verification code failed'))
     }
-    if (showModal.value) {
+    if (showResetView.value) {
         resetTurnstileRef.value?.refresh?.()
     } else {
         signupTurnstileRef.value?.refresh?.()
@@ -169,15 +169,15 @@ const emailSignup = async () => {
                 email: user.value.email,
                 password: await hashPassword(user.value.password),
                 code: user.value.code,
-                cf_token: showModal.value ? resetCfToken.value : signupCfToken.value,
+                cf_token: showResetView.value ? resetCfToken.value : signupCfToken.value,
             }),
             message,
         })
         if (res) {
             tabValue.value = 'signin'
+            showResetView.value = false
             message.success(t('pleaseLogin'))
         }
-        showModal.value = false
     } catch (error) {
         message.error(getErrorMessage(error, 'register failed'))
     }
@@ -230,21 +230,100 @@ onBeforeUnmount(() => {
 
 <template>
     <div v-if="userOpenSettings.fetched" class="tw:w-full tw:space-y-5 tw:text-start">
-        <div class="tw:space-y-1 tw:text-start">
+        <div class="tw:space-y-1.5 tw:text-start">
+            <UiButton
+                v-if="showResetView"
+                variant="ghost"
+                size="xs"
+                class="tw:-ms-2 tw:text-muted-foreground tw:hover:text-foreground"
+                data-testid="reset-back-to-login"
+                @click="showResetView = false"
+            >
+                <ArrowLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                <span>{{ t('login') }}</span>
+            </UiButton>
             <h2 class="tw:m-0 tw:text-xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
                 {{ activeHeading }}
             </h2>
         </div>
 
         <UiTabs
-            v-if="userOpenSettings.enable"
+            v-if="userOpenSettings.enable && !showResetView"
             v-model="tabValue"
             :items="authTabs"
         />
 
+        <!-- Forgot / Reset Password View (in-card) -->
+        <div v-if="showResetView" data-testid="forgot-password-view" class="tw:space-y-4">
+            <form
+                v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify"
+                class="tw:space-y-4 tw:text-start"
+                @submit.prevent="emailSignup"
+            >
+                <div class="tw:space-y-1.5">
+                    <label :for="resetEmailId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        {{ t('email') }} <span class="tw:text-destructive">*</span>
+                    </label>
+                    <UiInput
+                        :input-id="resetEmailId"
+                        v-model="user.email"
+                        type="email"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label :for="resetPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        {{ t('password') }} <span class="tw:text-destructive">*</span>
+                    </label>
+                    <UiInput
+                        :input-id="resetPasswordId"
+                        v-model="user.password"
+                        type="password"
+                        show-password-toggle
+                        autocomplete="new-password"
+                        required
+                    />
+                </div>
+                <Turnstile ref="resetTurnstileRef" v-model:value="resetCfToken" />
+                <div class="tw:space-y-1.5">
+                    <label :for="resetCodeId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        {{ t('verifyCode') }} <span class="tw:text-destructive">*</span>
+                    </label>
+                    <div class="tw:flex tw:items-stretch tw:gap-2">
+                        <UiInput
+                            :input-id="resetCodeId"
+                            v-model="user.code"
+                            class="tw:min-w-0 tw:flex-1"
+                            required
+                        />
+                        <UiButton
+                            variant="outline"
+                            size="md"
+                            class="tw:shrink-0"
+                            :disabled="verifyCodeTimeout > 0"
+                            @click="sendVerificationCode"
+                        >
+                            {{ verifyCodeTimeout > 0
+                                ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })
+                                : t('sendVerificationCode') }}
+                        </UiButton>
+                    </div>
+                </div>
+                <div class="tw:pt-1">
+                    <UiButton type="submit" variant="brand" size="lg" block>
+                        {{ t('resetPassword') }}
+                    </UiButton>
+                </div>
+            </form>
+            <UiAlert v-else variant="default">
+                <span>{{ t('cannotForgotPassword') }}</span>
+            </UiAlert>
+        </div>
+
         <!-- Sign In Form -->
         <form
-            v-if="tabValue === 'signin'"
+            v-else-if="tabValue === 'signin'"
             :id="signinPanelId"
             :role="userOpenSettings.enable ? 'tabpanel' : undefined"
             :aria-labelledby="userOpenSettings.enable ? signinTabId : undefined"
@@ -269,7 +348,7 @@ onBeforeUnmount(() => {
                     <label :for="signinPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                         {{ t('password') }} <span class="tw:text-destructive">*</span>
                     </label>
-                    <UiButton variant="link" size="xs" @click="showModal = true">
+                    <UiButton variant="link" size="xs" @click="showResetView = true">
                         {{ t('forgotPassword') }}
                     </UiButton>
                 </div>
@@ -391,72 +470,6 @@ onBeforeUnmount(() => {
                 </UiButton>
             </div>
         </form>
-
-        <!-- Forgot Password Dialog -->
-        <UiDialog v-model:show="showModal" :title="t('forgotPassword')">
-            <form
-                v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify"
-                class="tw:space-y-4 tw:text-start"
-                @submit.prevent="emailSignup"
-            >
-                <div class="tw:space-y-1.5">
-                    <label :for="resetEmailId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
-                        {{ t('email') }} <span class="tw:text-destructive">*</span>
-                    </label>
-                    <UiInput
-                        :input-id="resetEmailId"
-                        v-model="user.email"
-                        type="email"
-                        autocomplete="email"
-                        required
-                    />
-                </div>
-                <div class="tw:space-y-1.5">
-                    <label :for="resetPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
-                        {{ t('password') }} <span class="tw:text-destructive">*</span>
-                    </label>
-                    <UiInput
-                        :input-id="resetPasswordId"
-                        v-model="user.password"
-                        type="password"
-                        show-password-toggle
-                        autocomplete="new-password"
-                        required
-                    />
-                </div>
-                <Turnstile ref="resetTurnstileRef" v-model:value="resetCfToken" />
-                <div class="tw:space-y-1.5">
-                    <label :for="resetCodeId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
-                        {{ t('verifyCode') }} <span class="tw:text-destructive">*</span>
-                    </label>
-                    <div class="tw:flex tw:items-stretch tw:gap-2">
-                        <UiInput
-                            :input-id="resetCodeId"
-                            v-model="user.code"
-                            class="tw:min-w-0 tw:flex-1"
-                            required
-                        />
-                        <UiButton
-                            variant="outline"
-                            size="md"
-                            class="tw:shrink-0"
-                            :disabled="verifyCodeTimeout > 0"
-                            @click="sendVerificationCode"
-                        >
-                            {{ verifyCodeTimeout > 0
-                                ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })
-                                : t('sendVerificationCode') }}
-                        </UiButton>
-                    </div>
-                </div>
-                <UiButton type="submit" variant="brand" size="lg" block>
-                    {{ t('resetPassword') }}
-                </UiButton>
-            </form>
-            <UiAlert v-else variant="default">
-                <span>{{ t('cannotForgotPassword') }}</span>
-            </UiAlert>
-        </UiDialog>
     </div>
 </template>
 

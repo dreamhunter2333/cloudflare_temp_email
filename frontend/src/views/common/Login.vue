@@ -214,12 +214,18 @@ const addressRegex = computed(() => {
     return /[^a-z0-9]/g;
 });
 
+let cachedFaker: FakerModule['faker'] | null = null;
 const generateNameLoading = ref(false);
 const generateName = async () => {
     try {
-        generateNameLoading.value = true;
-        const fakerUrl: string = 'https://esm.sh/@faker-js/faker';
-        const { faker } = await import(/* @vite-ignore */ fakerUrl) as FakerModule;
+        let faker = cachedFaker;
+        if (!faker) {
+            generateNameLoading.value = true;
+            const fakerUrl: string = 'https://esm.sh/@faker-js/faker';
+            const mod = await import(/* @vite-ignore */ fakerUrl) as FakerModule;
+            faker = mod.faker;
+            cachedFaker = faker;
+        }
         emailName.value = faker.internet.email()
             .split('@')[0]
             .toLowerCase()
@@ -241,14 +247,13 @@ const generateName = async () => {
 const expiryEnabled = computed(() => props.enableExpiry && openSettings.value.enableAddressExpiry);
 
 const createDisabled = computed(() => {
-    if (generateNameLoading.value) return true;
     if (openSettings.value.cfTurnstileSiteKey && !cfToken.value) return true;
     if (subdomainMode.value === 'custom' && !customSubdomain.value.trim()) return true;
     return expiryEnabled.value && expiryMode.value === 'custom' && !expiresAt.value;
 });
 
 const newEmail = async () => {
-    if (createDisabled.value) return;
+    if (generateNameLoading.value || createDisabled.value) return;
     try {
         let expiryPayload: ExpiryPayload = {};
         if (expiryEnabled.value) {
