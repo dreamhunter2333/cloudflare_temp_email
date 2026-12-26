@@ -102,6 +102,10 @@ const loginCredentialId = `${fieldIdPrefix}-login-credential`
 const registerNameId = `${fieldIdPrefix}-register-name`
 const registerExpiryId = `${fieldIdPrefix}-register-expiry`
 const registerSubdomainName = `${fieldIdPrefix}-subdomain-mode`
+const signinTabId = `${fieldIdPrefix}-tab-signin`
+const registerTabId = `${fieldIdPrefix}-tab-register`
+const signinPanelId = `${fieldIdPrefix}-panel-signin`
+const registerPanelId = `${fieldIdPrefix}-panel-register`
 const credential = ref('')
 const emailName = ref("")
 const emailDomain = ref("")
@@ -339,9 +343,9 @@ const showNewAddressTab = computed(() => {
 });
 
 const authTabs = computed(() => {
-    const items = [{ value: 'signin', label: loginAndBindTag.value }];
+    const items = [{ value: 'signin', label: loginAndBindTag.value, id: signinTabId, controls: signinPanelId }];
     if (showNewAddressTab.value) {
-        items.push({ value: 'register', label: t('getNewEmail') });
+        items.push({ value: 'register', label: t('getNewEmail'), id: registerTabId, controls: registerPanelId });
     }
     return items;
 });
@@ -395,6 +399,9 @@ onMounted(async () => {
             <!-- Sign In Form -->
             <form
                 v-if="tabValue === 'signin'"
+                :id="signinPanelId"
+                :role="showNewAddressTab ? 'tabpanel' : undefined"
+                :aria-labelledby="showNewAddressTab ? signinTabId : undefined"
                 data-testid="login-form"
                 class="tw:space-y-4 tw:text-start"
                 @submit.prevent="login"
@@ -488,6 +495,9 @@ onMounted(async () => {
             <!-- Create Email Address Form -->
             <form
                 v-else-if="showNewAddressTab"
+                :id="registerPanelId"
+                role="tabpanel"
+                :aria-labelledby="registerTabId"
                 data-testid="register-form"
                 class="tw:space-y-4 tw:text-start"
                 @submit.prevent="newEmail"

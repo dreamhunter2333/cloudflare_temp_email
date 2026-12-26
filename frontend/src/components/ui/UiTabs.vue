@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 export interface UiTabItem {
   value: string
   label: string
+  id?: string
+  controls?: string
 }
 
 const props = defineProps({
@@ -60,11 +62,13 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
     <button
       v-for="(item, index) in items"
       :key="item.value"
+      :id="item.id"
       :ref="(el) => setTabRef(el, index)"
       type="button"
       role="tab"
       :tabindex="modelValue === item.value ? 0 : -1"
       :aria-selected="modelValue === item.value"
+      :aria-controls="item.controls"
       :data-state="modelValue === item.value ? 'active' : 'inactive'"
       @click="emit('update:modelValue', item.value)"
       @keydown="onKeydown($event, index)"
