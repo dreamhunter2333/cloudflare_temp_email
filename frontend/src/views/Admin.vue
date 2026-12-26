@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 
@@ -61,12 +61,18 @@ const handleLogout = async () => {
 
 const { t, locale } = useScopedI18n('views.Admin')
 
+let isActive = true
 const needsAdminAuth = computed(() => !showAdminPage.value || showAdminAuth.value)
 const redirectIfUnauthenticated = async () => {
+  if (!isActive) return
   if (openSettings.value.fetched && userSettings.value.fetched && needsAdminAuth.value) {
     await router.replace(getRouterPathWithLang('/admin/login', locale.value))
   }
 }
+
+onBeforeUnmount(() => {
+  isActive = false
+})
 
 watch(
   () => [openSettings.value.fetched, userSettings.value.fetched, needsAdminAuth.value],

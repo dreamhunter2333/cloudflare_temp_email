@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, useId, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMessage, useNotification } from 'naive-ui'
 import { ShieldCheck } from '@lucide/vue'
@@ -29,11 +29,17 @@ const cfToken = ref('')
 const turnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
 const passwordInputId = `${useId()}-admin-password`
 
+let isActive = true
 const redirectIfAuthenticated = async () => {
+  if (!isActive) return
   if (openSettings.value.fetched && userSettings.value.fetched && showAdminPage.value && !showAdminAuth.value) {
     await router.replace(getRouterPathWithLang('/admin', locale.value))
   }
 }
+
+onBeforeUnmount(() => {
+  isActive = false
+})
 
 watch(
   () => [openSettings.value.fetched, userSettings.value.fetched, showAdminPage.value, showAdminAuth.value],

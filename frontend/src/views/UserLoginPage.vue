@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -26,11 +26,17 @@ const getPostLoginRedirect = () => {
   return getRouterPathWithLang('/user', locale.value)
 }
 
+let isActive = true
 const redirectIfAuthenticated = async () => {
+  if (!isActive) return
   if (userJwt.value && userSettings.value.user_email) {
     await router.replace(getPostLoginRedirect())
   }
 }
+
+onBeforeUnmount(() => {
+  isActive = false
+})
 
 watch(
   () => [userJwt.value, userSettings.value.user_email],

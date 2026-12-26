@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMessage, useNotification } from 'naive-ui'
 import { User } from '@lucide/vue'
@@ -25,11 +25,17 @@ const onUserLogin = async () => {
   await router.push(getRouterPathWithLang('/user', locale.value))
 }
 
+let isActive = true
 const redirectIfAuthenticated = async () => {
+  if (!isActive) return
   if (settings.value.address || isTelegram.value || showUserMailboxes.value) {
     await router.replace(getRouterPathWithLang('/', locale.value))
   }
 }
+
+onBeforeUnmount(() => {
+  isActive = false
+})
 
 watch(
   () => [settings.value.address, isTelegram.value, showUserMailboxes.value],
