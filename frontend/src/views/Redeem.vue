@@ -11,6 +11,7 @@ import {
 
 import { api } from '../api'
 import AddressCredentialContent from '../components/AddressCredentialContent.vue'
+import UiCard from '@/components/ui/UiCard.vue'
 import { useGlobalState } from '../store'
 import { useScopedI18n } from '../i18n/app'
 import { getRouterPathWithLang } from '../utils'
@@ -295,88 +296,107 @@ onMounted(loadContext)
 </script>
 
 <template>
-    <main v-if="openSettings.enableRedeemCode" class="redeem-page">
-        <section class="redeem-shell">
-            <n-card class="redeem-card" :bordered="false" embedded>
-                <n-button text class="back-link" @click="goBack">
+    <main v-if="openSettings.enableRedeemCode"
+        class="tw:box-border tw:min-h-[70vh] tw:px-3 tw:pt-4 tw:pb-12 tw:sm:px-5 tw:sm:pt-6 tw:sm:pb-14">
+        <section class="tw:mx-auto tw:w-full tw:max-w-[720px] tw:text-start">
+            <UiCard class="tw:shadow-xs">
+                <n-button text class="tw:mb-3" @click="goBack">
                     <template #icon>
                         <n-icon :component="ArrowBackOutlined" />
                     </template>
                     {{ t('back') }}
                 </n-button>
-                <div class="heading-copy">
-                    <div class="heading-icon">
+
+                <div class="tw:flex tw:items-center tw:gap-3">
+                    <div
+                        class="tw:grid tw:h-10 tw:w-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand tw:text-2xl">
                         <n-icon :component="RedeemOutlined" />
                     </div>
-                    <div>
-                        <h1>{{ t('title') }}</h1>
+                    <div class="tw:min-w-0">
+                        <h1 class="tw:m-0 tw:text-xl tw:sm:text-2xl tw:font-semibold tw:leading-snug tw:text-foreground">
+                            {{ t('title') }}
+                        </h1>
                     </div>
                 </div>
 
-                <div class="type-section">
-                    <div class="section-label">{{ t('categoryTitle') }}</div>
-                    <div class="type-grid">
-                        <div v-for="item in redeemTypes" :key="item.type" class="type-card"
-                            :class="{ active: activeRedeemType === item.type }">
-                            <n-icon :component="item.icon" />
-                            <span>{{ item.title }}</span>
+                <div class="tw:mt-5">
+                    <div class="tw:mb-2.5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wide tw:text-muted-foreground">
+                        {{ t('categoryTitle') }}
+                    </div>
+                    <div class="tw:grid tw:grid-cols-3 tw:gap-2.5">
+                        <div v-for="item in redeemTypes" :key="item.type"
+                            class="tw:box-border tw:flex tw:min-w-0 tw:flex-col tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-lg tw:border tw:px-2 tw:py-2.5 tw:text-center tw:text-xs tw:font-medium tw:transition-colors tw:sm:flex-row tw:sm:justify-start tw:sm:gap-2 tw:sm:px-3 tw:sm:py-3 tw:sm:text-start tw:sm:text-sm"
+                            :class="activeRedeemType === item.type
+                                ? 'tw:border-brand tw:bg-brand-soft tw:text-brand'
+                                : 'tw:border-border tw:bg-muted/35 tw:text-foreground'">
+                            <n-icon :component="item.icon" class="tw:shrink-0 tw:text-brand tw:text-xl" />
+                            <span class="tw:min-w-0">{{ item.title }}</span>
                         </div>
                     </div>
                 </div>
 
-                <n-divider />
-                <div v-if="completed" class="success-state">
-                    <n-icon :component="CheckCircleOutlined" />
-                    <h2>{{ t('success') }}</h2>
-                    <p v-if="completed.type === 'role'">
+                <n-divider class="tw:my-5" />
+
+                <div v-if="completed" class="tw:px-2 tw:py-6 tw:text-center">
+                    <n-icon :component="CheckCircleOutlined" class="tw:text-brand tw:text-[50px]" />
+                    <h2 class="tw:mt-2 tw:mb-1.5 tw:text-xl tw:font-semibold tw:text-foreground">
+                        {{ t('success') }}
+                    </h2>
+                    <p v-if="completed.type === 'role'" class="tw:m-0 tw:text-sm tw:text-muted-foreground">
                         {{ t('roleSuccess', { role: completed.role, email: completed.user_email }) }}
                     </p>
-                    <p v-else-if="completed.type === 'send_balance'">
+                    <p v-else-if="completed.type === 'send_balance'" class="tw:m-0 tw:text-sm tw:text-muted-foreground">
                         {{ t('balanceSuccess', { amount: completed.amount, address: completed.address }) }}
                     </p>
                     <template v-else>
-                        <p>{{ t('addressSuccess') }}</p>
-                        <AddressCredentialContent class="credential-result" :address="completed.address"
+                        <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('addressSuccess') }}</p>
+                        <AddressCredentialContent class="tw:mt-4" :address="completed.address"
                             :jwt="completed.jwt" :address-password="completed.password" />
-                        <n-button type="primary" block @click="useRedeemedAddress">
+                        <n-button class="tw:mt-3.5" type="primary" block @click="useRedeemedAddress">
                             {{ t('openAddress') }}
                         </n-button>
                     </template>
-                    <n-button type="primary" secondary @click="resetRedemption">
+                    <n-button class="tw:mt-3.5" type="primary" secondary @click="resetRedemption">
                         {{ t('redeemAnother') }}
                     </n-button>
                 </div>
 
                 <div v-else class="redeem-form">
                     <n-form-item :label="t('codeLabel')" :show-feedback="false">
-                        <n-input data-testid="redeem-code-input" v-model:value="code" size="large" :placeholder="t('codePlaceholder')"
-                            @keyup.enter="queryCode" />
+                        <n-input data-testid="redeem-code-input" v-model:value="code" size="large"
+                            :placeholder="t('codePlaceholder')" @keyup.enter="queryCode" />
                     </n-form-item>
                     <n-button v-if="!codeInfo" type="primary" size="large" block :disabled="!code.trim()"
                         @click="queryCode">
                         {{ t('checkCode') }}
                     </n-button>
-                    <n-button v-if="redeemCodeUrl" data-testid="redeem-code-link" class="get-code-link"
-                        text tag="a" target="_blank" rel="noopener noreferrer" :href="redeemCodeUrl">
-                        {{ t('getCode') }}
-                    </n-button>
+                    <div v-if="redeemCodeUrl" class="tw:mt-3 tw:flex tw:justify-center">
+                        <n-button data-testid="redeem-code-link"
+                            text tag="a" target="_blank" rel="noopener noreferrer" :href="redeemCodeUrl">
+                            {{ t('getCode') }}
+                        </n-button>
+                    </div>
 
                     <div v-if="codeInfo" class="redemption-detail">
                         <n-divider />
 
                         <template v-if="codeInfo.redeem_type === 'role'">
-                            <div class="detail-heading">
-                                <n-icon :component="RedeemOutlined" />
-                                <div>
-                                    <h2>{{ t('roleTitle') }}</h2>
-                                    <p>{{ t('roleDescription', { role: codeInfo.value }) }}</p>
+                            <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
+                                <n-icon :component="RedeemOutlined" class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
+                                <div class="tw:min-w-0">
+                                    <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
+                                        {{ t('roleTitle') }}
+                                    </h2>
+                                    <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">
+                                        {{ t('roleDescription', { role: codeInfo.value }) }}
+                                    </p>
                                 </div>
-                                <n-tag :type="codeStatusType" :bordered="false">
+                                <n-tag class="tw:ms-auto tw:shrink-0" :type="codeStatusType" :bordered="false">
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
-                                @click="redeemStarted = true">
+                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now"
+                                type="primary" block @click="redeemStarted = true">
                                 {{ t('redeemNow') }}
                             </n-button>
                             <template v-else-if="codeInfo.status === 'unused'">
@@ -395,18 +415,22 @@ onMounted(loadContext)
                         </template>
 
                         <template v-else-if="codeInfo.redeem_type === 'send_balance'">
-                            <div class="detail-heading">
-                                <n-icon :component="SendOutlined" />
-                                <div>
-                                    <h2>{{ t('balanceTitle') }}</h2>
-                                    <p>{{ t('balanceDescription', { amount: codeInfo.value }) }}</p>
+                            <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
+                                <n-icon :component="SendOutlined" class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
+                                <div class="tw:min-w-0">
+                                    <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
+                                        {{ t('balanceTitle') }}
+                                    </h2>
+                                    <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">
+                                        {{ t('balanceDescription', { amount: codeInfo.value }) }}
+                                    </p>
                                 </div>
-                                <n-tag :type="codeStatusType" :bordered="false">
+                                <n-tag class="tw:ms-auto tw:shrink-0" :type="codeStatusType" :bordered="false">
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
-                                @click="redeemStarted = true">
+                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now"
+                                type="primary" block @click="redeemStarted = true">
                                 {{ t('redeemNow') }}
                             </n-button>
                             <template v-else-if="codeInfo.status === 'unused'">
@@ -425,28 +449,33 @@ onMounted(loadContext)
                         </template>
 
                         <template v-else>
-                            <div class="detail-heading">
-                                <n-icon :component="AlternateEmailOutlined" />
-                                <div>
-                                    <h2>{{ t('prefixTitle') }}</h2>
-                                    <p>{{ codeInfo.value
-                                        ? t('prefixDescription', { prefix: codeInfo.value })
-                                        : t('noPrefixDescription') }}</p>
+                            <div class="tw:mb-4 tw:flex tw:items-start tw:gap-3.5">
+                                <n-icon :component="AlternateEmailOutlined"
+                                    class="tw:shrink-0 tw:text-brand tw:text-[28px]" />
+                                <div class="tw:min-w-0">
+                                    <h2 class="tw:m-0 tw:mb-1 tw:text-lg tw:font-semibold tw:text-foreground">
+                                        {{ t('prefixTitle') }}
+                                    </h2>
+                                    <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">
+                                        {{ codeInfo.value
+                                            ? t('prefixDescription', { prefix: codeInfo.value })
+                                            : t('noPrefixDescription') }}
+                                    </p>
                                 </div>
-                                <n-tag :type="codeStatusType" :bordered="false">
+                                <n-tag class="tw:ms-auto tw:shrink-0" :type="codeStatusType" :bordered="false">
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'redeemed'" data-testid="redeem-result" type="primary" block
-                                @click="showRedeemResult">
+                            <n-button v-if="codeInfo.status === 'redeemed'" data-testid="redeem-result" type="primary"
+                                block @click="showRedeemResult">
                                 {{ t('viewResult') }}
                             </n-button>
                             <n-form v-else-if="codeInfo.status === 'unused'">
                                 <n-form-item :label="t('address')">
                                     <n-input-group>
                                         <n-input-group-label v-if="codeInfo.value">{{ codeInfo.value }}</n-input-group-label>
-                                        <n-input v-if="!openSettings.disableCustomAddressName" data-testid="redeem-address-name"
-                                            v-model:value="emailName"
+                                        <n-input v-if="!openSettings.disableCustomAddressName"
+                                            data-testid="redeem-address-name" v-model:value="emailName"
                                             :minlength="addressNameMinLength" :maxlength="addressNameMaxLength" />
                                         <n-input v-else :value="t('autoName')" disabled />
                                         <n-input-group-label>@</n-input-group-label>
@@ -454,7 +483,8 @@ onMounted(loadContext)
                                             :consistent-menu-width="false" />
                                     </n-input-group>
                                 </n-form-item>
-                                <n-button v-if="!openSettings.disableCustomAddressName" size="small" @click="generateName">
+                                <n-button v-if="!openSettings.disableCustomAddressName" size="small" secondary
+                                    @click="generateName">
                                     {{ t('randomName') }}
                                 </n-button>
                                 <n-form-item v-if="canUseRandomSubdomain" class="subdomain-options">
@@ -479,182 +509,22 @@ onMounted(loadContext)
                         </template>
                     </div>
                 </div>
-            </n-card>
+            </UiCard>
         </section>
     </main>
 </template>
 
 <style scoped>
-.redeem-page {
-    min-height: 70vh;
-    padding: 24px 18px 56px;
-}
-
-.redeem-shell {
-    width: min(720px, 100%);
-    margin: 0 auto;
-    text-align: start;
-}
-
-.back-link {
-    margin-bottom: 12px;
-}
-
-.redeem-card {
-    border-radius: 10px;
-}
-
-.heading-copy {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.heading-icon {
-    display: grid;
-    flex: 0 0 auto;
-    width: 42px;
-    height: 42px;
-    place-items: center;
-    color: #18a058;
-    font-size: 24px;
-    background: rgba(24, 160, 88, 0.12);
-    border-radius: 8px;
-}
-
-.heading-copy h1 {
-    margin: 0;
-    font-size: 24px;
-    line-height: 1.3;
-}
-
-.type-section {
-    margin-top: 22px;
-}
-
-.section-label {
-    margin-bottom: 10px;
-    font-weight: 600;
-}
-
-.type-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.type-card {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 8px;
-}
-
-.type-card .n-icon {
-    flex: 0 0 auto;
-    color: #18a058;
-    font-size: 20px;
-}
-
-.type-card span {
-    min-width: 0;
-}
-
-.type-card.active {
-    color: #18a058;
-    border-color: rgba(24, 160, 88, 0.55);
-    background: rgba(24, 160, 88, 0.08);
-}
-
-.redeem-card > :deep(.n-card__content) > .n-divider {
-    margin: 22px 0;
-}
-
 .redeem-form > :deep(.n-form-item) {
     margin-bottom: 14px;
 }
 
-.redeem-form > .n-button {
-    margin-top: 2px;
-}
-
-.redeem-form > .get-code-link {
-    width: max-content;
-    margin: 12px auto 0;
-}
-
-.redemption-detail :deep(.n-button),
-.success-state > .n-button {
+.redemption-detail :deep(.n-button) {
     margin-top: 14px;
-}
-
-.detail-heading {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    margin-bottom: 18px;
-}
-
-.detail-heading > .n-icon {
-    flex: 0 0 auto;
-    color: #18a058;
-    font-size: 28px;
-}
-
-.detail-heading > .n-tag {
-    flex: 0 0 auto;
-    margin-inline-start: auto;
-}
-
-.detail-heading p,
-.success-state p {
-    margin: 0;
-    opacity: 0.68;
-}
-
-.detail-heading h2,
-.success-state h2 {
-    margin: 0 0 4px;
-    font-size: 20px;
 }
 
 .subdomain-options :deep(.n-form-item-blank) {
     display: grid;
     gap: 12px;
-}
-
-.success-state {
-    padding: 24px 8px;
-    text-align: center;
-}
-
-.success-state > .n-icon {
-    color: #18a058;
-    font-size: 50px;
-}
-
-.credential-result {
-    margin-top: 18px;
-}
-
-@media (max-width: 640px) {
-    .redeem-page {
-        padding: 16px 12px 48px;
-    }
-
-    .heading-copy h1 {
-        font-size: 21px;
-    }
-
-    .type-card {
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        padding: 10px 5px;
-        text-align: center;
-    }
 }
 </style>

@@ -334,13 +334,14 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
-        <n-alert v-if="userSettings.user_email" :show-icon="false" :bordered="false" closable>
+    <div class="tw:w-full">
+        <n-alert v-if="userSettings.user_email" class="tw:mb-3 tw:text-center" :show-icon="false" :bordered="false"
+            closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>
         <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
             <n-tab-pane name="signin" :tab="loginAndBindTag">
-                <n-form>
+                <n-form class="tw:pt-2 tw:text-start">
                     <div v-if="loginMethod === 'password'">
                         <n-form-item-row :label="t('email')" required>
                             <n-input v-model:value="loginAddress" />
@@ -360,29 +361,36 @@ onMounted(async () => {
                     <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck"
                         v-model:value="loginCfToken" />
 
-                    <div class="switch-login-button">
-                        <n-button v-if="openSettings?.enableAddressPassword && !openSettings.addressPasswordLoginOnly"
+                    <div v-if="openSettings?.enableAddressPassword && !openSettings.addressPasswordLoginOnly"
+                        class="tw:my-2 tw:flex tw:justify-center">
+                        <n-button
                             @click="loginMethod === 'password' ? loginMethod = 'credential' : loginMethod = 'password'"
                             type="info" quaternary size="tiny">
                             {{ loginMethod === 'password' ? t('credentialLogin') : t('passwordLogin') }}
                         </n-button>
                     </div>
 
-                    <n-button @click="login" :loading="loading" type="primary" block secondary strong>
-                        <template #icon>
-                            <n-icon :component="EmailOutlined" />
-                        </template>
-                        {{ loginAndBindTag }}
-                    </n-button>
-                    <n-button v-if="showNewAddressTab" @click="tabValue = 'register'" block secondary strong>
-                        <template #icon>
-                            <n-icon :component="NewLabelOutlined" />
-                        </template>
-                        {{ t('getNewEmail') }}
-                    </n-button>
-                    <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section">
+                    <div class="tw:mt-3 tw:flex tw:flex-col tw:gap-2.5">
+                        <n-button @click="login" :loading="loading" type="primary" block secondary strong>
+                            <template #icon>
+                                <n-icon :component="EmailOutlined" />
+                            </template>
+                            {{ loginAndBindTag }}
+                        </n-button>
+                        <n-button v-if="showNewAddressTab" @click="tabValue = 'register'" block secondary strong>
+                            <template #icon>
+                                <n-icon :component="NewLabelOutlined" />
+                            </template>
+                            {{ t('getNewEmail') }}
+                        </n-button>
+                    </div>
+
+                    <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section tw:mt-5">
                         <n-divider />
-                        <n-text type="info" class="redeem-entry-tip">{{ t('redeemEntryTip') }}</n-text>
+                        <n-text type="info"
+                            class="tw:mb-2.5 tw:block tw:text-center tw:text-xs tw:leading-relaxed">
+                            {{ t('redeemEntryTip') }}
+                        </n-text>
                         <n-button data-testid="redeem-entry" block secondary strong @click="openRedeemPage">
                             <template #icon>
                                 <n-icon :component="RedeemOutlined" />
@@ -394,17 +402,24 @@ onMounted(async () => {
             </n-tab-pane>
             <n-tab-pane v-if="showNewAddressTab" name="register" :tab="t('getNewEmail')">
                 <n-spin :show="generateNameLoading">
-                    <n-form>
-                        <span>
-                            <p v-if="!openSettings.disableCustomAddressName">{{ t("getNewEmailTip1") +
-                                addressRegex.source }}</p>
-                            <p v-if="!openSettings.disableCustomAddressName">{{ t("getNewEmailTip2") }}</p>
-                            <p>{{ t("getNewEmailTip3") }}</p>
-                        </span>
-                        <n-button v-if="!openSettings.disableCustomAddressName" @click="generateName"
-                            style="margin-bottom: 10px;">
-                            {{ t('generateName') }}
-                        </n-button>
+                    <n-form class="tw:pt-2 tw:text-start">
+                        <div
+                            class="tw:box-border tw:mb-3.5 tw:space-y-1 tw:rounded-lg tw:border tw:border-border tw:bg-muted/50 tw:px-3.5 tw:py-2.5 tw:text-xs tw:leading-relaxed tw:text-muted-foreground">
+                            <p v-if="!openSettings.disableCustomAddressName" class="tw:m-0">
+                                {{ t("getNewEmailTip1") + addressRegex.source }}
+                            </p>
+                            <p v-if="!openSettings.disableCustomAddressName" class="tw:m-0">
+                                {{ t("getNewEmailTip2") }}
+                            </p>
+                            <p class="tw:m-0">{{ t("getNewEmailTip3") }}</p>
+                        </div>
+
+                        <div v-if="!openSettings.disableCustomAddressName" class="tw:mb-2.5">
+                            <n-button size="small" secondary @click="generateName">
+                                {{ t('generateName') }}
+                            </n-button>
+                        </div>
+
                         <n-input-group>
                             <n-input-group-label v-if="addressPrefix">
                                 {{ addressPrefix }}
@@ -416,8 +431,9 @@ onMounted(async () => {
                             <n-select v-model:value="emailDomain" :consistent-menu-width="false"
                                 :options="domainsOptions" />
                         </n-input-group>
-                        <n-form-item-row v-if="canUseRandomSubdomain">
-                            <div style="width: 100%;">
+
+                        <n-form-item-row v-if="canUseRandomSubdomain" class="tw:mt-3">
+                            <div class="tw:w-full">
                                 <n-radio-group v-model:value="subdomainMode">
                                     <n-space vertical>
                                         <n-radio value="normal">{{ t('normalSubdomain') }}</n-radio>
@@ -425,36 +441,46 @@ onMounted(async () => {
                                         <n-radio value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
                                     </n-space>
                                 </n-radio-group>
-                                <p v-if="subdomainMode === 'random'" style="margin: 8px 0 0; opacity: 0.75;">
+                                <p v-if="subdomainMode === 'random'"
+                                    class="tw:mt-2 tw:mb-0 tw:text-xs tw:text-muted-foreground">
                                     {{ t('randomSubdomainTip') }}
                                 </p>
-                                <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
+                                <n-input-group v-if="subdomainMode === 'custom'" class="tw:mt-2">
                                     <n-input v-model:value="customSubdomain" />
                                     <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                                 </n-input-group>
                             </div>
                         </n-form-item-row>
-                        <n-form-item-row v-if="expiryEnabled" :label="t('expiresAt')">
-                            <div style="width: 100%;">
+
+                        <n-form-item-row v-if="expiryEnabled" :label="t('expiresAt')" class="tw:mt-3">
+                            <div class="tw:w-full">
                                 <n-select v-model:value="expiryMode" :options="expiryOptions" />
                                 <n-date-picker v-if="expiryMode === 'custom'" v-model:value="expiresAt"
                                     type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable
                                     :placeholder="t('selectExpiryDateTime')"
                                     :is-date-disabled="(ts: number) => ts < new Date().setHours(0, 0, 0, 0)"
-                                    style="width: 100%; margin-top: 8px;" />
+                                    class="tw:mt-2 tw:w-full" />
                             </div>
                         </n-form-item-row>
+
                         <Turnstile ref="createTurnstileRef" v-model:value="cfToken" />
-                        <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
-                            :disabled="createDisabled">
-                            <template #icon>
-                                <n-icon :component="NewLabelOutlined" />
-                            </template>
-                            {{ t('getNewEmail') }}
-                        </n-button>
-                        <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section">
+
+                        <div class="tw:mt-4">
+                            <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
+                                :disabled="createDisabled">
+                                <template #icon>
+                                    <n-icon :component="NewLabelOutlined" />
+                                </template>
+                                {{ t('getNewEmail') }}
+                            </n-button>
+                        </div>
+
+                        <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section tw:mt-5">
                             <n-divider />
-                            <n-text type="info" class="redeem-entry-tip">{{ t('redeemEntryTip') }}</n-text>
+                            <n-text type="info"
+                                class="tw:mb-2.5 tw:block tw:text-center tw:text-xs tw:leading-relaxed">
+                                {{ t('redeemEntryTip') }}
+                            </n-text>
                             <n-button data-testid="redeem-entry-register" block secondary strong
                                 @click="openRedeemPage">
                                 <template #icon>
@@ -467,10 +493,12 @@ onMounted(async () => {
                 </n-spin>
             </n-tab-pane>
             <n-tab-pane name="help" :tab="t('help')">
-                <n-alert :show-icon="false" :bordered="false">
-                    <span>{{ t('pleaseGetNewEmail') }}</span>
-                </n-alert>
-                <AdminContact />
+                <div class="tw:space-y-3 tw:pt-2 tw:text-center">
+                    <n-alert :show-icon="false" :bordered="false">
+                        <span>{{ t('pleaseGetNewEmail') }}</span>
+                    </n-alert>
+                    <AdminContact />
+                </div>
             </n-tab-pane>
         </n-tabs>
     </div>
@@ -478,38 +506,7 @@ onMounted(async () => {
 
 
 <style scoped>
-.n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.n-form .n-button {
-    margin-top: 10px;
-}
-
-.redeem-entry-section {
-    margin-top: 18px;
-}
-
 .redeem-entry-section :deep(.n-divider) {
-    margin: 0 0 14px;
-}
-
-.redeem-entry-tip {
-    display: block;
-    font-size: 13px;
-    line-height: 1.6;
-    text-align: center;
-}
-
-.switch-login-button {
-    display: flex;
-    justify-content: center;
-    margin: 10px 0;
-}
-
-.n-form {
-    text-align: start;
+    margin: 0 0 12px;
 }
 </style>

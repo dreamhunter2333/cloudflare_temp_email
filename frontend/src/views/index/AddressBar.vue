@@ -13,6 +13,7 @@ import AddressManagement from '../user/AddressManagement.vue'
 import { getRouterPathWithLang } from '../../utils'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+import UiCard from '@/components/ui/UiCard.vue'
 
 const router = useRouter()
 
@@ -36,78 +37,56 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-card :bordered="false" embedded v-if="!settings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
-        <div v-else-if="settings.address">
-            <n-alert type="info" :show-icon="false" :bordered="false">
-                <AddressSelect>
-                    <template #actions>
-                        <n-button class="address-manage" size="small" tertiary type="primary"
-                            @click="showAddressManage = true">
+        <div v-if="!settings.fetched" class="tw:my-3">
+            <UiCard>
+                <n-skeleton style="height: 40vh" />
+            </UiCard>
+        </div>
+        <div v-else-if="settings.address"
+            class="tw:box-border tw:my-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3.5 tw:py-2.5 tw:shadow-xs">
+            <AddressSelect>
+                <template #actions>
+                    <n-button class="address-manage tw:shrink-0 tw:whitespace-nowrap" size="small" tertiary
+                        type="primary" @click="showAddressManage = true">
+                        <template #icon>
                             <n-icon :component="ExchangeAlt" />
-                            {{ t('addressManage') }}
-                        </n-button>
-                    </template>
-                </AddressSelect>
-            </n-alert>
+                        </template>
+                        {{ t('addressManage') }}
+                    </n-button>
+                </template>
+            </AddressSelect>
         </div>
         <div v-else-if="isTelegram">
             <TelegramAddress />
         </div>
-        <div v-else-if="showUserMailboxes" class="center">
-            <n-card :bordered="false" embedded style="max-width: 900px; width: 100%;">
+        <div v-else-if="showUserMailboxes" class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-6 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[900px] tw:shadow-xs">
                 <AddressManagement />
-            </n-card>
+            </UiCard>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
-                <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
+        <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[540px] tw:shadow-xs">
+                <n-alert v-if="jwt" class="tw:mb-3 tw:text-center" type="warning" :show-icon="false"
+                    :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
                 </n-alert>
                 <Login />
-                <n-divider v-if="showUserSystem" />
+                <n-divider v-if="showUserSystem" class="tw:my-4" />
                 <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
                     <template #icon>
                         <n-icon :component="User" />
                     </template>
                     {{ t('userCenter') }}
                 </n-button>
-            </n-card>
+            </UiCard>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />
         <n-modal v-model:show="showAddressManage" preset="card" :title="t('addressManage')"
-            style="width: 720px;">
+            style="width: min(720px, calc(100vw - 24px));">
             <TelegramAddress v-if="isTelegram" />
             <AddressManagement v-else-if="showUserMailboxes" />
             <LocalAddress v-else />
         </n-modal>
     </div>
 </template>
-
-<style scoped>
-.n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.n-card {
-    margin-top: 10px;
-}
-
-.center {
-    display: flex;
-    text-align: start;
-    place-items: center;
-    justify-content: center;
-    margin: 20px;
-}
-
-.address-manage {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-</style>
