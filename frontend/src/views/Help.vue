@@ -78,20 +78,18 @@ onMounted(async () => {
 <template>
   <div data-testid="help-page" class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10">
     <div class="tw:w-full tw:max-w-[720px] tw:space-y-5 tw:text-start">
-      <!-- Compact single-line breadcrumb header -->
-      <div class="tw:flex tw:items-center tw:gap-2">
+      <!-- Top navigation bar -->
+      <div class="tw:flex tw:items-center tw:gap-3">
         <UiButton
-          variant="ghost"
-          size="sm"
+          variant="outline"
+          size="md"
           data-testid="help-back-button"
-          class="tw:-ms-2.5 tw:text-muted-foreground tw:hover:text-foreground"
           @click="goBack"
         >
           <ArrowLeft class="tw:h-4 tw:w-4 tw:shrink-0 tw:rtl:rotate-180" />
           <span>{{ headerT('mailbox') }}</span>
         </UiButton>
-        <span class="tw:text-sm tw:text-border tw:select-none" aria-hidden="true">/</span>
-        <h1 class="tw:m-0 tw:text-sm tw:font-medium tw:text-foreground tw:wrap-anywhere">
+        <h1 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:wrap-anywhere">
           {{ loginT('help') }}
         </h1>
       </div>

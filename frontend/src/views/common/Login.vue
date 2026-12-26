@@ -8,6 +8,7 @@ import Turnstile from '../../components/Turnstile.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
 import UiTabs from '@/components/ui/UiTabs.vue'
 
@@ -568,8 +569,7 @@ onMounted(async () => {
                         <div class="tw:flex tw:items-center tw:gap-1.5 tw:w-full tw:sm:w-auto tw:sm:min-w-[160px]">
                             <span class="tw:text-sm tw:font-medium tw:text-muted-foreground tw:select-none">@</span>
                             <div data-testid="register-domain-select" class="tw:min-w-0 tw:flex-1">
-                                <n-select v-model:value="emailDomain" :consistent-menu-width="false"
-                                    :options="domainsOptions" />
+                                <UiSelect v-model="emailDomain" :options="domainsOptions" :aria-label="t('email')" />
                             </div>
                         </div>
                     </div>
@@ -612,9 +612,8 @@ onMounted(async () => {
                     <span :id="registerExpiryId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                         {{ t('expiresAt') }}
                     </span>
-                    <n-select v-model:value="expiryMode" :options="expiryOptions"
-                        :aria-labelledby="registerExpiryId" :aria-label="t('expiresAt')"
-                        :input-props="{ 'aria-label': t('expiresAt') }" />
+                    <UiSelect v-model="expiryMode" :options="expiryOptions"
+                        :aria-labelledby="registerExpiryId" :aria-label="t('expiresAt')" />
                     <div v-if="expiryMode === 'custom'" class="tw:pt-1">
                         <n-date-picker v-model:value="expiresAt"
                             type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable

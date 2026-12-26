@@ -12,7 +12,7 @@ test('create an address with a custom subdomain from the UI', async ({ page, req
     const createForm = page.getByTestId('register-form');
     await createForm.getByTestId('register-address-name').locator('input').fill(name);
 
-    const domainSelect = createForm.getByTestId('register-domain-select').locator('.n-select');
+    const domainSelect = createForm.getByTestId('register-domain-select').getByRole('combobox');
     await expect(domainSelect.locator('input')).toHaveCount(0);
 
     const normalSubdomain = createForm.getByRole('radio', { name: 'Normal Domain' });

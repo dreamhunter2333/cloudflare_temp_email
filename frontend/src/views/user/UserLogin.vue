@@ -237,9 +237,8 @@ onBeforeUnmount(() => {
         <div class="tw:space-y-1.5 tw:text-start">
             <UiButton
                 v-if="showResetView"
-                variant="ghost"
-                size="sm"
-                class="tw:-ms-2.5 tw:text-muted-foreground tw:hover:text-foreground"
+                variant="outline"
+                size="md"
                 data-testid="reset-back-to-login"
                 @click="showResetView = false"
             >

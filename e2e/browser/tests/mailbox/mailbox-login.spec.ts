@@ -172,7 +172,7 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   const name = `retry${Date.now()}`;
   const input = form.getByTestId('register-address-name').locator('input');
   await input.fill(name);
-  await form.getByTestId('register-domain-select').locator('.n-select').click();
+  await form.getByTestId('register-domain-select').getByRole('combobox').click();
   await page.getByText('manual.example.com', { exact: true }).click();
   const verify = page.getByRole('button', { name: 'Verify (test)' });
   await expect(create).toBeDisabled();
@@ -183,7 +183,7 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   await expect(page.getByText(/Address unavailable/)).toBeVisible();
   await expect(create).toBeDisabled();
   await expect(input).toHaveValue(name);
-  await expect(form.getByTestId('register-domain-select').locator('.n-select')).toContainText('manual.example.com');
+  await expect(form.getByTestId('register-domain-select').getByRole('combobox')).toContainText('manual.example.com');
   await verify.click();
   await expect(create).toBeEnabled();
   const retry = page.waitForResponse('**/api/new_address');
