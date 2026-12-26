@@ -5,7 +5,8 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { SendRound } from '@vicons/material'
-import UserBar from '../user/UserBar.vue'
+import UserLogin from '../user/UserLogin.vue'
+import UiCard from '@/components/ui/UiCard.vue'
 import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
@@ -164,6 +165,10 @@ const showLogin = ref(false)
 const canClaim = computed(() => !!balance.value?.can_claim_send_balance)
 const canBind = computed(() => !!userJwt.value && !!userSettings.value.user_id)
 
+watch(canBind, (bound) => {
+    if (bound) showLogin.value = false
+})
+
 const bindForBalance = async () => {
     try {
         await api.bindUserAddress()
@@ -267,7 +272,11 @@ onMounted(async () => {
                         </n-button>
                     </n-flex>
                 </div>
-                <n-modal v-model:show="showLogin"><UserBar style="width: min(440px, 94vw)" /></n-modal>
+                <n-modal v-model:show="showLogin">
+                    <UiCard style="width: min(440px, 94vw)" class="tw:shadow-sm">
+                        <UserLogin />
+                    </UiCard>
+                </n-modal>
                 <div class="admin-contact"><AdminContact /></div>
             </div>
 

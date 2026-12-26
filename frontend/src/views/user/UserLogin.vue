@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMessage } from 'naive-ui'
-import { computed, onBeforeUnmount, ref, useId } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
 import { ArrowLeft, KeyRound, LogIn, UserPlus } from '@lucide/vue'
@@ -228,6 +228,12 @@ const oauth2Login = async (clientID: string) => {
         message.error(getErrorMessage(error, 'login failed'))
     }
 }
+
+onMounted(async () => {
+    if (!userOpenSettings.value.fetched) {
+        await api.getUserOpenSettings(message)
+    }
+})
 
 onBeforeUnmount(() => {
     if (verifyCodeInterval) {
