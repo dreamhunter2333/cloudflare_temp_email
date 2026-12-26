@@ -64,7 +64,7 @@ window.addEventListener('error', ({ target }) => {
   const delay = retryDelays[attempt]
   if (delay === undefined) return
   stylesheetRetries.set(target, { start, attempt: attempt + 1 })
-  url.searchParams.set('retry', String(attempt + 1))
+  url.searchParams.set('retry', `${start}-${attempt + 1}`)
   window.setTimeout(() => {
     if (target.isConnected && target.href === href) target.href = url.href
   }, Math.max(0, start + delay - Date.now()))
