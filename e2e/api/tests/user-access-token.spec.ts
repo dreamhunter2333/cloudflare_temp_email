@@ -54,10 +54,23 @@ test('generic authentication errors preserve their text messages and CORS header
   }
 });
 
-test('uncaught server errors return JSON with the original error detail', async ({ request }) => {
-  const response = await request.post(`${WORKER_URL}/open_api/admin_login`, {
-    headers: { 'content-type': 'application/json' },
-    data: Buffer.from('{invalid-json'),
+test('malformed JSON returns 400 without exposing the request body', async ({ request }) => {
+  for (const path of ['/api/new_address', '/open_api/admin_login']) {
+    const response = await request.post(`${WORKER_URL}${path}`, {
+      headers: { 'content-type': 'application/json' },
+      data: Buffer.from('{invalid-json'),
+    });
+    expect(response.status()).toBe(400);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(response.headers()['access-control-allow-origin']).toBe('*');
+    expect(await response.json()).toEqual({ code: 'INVALID_JSON', message: 'Invalid JSON body' });
+  }
+});
+
+test('invalid JSON in stored data still returns 500 for a valid request', async ({ request }) => {
+  const response = await request.post(`${WORKER_URL}/user_api/passkey/authenticate_response`, {
+    headers: { 'x-test-invalid-passkey-json': 'true' },
+    data: { credential: { id: 'test-passkey' } },
   });
   expect(response.status()).toBe(500);
   expect(response.headers()['content-type']).toContain('application/json');

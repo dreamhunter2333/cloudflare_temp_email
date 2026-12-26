@@ -206,8 +206,8 @@ test('Webhook filter rejects invalid configuration without replacing saved setti
           const response = await request.post(`${WORKER_URL}${base}/${action}`, {
             headers: { ...headers, 'Content-Type': 'application/json' }, data: Buffer.from(body),
           });
-          expect(response.status(), `${base}/${action}: ${body}`).toBe(500);
-          expect((await response.json()).message).toContain('SyntaxError');
+          expect(response.status(), `${base}/${action}: ${body}`).toBe(400);
+          expect((await response.json()).code).toBe('INVALID_JSON');
         }
         for (const body of ['null', '[]', 'false', '1', '"text"']) {
           const response = await request.post(`${WORKER_URL}${base}/${action}`, {

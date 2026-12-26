@@ -34,7 +34,15 @@ const app = new Hono<HonoCustomType>()
 //cors
 app.use('/*', cors());
 // error handler
-app.onError((err, c) => {
+app.onError(async (err, c) => {
+	if (err instanceof SyntaxError && c.req.bodyCache.text !== undefined) {
+		// Recheck the cached body so JSON errors in server data still return 500.
+		const invalidJson = await c.req.json().then(() => false, cause => cause instanceof SyntaxError);
+		if (invalidJson) {
+			console.warn("Invalid JSON body");
+			return c.json({ code: ErrorCode.INVALID_JSON, message: "Invalid JSON body" }, 400)
+		}
+	}
 	console.error(err)
 	return c.json({ code: ErrorCode.INTERNAL_SERVER_ERROR, message: `${err.name} ${err.message}` }, 500)
 })
