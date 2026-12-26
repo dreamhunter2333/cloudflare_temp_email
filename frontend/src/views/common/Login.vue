@@ -603,10 +603,12 @@ onMounted(async () => {
                 </div>
 
                 <div v-if="expiryEnabled" class="tw:space-y-1.5">
-                    <label :for="registerExpiryId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                    <span :id="registerExpiryId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                         {{ t('expiresAt') }}
-                    </label>
-                    <n-select :id="registerExpiryId" v-model:value="expiryMode" :options="expiryOptions" />
+                    </span>
+                    <n-select v-model:value="expiryMode" :options="expiryOptions"
+                        :aria-labelledby="registerExpiryId" :aria-label="t('expiresAt')"
+                        :input-props="{ 'aria-label': t('expiresAt') }" />
                     <div v-if="expiryMode === 'custom'" class="tw:pt-1">
                         <n-date-picker v-model:value="expiresAt"
                             type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable

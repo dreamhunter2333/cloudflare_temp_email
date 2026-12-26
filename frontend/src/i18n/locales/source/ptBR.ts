@@ -950,4 +950,9 @@ export const ptBRMessages = {
   "views.Redeem.userEmail": "Conta destinatária",
   "views.Redeem.viewResult": "Ver resultado do resgate",
   "views.Redeem.userEmailPlaceholder": "Digite o e-mail da conta",
+
+  "components.ui.close": "Fechar",
+  "components.ui.dismiss": "Dispensar",
+  "components.ui.showPassword": "Mostrar senha",
+  "components.ui.hidePassword": "Ocultar senha",
 }

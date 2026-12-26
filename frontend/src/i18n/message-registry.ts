@@ -3573,6 +3573,24 @@ export const MESSAGE_REGISTRY = {
       "en": "If you need help, please contact the administrator ({msg})",
       "zh": "如果你需要帮助，请联系管理员 ({msg})"
     }
+  },
+  "components.ui": {
+    "close": {
+      "en": "Close",
+      "zh": "关闭"
+    },
+    "dismiss": {
+      "en": "Dismiss",
+      "zh": "关闭提示"
+    },
+    "showPassword": {
+      "en": "Show password",
+      "zh": "显示密码"
+    },
+    "hidePassword": {
+      "en": "Hide password",
+      "zh": "隐藏密码"
+    }
   }
 } as const
 

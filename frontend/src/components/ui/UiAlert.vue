@@ -3,6 +3,7 @@ import { computed, ref, type PropType } from 'vue'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
+import { useUiLabel } from './useUiLabel'
 
 const alertVariants = cva(
   'tw:box-border tw:relative tw:flex tw:items-start tw:gap-2.5 tw:rounded-lg tw:border tw:px-3.5 tw:py-2.5 tw:text-xs tw:leading-relaxed tw:wrap-anywhere',
@@ -26,9 +27,11 @@ type AlertVariants = VariantProps<typeof alertVariants>
 const props = defineProps({
   variant: { type: String as PropType<AlertVariants['variant']>, default: 'default' },
   closable: { type: Boolean, default: false },
+  dismissLabel: { type: String, default: '' },
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
 
+const uiLabel = useUiLabel()
 const dismissed = ref(false)
 const classes = computed(() => cn(alertVariants({ variant: props.variant }), props.class))
 </script>
@@ -41,7 +44,7 @@ const classes = computed(() => cn(alertVariants({ variant: props.variant }), pro
     <button
       v-if="closable"
       type="button"
-      aria-label="Dismiss"
+      :aria-label="dismissLabel || uiLabel('dismiss', 'Dismiss')"
       @click="dismissed = true"
       class="tw:shrink-0 tw:inline-flex tw:h-5 tw:w-5 tw:items-center tw:justify-center tw:rounded tw:border-0 tw:bg-transparent tw:text-current tw:opacity-65 tw:hover:opacity-100 tw:cursor-pointer"
     >

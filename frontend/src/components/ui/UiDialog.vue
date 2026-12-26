@@ -2,10 +2,12 @@
 import { nextTick, onBeforeUnmount, ref, useId, watch, type PropType } from 'vue'
 import { X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
+import { useUiLabel } from './useUiLabel'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
   title: { type: String, default: '' },
+  closeLabel: { type: String, default: '' },
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
 
@@ -13,6 +15,7 @@ const emit = defineEmits<{
   (e: 'update:show', value: boolean): void
 }>()
 
+const uiLabel = useUiLabel()
 const titleId = useId()
 const panelRef = ref<HTMLElement | null>(null)
 let previousActiveElement: HTMLElement | null = null
@@ -124,7 +127,7 @@ onBeforeUnmount(() => {
           <h3 :id="titleId" class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:truncate">{{ title }}</h3>
           <button
             type="button"
-            aria-label="Close"
+            :aria-label="closeLabel || uiLabel('close', 'Close')"
             @click="close"
             class="tw:inline-flex tw:h-7 tw:w-7 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-md tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
           >

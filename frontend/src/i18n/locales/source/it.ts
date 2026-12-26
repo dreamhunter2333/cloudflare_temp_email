@@ -950,4 +950,9 @@ export const itMessages = {
   "views.admin.Webhook.successTip": "Successo",
   "views.admin.Webhook.webhookAllowList": "Webhook Consentire l'elenco (Inserire l'indirizzo di posta che è consentito utilizzare webhook e inserire)",
   "views.common.AdminContact.adminContact": "Se hai bisogno di aiuto, contatta l'amministratore ( {msg} )",
+
+  "components.ui.close": "Chiudi",
+  "components.ui.dismiss": "Chiudi avviso",
+  "components.ui.showPassword": "Mostra password",
+  "components.ui.hidePassword": "Nascondi password",
 }

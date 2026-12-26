@@ -950,4 +950,9 @@ export const viMessages = {
   "views.Redeem.userEmail": "Tài khoản nhận",
   "views.Redeem.viewResult": "Xem kết quả đổi thưởng",
   "views.Redeem.userEmailPlaceholder": "Nhập email tài khoản",
+
+  "components.ui.close": "Đóng",
+  "components.ui.dismiss": "Bỏ qua",
+  "components.ui.showPassword": "Hiện mật khẩu",
+  "components.ui.hidePassword": "Ẩn mật khẩu",
 }

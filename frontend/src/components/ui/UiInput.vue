@@ -2,6 +2,7 @@
 import { computed, ref, type PropType } from 'vue'
 import { Eye, EyeOff } from '@lucide/vue'
 import { cn } from '@/lib/utils'
+import { useUiLabel } from './useUiLabel'
 
 defineOptions({ inheritAttrs: false })
 
@@ -18,6 +19,8 @@ const props = defineProps({
   autocomplete: { type: String, default: undefined },
   size: { type: String as PropType<'md' | 'lg'>, default: 'md' },
   inputId: { type: String, default: undefined },
+  showPasswordLabel: { type: String, default: '' },
+  hidePasswordLabel: { type: String, default: '' },
   inputClass: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
@@ -27,7 +30,13 @@ const emit = defineEmits<{
   (e: 'enter', event: KeyboardEvent): void
 }>()
 
+const uiLabel = useUiLabel()
 const passwordVisible = ref(false)
+const passwordToggleLabel = computed(() => (
+  passwordVisible.value
+    ? (props.hidePasswordLabel || uiLabel('hidePassword', 'Hide password'))
+    : (props.showPasswordLabel || uiLabel('showPassword', 'Show password'))
+))
 const resolvedType = computed(() => {
   if (props.type === 'password' && props.showPasswordToggle && passwordVisible.value) {
     return 'text'
@@ -82,7 +91,7 @@ const onKeyupEnter = (event: KeyboardEvent) => {
     <button
       v-if="type === 'password' && showPasswordToggle"
       type="button"
-      :aria-label="passwordVisible ? 'Hide password' : 'Show password'"
+      :aria-label="passwordToggleLabel"
       @click="passwordVisible = !passwordVisible"
       class="tw:shrink-0 tw:inline-flex tw:h-full tw:items-center tw:justify-center tw:rounded-e-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:text-muted-foreground tw:hover:text-foreground tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
     >
