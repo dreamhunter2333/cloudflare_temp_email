@@ -20,7 +20,13 @@ const { locale, t } = useScopedI18n('views.user.UserBar')
 
 const getPostLoginRedirect = () => {
   const raw = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
-  if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
+  if (
+    typeof raw === 'string'
+    && raw.startsWith('/')
+    && !raw.startsWith('//')
+    && !raw.includes('\\')
+    && !/[\u0000-\u001f\u007f]/.test(raw)
+  ) {
     return raw
   }
   return getRouterPathWithLang('/user', locale.value)

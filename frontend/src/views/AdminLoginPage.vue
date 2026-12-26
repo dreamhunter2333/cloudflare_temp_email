@@ -61,7 +61,9 @@ const authFunc = async () => {
     })
     adminAuth.value = tmpAdminAuth.value
     showAdminAuth.value = false
-    await router.replace(getRouterPathWithLang('/admin', locale.value))
+    if (isActive) {
+      await router.replace(getRouterPathWithLang('/admin', locale.value))
+    }
   } catch (error) {
     message.error(getErrorMessage(error))
     turnstileRef.value?.refresh?.()
