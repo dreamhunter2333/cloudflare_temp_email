@@ -237,7 +237,7 @@ async function expectSingleCodeExchange(page: Page, lang: string, asset: RegExp,
   });
   await page.clock.install();
   await page.goto(`/${lang}/user/oauth2/callback?state=test-state&code=test-code`, { waitUntil: 'domcontentloaded' });
-  await expect(page).toHaveURL(/\/user$/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/user(?:\/login)?$/, { timeout: 10_000 });
   expect(exchanges).toBe(1);
 }
 

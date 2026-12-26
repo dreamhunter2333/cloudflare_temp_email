@@ -45,7 +45,7 @@ test.describe('Locale switching', () => {
 
     await page.goto(`${FRONTEND_URL}/`);
 
-    await expect(page).toHaveURL(`${FRONTEND_URL}/`);
+    await expect(page).toHaveURL(`${FRONTEND_URL}/login`);
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('es');
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('zh');
   });
@@ -61,7 +61,7 @@ test.describe('Locale switching', () => {
     const drawerLocaleDropdown = page.locator('.n-drawer').getByRole('button', { name: /中文|English|Español|Português|日本語|Deutsch/ }).first();
     await selectLanguage(page, drawerLocaleDropdown, 'Deutsch');
 
-    await expect(page).toHaveURL(`${FRONTEND_URL}/de/`);
+    await expect(page).toHaveURL(`${FRONTEND_URL}/de/login`);
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('de');
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de');
   });
@@ -76,7 +76,7 @@ test.describe('Locale switching', () => {
     let current = 'English';
     for (const [code, label] of [['zh-Hant', '繁體中文'], ['fr', 'Français'], ['ru', 'Русский'], ['it', 'Italiano']]) {
       await selectLanguage(page, page.getByRole('button', { name: current, exact: true }), label);
-      await expect(page).toHaveURL(`${FRONTEND_URL}/${code}/`);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/${code}/login`);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       current = label;
     }
@@ -86,10 +86,10 @@ test.describe('Locale switching', () => {
     await page.goto(`${FRONTEND_URL}/en/`);
     const header = page.locator('.header-extra');
     await selectLanguage(page, header.getByRole('button', { name: 'English', exact: true }), 'Tiếng Việt');
-    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/`);
+    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/login`);
 
     await header.getByRole('button', { name: 'Trung tâm người dùng', exact: true }).click();
-    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/user`);
+    await expect(page).toHaveURL(`${FRONTEND_URL}/vi/user/login`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
     await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeVisible();
   });
@@ -118,12 +118,12 @@ test.describe('Locale switching', () => {
 
       if (name === 'mobile') await page.getByRole('button', { name: 'Menu', exact: true }).click();
       await selectLanguage(page, page.getByRole('button', { name: 'English', exact: true }), 'العربية');
-      await expect(page).toHaveURL(`${FRONTEND_URL}/ar/`);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/ar/login`);
       await expect(html).toHaveAttribute('dir', 'rtl');
 
       if (name === 'mobile') await page.getByRole('button', { name: 'القائمة', exact: true }).click();
       await selectLanguage(page, page.getByRole('button', { name: 'العربية', exact: true }), 'English');
-      await expect(page).toHaveURL(`${FRONTEND_URL}/en/`);
+      await expect(page).toHaveURL(`${FRONTEND_URL}/en/login`);
       await expect(html).toHaveAttribute('dir', 'ltr');
       await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('en');
     });
@@ -211,13 +211,13 @@ test.describe('Locale switching', () => {
         await page.goto(`${FRONTEND_URL}${path}`, { waitUntil: 'domcontentloaded' });
 
         await expect.poll(() => pendingRequests).toBeGreaterThan(0);
-        await expect(page).toHaveURL(`${FRONTEND_URL}/de/`, { timeout: 5_500 });
+        await expect(page).toHaveURL(`${FRONTEND_URL}/de/login`, { timeout: 5_500 });
         await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 5_500 });
         const userCenterButton = page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true });
         await expect(userCenterButton).toBeVisible({ timeout: 5_500 });
         expect(Date.now() - firstRequestAt).toBeLessThan(5_500);
         await userCenterButton.click();
-        await expect(page).toHaveURL(`${FRONTEND_URL}/en/user`, { timeout: 10_000 });
+        await expect(page).toHaveURL(`${FRONTEND_URL}/en/user/login`, { timeout: 10_000 });
         await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
       } finally {
         releasePending?.();

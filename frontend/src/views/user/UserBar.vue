@@ -1,24 +1,41 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import UserLogin from './UserLogin.vue'
+import { getRouterPathWithLang } from '../../utils'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 
 const message = useMessage()
+const router = useRouter()
 
 const {
     userSettings, userJwt
 } = useGlobalState()
 
-const { t } = useScopedI18n('views.user.UserBar')
+const { locale, t } = useScopedI18n('views.user.UserBar')
+
+const redirectIfUnauthenticated = async () => {
+    if (userSettings.value.fetched && !(userJwt.value && userSettings.value.user_email)) {
+        await router.replace(getRouterPathWithLang('/user/login', locale.value))
+    }
+}
+
+watch(
+    () => [userSettings.value.fetched, userJwt.value, userSettings.value.user_email],
+    () => {
+        void redirectIfUnauthenticated()
+    },
+    { immediate: true }
+)
 
 onMounted(async () => {
     await api.getUserOpenSettings(message)
     if (!userSettings.value.user_id) await api.getUserSettings(message)
+    await redirectIfUnauthenticated()
 })
 </script>
 
@@ -35,16 +52,6 @@ onMounted(async () => {
                     <strong>{{ t('currentUser') }} {{ userSettings.user_email }}</strong>
                 </span>
             </UiAlert>
-        </div>
-        <div v-else class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
-            <UiCard class="tw:w-full tw:max-w-[420px] tw:shadow-sm" :padded="false">
-                <div class="tw:p-6 tw:sm:p-7">
-                    <UiAlert v-if="userJwt" variant="warning" closable class="tw:mb-4">
-                        <span>{{ t('fetchUserSettingsError') }}</span>
-                    </UiAlert>
-                    <UserLogin />
-                </div>
-            </UiCard>
         </div>
     </div>
 </template>

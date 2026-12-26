@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { ArrowLeftRight, User } from '@lucide/vue'
+import { ArrowLeftRight } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import Login from '../common/Login.vue'
 import TelegramAddress from './TelegramAddress.vue'
 import LocalAddress from './LocalAddress.vue'
 import AddressManagement from '../user/AddressManagement.vue'
@@ -15,26 +14,35 @@ import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiAlert from '@/components/ui/UiAlert.vue'
-import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 const router = useRouter()
 
 const {
     jwt, settings, showAddressCredential,
-    isTelegram, addressPassword, showUserSystem, showUserMailboxes
+    isTelegram, addressPassword, showUserMailboxes
 } = useGlobalState()
 
 const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
 
-const onUserLogin = async () => {
-    await router.push(getRouterPathWithLang("/user", locale.value))
+const redirectIfUnauthenticated = async () => {
+    if (settings.value.fetched && !settings.value.address && !isTelegram.value && !showUserMailboxes.value) {
+        await router.replace(getRouterPathWithLang('/login', locale.value))
+    }
 }
+
+watch(
+    () => [settings.value.fetched, settings.value.address, isTelegram.value, showUserMailboxes.value],
+    () => {
+        void redirectIfUnauthenticated()
+    },
+    { immediate: true }
+)
 
 onMounted(async () => {
     await api.getSettings();
+    await redirectIfUnauthenticated();
 });
 </script>
 
@@ -63,23 +71,6 @@ onMounted(async () => {
         <div v-else-if="showUserMailboxes" class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-6 tw:text-start">
             <UiCard class="tw:w-full tw:max-w-[900px] tw:shadow-xs">
                 <AddressManagement />
-            </UiCard>
-        </div>
-        <div v-else class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
-            <UiCard class="tw:w-full tw:max-w-[420px] tw:shadow-sm" :padded="false">
-                <div class="tw:p-6 tw:sm:p-7">
-                    <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
-                        <span>{{ t('fetchAddressError') }}</span>
-                    </UiAlert>
-                    <Login />
-                    <template v-if="showUserSystem">
-                        <UiSeparator class="tw:my-5" />
-                        <UiButton variant="secondary" size="md" block @click="onUserLogin">
-                            <User class="tw:h-4 tw:w-4 tw:shrink-0" />
-                            <span>{{ t('userCenter') }}</span>
-                        </UiButton>
-                    </template>
-                </div>
             </UiCard>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
