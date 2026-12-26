@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, useId, watch, type PropType } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick, useId, watch, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, Gift, HelpCircle, LifeBuoy, Mail, MessageSquare, PlusCircle, Sparkles } from '@lucide/vue'
@@ -98,6 +98,7 @@ const {
 
 const tabValue = ref('signin')
 const showHelpView = ref(false)
+const loginRootRef = ref<HTMLElement | null>(null)
 const fieldIdPrefix = useId()
 const loginEmailId = `${fieldIdPrefix}-login-email`
 const loginPasswordId = `${fieldIdPrefix}-login-password`
@@ -362,10 +363,50 @@ const activeHeading = computed(() => (
         : loginAndBindTag.value
 ));
 
-const goToTabFromHelp = (target: 'signin' | 'register') => {
-    tabValue.value = target;
-    showHelpView.value = false;
-};
+const focusWithinLogin = (selector: string) => {
+    const el = loginRootRef.value?.querySelector<HTMLElement>(selector)
+    el?.focus()
+}
+
+const openHelp = async () => {
+    showHelpView.value = true
+    await nextTick()
+    focusWithinLogin('[data-testid="login-help-back"]')
+}
+
+const closeHelp = async () => {
+    showHelpView.value = false
+    await nextTick()
+    focusWithinLogin('[data-testid="login-help-button"]')
+}
+
+const onHelpKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !showHelpView.value) return
+    event.preventDefault()
+    event.stopPropagation()
+    event.stopImmediatePropagation()
+    void closeHelp()
+}
+
+watch(showHelpView, (open) => {
+    if (typeof window === 'undefined') return
+    if (open) {
+        window.addEventListener('keydown', onHelpKeydown, true)
+    } else {
+        window.removeEventListener('keydown', onHelpKeydown, true)
+    }
+})
+
+onBeforeUnmount(() => {
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', onHelpKeydown, true)
+    }
+})
+
+const goToTabFromHelp = async (target: 'signin' | 'register') => {
+    tabValue.value = target
+    await closeHelp()
+}
 
 onMounted(async () => {
     if (!openSettings.value.domains || openSettings.value.domains.length === 0) {
@@ -377,6 +418,7 @@ onMounted(async () => {
 </script>
 
 <template>
+    <div ref="loginRootRef" class="tw:w-full">
     <UiFlipCard :flipped="showHelpView" :bordered="card" :padded="card">
         <template #front>
             <div class="tw:w-full">
@@ -396,7 +438,7 @@ onMounted(async () => {
                             variant="ghost"
                             size="xs"
                             class="tw:shrink-0"
-                            @click="showHelpView = true"
+                            @click="openHelp"
                         >
                             <HelpCircle class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
                             <span>{{ t('help') }}</span>
@@ -662,7 +704,7 @@ onMounted(async () => {
         <template #back>
             <slot
                 name="back"
-                :close="() => { showHelpView = false }"
+                :close="closeHelp"
                 :go-to-tab="goToTabFromHelp"
             >
                 <div data-testid="login-help-panel" class="tw:flex tw:h-full tw:flex-col tw:justify-between tw:gap-6">
@@ -675,7 +717,7 @@ onMounted(async () => {
                             variant="ghost"
                             size="xs"
                             class="tw:shrink-0"
-                            @click="showHelpView = false"
+                            @click="closeHelp"
                         >
                             <ArrowLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
                             <span>{{ loginAndBindTag }}</span>
@@ -727,4 +769,5 @@ onMounted(async () => {
             </slot>
         </template>
     </UiFlipCard>
+    </div>
 </template>

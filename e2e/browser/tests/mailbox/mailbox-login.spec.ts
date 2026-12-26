@@ -488,3 +488,45 @@ test('the original local mailbox list saves the current token when settings fail
     await deleteAddress(request, other.jwt);
   }
 });
+
+test('Help flip card inside Address Management moves focus and handles Escape without closing modal', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'help-flip-focus');
+  try {
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    await expect(page.locator('.address-select')).toContainText(mailbox.address);
+
+    await page.locator('.address-manage').click();
+    const modal = page.locator('.n-modal');
+    await expect(modal).toBeVisible();
+    await modal.getByText('Create or Bind', { exact: true }).click();
+
+    const loginForm = modal.getByTestId('login-form');
+    const emailInput = loginForm.locator('input').first();
+    const draftEmail = 'draft-user@example.com';
+    await emailInput.fill(draftEmail);
+
+    const helpButton = modal.getByTestId('login-help-button');
+    const backButton = modal.getByTestId('login-help-back');
+
+    // Open Help with keyboard and verify focus moves to Back
+    await helpButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(backButton).toBeFocused();
+
+    // Press Escape once: returns to form with focus on Help, modal stays open, entered value intact
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeVisible();
+    await expect(helpButton).toBeFocused();
+    await expect(emailInput).toHaveValue(draftEmail);
+
+    // Re-open Help and click Back: restores focus to Help button
+    await page.keyboard.press('Enter');
+    await expect(backButton).toBeFocused();
+    await backButton.click();
+    await expect(modal).toBeVisible();
+    await expect(helpButton).toBeFocused();
+    await expect(emailInput).toHaveValue(draftEmail);
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
