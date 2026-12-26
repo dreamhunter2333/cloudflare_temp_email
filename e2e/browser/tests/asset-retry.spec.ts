@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const entry = /\/(?:src\/main\.ts|assets\/index-[\w-]+\.js)$/;
+const userChunk = /\/(?:src\/views\/User\.vue|assets\/User-[\w-]+\.js)$/;
 const frenchLocale = /\/(?:src\/i18n\/locales\/source\/fr\.ts|assets\/fr-[\w-]+\.js)$/;
 const arabicFont = (weight: number) => new RegExp(`/(?:noto-sans-arabic/${weight}|assets/${weight}-[\\w-]+)\\.css(?:\\?.*)?$`);
 const ready = { contentType: 'application/javascript', body: "document.querySelector('#app').textContent = 'Ready'" };
@@ -16,6 +17,59 @@ test('recovers from a missing entry without losing the current URL', async ({ pa
   await expect(page.locator('#app')).toHaveText('Ready');
   await expect(page).toHaveURL(/\/en\/admin\?test=1#tab$/);
   expect(requests).toBe(2);
+});
+
+async function failUserChunk(route: Route) {
+  if (route.request().url().endsWith('.js')) return route.fulfill({ status: 404 });
+  // Vite dev does not emit the production preload event.
+  return route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      const error = new Error('missing user chunk');
+      window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: error }));
+      throw error;
+    `,
+  });
+}
+
+test('retries a failed lazy navigation at the User Center instead of the mailbox', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.route('**/user_api/open_settings', route => route.fulfill({ json: {} }));
+  await page.route(userChunk, failUserChunk);
+  await page.route('**/en/user', async route => {
+    await page.unroute(userChunk);
+    await route.continue();
+  });
+  await page.goto('/en/');
+  await page.locator('header').getByRole('button', { name: 'User Center', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/user$/);
+  await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('assetRetry')!).attempt)).toBe(1);
+});
+
+test('ignores a late lazy route failure after another navigation succeeds', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  const release = Promise.withResolvers<void>();
+  await page.route(userChunk, async route => {
+    await release.promise;
+    await failUserChunk(route);
+  });
+  await page.goto('/en/');
+  const requested = page.waitForRequest(userChunk);
+  await page.locator('header').getByRole('button', { name: 'User Center', exact: true }).click();
+  await requested;
+  await page.locator('header').getByRole('button', { name: 'English', exact: true }).click();
+  await page.locator('.header-locale-dropdown').getByText('简体中文', { exact: true }).click();
+  await expect(page).toHaveURL('/');
+  const failed = page.waitForEvent('console', message =>
+    message.type() === 'error' && /missing user chunk|dynamically imported module/i.test(message.text()));
+  release.resolve();
+  await failed;
+  await page.clock.fastForward(10_000);
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL('/');
+  expect(await page.evaluate(() => sessionStorage.getItem('assetRetry'))).toBeNull();
 });
 
 test('retries the entry stylesheet with a fresh URL on each visit without reloading the page', async ({ page }) => {

@@ -37,6 +37,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
 - fix: |Frontend| Retry loading the main stylesheet up to three times without reloading the page.
 - fix: |Frontend| Show full theme mode and preset names on narrow screens in Appearance.
 - fix: |Frontend| Align announcement text on the About page with the reading direction.

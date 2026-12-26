@@ -81,6 +81,12 @@ let isInitialNavigation = true
 let initialLocaleDeadline: number | null = null
 const timedOutLocales = new Set<SupportedLocale>()
 
+router.onError((error, to, from) => {
+  const fullPath = from === router.currentRoute.value ? to.fullPath : undefined
+  window.dispatchEvent(new CustomEvent('app:routeError', { detail: { error, fullPath } }))
+  console.error(error)
+})
+
 router.afterEach((_to, _from, failure) => {
   isInitialNavigation = false
   if (!failure) window.dispatchEvent(new Event('app:routeReady'))
