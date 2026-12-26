@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, h } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -13,7 +13,7 @@ import { useGlobalState } from '../store'
 import { api } from '../api'
 import { getRouterPathWithLang, hashPassword } from '../utils'
 import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
-import { getLocaleDirection, getLocaleLabel, SUPPORTED_LOCALES } from '../i18n/locale-registry'
+import { getLocaleDirection, getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
 import UiButton from '../components/ui/UiButton.vue'
@@ -22,7 +22,7 @@ const message = useMessage()
 const notification = useNotification()
 
 const {
-  themeMode, setThemeMode, toggleDark, isTelegram, showAdminPage, showUserSystem,
+  themeMode, setThemeMode, toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
   showAuth, auth, loading, openSettings, preferredLocale, userSettings
 } = useGlobalState()
 const route = useRoute()
@@ -55,10 +55,10 @@ const authFunc = async () => {
   }
 }
 
-const languageOptions = SUPPORTED_LOCALES.map((loc) => ({
-  label: getLocaleLabel(loc),
-  value: loc,
-  key: loc,
+const languageOptions = getLocaleOptions().map((opt) => ({
+  label: opt.label,
+  value: opt.value,
+  key: opt.value,
 }))
 
 const currentLocaleLabel = computed(() => {
@@ -72,17 +72,7 @@ const drawerPlacement = computed<'left' | 'right'>(() => {
   return getLocaleDirection(current) === 'rtl' ? 'right' : 'left'
 })
 
-const themeDropdownOptions = computed(() => [
-  { label: t('themeAuto'), key: 'auto', icon: () => h(Monitor, { class: 'tw:h-3.5 tw:w-3.5' }) },
-  { label: t('light'), key: 'light', icon: () => h(Sun, { class: 'tw:h-3.5 tw:w-3.5' }) },
-  { label: t('dark'), key: 'dark', icon: () => h(Moon, { class: 'tw:h-3.5 tw:w-3.5' }) },
-])
-
-const currentThemeLabel = computed(() => {
-  if (themeMode.value === 'light') return t('light')
-  if (themeMode.value === 'dark') return t('dark')
-  return t('themeAuto')
-})
+const toggleThemeLabel = computed(() => (isDark.value ? t('light') : t('dark')))
 
 const changeLocale = async (lang: string | number) => {
   if (typeof lang !== 'string' || !isSupportedLocale(lang)) return
@@ -201,22 +191,22 @@ onMounted(async () => {
   <header class="tw:box-border tw:sticky tw:top-0 tw:z-30 tw:h-14 tw:w-full tw:border-b tw:border-border tw:bg-card/90 tw:backdrop-blur-md">
     <div class="header-extra tw:box-border tw:mx-auto tw:flex tw:h-full tw:max-w-7xl tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:sm:px-6">
       <!-- Brand + Primary Navigation -->
-      <div class="tw:flex tw:items-center tw:gap-5 tw:min-w-0">
+      <div class="tw:flex tw:items-center tw:gap-3 tw:lg:gap-5 tw:min-w-0 tw:flex-1">
         <button
           type="button"
-          class="tw:flex tw:items-center tw:min-w-0 tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer tw:text-start"
+          class="tw:flex tw:items-center tw:min-w-0 tw:shrink-0 tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer tw:text-start"
           @click="logoClick"
         >
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />
         </button>
 
-        <nav v-if="!isMobile" class="tw:flex tw:items-center tw:gap-1" aria-label="Primary">
+        <nav v-if="!isMobile" class="header-primary-nav tw:flex tw:items-center tw:gap-1 tw:min-w-0 tw:overflow-x-auto" aria-label="Primary">
           <button
             v-for="item in navItems"
             :key="item.key"
             type="button"
             :aria-current="activeNav === item.key ? 'page' : undefined"
-            class="tw:box-border tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-lg tw:px-3 tw:py-1.5 tw:text-sm tw:font-medium tw:transition-colors tw:duration-150 tw:cursor-pointer tw:border-0"
+            class="tw:box-border tw:inline-flex tw:items-center tw:gap-1.5 tw:shrink-0 tw:whitespace-nowrap tw:rounded-lg tw:px-3 tw:py-1.5 tw:text-sm tw:font-medium tw:transition-colors tw:duration-150 tw:cursor-pointer tw:border-0"
             :class="activeNav === item.key
               ? 'tw:bg-secondary tw:text-foreground'
               : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent/70 tw:hover:text-foreground'"
@@ -262,22 +252,16 @@ onMounted(async () => {
             </button>
           </n-dropdown>
 
-          <n-dropdown
-            :options="themeDropdownOptions"
-            trigger="click"
-            @select="setThemeMode"
+          <button
+            type="button"
+            class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:bg-transparent"
+            :title="toggleThemeLabel"
+            :aria-label="toggleThemeLabel"
+            @click="toggleDark()"
           >
-            <button
-              type="button"
-              class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:bg-transparent"
-              :title="currentThemeLabel"
-              :aria-label="currentThemeLabel"
-            >
-              <Monitor v-if="themeMode === 'auto'" class="tw:h-4 tw:w-4" />
-              <Moon v-else-if="themeMode === 'dark'" class="tw:h-4 tw:w-4" />
-              <Sun v-else class="tw:h-4 tw:w-4" />
-            </button>
-          </n-dropdown>
+            <Sun v-if="isDark" class="tw:h-4 tw:w-4" />
+            <Moon v-else class="tw:h-4 tw:w-4" />
+          </button>
 
           <a
             v-if="showGithubForCurrentUser"
@@ -297,12 +281,11 @@ onMounted(async () => {
           <button
             type="button"
             class="tw:box-border tw:inline-flex tw:h-8 tw:w-8 tw:items-center tw:justify-center tw:rounded-lg tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:border-0 tw:bg-transparent"
-            :aria-label="currentThemeLabel"
+            :aria-label="toggleThemeLabel"
             @click="toggleDark()"
           >
-            <Monitor v-if="themeMode === 'auto'" class="tw:h-4 tw:w-4" />
-            <Moon v-else-if="themeMode === 'dark'" class="tw:h-4 tw:w-4" />
-            <Sun v-else class="tw:h-4 tw:w-4" />
+            <Sun v-if="isDark" class="tw:h-4 tw:w-4" />
+            <Moon v-else class="tw:h-4 tw:w-4" />
           </button>
           <button
             type="button"
@@ -448,6 +431,14 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.header-primary-nav {
+  scrollbar-width: none;
+}
+
+.header-primary-nav::-webkit-scrollbar {
+  display: none;
+}
+
 /* The dropdown's positioning engine measures from the physical left edge. */
 :global(html[dir="rtl"] .v-binder-follower-content:has(> .header-locale-dropdown)) {
   left: 0;

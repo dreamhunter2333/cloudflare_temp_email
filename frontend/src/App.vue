@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { darkTheme } from 'naive-ui'
-import { computed, onMounted, watchEffect } from 'vue'
-import { useHead } from '@unhead/vue'
+import { computed, nextTick, onMounted, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
 import { useIsMobile } from './utils/composables'
@@ -45,6 +44,24 @@ const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
 const showAd = computed(() => showSideMargin.value && Boolean(adClient && adSlot))
 
+const initAdSenseSlots = async () => {
+  if (typeof document === 'undefined' || !showAd.value) return
+  const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`
+  if (!document.querySelector(`script[src="${src}"]`)) {
+    const script = document.createElement('script')
+    script.async = true
+    script.crossOrigin = 'anonymous'
+    script.src = src
+    document.head.appendChild(script)
+  }
+  await nextTick()
+  const adWindow = window as WindowWithAdsbygoogle
+  const uninitializedSlots = document.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-adsbygoogle-status])')
+  for (let i = 0; i < uninitializedSlots.length; i++) {
+    ;(adWindow.adsbygoogle = adWindow.adsbygoogle || []).push({})
+  }
+}
+
 watchEffect(() => {
   if (typeof document === 'undefined') return
   document.documentElement.lang = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
@@ -52,17 +69,17 @@ watchEffect(() => {
   applyThemeCssVariables(activePalette.value)
 })
 
-if (showAd.value) {
-  useHead({
-    script: [{
-      src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`,
-      async: true,
-      crossorigin: 'anonymous',
-    }],
-  })
-}
+watch(showAd, (visible) => {
+  if (visible) {
+    void initAdSenseSlots()
+  }
+})
 
 onMounted(async () => {
+  if (showAd.value) {
+    void initAdSenseSlots()
+  }
+
   try {
     await api.getUserSettings()
   } catch (error) {
@@ -77,13 +94,6 @@ onMounted(async () => {
     script.src = 'https://static.cloudflareinsights.com/beacon.min.js'
     script.dataset.cfBeacon = `{ token: ${token} }`
     document.body.appendChild(script)
-  }
-
-  // Only push ads when both side AdSense slots are rendered
-  if (showAd.value) {
-    const adWindow = window as WindowWithAdsbygoogle
-    ;(adWindow.adsbygoogle = adWindow.adsbygoogle || []).push({})
-    ;(adWindow.adsbygoogle = adWindow.adsbygoogle || []).push({})
   }
 
   // Check if Telegram Mini App mode is enabled
@@ -114,58 +124,50 @@ onMounted(async () => {
     :rtl="rtlConfig"
   >
     <n-global-style />
-    <n-notification-provider container-style="margin-top: 60px; z-index: 1999;">
-      <n-message-provider container-style="margin-top: 20px;">
-        <!-- Non-blocking top progress bar -->
-        <div
-          v-if="loading"
-          class="tw:fixed tw:top-0 tw:inset-x-0 tw:z-50 tw:h-0.5 tw:overflow-hidden tw:bg-brand/20 tw:pointer-events-none"
-          role="progressbar"
-          aria-label="Loading"
-        >
-          <div class="top-loader-bar tw:h-full tw:w-1/3 tw:bg-brand" />
-        </div>
+    <n-spin description="loading..." :show="loading">
+      <n-notification-provider container-style="margin-top: 60px; z-index: 1999;">
+        <n-message-provider container-style="margin-top: 20px;">
+          <div class="tw:min-h-screen tw:flex tw:flex-col tw:bg-background tw:text-foreground">
+            <Header />
 
-        <div class="tw:min-h-screen tw:flex tw:flex-col tw:bg-background tw:text-foreground">
-          <Header />
+            <div class="tw:flex-1 tw:flex tw:min-w-0">
+              <aside v-if="showAd" class="tw:w-44 tw:shrink-0 tw:px-2 tw:pt-4">
+                <ins
+                  class="adsbygoogle"
+                  style="display:block"
+                  :data-ad-client="adClient"
+                  :data-ad-slot="adSlot"
+                  data-ad-format="auto"
+                  data-full-width-responsive="true"
+                />
+              </aside>
 
-          <div class="tw:flex-1 tw:flex tw:min-w-0">
-            <aside v-if="showAd" class="tw:w-44 tw:shrink-0 tw:px-2 tw:pt-4">
-              <ins
-                class="adsbygoogle"
-                style="display:block"
-                :data-ad-client="adClient"
-                :data-ad-slot="adSlot"
-                data-ad-format="auto"
-                data-full-width-responsive="true"
-              />
-            </aside>
+              <main
+                class="app-main tw:box-border tw:flex-1 tw:min-w-0 tw:flex tw:flex-col tw:pt-3"
+                :class="showSideMargin ? 'tw:mx-auto tw:w-full tw:max-w-7xl tw:px-4 tw:sm:px-6' : 'tw:w-full tw:px-2 tw:sm:px-4'"
+              >
+                <router-view />
+              </main>
 
-            <main
-              class="app-main tw:box-border tw:flex-1 tw:min-w-0 tw:flex tw:flex-col tw:pt-3"
-              :class="showSideMargin ? 'tw:mx-auto tw:w-full tw:max-w-7xl tw:px-4 tw:sm:px-6' : 'tw:w-full tw:px-2 tw:sm:px-4'"
-            >
-              <router-view />
-            </main>
+              <aside v-if="showAd" class="tw:w-44 tw:shrink-0 tw:px-2 tw:pt-4">
+                <ins
+                  class="adsbygoogle"
+                  style="display:block"
+                  :data-ad-client="adClient"
+                  :data-ad-slot="adSlot"
+                  data-ad-format="auto"
+                  data-full-width-responsive="true"
+                />
+              </aside>
+            </div>
 
-            <aside v-if="showAd" class="tw:w-44 tw:shrink-0 tw:px-2 tw:pt-4">
-              <ins
-                class="adsbygoogle"
-                style="display:block"
-                :data-ad-client="adClient"
-                :data-ad-slot="adSlot"
-                data-ad-format="auto"
-                data-full-width-responsive="true"
-              />
-            </aside>
+            <Footer />
           </div>
 
-          <Footer />
-        </div>
-
-        <n-back-top />
-      </n-message-provider>
-    </n-notification-provider>
+          <n-back-top />
+        </n-message-provider>
+      </n-notification-provider>
+    </n-spin>
   </n-config-provider>
 </template>
 
@@ -194,18 +196,5 @@ html:lang(ar) body {
 <style scoped>
 .app-main {
   text-align: center;
-}
-
-.top-loader-bar {
-  animation: top-loader-slide 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes top-loader-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(400%);
-  }
 }
 </style>
