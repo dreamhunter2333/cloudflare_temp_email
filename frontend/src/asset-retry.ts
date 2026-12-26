@@ -12,7 +12,7 @@ function readAssetRetry() {
 const retry = readAssetRetry()
 const retryDelays = [1000, 3000, 8000]
 const stylesheetRetries = new WeakMap<HTMLLinkElement, { start: number; attempt: number }>()
-let pending: { timer: number; error: unknown } | undefined
+let pending: { timer: number; error: unknown; target?: URL } | undefined
 
 function retryAssetLoad(error?: unknown) {
   if (!retry || pending) return
@@ -34,7 +34,8 @@ function retryAssetLoad(error?: unknown) {
     } catch {
       return
     }
-    location.reload()
+    if (pending?.target) location.assign(pending.target.href)
+    else location.reload()
   }, Math.max(0, start + delay - now))
   pending = { timer, error }
 }
@@ -44,6 +45,12 @@ function cancelRetry() {
   pending = undefined
 }
 
+window.addEventListener('app:routeError', event => {
+  if (!(event instanceof CustomEvent) || !pending || pending.error !== event.detail.error) return
+  if (!event.detail.fullPath) return cancelRetry()
+  const target = new URL(event.detail.fullPath, location.origin)
+  if (target.origin === location.origin && target.href !== location.href) pending.target = target
+})
 window.addEventListener('app:routeReady', () => {
   cancelRetry()
   if (retry) retry.reloading = false

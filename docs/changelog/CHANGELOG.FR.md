@@ -37,6 +37,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Conserver l’URL de destination lors d’une nouvelle tentative après l’échec du chargement différé d’une page.
 - fix: |Interface| Réessayer de charger la feuille de style principale jusqu’à trois fois sans recharger la page.
 - fix: |Interface| Afficher en entier les noms des modes et des thèmes prédéfinis sur les écrans étroits dans les paramètres d’apparence.
 - fix: |Interface| Aligner le texte de l’annonce sur la page « À propos » selon le sens de lecture.
