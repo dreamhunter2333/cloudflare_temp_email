@@ -5,39 +5,35 @@ import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Mail, User, ShieldCheck, Sun, Moon, Monitor, Globe, ChevronDown,
-  Menu, Activity, ExternalLink, Lock, HelpCircle, MessageSquare
+  Menu, Activity, ExternalLink, Lock, HelpCircle
 } from '@lucide/vue'
-import { GithubAlt, Discord, Telegram } from '@vicons/fa'
 
 import { useIsMobile } from '../utils/composables'
 import { useGlobalState, type ThemeMode } from '../store'
 import { api } from '../api'
 import { getRouterPathWithLang, hashPassword } from '../utils'
-import { sanitizeHtml } from '../utils/sanitize-html'
 import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
 import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
 import UiButton from '../components/ui/UiButton.vue'
-import UiDialog from '../components/ui/UiDialog.vue'
-import UiSeparator from '../components/ui/UiSeparator.vue'
 
 const message = useMessage()
 const notification = useNotification()
 
 const {
   themeMode, setThemeMode, toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
-  showAuth, auth, loading, openSettings, preferredLocale, userSettings, announcement
+  showAuth, auth, loading, openSettings, preferredLocale, userSettings
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 
 const showMobileMenu = ref(false)
-const showHelpDialog = ref(false)
 const activeNav = computed(() => {
   if (route.path.includes('user')) return 'user'
   if (route.path.includes('admin')) return 'admin'
+  if (route.path.endsWith('/help')) return 'help'
   return 'home'
 })
 
@@ -72,7 +68,6 @@ const currentLocaleLabel = computed(() => {
 
 const { t, locale } = useScopedI18n('views.Header')
 const { t: loginT } = useScopedI18n('views.common.Login')
-const { t: adminContactT } = useScopedI18n('views.common.AdminContact')
 
 const toggleThemeLabel = computed(() => (isDark.value ? t('light') : t('dark')))
 
@@ -105,24 +100,9 @@ const onSelectThemeMode = (key: string | number) => {
   }
 }
 
-const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
-
-const adminContactHref = computed(() => {
-  const raw = (openSettings.value.adminContact || '').trim()
-  if (!raw) return ''
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return `mailto:${raw}`
-  try {
-    const parsed = new URL(raw)
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href
-  } catch {
-    // Plain text contact (e.g. Telegram handle or group ID)
-  }
-  return ''
-})
-
-const openGlobalHelp = () => {
+const openGlobalHelp = async () => {
   showMobileMenu.value = false
-  showHelpDialog.value = true
+  await router.push(getRouterPathWithLang('/help', locale.value))
 }
 
 const changeLocale = async (lang: string | number) => {
@@ -325,12 +305,16 @@ onMounted(async () => {
           <button
             type="button"
             data-testid="header-help-button"
-            class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:bg-transparent"
+            :aria-current="activeNav === 'help' ? 'page' : undefined"
+            class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:transition-colors tw:cursor-pointer"
+            :class="activeNav === 'help'
+              ? 'tw:bg-secondary tw:text-foreground'
+              : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
             :title="loginT('help')"
             :aria-label="loginT('help')"
             @click="openGlobalHelp"
           >
-            <HelpCircle class="tw:h-4 tw:w-4" />
+            <HelpCircle class="tw:h-4 tw:w-4" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
           </button>
 
           <a
@@ -394,10 +378,14 @@ onMounted(async () => {
           <button
             type="button"
             data-testid="mobile-help-button"
-            class="tw:box-border tw:flex tw:items-center tw:gap-2.5 tw:w-full tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:font-medium tw:text-start tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:cursor-pointer tw:transition-colors"
+            :aria-current="activeNav === 'help' ? 'page' : undefined"
+            class="tw:box-border tw:flex tw:items-center tw:gap-2.5 tw:w-full tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:font-medium tw:text-start tw:border-0 tw:cursor-pointer tw:transition-colors"
+            :class="activeNav === 'help'
+              ? 'tw:bg-secondary tw:text-foreground'
+              : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
             @click="openGlobalHelp"
           >
-            <HelpCircle class="tw:h-4 tw:w-4 tw:shrink-0" />
+            <HelpCircle class="tw:h-4 tw:w-4 tw:shrink-0" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
             <span>{{ loginT('help') }}</span>
           </button>
 
@@ -475,58 +463,6 @@ onMounted(async () => {
         </div>
       </n-drawer-content>
     </n-drawer>
-
-    <!-- Global Help Dialog -->
-    <UiDialog v-model:show="showHelpDialog" :title="loginT('help')">
-      <div data-testid="global-help-dialog" class="tw:space-y-4 tw:text-start">
-        <div
-          v-if="openSettings.adminContact"
-          class="tw:box-border tw:flex tw:items-start tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:px-3.5 tw:py-3 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
-        >
-          <span class="tw:mt-0.5 tw:grid tw:h-7 tw:w-7 tw:shrink-0 tw:place-items-center tw:rounded-md tw:bg-brand-soft tw:text-brand">
-            <MessageSquare class="tw:h-4 tw:w-4" />
-          </span>
-          <div class="tw:min-w-0 tw:flex-1 tw:self-center">
-            <a
-              v-if="adminContactHref"
-              :href="adminContactHref"
-              :target="adminContactHref.startsWith('http') ? '_blank' : undefined"
-              :rel="adminContactHref.startsWith('http') ? 'noopener noreferrer' : undefined"
-              class="tw:font-medium tw:text-brand tw:hover:underline tw:wrap-anywhere"
-            >
-              {{ openSettings.adminContact }}
-            </a>
-            <span v-else>{{ adminContactT('adminContact', { msg: openSettings.adminContact }) }}</span>
-          </div>
-        </div>
-
-        <div
-          v-if="safeAnnouncement"
-          class="tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
-          v-html="safeAnnouncement"
-        />
-
-        <UiSeparator v-if="openSettings.adminContact || safeAnnouncement" />
-
-        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2">
-          <UiButton as="a" variant="outline" size="sm" target="_blank" rel="noopener noreferrer"
-            href="https://github.com/dreamhunter2333/cloudflare_temp_email" class="tw:no-underline">
-            <GithubAlt class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-            <span>GitHub</span>
-          </UiButton>
-          <UiButton as="a" variant="outline" size="sm" target="_blank" rel="noopener noreferrer"
-            href="https://discord.gg/dQEwTWhA6Q" class="tw:no-underline">
-            <Discord class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-            <span>Discord</span>
-          </UiButton>
-          <UiButton as="a" variant="outline" size="sm" target="_blank" rel="noopener noreferrer"
-            href="https://t.me/cloudflare_temp_email" class="tw:no-underline">
-            <Telegram class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-            <span>Telegram</span>
-          </UiButton>
-        </div>
-      </div>
-    </UiDialog>
 
     <!-- Global Site Access Password Modal -->
     <n-modal
