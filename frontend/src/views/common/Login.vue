@@ -10,6 +10,7 @@ import Turnstile from '../../components/Turnstile.vue'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getRouterPathWithLang, hashPassword, resolveExpiryPayload } from '../../utils'
+import { useIsMobile } from '../../utils/composables'
 
 interface ExpiryPayload {
     expiresAt?: string
@@ -86,6 +87,7 @@ const {
     jwt, loading, openSettings,
     showAddressCredential, userSettings, addressPassword
 } = useGlobalState()
+const isMobile = useIsMobile()
 
 const tabValue = ref('signin')
 const credential = ref('')
@@ -339,7 +341,9 @@ onMounted(async () => {
             closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>
-        <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
+        <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" class="login-tabs"
+            :size="isMobile ? 'medium' : 'large'"
+            :justify-content="isMobile ? undefined : 'space-evenly'">
             <n-tab-pane name="signin" :tab="loginAndBindTag">
                 <n-form class="tw:pt-2 tw:text-start">
                     <div v-if="loginMethod === 'password'">
@@ -508,5 +512,15 @@ onMounted(async () => {
 <style scoped>
 .redeem-entry-section :deep(.n-divider) {
     margin: 0 0 12px;
+}
+
+@media (max-width: 640px) {
+    .login-tabs :deep(.n-tabs-tab) {
+        font-size: 13.5px;
+    }
+
+    .login-tabs :deep(.n-tabs-tab-pad) {
+        width: 16px;
+    }
 }
 </style>
