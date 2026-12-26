@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const entry = /\/(?:src\/main\.ts|assets\/index-[\w-]+\.js)$/;
+const userChunk = /\/(?:src\/views\/User\.vue|assets\/User-[\w-]+\.js)$/;
 const frenchLocale = /\/(?:src\/i18n\/locales\/source\/fr\.ts|assets\/fr-[\w-]+\.js)$/;
 const arabicFont = (weight: number) => new RegExp(`/(?:noto-sans-arabic/${weight}|assets/${weight}-[\\w-]+)\\.css(?:\\?.*)?$`);
 const ready = { contentType: 'application/javascript', body: "document.querySelector('#app').textContent = 'Ready'" };
@@ -16,6 +17,110 @@ test('recovers from a missing entry without losing the current URL', async ({ pa
   await expect(page.locator('#app')).toHaveText('Ready');
   await expect(page).toHaveURL(/\/en\/admin\?test=1#tab$/);
   expect(requests).toBe(2);
+});
+
+async function failUserChunk(route: Route) {
+  if (route.request().url().endsWith('.js')) return route.fulfill({ status: 404 });
+  // Vite dev does not emit the production preload event.
+  return route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      const error = new Error('missing user chunk');
+      window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: error }));
+      throw error;
+    `,
+  });
+}
+
+for (const action of ['click', 'repeat click', 'back']) {
+  test(`retries a failed lazy navigation to User Center after ${action}`, async ({ page }) => {
+    await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+    await page.route('**/user_api/open_settings', route => route.fulfill({ json: {} }));
+    const release = Promise.withResolvers<void>();
+    await page.route(userChunk, async route => {
+      await release.promise;
+      await failUserChunk(route);
+    });
+    await page.route('**/en/user', async route => {
+      await page.unroute(userChunk);
+      await route.continue();
+    });
+    if (action === 'back') {
+      // Seed a same-document history entry without preloading the User Center module.
+      await page.addInitScript(() => {
+        if (location.pathname !== '/en/login') return;
+        history.replaceState({ position: 0, current: '/en/user' }, '', '/en/user');
+        history.pushState({ position: 1, current: '/en/login' }, '', '/en/login');
+      });
+    }
+    await page.goto('/en/login');
+    await expect(page.getByTestId('login-form')).toBeVisible();
+    const userCenter = page.locator('header').getByRole('button', { name: 'User Center', exact: true });
+    const requested = page.waitForRequest(userChunk);
+    if (action === 'back') await page.goBack();
+    else await userCenter.click();
+    await requested;
+    if (action === 'repeat click') await userCenter.click();
+    release.resolve();
+    await expect(page).toHaveURL('/en/user/login', { timeout: 10_000 });
+    await expect(page.getByTestId('user-login-page')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('assetRetry')!).attempt)).toBe(1);
+  });
+}
+
+for (const destination of ['current mailbox', 'another language']) {
+  test(`ignores a late lazy route failure after choosing ${destination}`, async ({ page }) => {
+    await page.clock.install();
+    await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+    const release = Promise.withResolvers<void>();
+    await page.route(userChunk, async route => {
+      await release.promise;
+      await failUserChunk(route);
+    });
+    await page.route('**/api/settings', route => route.fulfill({ json: { address: 'test@example.test' } }));
+    await page.route('**/api/mails?*', route => route.fulfill({ json: { results: [], count: 0 } }));
+    await page.goto('/en/?jwt=test');
+    await expect(page).toHaveURL('/en/');
+    const requested = page.waitForRequest(userChunk);
+    const header = page.locator('header');
+    await header.getByRole('button', { name: 'User Center', exact: true }).click();
+    await requested;
+    if (destination === 'current mailbox') {
+      await header.getByRole('button', { name: 'Mailbox', exact: true }).click();
+    } else {
+      await header.getByRole('button', { name: 'English', exact: true }).click();
+      await page.locator('.header-locale-dropdown').getByText('简体中文', { exact: true }).click();
+      await expect(page).toHaveURL('/');
+    }
+    const failed = page.waitForEvent('console', message =>
+      message.type() === 'error' && /missing user chunk|dynamically imported module/i.test(message.text()));
+    release.resolve();
+    await failed;
+    await page.clock.fastForward(10_000);
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(destination === 'current mailbox' ? '/en/' : '/');
+    expect(await page.evaluate(() => sessionStorage.getItem('assetRetry'))).toBeNull();
+  });
+}
+
+test('cancels a pending route retry while the next language is still loading', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
+  await page.route(userChunk, failUserChunk);
+  const loading = Promise.withResolvers<Route>();
+  await page.route(frenchLocale, route => loading.resolve(route));
+  await page.goto('/en/login');
+  const failed = page.waitForEvent('console', message =>
+    message.type() === 'error' && /missing user chunk|dynamically imported module/i.test(message.text()));
+  await page.locator('header').getByRole('button', { name: 'User Center', exact: true }).click();
+  await failed;
+  await page.locator('header').getByRole('button', { name: 'English', exact: true }).click();
+  await page.locator('.header-locale-dropdown').getByText('Français', { exact: true }).click();
+  const pending = await loading.promise;
+  await page.clock.fastForward(10_000);
+  await pending.continue();
+  await expect(page).toHaveURL('/fr/login');
+  expect(await page.evaluate(() => sessionStorage.getItem('assetRetry'))).toBeNull();
 });
 
 test('retries the entry stylesheet with a fresh URL on each visit without reloading the page', async ({ page }) => {

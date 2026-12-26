@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, isNavigationFailure, NavigationFailureType } from 'vue-router'
 import Index from '../views/Index.vue'
 import i18n, { ensureLocaleLoaded } from '../i18n'
 import { useGlobalState } from '../store'
@@ -101,12 +101,26 @@ let isInitialNavigation = true
 let initialLocaleDeadline: number | null = null
 const timedOutLocales = new Set<SupportedLocale>()
 
+let pendingPath: string | undefined
+
+router.onError((error, to) => {
+  const fullPath = to.fullPath === pendingPath ? pendingPath : undefined
+  window.dispatchEvent(new CustomEvent('app:routeError', { detail: { error, fullPath } }))
+  console.error(error)
+})
+
 router.afterEach((_to, _from, failure) => {
   isInitialNavigation = false
-  if (!failure) window.dispatchEvent(new Event('app:routeReady'))
+  // Re-selecting the current page cancels navigation without running beforeEach.
+  if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+    pendingPath = undefined
+    window.dispatchEvent(new Event('app:routeReady'))
+  }
 })
 
 router.beforeEach(async (to, _from, next) => {
+  pendingPath = to.fullPath
+  window.dispatchEvent(new Event('app:routeStart'))
   const navigationSeq = ++localeNavigationSeq
   const routeLocale = resolveSupportedLocale(to.path.split('/')[1])
   const resolvedLocale = routeLocale || DEFAULT_LOCALE

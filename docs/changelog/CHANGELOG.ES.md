@@ -38,6 +38,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Conservar la URL de destino al reintentar la carga diferida de una página.
 - fix: |Frontend| Reintentar la carga de la hoja de estilos principal hasta tres veces sin recargar la página.
 - fix: |Frontend| Mostrar completos los nombres de los modos y temas predefinidos en la página de apariencia en pantallas estrechas.
 - fix: |Frontend| Alinear el texto del anuncio en la página «Acerca de» según el sentido de lectura.
@@ -47,7 +48,7 @@
 - fix: |Reenvío de correos| Si falla un destino de `FORWARD_ADDRESS_LIST` (por ejemplo, porque no está verificado), se sigue reenviando a las demás direcciones.
 - fix: |Frontend| Evita que el aviso del sitio tape el menú de idiomas.
 - fix: |Frontend| Los textos de enlaces y las URL largas que extrae la IA se ajustan a varias líneas al leer correos en el móvil.
-- fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se vuelve a cargar la página actual a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto.
+- fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se reintenta la carga a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto.
 - fix: |Frontend| Cloudflare Pages devuelve HTTP 404 para los archivos que no existen en `/assets/`.
 - fix: |Administración| Evita solicitudes duplicadas al cambiar de tipo o buscar códigos de canje a partir de la segunda página.
 - fix: |Correo| Registrar el motivo por el que `/user_api/verify_code` rechaza una solicitud con HTTP 400.
