@@ -724,38 +724,26 @@ onMounted(async () => {
                         </UiButton>
                     </div>
 
-                    <div class="tw:flex tw:flex-1 tw:flex-col tw:items-center tw:justify-center tw:gap-5 tw:py-4 tw:text-center">
+                    <div class="tw:flex tw:flex-1 tw:flex-col tw:items-center tw:justify-center tw:gap-4 tw:py-6 tw:text-center">
                         <div
-                            class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-full tw:bg-brand-soft tw:text-brand"
+                            class="tw:grid tw:h-11 tw:w-11 tw:place-items-center tw:rounded-full tw:bg-brand-soft tw:text-brand"
                         >
-                            <LifeBuoy class="tw:h-6 tw:w-6" />
+                            <LifeBuoy class="tw:h-5 tw:w-5" />
                         </div>
 
-                        <p class="tw:m-0 tw:max-w-[360px] tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere">
+                        <p class="tw:m-0 tw:max-w-[340px] tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere">
                             {{ t('pleaseGetNewEmail') }}
                         </p>
 
-                        <div class="tw:flex tw:w-full tw:max-w-[320px] tw:flex-col tw:gap-2.5">
-                            <UiButton
-                                v-if="showNewAddressTab"
-                                variant="brand"
-                                size="md"
-                                block
-                                @click="goToTabFromHelp('register')"
-                            >
-                                <PlusCircle class="tw:h-4 tw:w-4 tw:shrink-0" />
-                                <span>{{ t('getNewEmail') }}</span>
-                            </UiButton>
-                            <UiButton
-                                variant="outline"
-                                size="md"
-                                block
-                                @click="goToTabFromHelp('signin')"
-                            >
-                                <Mail class="tw:h-4 tw:w-4 tw:shrink-0" />
-                                <span>{{ loginAndBindTag }}</span>
-                            </UiButton>
-                        </div>
+                        <UiButton
+                            v-if="showNewAddressTab"
+                            variant="link"
+                            size="sm"
+                            @click="goToTabFromHelp('register')"
+                        >
+                            <PlusCircle class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                            <span>{{ t('getNewEmail') }}</span>
+                        </UiButton>
                     </div>
 
                     <div v-if="openSettings.adminContact" class="tw:space-y-3">

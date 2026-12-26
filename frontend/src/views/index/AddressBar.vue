@@ -66,7 +66,7 @@ onMounted(async () => {
             </UiCard>
         </div>
         <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
-            <div class="tw:w-full tw:max-w-[500px]">
+            <div class="tw:w-full tw:max-w-[440px]">
                 <Login card>
                     <template #before>
                         <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
