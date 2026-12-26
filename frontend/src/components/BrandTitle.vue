@@ -16,10 +16,10 @@ const { t } = useScopedI18n('views.Header')
     <span class="tw:flex tw:h-8 tw:w-8 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:overflow-hidden">
       <img src="/logo.png" alt="Logo" class="tw:h-6 tw:w-6 tw:object-contain" />
     </span>
-    <span class="tw:text-sm tw:font-semibold tw:tracking-tight tw:text-foreground tw:truncate tw:max-w-[180px] tw:sm:max-w-[240px]">
+    <h3 class="tw:m-0 tw:text-sm tw:font-semibold tw:tracking-tight tw:text-foreground tw:truncate tw:max-w-[180px] tw:sm:max-w-[240px]">
       {{ openSettings.title || t('title') }}
-    </span>
-    <UiBadge v-if="showAdminBadge" variant="brand" class="tw:shrink-0">
+    </h3>
+    <UiBadge v-if="showAdminBadge" variant="brand" class="tw:min-w-0 tw:max-w-[104px] tw:truncate">
       {{ t('admin') }}
     </UiBadge>
   </span>

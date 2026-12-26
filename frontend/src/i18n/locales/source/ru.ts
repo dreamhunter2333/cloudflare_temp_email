@@ -202,6 +202,7 @@ export const ruMessages = {
   "views.Header.dark": "темный",
   "views.Header.mailbox": "Почта",
   "views.Header.light": "Свет",
+  "views.Header.themeAuto": "Авто",
   "views.Header.menu": "Меню",
   "views.Header.ok": "Хорошо.",
   "views.Header.status": "Статус",

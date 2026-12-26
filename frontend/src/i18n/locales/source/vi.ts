@@ -436,6 +436,7 @@ export const viMessages = {
   "views.common.Appearance.darkTheme": "Giao diện tối",
   "views.common.Login.getNewEmailTip2": "Để trống sẽ tạo một địa chỉ email ngẫu nhiên.",
   "views.Header.light": "Sáng",
+  "views.Header.themeAuto": "Tự động",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Giới hạn số lượng yêu cầu API cho mỗi địa chỉ IP mỗi ngày",
   "components.AddressSelect.localAddresses": "Địa chỉ email cục bộ",
   "views.common.Login.bindUserInfo": "Người dùng đã đăng nhập, đăng nhập mà không liên kết email hoặc tạo địa chỉ email mới sẽ được liên kết với người dùng hiện tại",
