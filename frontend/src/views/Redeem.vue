@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
     ArrowLeft,
@@ -68,6 +68,11 @@ type RedeemResult =
     | AddressPrefixRedeemResult
 
 const code = ref('')
+const fieldIdPrefix = useId()
+const redeemCodeId = `${fieldIdPrefix}-redeem-code`
+const redeemUserEmailId = `${fieldIdPrefix}-redeem-user-email`
+const redeemTargetAddressId = `${fieldIdPrefix}-redeem-target-address`
+const redeemAddressNameId = `${fieldIdPrefix}-redeem-address-name`
 const codeInfo = ref<RedeemCodeInfo | null>(null)
 const redeemStarted = ref(false)
 const completed = ref<RedeemResult | null>(null)
@@ -376,10 +381,11 @@ onMounted(loadContext)
 
                 <div v-else class="tw:space-y-4">
                     <div class="tw:space-y-1.5">
-                        <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        <label :for="redeemCodeId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                             {{ t('codeLabel') }}
                         </label>
                         <UiInput
+                            :input-id="redeemCodeId"
                             data-testid="redeem-code-input"
                             v-model="code"
                             size="lg"
@@ -430,10 +436,11 @@ onMounted(loadContext)
                             </UiButton>
                             <template v-else-if="codeInfo.status === 'unused'">
                                 <div class="tw:space-y-1.5">
-                                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                                    <label :for="redeemUserEmailId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                                         {{ t('userEmail') }}
                                     </label>
                                     <UiInput
+                                        :input-id="redeemUserEmailId"
                                         data-testid="redeem-user-email"
                                         v-model="targetUserEmail"
                                         :placeholder="t('userEmailPlaceholder')"
@@ -471,10 +478,11 @@ onMounted(loadContext)
                             </UiButton>
                             <template v-else-if="codeInfo.status === 'unused'">
                                 <div class="tw:space-y-1.5">
-                                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                                    <label :for="redeemTargetAddressId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                                         {{ t('targetAddress') }}
                                     </label>
                                     <UiInput
+                                        :input-id="redeemTargetAddressId"
                                         data-testid="redeem-target-address"
                                         v-model="targetAddress"
                                         :placeholder="t('targetAddress')"
@@ -516,7 +524,7 @@ onMounted(loadContext)
                                 @submit.prevent="createAddress">
                                 <div class="tw:space-y-2">
                                     <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                                        <label class="tw:text-xs tw:font-medium tw:text-foreground">
+                                        <label :for="redeemAddressNameId" class="tw:text-xs tw:font-medium tw:text-foreground">
                                             {{ t('address') }}
                                         </label>
                                         <UiButton v-if="!openSettings.disableCustomAddressName" variant="outline"
@@ -535,6 +543,7 @@ onMounted(loadContext)
                                             </span>
                                             <UiInput
                                                 v-if="!openSettings.disableCustomAddressName"
+                                                :input-id="redeemAddressNameId"
                                                 data-testid="redeem-address-name"
                                                 v-model="emailName"
                                                 :minlength="addressNameMinLength"
@@ -543,6 +552,7 @@ onMounted(loadContext)
                                             />
                                             <UiInput
                                                 v-else
+                                                :input-id="redeemAddressNameId"
                                                 data-testid="redeem-address-name"
                                                 :model-value="t('autoName')"
                                                 disabled

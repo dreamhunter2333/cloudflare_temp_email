@@ -158,6 +158,7 @@ describe('UI primitives', () => {
     const input = root.querySelector('input')!
     expect(input.type).toBe('password')
     const toggle = root.querySelector('button')!
+    expect(toggle.getAttribute('tabindex')).toBeNull()
     toggle.click()
     await nextTick()
     expect(input.type).toBe('text')
@@ -175,7 +176,13 @@ describe('UI primitives', () => {
     expect(root.querySelector('[role="alert"]')).toBeNull()
   })
 
-  it('closes UiDialog on Escape key', async () => {
+  it('moves focus into UiDialog, closes on Escape, and restores focus', async () => {
+    const trigger = document.createElement('button')
+    trigger.textContent = 'Open'
+    document.body.appendChild(trigger)
+    trigger.focus()
+    expect(document.activeElement).toBe(trigger)
+
     const open = ref(true)
     mountComponent(() =>
       h(UiDialog, {
@@ -185,9 +192,14 @@ describe('UI primitives', () => {
       }, () => 'Help content'),
     )
     await nextTick()
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    expect(dialog).not.toBeNull()
+    expect(dialog.contains(document.activeElement)).toBe(true)
+
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
     expect(open.value).toBe(false)
+    expect(document.activeElement).toBe(trigger)
+    trigger.remove()
   })
 })

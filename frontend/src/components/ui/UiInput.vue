@@ -82,10 +82,9 @@ const onKeyupEnter = (event: KeyboardEvent) => {
     <button
       v-if="type === 'password' && showPasswordToggle"
       type="button"
-      tabindex="-1"
       :aria-label="passwordVisible ? 'Hide password' : 'Show password'"
       @click="passwordVisible = !passwordVisible"
-      class="tw:shrink-0 tw:inline-flex tw:h-full tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:px-2.5 tw:text-muted-foreground tw:hover:text-foreground tw:cursor-pointer"
+      class="tw:shrink-0 tw:inline-flex tw:h-full tw:items-center tw:justify-center tw:rounded-e-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:text-muted-foreground tw:hover:text-foreground tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
     >
       <EyeOff v-if="passwordVisible" class="tw:h-4 tw:w-4" />
       <Eye v-else class="tw:h-4 tw:w-4" />

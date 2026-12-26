@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch, type PropType } from 'vue'
+import { ref, onMounted, computed, useId, watch, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { Gift, HelpCircle, Mail, PlusCircle, Sparkles } from '@lucide/vue'
@@ -95,6 +95,12 @@ const {
 
 const tabValue = ref('signin')
 const showHelpDialog = ref(false)
+const fieldIdPrefix = useId()
+const loginEmailId = `${fieldIdPrefix}-login-email`
+const loginPasswordId = `${fieldIdPrefix}-login-password`
+const loginCredentialId = `${fieldIdPrefix}-login-credential`
+const registerNameId = `${fieldIdPrefix}-register-name`
+const registerExpiryId = `${fieldIdPrefix}-register-expiry`
 const credential = ref('')
 const emailName = ref("")
 const emailDomain = ref("")
@@ -394,10 +400,11 @@ onMounted(async () => {
             >
                 <div v-if="loginMethod === 'password'" class="tw:space-y-4">
                     <div class="tw:space-y-1.5">
-                        <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        <label :for="loginEmailId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                             {{ t('email') }} <span class="tw:text-destructive">*</span>
                         </label>
                         <UiInput
+                            :input-id="loginEmailId"
                             v-model="loginAddress"
                             autocomplete="email"
                             required
@@ -405,7 +412,7 @@ onMounted(async () => {
                     </div>
                     <div class="tw:space-y-1.5">
                         <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                            <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                            <label :for="loginPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                                 {{ t('password') }} <span class="tw:text-destructive">*</span>
                             </label>
                             <UiButton
@@ -418,19 +425,19 @@ onMounted(async () => {
                             </UiButton>
                         </div>
                         <UiInput
+                            :input-id="loginPasswordId"
                             v-model="loginPassword"
                             type="password"
                             show-password-toggle
                             autocomplete="current-password"
                             required
-                            @enter="login"
                         />
                     </div>
                 </div>
 
                 <div v-else class="tw:space-y-1.5">
                     <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                        <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        <label :for="loginCredentialId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                             {{ t('credential') }} <span class="tw:text-destructive">*</span>
                         </label>
                         <UiButton
@@ -443,6 +450,7 @@ onMounted(async () => {
                         </UiButton>
                     </div>
                     <textarea
+                        :id="loginCredentialId"
                         v-model="credential"
                         rows="3"
                         class="tw:box-border tw:w-full tw:rounded-lg tw:border tw:border-input tw:bg-background tw:px-3 tw:py-2 tw:text-sm tw:text-foreground tw:placeholder:text-muted-foreground tw:resize-y tw:transition-colors tw:focus:border-brand tw:focus:outline-none tw:focus:ring-2 tw:focus:ring-ring/30"
@@ -498,7 +506,7 @@ onMounted(async () => {
                 <div class="tw:space-y-2">
                     <div v-if="!openSettings.disableCustomAddressName"
                         class="tw:flex tw:items-center tw:justify-between tw:gap-2">
-                        <label class="tw:text-xs tw:font-medium tw:text-foreground">
+                        <label :for="registerNameId" class="tw:text-xs tw:font-medium tw:text-foreground">
                             {{ t('email') }}
                         </label>
                         <UiButton
@@ -522,6 +530,7 @@ onMounted(async () => {
                             </span>
                             <UiInput
                                 v-if="!openSettings.disableCustomAddressName"
+                                :input-id="registerNameId"
                                 data-testid="register-address-name"
                                 v-model="emailName"
                                 show-count
@@ -531,6 +540,7 @@ onMounted(async () => {
                             />
                             <UiInput
                                 v-else
+                                :input-id="registerNameId"
                                 data-testid="register-address-name"
                                 :model-value="t('autoGeneratedName')"
                                 disabled
@@ -582,10 +592,10 @@ onMounted(async () => {
                 </div>
 
                 <div v-if="expiryEnabled" class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                    <label :for="registerExpiryId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
                         {{ t('expiresAt') }}
                     </label>
-                    <n-select v-model:value="expiryMode" :options="expiryOptions" />
+                    <n-select :id="registerExpiryId" v-model:value="expiryMode" :options="expiryOptions" />
                     <div v-if="expiryMode === 'custom'" class="tw:pt-1">
                         <n-date-picker v-model:value="expiresAt"
                             type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable
