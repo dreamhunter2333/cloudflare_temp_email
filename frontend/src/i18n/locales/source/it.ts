@@ -774,7 +774,7 @@ export const itMessages = {
   "views.common.Appearance.left": "sinistra",
   "views.common.Appearance.themeSettings": "Tema e colori",
   "views.common.Appearance.themeMode": "Modalità tema",
-  "views.common.Appearance.themeModeAuto": "Automatico (Sistema)",
+  "views.common.Appearance.themeModeAuto": "Auto",
   "views.common.Appearance.themeModeLight": "Chiaro",
   "views.common.Appearance.themeModeDark": "Scuro",
   "views.common.Appearance.lightTheme": "Tema chiaro",

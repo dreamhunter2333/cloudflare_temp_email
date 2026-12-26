@@ -10,7 +10,7 @@ const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
 <template>
     <div class="center">
         <n-card :bordered="false" embedded>
-            <div v-html="safeAnnouncement"></div>
+            <div class="tw:text-start" v-html="safeAnnouncement"></div>
             <n-button tag="a" target="_blank" href="https://github.com/dreamhunter2333/cloudflare_temp_email">
                 <template #icon>
                     <n-icon :component="GithubAlt" />

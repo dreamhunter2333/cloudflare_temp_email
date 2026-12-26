@@ -2856,8 +2856,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "主题模式"
     },
     "themeModeAuto": {
-      "en": "Auto (System)",
-      "zh": "自动（跟随系统）"
+      "en": "Auto",
+      "zh": "自动"
     },
     "themeModeLight": {
       "en": "Light",

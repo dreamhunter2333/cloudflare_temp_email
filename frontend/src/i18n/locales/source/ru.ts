@@ -774,7 +774,7 @@ export const ruMessages = {
   "views.common.Appearance.left": "левый",
   "views.common.Appearance.themeSettings": "Тема и цвета",
   "views.common.Appearance.themeMode": "Режим темы",
-  "views.common.Appearance.themeModeAuto": "Авто (Система)",
+  "views.common.Appearance.themeModeAuto": "Авто",
   "views.common.Appearance.themeModeLight": "Светлая",
   "views.common.Appearance.themeModeDark": "Тёмная",
   "views.common.Appearance.lightTheme": "Светлая тема",

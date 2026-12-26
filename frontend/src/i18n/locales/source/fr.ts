@@ -774,7 +774,7 @@ export const frMessages = {
   "views.common.Appearance.left": "gauche",
   "views.common.Appearance.themeSettings": "Thème et couleurs",
   "views.common.Appearance.themeMode": "Mode du thème",
-  "views.common.Appearance.themeModeAuto": "Auto (Système)",
+  "views.common.Appearance.themeModeAuto": "Auto",
   "views.common.Appearance.themeModeLight": "Clair",
   "views.common.Appearance.themeModeDark": "Sombre",
   "views.common.Appearance.lightTheme": "Thème clair",

@@ -773,7 +773,7 @@ export const arMessages = {
   "views.common.Appearance.left": "بداية",
   "views.common.Appearance.themeSettings": "السمة والألوان",
   "views.common.Appearance.themeMode": "وضع السمة",
-  "views.common.Appearance.themeModeAuto": "تلقائي (النظام)",
+  "views.common.Appearance.themeModeAuto": "تلقائي",
   "views.common.Appearance.themeModeLight": "فاتح",
   "views.common.Appearance.themeModeDark": "داكن",
   "views.common.Appearance.lightTheme": "السمة الفاتحة",

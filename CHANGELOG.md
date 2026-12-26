@@ -36,6 +36,8 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Show full theme mode and preset names on narrow screens in Appearance.
+- fix: |Frontend| Align announcement text on the About page with the reading direction.
 - fix: |API| Return HTTP 400 for malformed JSON request bodies.
 - fix: |i18n| List Simplified Chinese first and English second in language menus without changing browser language detection.
 - fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.

@@ -429,7 +429,7 @@ export const viMessages = {
   "views.common.Appearance.left": "trái",
   "views.common.Appearance.themeSettings": "Giao diện & Màu sắc",
   "views.common.Appearance.themeMode": "Chế độ giao diện",
-  "views.common.Appearance.themeModeAuto": "Tự động (Hệ thống)",
+  "views.common.Appearance.themeModeAuto": "Tự động",
   "views.common.Appearance.themeModeLight": "Sáng",
   "views.common.Appearance.themeModeDark": "Tối",
   "views.common.Appearance.lightTheme": "Giao diện sáng",

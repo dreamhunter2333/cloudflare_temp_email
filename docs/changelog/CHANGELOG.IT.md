@@ -36,6 +36,8 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Mostrare per intero i nomi delle modalità e dei temi predefiniti nella pagina Aspetto sugli schermi stretti.
+- fix: |Frontend| Allineare il testo dell’annuncio nella pagina Informazioni in base alla direzione di lettura.
 - fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido.
 - fix: |i18n| Mostra il cinese semplificato al primo posto e l’inglese al secondo nei menu delle lingue senza modificare il rilevamento della lingua del browser.
 - fix: |Telegram| Quando un utente blocca o sblocca il bot, il cambio di stato viene confermato senza inviare messaggi, evitando errori e nuovi tentativi di consegna del webhook.

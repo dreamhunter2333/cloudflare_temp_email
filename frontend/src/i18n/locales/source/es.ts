@@ -429,7 +429,7 @@ export const esMessages = {
   "views.common.Appearance.left": "izquierda",
   "views.common.Appearance.themeSettings": "Tema y colores",
   "views.common.Appearance.themeMode": "Modo de tema",
-  "views.common.Appearance.themeModeAuto": "Automático (Sistema)",
+  "views.common.Appearance.themeModeAuto": "Auto",
   "views.common.Appearance.themeModeLight": "Claro",
   "views.common.Appearance.themeModeDark": "Oscuro",
   "views.common.Appearance.lightTheme": "Tema claro",

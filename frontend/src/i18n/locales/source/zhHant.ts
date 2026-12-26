@@ -774,7 +774,7 @@ export const zhHantMessages = {
   "views.common.Appearance.left": "左側",
   "views.common.Appearance.themeSettings": "主題與配色",
   "views.common.Appearance.themeMode": "主題模式",
-  "views.common.Appearance.themeModeAuto": "自動（跟隨系統）",
+  "views.common.Appearance.themeModeAuto": "自動",
   "views.common.Appearance.themeModeLight": "淺色",
   "views.common.Appearance.themeModeDark": "深色",
   "views.common.Appearance.lightTheme": "淺色主題",
