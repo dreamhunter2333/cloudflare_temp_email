@@ -194,7 +194,7 @@ onMounted(async () => {
       <div class="tw:flex tw:items-center tw:gap-3 tw:lg:gap-5 tw:min-w-0 tw:flex-1">
         <button
           type="button"
-          class="tw:flex tw:items-center tw:min-w-0 tw:shrink-0 tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer tw:text-start"
+          class="tw:flex tw:items-center tw:min-w-0 tw:shrink tw:sm:shrink-0 tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer tw:text-start"
           @click="logoClick"
         >
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />

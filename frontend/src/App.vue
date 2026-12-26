@@ -44,14 +44,14 @@ const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
 const showAd = computed(() => showSideMargin.value && Boolean(adClient && adSlot))
 
-let adScriptPromise: Promise<void> | null = null
+let adScriptPromise: Promise<boolean> | null = null
 
-const ensureAdSenseScript = (): Promise<void> => {
+const ensureAdSenseScript = (): Promise<boolean> => {
   if (adScriptPromise) return adScriptPromise
   const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`
   const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`)
   if (existing) {
-    adScriptPromise = Promise.resolve()
+    adScriptPromise = Promise.resolve(true)
     return adScriptPromise
   }
   adScriptPromise = new Promise((resolve) => {
@@ -59,10 +59,11 @@ const ensureAdSenseScript = (): Promise<void> => {
     script.async = true
     script.crossOrigin = 'anonymous'
     script.src = src
-    script.onload = () => resolve()
+    script.onload = () => resolve(true)
     script.onerror = () => {
+      script.remove()
       adScriptPromise = null
-      resolve()
+      resolve(false)
     }
     document.head.appendChild(script)
   })
@@ -71,7 +72,8 @@ const ensureAdSenseScript = (): Promise<void> => {
 
 const initAdSenseSlots = async () => {
   if (typeof document === 'undefined' || !showAd.value) return
-  await ensureAdSenseScript()
+  const loaded = await ensureAdSenseScript()
+  if (!loaded) return
   await nextTick()
   if (!showAd.value) return
   const adWindow = window as WindowWithAdsbygoogle
