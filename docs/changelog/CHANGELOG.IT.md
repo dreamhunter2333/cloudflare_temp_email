@@ -37,6 +37,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Ritentare il caricamento del foglio di stile principale fino a tre volte senza ricaricare la pagina.
 - fix: |Frontend| Mostrare per intero i nomi delle modalità e dei temi predefiniti nella pagina Aspetto sugli schermi stretti.
 - fix: |Frontend| Allineare il testo dell’annuncio nella pagina Informazioni in base alla direzione di lettura.
 - fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido.

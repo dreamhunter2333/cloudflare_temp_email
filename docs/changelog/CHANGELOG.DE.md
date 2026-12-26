@@ -37,6 +37,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Das Haupt-Stylesheet bei einem Fehler bis zu dreimal erneut laden, ohne die Seite neu zu laden.
 - fix: |Frontend| In den Darstellungseinstellungen werden die Namen der Anzeigemodi und Designvorlagen auf schmalen Bildschirmen vollständig angezeigt.
 - fix: |Frontend| Den Ankündigungstext auf der Infoseite an der Leserichtung ausrichten.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.

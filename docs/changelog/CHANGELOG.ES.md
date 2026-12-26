@@ -37,6 +37,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Reintentar la carga de la hoja de estilos principal hasta tres veces sin recargar la página.
 - fix: |Frontend| Mostrar completos los nombres de los modos y temas predefinidos en la página de apariencia en pantallas estrechas.
 - fix: |Frontend| Alinear el texto del anuncio en la página «Acerca de» según el sentido de lectura.
 - fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.

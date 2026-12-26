@@ -37,6 +37,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Réessayer de charger la feuille de style principale jusqu’à trois fois sans recharger la page.
 - fix: |Interface| Afficher en entier les noms des modes et des thèmes prédéfinis sur les écrans étroits dans les paramètres d’apparence.
 - fix: |Interface| Aligner le texte de l’annonce sur la page « À propos » selon le sens de lecture.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.

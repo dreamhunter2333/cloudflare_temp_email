@@ -18,6 +18,54 @@ test('recovers from a missing entry without losing the current URL', async ({ pa
   expect(requests).toBe(2);
 });
 
+test('retries the entry stylesheet with a fresh URL on each visit without reloading the page', async ({ page }) => {
+  let scripts = 0;
+  const styles: string[] = [];
+  await page.route(entry, route => {
+    scripts++;
+    return route.fulfill(ready);
+  });
+  await page.route('**/assets/index-test.css*', route => {
+    const url = new URL(route.request().url());
+    styles.push(url.href);
+    if (!url.searchParams.has('retry')) return route.fulfill({ status: 404 });
+    return route.fulfill({ contentType: 'text/css', body: '#app { color: rgb(1, 2, 3) }' });
+  });
+  for (const path of ['/', '/en/']) {
+    await page.goto(path);
+    await expect(page.addStyleTag({ url: '/assets/index-test.css' })).rejects.toThrow();
+    await page.evaluate(() => window.dispatchEvent(new Event('app:routeReady')));
+    await expect(page.locator('#app')).toHaveCSS('color', 'rgb(1, 2, 3)');
+  }
+  expect(styles).toHaveLength(4);
+  expect(styles[3]).not.toBe(styles[1]);
+  expect(scripts).toBe(2);
+});
+
+test('stops after three entry stylesheet retries and ignores unrelated stylesheets', async ({ page }) => {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await page.route(entry, route => route.fulfill(ready));
+  let requests = 0;
+  await page.route(/\/assets\/(?:400-test|index-test|index-external)\.css/, route => {
+    requests++;
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('/');
+  const start = await page.evaluate(() => Date.now());
+  for (const url of ['/assets/400-test.css', 'https://example.test/assets/index-external.css', '/assets/index-test.css']) {
+    await expect(page.addStyleTag({ url })).rejects.toThrow();
+  }
+  for (const [i, delay] of [1000, 2000, 5000].entries()) {
+    await page.clock.fastForward(delay - 1);
+    expect(requests).toBe(3 + i);
+    await Promise.all([page.waitForResponse(`**/assets/index-test.css?retry=${start}-${i + 1}`), page.clock.fastForward(1)]);
+    await page.waitForLoadState('networkidle');
+  }
+  await page.clock.fastForward(60_000);
+  expect(requests).toBe(6);
+});
+
 test('retries at 1, 3 and 8 seconds and stops after recovery', async ({ page }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
