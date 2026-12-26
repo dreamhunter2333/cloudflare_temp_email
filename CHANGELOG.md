@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
 - feat: |Email| Allow each Resend fallback to be limited to specific sender domains.
 - feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.
 - feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).

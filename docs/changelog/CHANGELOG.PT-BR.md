@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
 - feat: |E-mail| Permitir que cada canal de contingência do Resend seja limitado a domínios específicos do remetente.
 - feat: |E-mail| Permite restringir o saldo inicial às caixas vinculadas e acompanhar a análise. A exclusão da caixa preserva a solicitação e desativa os envios.
 - feat: |E-mail| Salve e reutilize modelos de e-mail personalizados neste navegador, separados por caixa de correio (#790).

@@ -2,12 +2,13 @@ import { computed, ref, watch } from 'vue'
 import {
   createGlobalState,
   useStorage,
-  useDark,
-  useToggle,
+  useColorMode,
   useLocalStorage,
   useSessionStorage,
 } from '@vueuse/core'
 import type { TelegramWebApp } from '../models'
+
+export type ThemeMode = 'auto' | 'light' | 'dark'
 
 export interface DomainOption {
   label: string
@@ -122,8 +123,27 @@ export interface UserSettings {
 }
 
 export const useGlobalState = createGlobalState(() => {
-  const isDark = useDark()
-  const toggleDark = useToggle(isDark)
+  const colorMode = useColorMode({
+    emitAuto: true,
+    initialValue: 'auto',
+    storageKey: 'vueuse-color-scheme',
+  })
+  const themeMode = colorMode.store
+  const isDark = computed(() => colorMode.state.value === 'dark')
+  const setThemeMode = (mode: string) => {
+    if (mode === 'auto' || mode === 'light' || mode === 'dark') {
+      colorMode.store.value = mode
+    }
+  }
+  const toggleDark = (val?: boolean) => {
+    if (typeof val === 'boolean') {
+      colorMode.store.value = val ? 'dark' : 'light'
+      return
+    }
+    colorMode.store.value = isDark.value ? 'light' : 'dark'
+  }
+  const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
+  const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')
   const loading = ref(false)
   const announcement = useLocalStorage('announcement', '')
   const useSimpleIndex = useLocalStorage('useSimpleIndex', false)
@@ -284,8 +304,12 @@ export const useGlobalState = createGlobalState(() => {
   const browserFingerprint = ref('')
 
   return {
+    themeMode,
+    setThemeMode,
     isDark,
     toggleDark,
+    lightThemePreset,
+    darkThemePreset,
     loading,
     settings,
     sendMailModel,
