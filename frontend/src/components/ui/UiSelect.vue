@@ -30,10 +30,26 @@ const emit = defineEmits<{
 }>()
 
 const open = ref(false)
+const alignEnd = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
+const listboxRef = ref<HTMLElement | null>(null)
 const listboxId = `${useId()}-listbox`
 const activeIndex = ref(-1)
+
+const getOptionId = (idx: number) => `${listboxId}-option-${idx}`
+
+const activeDescendantId = computed(() =>
+  open.value && activeIndex.value >= 0 ? getOptionId(activeIndex.value) : undefined
+)
+
+const scrollActiveOptionIntoView = () => {
+  if (!open.value || activeIndex.value < 0) return
+  nextTick(() => {
+    const el = listboxRef.value?.querySelector<HTMLElement>(`[id="${getOptionId(activeIndex.value)}"]`)
+    el?.scrollIntoView?.({ block: 'nearest' })
+  })
+}
 
 const selectedOption = computed(() =>
   props.options.find((opt) => opt.value === props.modelValue)
@@ -50,9 +66,14 @@ const enabledIndices = computed(() =>
 
 const openMenu = () => {
   if (props.disabled) return
+  if (rootRef.value && typeof window !== 'undefined') {
+    const rect = rootRef.value.getBoundingClientRect()
+    alignEnd.value = rect.left + Math.max(rect.width, 240) > window.innerWidth - 12
+  }
   open.value = true
   const currentIdx = props.options.findIndex((opt) => opt.value === props.modelValue && !opt.disabled)
   activeIndex.value = currentIdx >= 0 ? currentIdx : (enabledIndices.value[0] ?? -1)
+  scrollActiveOptionIntoView()
 }
 
 const closeMenu = (restoreFocus = false) => {
@@ -83,6 +104,7 @@ const moveActive = (delta: 1 | -1) => {
   } else {
     activeIndex.value = list[(pos + delta + list.length) % list.length]
   }
+  scrollActiveOptionIntoView()
 }
 
 const onTriggerKeydown = (e: KeyboardEvent) => {
@@ -134,6 +156,7 @@ onBeforeUnmount(() => {
       role="combobox"
       :aria-expanded="open"
       :aria-controls="listboxId"
+      :aria-activedescendant="activeDescendantId"
       aria-haspopup="listbox"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
@@ -162,14 +185,19 @@ onBeforeUnmount(() => {
 
     <div
       v-if="open"
+      ref="listboxRef"
       :id="listboxId"
       role="listbox"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
-      class="tw:box-border tw:absolute tw:z-50 tw:mt-1.5 tw:max-h-60 tw:min-w-full tw:w-max tw:max-w-[min(320px,calc(100vw-32px))] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg"
+      :class="cn(
+        'tw:box-border tw:absolute tw:z-50 tw:mt-1.5 tw:max-h-60 tw:min-w-full tw:w-max tw:max-w-[min(320px,calc(100vw-24px))] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg',
+        alignEnd ? 'tw:end-0' : 'tw:start-0'
+      )"
     >
       <button
         v-for="(opt, idx) in options"
+        :id="getOptionId(idx)"
         :key="String(opt.value)"
         type="button"
         role="option"
