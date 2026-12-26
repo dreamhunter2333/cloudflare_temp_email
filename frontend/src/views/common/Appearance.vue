@@ -55,20 +55,20 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
         <!-- Theme Mode (Auto / Light / Dark) -->
         <div class="tw:px-5 tw:py-4 tw:space-y-2.5">
           <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('themeMode') }}</div>
-          <div class="tw:grid tw:grid-flow-col tw:sm:grid-cols-3 tw:gap-1.5 tw:rounded-lg tw:bg-muted tw:p-1">
+          <div class="tw:grid tw:grid-cols-3 tw:gap-1.5 tw:rounded-lg tw:bg-muted tw:p-1">
             <button
               v-for="opt in themeModeOptions"
               :key="opt.key"
               type="button"
               :aria-pressed="themeMode === opt.key"
-              class="tw:box-border tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-md tw:py-1.5 tw:px-1 tw:sm:px-2 tw:text-xs tw:font-medium tw:border-0 tw:cursor-pointer tw:transition-all"
+              class="tw:box-border tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-md tw:py-1.5 tw:px-2 tw:text-xs tw:font-medium tw:border-0 tw:cursor-pointer tw:transition-all"
               :class="themeMode === opt.key
                 ? 'tw:bg-card tw:text-foreground tw:shadow-2xs tw:ring-1 tw:ring-border'
                 : 'tw:bg-transparent tw:text-muted-foreground tw:hover:text-foreground'"
               @click="setThemeMode(opt.key)"
             >
               <component :is="opt.icon" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" :class="themeMode === opt.key ? 'tw:text-brand' : ''" />
-              <span class="tw:wrap-anywhere">{{ opt.label }}</span>
+              <span class="tw:truncate">{{ opt.label }}</span>
             </button>
           </div>
         </div>

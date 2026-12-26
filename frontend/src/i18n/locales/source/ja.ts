@@ -429,7 +429,7 @@ export const jaMessages = {
   "views.common.Appearance.left": "左",
   "views.common.Appearance.themeSettings": "テーマと配色",
   "views.common.Appearance.themeMode": "テーマモード",
-  "views.common.Appearance.themeModeAuto": "自動（システム連動）",
+  "views.common.Appearance.themeModeAuto": "自動",
   "views.common.Appearance.themeModeLight": "ライト",
   "views.common.Appearance.themeModeDark": "ダーク",
   "views.common.Appearance.lightTheme": "ライトテーマ",

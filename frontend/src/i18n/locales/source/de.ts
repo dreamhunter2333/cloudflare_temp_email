@@ -429,7 +429,7 @@ export const deMessages = {
   "views.common.Appearance.left": "links",
   "views.common.Appearance.themeSettings": "Design & Farben",
   "views.common.Appearance.themeMode": "Farbmodus",
-  "views.common.Appearance.themeModeAuto": "Automatisch (System)",
+  "views.common.Appearance.themeModeAuto": "Auto",
   "views.common.Appearance.themeModeLight": "Hell",
   "views.common.Appearance.themeModeDark": "Dunkel",
   "views.common.Appearance.lightTheme": "Helles Design",

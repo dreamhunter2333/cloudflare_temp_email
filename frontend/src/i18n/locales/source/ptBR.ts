@@ -429,7 +429,7 @@ export const ptBRMessages = {
   "views.common.Appearance.left": "esquerda",
   "views.common.Appearance.themeSettings": "Tema e cores",
   "views.common.Appearance.themeMode": "Modo do tema",
-  "views.common.Appearance.themeModeAuto": "Automático (Sistema)",
+  "views.common.Appearance.themeModeAuto": "Auto",
   "views.common.Appearance.themeModeLight": "Claro",
   "views.common.Appearance.themeModeDark": "Escuro",
   "views.common.Appearance.lightTheme": "Tema claro",
