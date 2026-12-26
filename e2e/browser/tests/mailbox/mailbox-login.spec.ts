@@ -29,8 +29,8 @@ test('an expired account does not interrupt anonymous mailbox creation or Send M
   });
 
   await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
-  const form = page.locator('.n-tab-pane:visible form');
-  await form.locator('.n-input-group .n-input input').fill(`expireduser${Date.now()}`);
+  const form = page.getByTestId('register-form');
+  await form.getByTestId('register-address-name').locator('input').fill(`expireduser${Date.now()}`);
   const created = page.waitForResponse('**/api/new_address');
   await form.getByRole('button', { name: 'Create Email Address', exact: true }).click();
   const mailbox = await (await created).json();
@@ -57,8 +57,8 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
       await page.setExtraHTTPHeaders(headers);
       await page.goto(`${FRONTEND_URL}/en/`);
       await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
-      const form = page.locator('.n-tab-pane:visible form');
-      await form.locator('.n-input-group .n-input input').fill(`passwordui${Date.now()}`);
+      const form = page.getByTestId('register-form');
+      await form.getByTestId('register-address-name').locator('input').fill(`passwordui${Date.now()}`);
       const createdResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/new_address');
       await form.getByRole('button', { name: 'Create Email Address', exact: true }).click();
       const created = await createdResponse;
@@ -168,11 +168,11 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   await page.goto(`${FRONTEND_URL}/en/`);
   const create = page.getByRole('button', { name: 'Create Email Address', exact: true });
   await create.click();
-  const form = page.locator('.n-tab-pane:visible form');
+  const form = page.getByTestId('register-form');
   const name = `retry${Date.now()}`;
-  const input = form.locator('.n-input-group .n-input input');
+  const input = form.getByTestId('register-address-name').locator('input');
   await input.fill(name);
-  await form.locator('.n-input-group .n-select').click();
+  await form.getByTestId('register-domain-select').locator('.n-select').click();
   await page.getByText('manual.example.com', { exact: true }).click();
   const verify = page.getByRole('button', { name: 'Verify (test)' });
   await expect(create).toBeDisabled();
@@ -183,7 +183,7 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   await expect(page.getByText(/Address unavailable/)).toBeVisible();
   await expect(create).toBeDisabled();
   await expect(input).toHaveValue(name);
-  await expect(form.locator('.n-input-group .n-select')).toContainText('manual.example.com');
+  await expect(form.getByTestId('register-domain-select').locator('.n-select')).toContainText('manual.example.com');
   await verify.click();
   await expect(create).toBeEnabled();
   const retry = page.waitForResponse('**/api/new_address');
@@ -292,7 +292,7 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     await expect(page.getByText('Mail address credential is invalid or account not exist, it may be network connection issue, please try again later.', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('jwt'))).toBe(expiredPasswordToken);
     expect(await readCache()).toEqual([mailbox.jwt, passwordToken, other.jwt, expiredPasswordToken, renewedToken]);
-    const form = page.locator('.n-form:visible').first();
+    const form = page.getByTestId('login-form');
     await form.locator('input').first().fill(mailbox.address);
     await form.locator('input[type="password"]').fill(password);
     await form.getByRole('button', { name: 'Log In to Mailbox', exact: true }).click();

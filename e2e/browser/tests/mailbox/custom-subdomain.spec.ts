@@ -9,10 +9,10 @@ test('create an address with a custom subdomain from the UI', async ({ page, req
     await page.getByRole('button', { name: 'Create Email Address' }).click();
 
     const name = `subui${Date.now()}`;
-    const createForm = page.locator('.n-tab-pane:visible form');
-    await createForm.locator('.n-input-group .n-input input').fill(name);
+    const createForm = page.getByTestId('register-form');
+    await createForm.getByTestId('register-address-name').locator('input').fill(name);
 
-    const domainSelect = createForm.locator('.n-input-group .n-select');
+    const domainSelect = createForm.getByTestId('register-domain-select').locator('.n-select');
     await expect(domainSelect.locator('input')).toHaveCount(0);
 
     const normalSubdomain = createForm.getByRole('radio', { name: 'Normal Domain' });
@@ -34,7 +34,7 @@ test('create an address with a custom subdomain from the UI', async ({ page, req
     await expect(customSubdomain).not.toBeChecked();
 
     await createForm.getByText('Use Custom Subdomain', { exact: true }).click();
-    await createForm.locator('.n-input-group:visible .n-input input').last().fill('team');
+    await createForm.getByTestId('custom-subdomain-input').locator('input').fill('team');
 
     await createForm.getByRole('button', { name: 'Create Email Address' }).click();
 

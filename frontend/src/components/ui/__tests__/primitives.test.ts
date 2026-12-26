@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
+import UiAlert from '../UiAlert.vue'
 import UiButton from '../UiButton.vue'
+import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
+import UiInput from '../UiInput.vue'
+import UiTabs from '../UiTabs.vue'
 
 describe('UI primitives', () => {
   let container: HTMLElement | null = null
@@ -117,5 +121,73 @@ describe('UI primitives', () => {
     expect(button.className).toContain('tw:p-0')
     expect(button.className).not.toContain('tw:h-9')
     expect(button.className).not.toContain('tw:px-3.5')
+  })
+
+  it('switches active tab via UiTabs and exposes ARIA tab semantics', async () => {
+    const active = ref('signin')
+    const root = mountComponent(() =>
+      h(UiTabs, {
+        modelValue: active.value,
+        'onUpdate:modelValue': (v: string) => { active.value = v },
+        items: [
+          { value: 'signin', label: 'Sign In' },
+          { value: 'register', label: 'Create' },
+        ],
+      }),
+    )
+    const tabs = root.querySelectorAll('[role="tab"]')
+    expect(tabs).toHaveLength(2)
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false')
+    ;(tabs[1] as HTMLButtonElement).click()
+    await nextTick()
+    expect(active.value).toBe('register')
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('toggles password visibility and emits updates on UiInput', async () => {
+    const val = ref('')
+    const root = mountComponent(() =>
+      h(UiInput, {
+        modelValue: val.value,
+        'onUpdate:modelValue': (v: string) => { val.value = v },
+        type: 'password',
+        showPasswordToggle: true,
+      }),
+    )
+    const input = root.querySelector('input')!
+    expect(input.type).toBe('password')
+    const toggle = root.querySelector('button')!
+    toggle.click()
+    await nextTick()
+    expect(input.type).toBe('text')
+    input.value = 'secret'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(val.value).toBe('secret')
+  })
+
+  it('dismisses closable UiAlert when close button is clicked', async () => {
+    const root = mountComponent(() => h(UiAlert, { closable: true }, () => 'Notice'))
+    expect(root.querySelector('[role="alert"]')).not.toBeNull()
+    root.querySelector('button')!.click()
+    await nextTick()
+    expect(root.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  it('closes UiDialog on Escape key', async () => {
+    const open = ref(true)
+    mountComponent(() =>
+      h(UiDialog, {
+        show: open.value,
+        'onUpdate:show': (v: boolean) => { open.value = v },
+        title: 'Help',
+      }, () => 'Help content'),
+    )
+    await nextTick()
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(open.value).toBe(false)
   })
 })

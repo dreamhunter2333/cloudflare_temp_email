@@ -16,7 +16,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
         await page.setExtraHTTPHeaders({ 'x-test-address-password-mode': mode });
       }
       await page.goto(`${FRONTEND_URL}/en/`);
-      const form = page.locator('.n-form:visible').first();
+      const form = page.getByTestId('login-form');
       await expect(form.getByRole('button', { name: 'Log In to Mailbox', exact: true })).toBeVisible();
       const credentialToggle = page.getByRole('button', { name: 'Credential Login', exact: true });
       if (mode === 'default') {

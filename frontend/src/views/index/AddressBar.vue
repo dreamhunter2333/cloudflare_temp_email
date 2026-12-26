@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { User, ExchangeAlt } from '@vicons/fa'
+import { ArrowLeftRight, User } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -13,6 +13,10 @@ import AddressManagement from '../user/AddressManagement.vue'
 import { getRouterPathWithLang } from '../../utils'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+import UiCard from '@/components/ui/UiCard.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 const router = useRouter()
 
@@ -36,78 +40,53 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-card :bordered="false" embedded v-if="!settings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
-        <div v-else-if="settings.address">
-            <n-alert type="info" :show-icon="false" :bordered="false">
-                <AddressSelect>
-                    <template #actions>
-                        <n-button class="address-manage" size="small" tertiary type="primary"
-                            @click="showAddressManage = true">
-                            <n-icon :component="ExchangeAlt" />
-                            {{ t('addressManage') }}
-                        </n-button>
-                    </template>
-                </AddressSelect>
-            </n-alert>
+        <div v-if="!settings.fetched" class="tw:my-3">
+            <UiCard>
+                <div class="tw:h-52 tw:w-full tw:animate-pulse tw:rounded-lg tw:bg-muted" />
+            </UiCard>
+        </div>
+        <div v-else-if="settings.address"
+            class="tw:box-border tw:my-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3.5 tw:py-2.5 tw:shadow-xs">
+            <AddressSelect>
+                <template #actions>
+                    <UiButton class="address-manage tw:shrink-0 tw:whitespace-nowrap" size="sm" variant="secondary"
+                        @click="showAddressManage = true">
+                        <ArrowLeftRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('addressManage') }}</span>
+                    </UiButton>
+                </template>
+            </AddressSelect>
         </div>
         <div v-else-if="isTelegram">
             <TelegramAddress />
         </div>
-        <div v-else-if="showUserMailboxes" class="center">
-            <n-card :bordered="false" embedded style="max-width: 900px; width: 100%;">
+        <div v-else-if="showUserMailboxes" class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-6 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[900px] tw:shadow-xs">
                 <AddressManagement />
-            </n-card>
+            </UiCard>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
-                <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
+        <div v-else class="tw:flex tw:justify-center tw:px-2 tw:py-4 tw:sm:py-8 tw:text-start">
+            <UiCard class="tw:w-full tw:max-w-[500px] tw:shadow-xs">
+                <UiAlert v-if="jwt" variant="warning" closable class="tw:mb-4">
                     <span>{{ t('fetchAddressError') }}</span>
-                </n-alert>
+                </UiAlert>
                 <Login />
-                <n-divider v-if="showUserSystem" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
-                    <template #icon>
-                        <n-icon :component="User" />
-                    </template>
-                    {{ t('userCenter') }}
-                </n-button>
-            </n-card>
+                <template v-if="showUserSystem">
+                    <UiSeparator class="tw:my-5" />
+                    <UiButton variant="secondary" size="md" block @click="onUserLogin">
+                        <User class="tw:h-4 tw:w-4 tw:shrink-0" />
+                        <span>{{ t('userCenter') }}</span>
+                    </UiButton>
+                </template>
+            </UiCard>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />
         <n-modal v-model:show="showAddressManage" preset="card" :title="t('addressManage')"
-            style="width: 720px;">
+            style="width: min(720px, calc(100vw - 24px));">
             <TelegramAddress v-if="isTelegram" />
             <AddressManagement v-else-if="showUserMailboxes" />
             <LocalAddress v-else />
         </n-modal>
     </div>
 </template>
-
-<style scoped>
-.n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.n-card {
-    margin-top: 10px;
-}
-
-.center {
-    display: flex;
-    text-align: start;
-    place-items: center;
-    justify-content: center;
-    margin: 20px;
-}
-
-.address-manage {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-</style>
