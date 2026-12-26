@@ -23,7 +23,7 @@ const notification = useNotification()
 
 const {
   themeMode, setThemeMode, toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
-  showAuth, auth, loading, openSettings, preferredLocale, userSettings
+  showAuth, auth, loading, openSettings, preferredLocale, userSettings, announcement
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
@@ -33,7 +33,7 @@ const showMobileMenu = ref(false)
 const activeNav = computed(() => {
   if (route.path.includes('user')) return 'user'
   if (route.path.includes('admin')) return 'admin'
-  if (route.path.endsWith('/help')) return 'help'
+  if (route.path.endsWith('/support')) return 'support'
   return 'home'
 })
 
@@ -99,9 +99,9 @@ const onSelectThemeMode = (key: string | number) => {
   }
 }
 
-const openGlobalHelp = async () => {
+const openSupportPage = async () => {
   showMobileMenu.value = false
-  await router.push(getRouterPathWithLang('/help', locale.value))
+  await router.push(getRouterPathWithLang('/support', locale.value))
 }
 
 const changeLocale = async (lang: string | number) => {
@@ -141,6 +141,14 @@ const showGithubForCurrentUser = computed(() => {
   if (!openSettings.value.showGithub) return false
   if (openSettings.value.showGithubForUser) return true
   return showAdminPage.value
+})
+
+const showSupportEntry = computed(() => {
+  return Boolean(
+    (openSettings.value.adminContact || '').trim()
+    || (announcement.value || '').trim()
+    || showGithubForCurrentUser.value
+  )
 })
 
 const navItems = computed(() => [
@@ -288,33 +296,47 @@ onMounted(async () => {
             class="header-theme-dropdown"
             @select="onSelectThemeMode"
           >
-            <button
-              type="button"
-              data-testid="header-theme-trigger"
-              class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1 tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:bg-transparent"
-              :title="currentThemeLabel"
-              :aria-label="currentThemeLabel"
-            >
-              <Monitor v-if="themeMode === 'auto'" class="tw:h-4 tw:w-4" />
-              <Moon v-else-if="themeMode === 'dark'" class="tw:h-4 tw:w-4" />
-              <Sun v-else class="tw:h-4 tw:w-4" />
-            </button>
+            <div class="tw:relative tw:group">
+              <button
+                type="button"
+                data-testid="header-theme-trigger"
+                class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1 tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground tw:transition-colors tw:cursor-pointer tw:bg-transparent"
+                :aria-label="currentThemeLabel"
+              >
+                <Monitor v-if="themeMode === 'auto'" class="tw:h-4 tw:w-4" />
+                <Moon v-else-if="themeMode === 'dark'" class="tw:h-4 tw:w-4" />
+                <Sun v-else class="tw:h-4 tw:w-4" />
+              </button>
+              <span
+                role="tooltip"
+                class="tw:pointer-events-none tw:absolute tw:top-full tw:left-1/2 tw:-translate-x-1/2 tw:mt-1.5 tw:z-50 tw:whitespace-nowrap tw:rounded-md tw:border tw:border-border tw:bg-popover tw:px-2 tw:py-1 tw:text-xs tw:font-medium tw:text-popover-foreground tw:shadow-md tw:opacity-0 tw:transition-opacity tw:duration-150 tw:group-hover:opacity-100 tw:group-focus-within:opacity-100"
+              >
+                {{ currentThemeLabel }}
+              </span>
+            </div>
           </n-dropdown>
 
-          <button
-            type="button"
-            data-testid="header-help-button"
-            :aria-current="activeNav === 'help' ? 'page' : undefined"
-            class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:transition-colors tw:cursor-pointer"
-            :class="activeNav === 'help'
-              ? 'tw:bg-secondary tw:text-foreground'
-              : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-            :title="t('aboutAndSupport')"
-            :aria-label="t('aboutAndSupport')"
-            @click="openGlobalHelp"
-          >
-            <HelpCircle class="tw:h-4 tw:w-4" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
-          </button>
+          <div v-if="showSupportEntry" class="tw:relative tw:group">
+            <button
+              type="button"
+              data-testid="header-help-button"
+              :aria-current="activeNav === 'support' ? 'page' : undefined"
+              class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:px-2 tw:text-xs tw:font-medium tw:transition-colors tw:cursor-pointer"
+              :class="activeNav === 'support'
+                ? 'tw:bg-secondary tw:text-foreground'
+                : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+              :aria-label="t('aboutAndSupport')"
+              @click="openSupportPage"
+            >
+              <HelpCircle class="tw:h-4 tw:w-4" :class="activeNav === 'support' ? 'tw:text-brand' : ''" />
+            </button>
+            <span
+              role="tooltip"
+              class="tw:pointer-events-none tw:absolute tw:top-full tw:end-0 tw:mt-1.5 tw:z-50 tw:whitespace-nowrap tw:rounded-md tw:border tw:border-border tw:bg-popover tw:px-2 tw:py-1 tw:text-xs tw:font-medium tw:text-popover-foreground tw:shadow-md tw:opacity-0 tw:transition-opacity tw:duration-150 tw:group-hover:opacity-100 tw:group-focus-within:opacity-100"
+            >
+              {{ t('aboutAndSupport') }}
+            </span>
+          </div>
 
           <a
             v-if="showGithubForCurrentUser"
@@ -375,16 +397,17 @@ onMounted(async () => {
           </button>
 
           <button
+            v-if="showSupportEntry"
             type="button"
             data-testid="mobile-help-button"
-            :aria-current="activeNav === 'help' ? 'page' : undefined"
+            :aria-current="activeNav === 'support' ? 'page' : undefined"
             class="tw:box-border tw:flex tw:items-center tw:gap-2.5 tw:w-full tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:font-medium tw:text-start tw:border-0 tw:cursor-pointer tw:transition-colors"
-            :class="activeNav === 'help'
+            :class="activeNav === 'support'
               ? 'tw:bg-secondary tw:text-foreground'
               : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-            @click="openGlobalHelp"
+            @click="openSupportPage"
           >
-            <HelpCircle class="tw:h-4 tw:w-4 tw:shrink-0" :class="activeNav === 'help' ? 'tw:text-brand' : ''" />
+            <HelpCircle class="tw:h-4 tw:w-4 tw:shrink-0" :class="activeNav === 'support' ? 'tw:text-brand' : ''" />
             <span>{{ t('aboutAndSupport') }}</span>
           </button>
 

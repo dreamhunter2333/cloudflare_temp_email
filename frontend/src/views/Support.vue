@@ -15,12 +15,18 @@ import UiButton from '@/components/ui/UiButton.vue'
 const router = useRouter()
 const message = useMessage()
 const notification = useNotification()
-const { openSettings, announcement } = useGlobalState()
+const { openSettings, announcement, showAdminPage } = useGlobalState()
 
 const { t: headerT, locale } = useScopedI18n('views.Header')
 const { t: adminContactT } = useScopedI18n('views.common.AdminContact')
 
 const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
+
+const showGithubForCurrentUser = computed(() => {
+  if (!openSettings.value.showGithub) return false
+  if (openSettings.value.showGithubForUser) return true
+  return showAdminPage.value
+})
 
 const adminContactRaw = computed(() => (openSettings.value.adminContact || '').trim())
 const isAdminEmail = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminContactRaw.value))
@@ -75,28 +81,31 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div data-testid="help-page" class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10">
+  <div data-testid="support-page" class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10">
     <div class="tw:w-full tw:max-w-[720px] tw:space-y-5 tw:text-start">
-      <!-- Top navigation bar -->
-      <div class="tw:flex tw:items-center tw:gap-3">
-        <UiButton
-          variant="outline"
-          size="md"
-          data-testid="help-back-button"
-          @click="goBack"
-        >
-          <ArrowLeft class="tw:h-4 tw:w-4 tw:shrink-0 tw:rtl:rotate-180" />
-          <span>{{ headerT('mailbox') }}</span>
-        </UiButton>
-        <h1 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:wrap-anywhere">
+      <!-- 3-column symmetric header: Back button left, centered title -->
+      <div class="tw:grid tw:grid-cols-[1fr_auto_1fr] tw:items-center tw:gap-3">
+        <div class="tw:justify-self-start">
+          <UiButton
+            variant="outline"
+            size="md"
+            data-testid="support-back-button"
+            @click="goBack"
+          >
+            <ArrowLeft class="tw:h-4 tw:w-4 tw:shrink-0 tw:rtl:rotate-180" />
+            <span>{{ headerT('mailbox') }}</span>
+          </UiButton>
+        </div>
+        <h1 class="tw:m-0 tw:text-center tw:text-lg tw:font-semibold tw:tracking-tight tw:text-foreground tw:wrap-anywhere">
           {{ headerT('aboutAndSupport') }}
         </h1>
+        <div aria-hidden="true" />
       </div>
 
       <!-- Admin Contact Card -->
       <a
         v-if="adminContactRaw && adminContactHref"
-        data-testid="help-admin-contact"
+        data-testid="support-admin-contact"
         :href="adminContactHref"
         :target="adminContactHref.startsWith('http') ? '_blank' : undefined"
         :rel="adminContactHref.startsWith('http') ? 'noopener noreferrer' : undefined"
@@ -119,7 +128,7 @@ onMounted(async () => {
 
       <UiCard
         v-else-if="adminContactRaw"
-        data-testid="help-admin-contact"
+        data-testid="support-admin-contact"
         class="tw:shadow-2xs"
       >
         <div class="tw:flex tw:items-start tw:gap-3.5">
@@ -133,20 +142,20 @@ onMounted(async () => {
       </UiCard>
 
       <!-- Site Announcement Card -->
-      <UiCard v-if="safeAnnouncement" data-testid="help-announcement" class="tw:shadow-2xs">
+      <UiCard v-if="safeAnnouncement" data-testid="support-announcement" class="tw:shadow-2xs">
         <div class="tw:flex tw:items-start tw:gap-3.5">
           <span class="tw:mt-0.5 tw:grid tw:h-9 tw:w-9 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-muted tw:text-muted-foreground">
             <Megaphone class="tw:h-4 tw:w-4" />
           </span>
           <div
-            class="help-announcement-content tw:min-w-0 tw:flex-1 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
+            class="support-announcement-content tw:min-w-0 tw:flex-1 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
             v-html="safeAnnouncement"
           />
         </div>
       </UiCard>
 
-      <!-- Community Links Grid -->
-      <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-3 tw:gap-3">
+      <!-- Community Links Grid (respects DISABLE_SHOW_GITHUB / DISABLE_SHOW_GITHUB_FOR_USER) -->
+      <div v-if="showGithubForCurrentUser" data-testid="support-community-links" class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-3 tw:gap-3">
         <a
           v-for="item in communityLinks"
           :key="item.name"
@@ -174,21 +183,21 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.help-announcement-content :deep(h1),
-.help-announcement-content :deep(h2),
-.help-announcement-content :deep(h3),
-.help-announcement-content :deep(h4) {
+.support-announcement-content :deep(h1),
+.support-announcement-content :deep(h2),
+.support-announcement-content :deep(h3),
+.support-announcement-content :deep(h4) {
   margin-top: 0;
   margin-bottom: 0.5rem;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.help-announcement-content :deep(p:last-child) {
+.support-announcement-content :deep(p:last-child) {
   margin-bottom: 0;
 }
 
-.help-announcement-content :deep(a) {
+.support-announcement-content :deep(a) {
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 2px;
