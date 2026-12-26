@@ -471,7 +471,7 @@ onMounted(loadContext)
                                 {{ t('viewResult') }}
                             </n-button>
                             <n-form v-else-if="codeInfo.status === 'unused'">
-                                <n-form-item :label="t('address')">
+                                <n-form-item :label="t('address')" :show-feedback="false">
                                     <n-input-group>
                                         <n-input-group-label v-if="codeInfo.value">{{ codeInfo.value }}</n-input-group-label>
                                         <n-input v-if="!openSettings.disableCustomAddressName"
@@ -487,19 +487,21 @@ onMounted(loadContext)
                                     @click="generateName">
                                     {{ t('randomName') }}
                                 </n-button>
-                                <n-form-item v-if="canUseRandomSubdomain" class="subdomain-options">
-                                    <n-radio-group v-model:value="subdomainMode">
-                                        <n-space vertical>
-                                            <n-radio value="normal">{{ t('normalDomain') }}</n-radio>
-                                            <n-radio value="random">{{ t('randomSubdomain') }}</n-radio>
-                                            <n-radio value="custom">{{ t('customSubdomain') }}</n-radio>
-                                        </n-space>
-                                    </n-radio-group>
-                                    <n-input-group v-if="subdomainMode === 'custom'">
-                                        <n-input v-model:value="customSubdomain" />
-                                        <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
-                                    </n-input-group>
-                                </n-form-item>
+                                <div v-if="canUseRandomSubdomain" class="tw:mt-4">
+                                    <n-form-item class="subdomain-options" :show-feedback="false">
+                                        <n-radio-group v-model:value="subdomainMode">
+                                            <n-space vertical>
+                                                <n-radio value="normal">{{ t('normalDomain') }}</n-radio>
+                                                <n-radio value="random">{{ t('randomSubdomain') }}</n-radio>
+                                                <n-radio value="custom">{{ t('customSubdomain') }}</n-radio>
+                                            </n-space>
+                                        </n-radio-group>
+                                        <n-input-group v-if="subdomainMode === 'custom'">
+                                            <n-input v-model:value="customSubdomain" />
+                                            <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
+                                        </n-input-group>
+                                    </n-form-item>
+                                </div>
                                 <n-button type="primary" block
                                     :disabled="!emailDomain || (subdomainMode === 'custom' && !customSubdomain.trim())"
                                     @click="createAddress">
