@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |UI| Atualiza a barra superior, o rodapé e a estrutura da página com cabeçalho fixo, menu de tema em três estados no desktop e gaveta lateral esquerda no celular.
 - feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
 - feat: |E-mail| Permitir que cada canal de contingência do Resend seja limitado a domínios específicos do remetente.
 - feat: |E-mail| Permite restringir o saldo inicial às caixas vinculadas e acompanhar a análise. A exclusão da caixa preserva a solicitação e desativa os envios.

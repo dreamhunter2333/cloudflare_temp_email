@@ -436,6 +436,7 @@ export const jaMessages = {
   "views.common.Appearance.darkTheme": "ダークテーマ",
   "views.common.Login.getNewEmailTip2": "空欄のままにするとランダムなメールアドレスが生成されます。",
   "views.Header.light": "ライト",
+  "views.Header.themeAuto": "自動",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "IP ごとの 1 日あたり API リクエスト数を制限",
   "components.AddressSelect.localAddresses": "ローカルアドレス",
   "views.common.Login.bindUserInfo": "ログイン済みユーザーは、未紐付けのままログインまたは新規作成すると現在のユーザーに紐付きます",

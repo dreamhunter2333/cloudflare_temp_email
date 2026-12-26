@@ -436,6 +436,7 @@ export const esMessages = {
   "views.common.Appearance.darkTheme": "Tema oscuro",
   "views.common.Login.getNewEmailTip2": "Si lo dejas vacío, se generará una dirección aleatoria.",
   "views.Header.light": "Claro",
+  "views.Header.themeAuto": "Auto",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Limitar el número de solicitudes API por IP y día",
   "components.AddressSelect.localAddresses": "Direcciones locales",
   "views.common.Login.bindUserInfo": "Si ya has iniciado sesión, al entrar sin vincular correo o crear uno nuevo se vinculará al usuario actual",
