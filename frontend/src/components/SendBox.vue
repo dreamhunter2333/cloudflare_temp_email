@@ -343,7 +343,8 @@ onMounted(async () => {
         </n-button>
       </div>
       <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
-        <n-list hoverable clickable>
+        <n-empty v-if="!loading && page === 1 && !data.length" class="tw:mt-8" :description="t('emptySent')" />
+        <n-list v-else hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)">
             <n-thing :title="row.subject">
               <template #description>

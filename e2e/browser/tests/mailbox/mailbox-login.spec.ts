@@ -48,6 +48,65 @@ test('an expired account does not interrupt anonymous mailbox creation or Send M
   }
 });
 
+test('mobile mailbox shows both empty folders and the full settings tab', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'mobile');
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    await expect(page.getByText('Your inbox is empty', { exact: true })).toBeVisible();
+    const tabs = page.locator('.n-tabs-tab');
+    await expect(tabs.getByText('Mailbox Settings', { exact: true })).toBeInViewport({ ratio: 1 });
+    await tabs.getByText('Sent', { exact: true }).click();
+    await expect(page.getByText('No sent emails', { exact: true })).toBeVisible();
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
+test('deleting a mailbox removes only its cached address even when IDs match', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'deleted');
+  const other = await sign({ address: 'kept@test.example.com', address_id: mailbox.address_id }, 'e2e-test-secret-key', 'HS256');
+  await page.addInitScript(cache => {
+    if (!localStorage.getItem('LocalAddressCache')) {
+      localStorage.setItem('LocalAddressCache', JSON.stringify(cache));
+    }
+  }, [mailbox.jwt, other]);
+  await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+  await page.locator('.n-tabs-tab').getByText('Mailbox Settings', { exact: true }).click();
+  await page.getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
+  await expect(page.getByTestId('login-form')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('LocalAddressCache') || '[]'))).toEqual([other]);
+});
+
+test('mailbox deletion requires fresh confirmation after another tab switches mailboxes', async ({ page, request }) => {
+  const first = await createTestAddress(request, 'first');
+  const second = await createTestAddress(request, 'second');
+  try {
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
+    await page.locator('.n-tabs-tab').getByText('Mailbox Settings', { exact: true }).click();
+    await page.getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
+
+    const other = await page.context().newPage();
+    await other.goto(`${FRONTEND_URL}/en/?jwt=${second.jwt}`);
+    await expect(other.locator('.address-select')).toContainText(second.address);
+    const deletions: string[] = [];
+    await page.route('**/api/delete_address', route => {
+      deletions.push(route.request().method());
+      return route.fulfill({ status: 409 });
+    });
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    expect(deletions).toEqual([]);
+    await expect(page.locator('.address-select')).toContainText(second.address);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('LocalAddressCache') || '[]')))
+      .toEqual([first.jwt, second.jwt]);
+  } finally {
+    await deleteAddress(request, first.jwt);
+    await deleteAddress(request, second.jwt);
+  }
+});
+
 for (const mode of ['default', 'password-only', 'password-disabled']) {
   test(`mailbox creation and password controls: ${mode}`, async ({ page, request }, testInfo) => {
     const headers = mode === 'default' ? {} : { 'x-test-address-password-mode': mode };

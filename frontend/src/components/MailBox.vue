@@ -609,7 +609,8 @@ onBeforeUnmount(() => {
           :placeholder="t('keywordQueryTip')" size="small" clearable />
       </div>
       <div class="mail-list-scroll mail-list-compact">
-        <n-list hoverable clickable>
+        <n-empty v-if="!loading && page === 1 && !rawData.length" class="tw:mt-8" :description="t('emptyInbox')" />
+        <n-list v-else hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
             :class="{ 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }">
             <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
