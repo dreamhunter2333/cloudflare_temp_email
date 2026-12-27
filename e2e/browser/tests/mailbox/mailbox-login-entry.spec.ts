@@ -67,3 +67,23 @@ test('standalone user login page fetches /user_api/open_settings only once', asy
   await page.waitForTimeout(300);
   expect(openSettingsRequests).toBe(1);
 });
+
+test('mobile users can switch to mailbox creation with the announcement open', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: 'Site announcement<br>'.repeat(50) },
+  }));
+  await page.goto(`${FRONTEND_URL}/en/`);
+  const announcement = page.locator('.n-notification');
+  await expect(announcement).toBeVisible();
+  await expect(announcement.locator('.lucide-megaphone')).toBeVisible();
+  await expect(announcement).toBeInViewport({ ratio: 1 });
+  await page.getByRole('tab', { name: 'Create Email Address' }).click();
+  const form = page.getByTestId('register-form');
+  await expect(form).toBeInViewport();
+  await expect(announcement).toBeVisible();
+  const top = (await form.boundingBox())!.y;
+  await announcement.locator('.n-notification__close').click();
+  await expect(announcement).toBeHidden();
+  expect((await form.boundingBox())!.y).toBe(top);
+});
