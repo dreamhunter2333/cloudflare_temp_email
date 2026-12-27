@@ -6,6 +6,7 @@ import {
   type UserSettings,
 } from '../store'
 import { h } from 'vue'
+import { Megaphone } from '@lucide/vue'
 import axios, { type AxiosResponse, type Method } from 'axios'
 import type { MessageApiInjection } from 'naive-ui/es/message/src/MessageProvider'
 import type { NotificationApiInjection } from 'naive-ui/es/notification/src/NotificationProvider'
@@ -229,8 +230,12 @@ const getOpenSettings = async (
     ) {
       announcement.value = openSettings.value.announcement
       notification.info({
+        avatar: () => h(Megaphone, {
+          class: 'tw:box-border tw:size-7 tw:rounded-lg tw:bg-muted tw:p-1.5 tw:text-muted-foreground',
+        }),
         content: () =>
           h('div', {
+            class: 'tw:max-[1200px]:max-h-[min(24dvh,6lh)] tw:max-[1200px]:overflow-auto',
             innerHTML: sanitizeHtml(announcement.value),
           }),
       })

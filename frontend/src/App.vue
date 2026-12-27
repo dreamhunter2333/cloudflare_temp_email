@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { darkTheme } from 'naive-ui'
 import { computed, nextTick, onMounted, watch, watchEffect } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
 import { useIsMobile } from './utils/composables'
@@ -41,6 +42,8 @@ const themeOverrides = computed(() => getNaiveThemeOverrides(
   activePalette.value,
 ))
 const isMobile = useIsMobile()
+// Leave room for the centered 420px login card and the 365px notification beside it.
+const narrowScreen = useMediaQuery('(max-width: 1199px)')
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
 const showAd = computed(() => showSideMargin.value && Boolean(adClient && adSlot))
 
@@ -149,7 +152,10 @@ onMounted(async () => {
   >
     <n-global-style />
     <n-spin description="loading..." :show="loading">
-      <n-notification-provider container-style="margin-top: 60px; z-index: 1999;">
+      <n-notification-provider
+        :placement="narrowScreen ? 'bottom' : 'top-right'"
+        :container-style="narrowScreen ? 'margin-bottom: env(safe-area-inset-bottom); z-index: 1999;' : 'margin-top: 60px; z-index: 1999;'"
+      >
         <n-message-provider container-style="margin-top: 20px;">
           <div class="tw:min-h-screen tw:flex tw:flex-col tw:bg-background tw:text-foreground">
             <Header />
