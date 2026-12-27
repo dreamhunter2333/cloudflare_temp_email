@@ -25,6 +25,7 @@ export interface ApiFetchOptions {
   method?: Method
   body?: unknown
   timeout?: number
+  mailboxJwt?: string
   userJwt?: string
   showLoading?: boolean
   message?: MessageApiInjection
@@ -98,7 +99,7 @@ const apiFetch = async <T = unknown>(path: string, options: ApiFetchOptions = {}
     if (customAuthHeader) headers['x-custom-auth'] = customAuthHeader
     const adminAuthHeader = safeHeaderValue(adminAuth.value)
     if (adminAuthHeader) headers['x-admin-auth'] = adminAuthHeader
-    const authorizationHeader = safeBearerHeader(jwt.value)
+    const authorizationHeader = safeBearerHeader(options.mailboxJwt ?? jwt.value)
     if (authorizationHeader) headers['Authorization'] = authorizationHeader
 
     const initialResponse = await instance.request({
