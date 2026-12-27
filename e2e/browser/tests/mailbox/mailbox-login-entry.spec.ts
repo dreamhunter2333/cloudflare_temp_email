@@ -81,6 +81,38 @@ test('standalone user login page fetches /user_api/open_settings only once', asy
   expect(openSettingsRequests).toBe(1);
 });
 
+test('mailbox creation keeps a short prefix and domain on one row down to 320px', async ({ page }) => {
+  await page.goto(`${FRONTEND_URL}/en/`);
+  await page.getByRole('tab', { name: 'Create Email Address' }).click();
+  const name = page.getByTestId('register-address-name');
+  const domain = page.getByTestId('register-domain-select');
+  await name.locator('input').fill('longmailboxname12345');
+  for (const width of [320, 375, 390, 639, 640, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const input = (await name.boundingBox())!;
+    const select = (await domain.boundingBox())!;
+    expect(Math.abs(select.y - input.y), `domain alignment at ${width}px`).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect((await name.locator('input').boundingBox())!.width).toBeGreaterThan(50);
+  }
+});
+
+test('a long mailbox prefix leaves room to type on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], enableUserCreateEmail: true, prefix: 'notifications' },
+  }));
+  await page.goto(`${FRONTEND_URL}/en/`);
+  await page.getByRole('tab', { name: 'Create Email Address' }).click();
+  const input = page.getByTestId('register-address-name').locator('input');
+  await input.fill('longmailboxname12345');
+  await expect(page.getByText('notifications', { exact: true })).toBeVisible();
+  expect(await input.evaluate(el => {
+    const style = getComputedStyle(el);
+    return el.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  })).toBeGreaterThan(50);
+});
+
 test('mobile users can switch to mailbox creation with the announcement open', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.route('**/open_api/settings', route => route.fulfill({

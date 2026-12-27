@@ -38,6 +38,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Bei genügend Platz Postfachname und Domain nebeneinander anzeigen, Turnstile zentrieren und die Schaltfläche zum Aktualisieren oben rechts platzieren.
 - fix: |Frontend| Zum Anmeldeformular zurückkehren, wenn kein Postfach mehr erstellt werden kann, und die Tastaturauswahl beim Überfahren deaktivierter Optionen beibehalten.
 - fix: |Frontend| Bei einem erneuten Ladeversuch nach fehlgeschlagenem Nachladen einer Seite bleibt die Ziel-URL erhalten.
 - fix: |Frontend| Das Haupt-Stylesheet bei einem Fehler bis zu dreimal erneut laden, ohne die Seite neu zu laden.

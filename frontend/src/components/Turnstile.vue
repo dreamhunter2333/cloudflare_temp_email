@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { RefreshCw } from '@lucide/vue'
+import UiButton from '@/components/ui/UiButton.vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { getTurnstileLocale } from '../i18n/locale-registry'
@@ -70,27 +72,13 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
 </script>
 
 <template>
-    <div v-if="openSettings.cfTurnstileSiteKey" class="center">
-        <n-spin description="loading..." :show="turnstileLoading">
-            <n-form-item-row>
-                <n-flex vertical>
-                    <div :id="containerId"></div>
-                    <n-button text @click="rerenderTurnstile">
-                        {{ t('refresh') }}
-                    </n-button>
-                </n-flex>
-            </n-form-item-row>
-        </n-spin>
-
+    <div v-if="openSettings.cfTurnstileSiteKey" class="tw:flex tw:justify-center">
+        <div class="tw:flex tw:w-[300px] tw:shrink-0 tw:flex-col tw:gap-1">
+            <UiButton variant="ghost" size="xs" class="tw:self-end" :loading="turnstileLoading" @click="refresh">
+                <RefreshCw class="tw:h-3.5 tw:w-3.5" />
+                {{ t('refresh') }}
+            </UiButton>
+            <div :id="containerId"></div>
+        </div>
     </div>
 </template>
-
-<style scoped>
-.center {
-    display: flex;
-}
-
-.n-button {
-    margin-inline-start: 10px;
-}
-</style>

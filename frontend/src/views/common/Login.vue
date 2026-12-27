@@ -530,6 +530,7 @@ onMounted(async () => {
                         class="tw:flex tw:items-center tw:justify-between tw:gap-2">
                         <label :for="registerNameId" class="tw:text-xs tw:font-medium tw:text-foreground">
                             {{ t('email') }}
+                            <span class="tw:text-muted-foreground tw:tabular-nums">{{ emailName.length }} / {{ openSettings.maxAddressLen }}</span>
                         </label>
                         <UiButton
                             variant="outline"
@@ -542,11 +543,12 @@ onMounted(async () => {
                         </UiButton>
                     </div>
 
-                    <div class="tw:flex tw:flex-wrap tw:sm:flex-nowrap tw:items-stretch tw:gap-1.5">
-                        <div class="tw:flex tw:min-w-0 tw:flex-1 tw:items-stretch">
+                    <div class="tw:flex tw:flex-wrap tw:items-stretch tw:gap-1.5">
+                        <div class="tw:flex tw:min-w-0 tw:grow tw:items-stretch">
                             <span
                                 v-if="addressPrefix"
-                                class="tw:box-border tw:inline-flex tw:items-center tw:rounded-s-lg tw:border tw:border-e-0 tw:border-input tw:bg-muted tw:px-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground tw:select-none tw:shrink-0"
+                                :title="addressPrefix"
+                                class="tw:box-border tw:truncate tw:content-center tw:rounded-s-lg tw:border tw:border-e-0 tw:border-input tw:bg-muted tw:px-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground tw:select-none"
                             >
                                 {{ addressPrefix }}
                             </span>
@@ -555,7 +557,8 @@ onMounted(async () => {
                                 :input-id="registerNameId"
                                 data-testid="register-address-name"
                                 v-model="emailName"
-                                show-count
+                                class="tw:w-28 tw:grow tw:shrink-0"
+                                input-class="tw:px-2"
                                 :minlength="openSettings.minAddressLen"
                                 :maxlength="openSettings.maxAddressLen"
                                 :class="addressPrefix ? 'tw:rounded-s-none' : ''"
@@ -570,7 +573,7 @@ onMounted(async () => {
                             />
                         </div>
 
-                        <div class="tw:flex tw:items-center tw:gap-1.5 tw:w-full tw:sm:w-auto tw:sm:min-w-[160px]">
+                        <div class="tw:flex tw:min-w-0 tw:grow tw:basis-28 tw:items-center tw:gap-1.5">
                             <span class="tw:text-sm tw:font-medium tw:text-muted-foreground tw:select-none">@</span>
                             <div data-testid="register-domain-select" class="tw:min-w-0 tw:flex-1">
                                 <UiSelect v-model="emailDomain" :options="domainsOptions" :aria-label="t('email')" />

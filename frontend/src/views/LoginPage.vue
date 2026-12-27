@@ -57,9 +57,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div data-testid="mailbox-login-page" class="tw:flex tw:justify-center tw:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
+  <div data-testid="mailbox-login-page" class="tw:flex tw:justify-center tw:min-[352px]:px-3 tw:py-6 tw:sm:py-10 tw:text-start">
     <UiCard class="tw:w-full tw:max-w-[420px] tw:shadow-sm" :padded="false">
-      <div class="tw:p-6 tw:sm:p-7">
+      <div class="tw:p-6 tw:max-[375px]:px-3 tw:sm:p-7">
         <UiAlert v-if="jwt && settings.fetched && !settings.address" variant="warning" closable class="tw:mb-4">
           <span>{{ t('fetchAddressError') }}</span>
         </UiAlert>
