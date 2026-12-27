@@ -48,7 +48,7 @@
 - fix: |Telegram| Quando un utente blocca o sblocca il bot, il cambio di stato viene confermato senza inviare messaggi, evitando errori e nuovi tentativi di consegna del webhook.
 - fix: |Inoltro di posta| Se una destinazione di `FORWARD_ADDRESS_LIST` non riesce (ad esempio perché non è verificata), l’inoltro prosegue verso gli altri indirizzi.
 - fix: |Frontend| Il menu delle lingue resta accessibile quando è visibile un avviso del sito.
-- fix: |Frontend| Gli avvisi del sito usano un’icona a forma di megafono grigio e non coprono più la scheda di creazione degli indirizzi sugli schermi stretti.
+- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso sui telefoni e in alto a destra su tablet e computer.
 - fix: |Frontend| I testi dei link e gli URL lunghi estratti dall’IA vanno a capo nella vista mobile dei messaggi.
 - fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, il caricamento viene ritentato dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto.
 - fix: |Frontend| Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.

@@ -235,7 +235,8 @@ const getOpenSettings = async (
         }),
         content: () =>
           h('div', {
-            class: 'tw:max-[1200px]:max-h-[min(24dvh,6lh)] tw:max-[1200px]:overflow-auto',
+            class: 'tw:max-[768px]:max-h-[min(24dvh,6lh)] tw:min-[768px]:max-[1200px]:max-h-[2lh] tw:max-[1200px]:overflow-auto tw:[&_a]:text-brand',
+            tabindex: 0,
             innerHTML: sanitizeHtml(announcement.value),
           }),
       })

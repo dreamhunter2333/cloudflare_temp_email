@@ -84,12 +84,13 @@ test('standalone user login page fetches /user_api/open_settings only once', asy
 test('mobile users can switch to mailbox creation with the announcement open', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.route('**/open_api/settings', route => route.fulfill({
-    json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: 'Site announcement<br>'.repeat(50) },
+    json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: '<a href="/help">Help</a><br>' + 'Site announcement<br>'.repeat(50) },
   }));
   await page.goto(`${FRONTEND_URL}/en/`);
   const announcement = page.locator('.n-notification');
   await expect(announcement).toBeVisible();
   await expect(announcement.locator('.lucide-megaphone')).toBeVisible();
+  await expect(announcement.getByRole('link')).not.toHaveCSS('color', 'rgb(0, 0, 238)');
   await expect(announcement).toBeInViewport({ ratio: 1 });
   await page.getByRole('tab', { name: 'Create Email Address' }).click();
   const form = page.getByTestId('register-form');
@@ -99,4 +100,25 @@ test('mobile users can switch to mailbox creation with the announcement open', a
   await announcement.locator('.n-notification__close').click();
   await expect(announcement).toBeHidden();
   expect((await form.boundingBox())!.y).toBe(top);
+});
+
+test('the announcement moves to the top right at the tablet breakpoint', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: 'Site announcement<br>'.repeat(50) },
+  }));
+  await page.setViewportSize({ width: 767, height: 900 });
+  await page.goto(`${FRONTEND_URL}/en/`);
+  await expect(page.locator('.n-notification-container--bottom')).toBeVisible();
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(page.locator('.n-notification-container--top-right')).toBeVisible();
+  const createTab = page.getByRole('tab', { name: 'Create Email Address' });
+  await createTab.click({ trial: true });
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(page.locator('.n-notification-container--top-right')).toBeVisible();
+  await createTab.click();
+  await expect(page.getByTestId('register-form')).toBeVisible();
+  await expect(page.locator('.n-notification')).toBeVisible();
 });
