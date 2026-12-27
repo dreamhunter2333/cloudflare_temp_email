@@ -38,6 +38,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.
 - fix: |Frontend| Return to sign-in when mailbox creation becomes unavailable and keep keyboard selection when hovering over disabled options.
 - fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
 - fix: |Frontend| Retry loading the main stylesheet up to three times without reloading the page.

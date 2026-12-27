@@ -177,9 +177,13 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   const verify = page.getByRole('button', { name: 'Verify (test)' });
   await expect(create).toBeDisabled();
   await verify.click();
+  await expect(create).toBeEnabled();
+  await form.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(create).toBeDisabled();
+  await verify.click();
   const first = page.waitForRequest('**/api/new_address');
   await create.click();
-  expect((await first).postDataJSON().cf_token).toBe('token-1');
+  expect((await first).postDataJSON().cf_token).toBe('token-2');
   await expect(page.getByText(/Address unavailable/)).toBeVisible();
   await expect(create).toBeDisabled();
   await expect(input).toHaveValue(name);
@@ -192,7 +196,7 @@ test('mailbox creation requires a fresh Turnstile token after a failed attempt',
   expect(response.ok()).toBeTruthy();
   const { jwt } = await response.json();
   try {
-    expect(response.request().postDataJSON()).toMatchObject({ name, domain: 'manual.example.com', cf_token: 'token-2' });
+    expect(response.request().postDataJSON()).toMatchObject({ name, domain: 'manual.example.com', cf_token: 'token-3' });
   } finally {
     await deleteAddress(request, jwt);
   }

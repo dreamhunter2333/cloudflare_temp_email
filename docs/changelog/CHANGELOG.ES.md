@@ -38,6 +38,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Mostrar el nombre del buzón y el dominio en la misma línea si hay espacio, centrar Turnstile y mover el botón de actualización a la esquina superior derecha.
 - fix: |Frontend| Volver al formulario de inicio de sesión cuando ya no se pueda crear un buzón y conservar la selección del teclado al pasar el cursor sobre opciones deshabilitadas.
 - fix: |Frontend| Conservar la URL de destino al reintentar la carga diferida de una página.
 - fix: |Frontend| Reintentar la carga de la hoja de estilos principal hasta tres veces sin recargar la página.

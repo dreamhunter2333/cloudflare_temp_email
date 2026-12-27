@@ -38,6 +38,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Mostrare il nome della casella e il dominio sulla stessa riga se c’è spazio, centrare Turnstile e spostare il pulsante di aggiornamento in alto a destra.
 - fix: |Frontend| Tornare al modulo di accesso quando non è più possibile creare una casella e mantenere la selezione da tastiera al passaggio del mouse sulle opzioni disabilitate.
 - fix: |Frontend| Mantenere l’URL di destinazione quando si riprova a caricare una pagina dopo un errore di caricamento differito.
 - fix: |Frontend| Ritentare il caricamento del foglio di stile principale fino a tre volte senza ricaricare la pagina.

@@ -38,6 +38,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Exibir o nome da caixa de e-mail e o domínio na mesma linha quando houver espaço, centralizar o Turnstile e mover o botão de atualização para o canto superior direito.
 - fix: |Frontend| Voltar ao formulário de login quando não for mais possível criar uma caixa de e-mail e manter a seleção do teclado ao passar o cursor sobre opções desativadas.
 - fix: |Frontend| Manter a URL de destino ao tentar novamente após uma falha no carregamento sob demanda de uma página.
 - fix: |Frontend| Tentar carregar a folha de estilos principal novamente até três vezes sem recarregar a página.
