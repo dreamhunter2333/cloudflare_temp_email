@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |UI| Rinnova le viste di ingresso (Accesso, Barra indirizzi, Riscatto e Info) con card adattate al tema, spaziatura più pulita e modali responsive.
 - feat: |UI| Rinnova la barra superiore, il piè di pagina e la struttura con intestazione fissa, cambio rapido del tema e drawer a schermo intero su mobile con selettore tema a tre stati.
 - feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
 - feat: |Email| Consenti di limitare ogni canale Resend di riserva a specifici domini del mittente.

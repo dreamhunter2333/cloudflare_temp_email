@@ -16,7 +16,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
         await page.setExtraHTTPHeaders({ 'x-test-address-password-mode': mode });
       }
       await page.goto(`${FRONTEND_URL}/en/`);
-      const form = page.locator('.n-form:visible').first();
+      const form = page.getByTestId('login-form');
       await expect(form.getByRole('button', { name: 'Log In to Mailbox', exact: true })).toBeVisible();
       const credentialToggle = page.getByRole('button', { name: 'Credential Login', exact: true });
       if (mode === 'default') {
@@ -53,3 +53,17 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
     }
   });
 }
+
+test('standalone user login page fetches /user_api/open_settings only once', async ({ page }) => {
+  let openSettingsRequests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/user_api/open_settings') {
+      openSettingsRequests += 1;
+    }
+  });
+  await page.goto(`${FRONTEND_URL}/en/user/login`);
+  const loginPage = page.getByTestId('user-login-page');
+  await expect(loginPage.getByRole('button', { name: 'Login', exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(openSettingsRequests).toBe(1);
+});

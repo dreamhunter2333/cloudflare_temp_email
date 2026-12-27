@@ -31,7 +31,7 @@ test.describe('Address Expiration UI', () => {
     );
     await page.goto(`${FRONTEND_URL_ENV_OFF}/en/`);
     expect((await (await homeSettingsPromise).json()).enableAddressExpiry).toBe(false);
-    await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+    await page.getByRole('tab', { name: 'Create Email Address', exact: true }).click();
     await expect(page.getByText('Expiration (Optional)', { exact: true })).toHaveCount(0);
   });
 

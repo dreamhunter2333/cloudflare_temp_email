@@ -1,64 +1,71 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
-import { useRouter } from 'vue-router'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import UserLogin from './UserLogin.vue'
+import { getRouterPathWithLang } from '../../utils'
+import { resolveSupportedLocale } from '../../i18n/utils'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiCard from '@/components/ui/UiCard.vue'
 
 const message = useMessage()
+const route = useRoute()
 const router = useRouter()
 
 const {
-    userSettings, userJwt, userOpenSettings
+    userSettings, userJwt
 } = useGlobalState()
 
-const { t } = useScopedI18n('views.user.UserBar')
+const { locale, t } = useScopedI18n('views.user.UserBar')
 
+let isActive = true
+const ready = ref(false)
+
+const redirectIfUnauthenticated = async () => {
+    if (!isActive || !ready.value) return
+    if (userSettings.value.fetched && !(userJwt.value && userSettings.value.user_email)) {
+        const targetLocale = resolveSupportedLocale(route.path.split('/')[1]) || locale.value
+        await router.replace(getRouterPathWithLang('/user/login', targetLocale))
+    }
+}
+
+watch(
+    () => [userSettings.value.fetched, userJwt.value, userSettings.value.user_email],
+    () => {
+        void redirectIfUnauthenticated()
+    }
+)
+
+onBeforeUnmount(() => {
+    isActive = false
+})
 
 onMounted(async () => {
-    await api.getUserOpenSettings(message);
-    // make sure user_id is fetched
-    if (!userSettings.value.user_id) await api.getUserSettings(message);
-});
+    try {
+        await api.getUserOpenSettings(message)
+        if (!userSettings.value.user_id) await api.getUserSettings(message)
+    } finally {
+        ready.value = true
+        void redirectIfUnauthenticated()
+    }
+})
 </script>
 
 <template>
     <div>
-        <n-card :bordered="false" embedded v-if="!userSettings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
-        <div v-else-if="userJwt && userSettings.user_email">
-            <n-alert type="success" :show-icon="false" :bordered="false">
-                <span>
-                    <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
-                </span>
-            </n-alert>
+        <div v-if="!userSettings.fetched" class="tw:my-3">
+            <UiCard>
+                <div class="tw:h-52 tw:w-full tw:animate-pulse tw:rounded-lg tw:bg-muted" />
+            </UiCard>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
-                <n-alert v-if="userJwt" type="warning" :show-icon="false" :bordered="false" closable>
-                    <span>{{ t('fetchUserSettingsError') }}</span>
-                </n-alert>
-                <UserLogin />
-            </n-card>
+        <div v-else-if="userJwt && userSettings.user_email" class="tw:my-3">
+            <UiAlert variant="info" class="tw:justify-center tw:text-center">
+                <span>
+                    <strong>{{ t('currentUser') }} {{ userSettings.user_email }}</strong>
+                </span>
+            </UiAlert>
         </div>
     </div>
 </template>
-
-<style scoped>
-.n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.center {
-    display: flex;
-    text-align: center;
-    place-items: center;
-    justify-content: center;
-    margin: 20px;
-}
-</style>

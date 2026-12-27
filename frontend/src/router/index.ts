@@ -22,14 +22,29 @@ const router = createRouter({
       component: Index,
     },
     {
+      path: '/login',
+      alias: '/:lang/login',
+      component: () => import('../views/LoginPage.vue'),
+    },
+    {
       path: '/user',
       alias: '/:lang/user',
       component: () => import('../views/User.vue'),
     },
     {
+      path: '/user/login',
+      alias: '/:lang/user/login',
+      component: () => import('../views/UserLoginPage.vue'),
+    },
+    {
       path: '/redeem',
       alias: '/:lang/redeem',
       component: () => import('../views/Redeem.vue'),
+    },
+    {
+      path: '/support',
+      alias: '/:lang/support',
+      component: () => import('../views/Support.vue'),
     },
     {
       path: '/user/oauth2/callback',
@@ -40,6 +55,11 @@ const router = createRouter({
       path: '/admin',
       alias: '/:lang/admin',
       component: () => import('../views/Admin.vue'),
+    },
+    {
+      path: '/admin/login',
+      alias: '/:lang/admin/login',
+      component: () => import('../views/AdminLoginPage.vue'),
     },
     {
       path: '/telegram_mail',

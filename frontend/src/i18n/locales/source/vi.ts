@@ -437,6 +437,7 @@ export const viMessages = {
   "views.common.Login.getNewEmailTip2": "Để trống sẽ tạo một địa chỉ email ngẫu nhiên.",
   "views.Header.light": "Sáng",
   "views.Header.themeAuto": "Tự động",
+  "views.Header.aboutAndSupport": "Giới thiệu & Hỗ trợ",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Giới hạn số lượng yêu cầu API cho mỗi địa chỉ IP mỗi ngày",
   "components.AddressSelect.localAddresses": "Địa chỉ email cục bộ",
   "views.common.Login.bindUserInfo": "Người dùng đã đăng nhập, đăng nhập mà không liên kết email hoặc tạo địa chỉ email mới sẽ được liên kết với người dùng hiện tại",
@@ -950,4 +951,9 @@ export const viMessages = {
   "views.Redeem.userEmail": "Tài khoản nhận",
   "views.Redeem.viewResult": "Xem kết quả đổi thưởng",
   "views.Redeem.userEmailPlaceholder": "Nhập email tài khoản",
+
+  "components.ui.close": "Đóng",
+  "components.ui.dismiss": "Bỏ qua",
+  "components.ui.showPassword": "Hiện mật khẩu",
+  "components.ui.hidePassword": "Ẩn mật khẩu",
 }

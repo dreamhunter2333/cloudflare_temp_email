@@ -203,6 +203,7 @@ export const frMessages = {
   "views.Header.mailbox": "Boîte mail",
   "views.Header.light": "Lumière",
   "views.Header.themeAuto": "Auto",
+  "views.Header.aboutAndSupport": "À propos et support",
   "views.Header.menu": "Menu",
   "views.Header.ok": "Très bien.",
   "views.Header.status": "État",
@@ -950,4 +951,9 @@ export const frMessages = {
   "views.admin.Webhook.successTip": "Succès",
   "views.admin.Webhook.webhookAllowList": "Webhook Autoriser la liste(Inscrivez l'adresse mail qui est autorisée à utiliser webhook et entrez)",
   "views.common.AdminContact.adminContact": "Si vous avez besoin d'aide, veuillez contacter l'administrateur ( {msg} )",
+
+  "components.ui.close": "Fermer",
+  "components.ui.dismiss": "Ignorer",
+  "components.ui.showPassword": "Afficher le mot de passe",
+  "components.ui.hidePassword": "Masquer le mot de passe",
 }

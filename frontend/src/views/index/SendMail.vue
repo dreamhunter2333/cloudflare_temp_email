@@ -4,8 +4,8 @@ import type { IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { SendRound } from '@vicons/material'
-import UserBar from '../user/UserBar.vue'
 import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
@@ -13,7 +13,7 @@ import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import { useGlobalState } from '../../store'
 import { decodeAddressToken } from '../../utils/local-address-cache'
 import { api } from '../../api'
-import { getErrorMessage } from '../../utils'
+import { getErrorMessage, getRouterPathWithLang } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
 
@@ -24,6 +24,8 @@ interface SendBalanceResponse {
 }
 
 const message = useMessage()
+const route = useRoute()
+const router = useRouter()
 const isPreview = ref(false)
 const editorRef = shallowRef<IDomEditor | undefined>()
 const sending = ref(false)
@@ -61,7 +63,7 @@ const templateMailboxId = computed(() => {
     return mailbox?.address === settings.value.address && Number.isSafeInteger(id) && id > 0 ? id : null
 })
 
-const { t } = useScopedI18n('views.index.SendMail')
+const { t, locale } = useScopedI18n('views.index.SendMail')
 
 const contentTypes = computed(() => [
     { label: t('text'), value: 'text' },
@@ -160,9 +162,15 @@ const send = async () => {
     }
 }
 
-const showLogin = ref(false)
 const canClaim = computed(() => !!balance.value?.can_claim_send_balance)
 const canBind = computed(() => !!userJwt.value && !!userSettings.value.user_id)
+
+const goToUserLogin = async () => {
+    await router.push({
+        path: getRouterPathWithLang('/user/login', locale.value),
+        query: { redirect: route.fullPath },
+    })
+}
 
 const bindForBalance = async () => {
     try {
@@ -254,7 +262,7 @@ onMounted(async () => {
                         <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
                     <n-flex>
-                        <n-button v-if="canClaim && !canBind" type="primary" @click="showLogin = true">
+                        <n-button v-if="canClaim && !canBind" type="primary" @click="goToUserLogin">
                             {{ t('loginForBalance') }}
                         </n-button>
                         <n-button v-else-if="canClaim" type="primary" @click="bindForBalance">
@@ -267,7 +275,6 @@ onMounted(async () => {
                         </n-button>
                     </n-flex>
                 </div>
-                <n-modal v-model:show="showLogin"><UserBar style="width: min(440px, 94vw)" /></n-modal>
                 <div class="admin-contact"><AdminContact /></div>
             </div>
 

@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |UI| Atualiza as telas de entrada (Login, Barra de endereço, Resgate e Sobre) com cartões adaptados ao tema, espaçamento aprimorado e modais responsivos.
 - feat: |UI| Atualiza a barra superior, o rodapé e a estrutura da página com cabeçalho fixo, alternância rápida de tema e gaveta em tela cheia no celular com seletor de tema em três estados.
 - feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
 - feat: |E-mail| Permitir que cada canal de contingência do Resend seja limitado a domínios específicos do remetente.

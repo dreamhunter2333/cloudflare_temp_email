@@ -203,6 +203,7 @@ export const ruMessages = {
   "views.Header.mailbox": "Почта",
   "views.Header.light": "Свет",
   "views.Header.themeAuto": "Авто",
+  "views.Header.aboutAndSupport": "О сервисе и поддержка",
   "views.Header.menu": "Меню",
   "views.Header.ok": "Хорошо.",
   "views.Header.status": "Статус",
@@ -950,4 +951,9 @@ export const ruMessages = {
   "views.admin.Webhook.successTip": "Успех",
   "views.admin.Webhook.webhookAllowList": "Webhook Allow List (Введите адрес электронной почты, который разрешен для использования веб-хука и ввода)",
   "views.common.AdminContact.adminContact": "Если вам нужна помощь, пожалуйста, свяжитесь с администратором ({msg})",
+
+  "components.ui.close": "Закрыть",
+  "components.ui.dismiss": "Скрыть уведомление",
+  "components.ui.showPassword": "Показать пароль",
+  "components.ui.hidePassword": "Скрыть пароль",
 }

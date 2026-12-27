@@ -437,6 +437,7 @@ export const jaMessages = {
   "views.common.Login.getNewEmailTip2": "空欄のままにするとランダムなメールアドレスが生成されます。",
   "views.Header.light": "ライト",
   "views.Header.themeAuto": "自動",
+  "views.Header.aboutAndSupport": "概要とサポート",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "IP ごとの 1 日あたり API リクエスト数を制限",
   "components.AddressSelect.localAddresses": "ローカルアドレス",
   "views.common.Login.bindUserInfo": "ログイン済みユーザーは、未紐付けのままログインまたは新規作成すると現在のユーザーに紐付きます",
@@ -950,4 +951,9 @@ export const jaMessages = {
   "views.Redeem.userEmail": "適用先アカウント",
   "views.Redeem.viewResult": "引き換え結果を表示",
   "views.Redeem.userEmailPlaceholder": "アカウントのメールアドレスを入力してください",
+
+  "components.ui.close": "閉じる",
+  "components.ui.dismiss": "通知を閉じる",
+  "components.ui.showPassword": "パスワードを表示",
+  "components.ui.hidePassword": "パスワードを非表示",
 }

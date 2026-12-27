@@ -203,6 +203,7 @@ export const arMessages = {
   "views.Header.mailbox": "صندوق البريد",
   "views.Header.light": "فاتح",
   "views.Header.themeAuto": "تلقائي",
+  "views.Header.aboutAndSupport": "حول والدعم",
   "views.Header.menu": "القائمة",
   "views.Header.ok": "موافق",
   "views.Header.status": "الحالة",
@@ -949,4 +950,9 @@ export const arMessages = {
   "views.admin.Webhook.save": "حفظ",
   "views.admin.Webhook.successTip": "تم بنجاح",
   "views.admin.Webhook.webhookAllowList": "قائمة السماح لـ Webhook (أدخل عنوان البريد الإلكتروني المسموح له باستخدام Webhook، ثم اضغط Enter)",
-  "views.common.AdminContact.adminContact": "إذا احتجت إلى مساعدة، يرجى التواصل مع المسؤول ({msg})",}
+  "views.common.AdminContact.adminContact": "إذا احتجت إلى مساعدة، يرجى التواصل مع المسؤول ({msg})",
+  "components.ui.close": "إغلاق",
+  "components.ui.dismiss": "إخفاء الإشعار",
+  "components.ui.showPassword": "إظهار كلمة المرور",
+  "components.ui.hidePassword": "إخفاء كلمة المرور",
+}

@@ -437,6 +437,7 @@ export const deMessages = {
   "views.common.Login.getNewEmailTip2": "Wenn es leer bleibt, wird eine zufällige E-Mail-Adresse erzeugt.",
   "views.Header.light": "Hell",
   "views.Header.themeAuto": "Auto",
+  "views.Header.aboutAndSupport": "Über & Support",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Anzahl der API-Anfragen pro IP-Adresse und Tag begrenzen",
   "components.AddressSelect.localAddresses": "Lokale Adressen",
   "views.common.Login.bindUserInfo": "Angemeldete Benutzer: Anmeldung ohne verknüpfte E-Mail oder das Erstellen einer neuen Adresse verknüpft sie mit dem aktuellen Benutzer",
@@ -950,4 +951,9 @@ export const deMessages = {
   "views.Redeem.userEmail": "Empfängerkonto",
   "views.Redeem.viewResult": "Einlöseergebnis anzeigen",
   "views.Redeem.userEmailPlaceholder": "Gib die E-Mail-Adresse des Kontos ein",
+
+  "components.ui.close": "Schließen",
+  "components.ui.dismiss": "Hinweis schließen",
+  "components.ui.showPassword": "Passwort anzeigen",
+  "components.ui.hidePassword": "Passwort verbergen",
 }
