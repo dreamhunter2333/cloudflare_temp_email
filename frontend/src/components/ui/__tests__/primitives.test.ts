@@ -6,6 +6,7 @@ import UiButton from '../UiButton.vue'
 import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
 import UiInput from '../UiInput.vue'
+import UiSelect from '../UiSelect.vue'
 import UiTabs from '../UiTabs.vue'
 
 describe('UI primitives', () => {
@@ -146,6 +147,20 @@ describe('UI primitives', () => {
     expect(active.value).toBe('register')
     expect(tabs[1].getAttribute('aria-selected')).toBe('true')
     expect(tabs[1].getAttribute('tabindex')).toBe('0')
+  })
+
+  it('keeps the active option when hovering a disabled option', async () => {
+    const update = vi.fn()
+    const root = mountComponent(() => h(UiSelect, {
+      options: [{ label: 'A', value: 'a' }, { label: 'B', value: 'b', disabled: true }],
+      'onUpdate:modelValue': update,
+    }))
+    const trigger = root.querySelector('button')!
+    trigger.click()
+    await nextTick()
+    root.querySelector('[role="option"]:disabled')!.dispatchEvent(new MouseEvent('mouseenter'))
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    expect(update).toHaveBeenCalledWith('a')
   })
 
   it('toggles password visibility and emits updates on UiInput', async () => {

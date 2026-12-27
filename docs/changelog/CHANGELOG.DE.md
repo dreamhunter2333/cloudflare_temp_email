@@ -38,6 +38,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Zum Anmeldeformular zurückkehren, wenn kein Postfach mehr erstellt werden kann, und die Tastaturauswahl beim Überfahren deaktivierter Optionen beibehalten.
 - fix: |Frontend| Bei einem erneuten Ladeversuch nach fehlgeschlagenem Nachladen einer Seite bleibt die Ziel-URL erhalten.
 - fix: |Frontend| Das Haupt-Stylesheet bei einem Fehler bis zu dreimal erneut laden, ohne die Seite neu zu laden.
 - fix: |Frontend| In den Darstellungseinstellungen werden die Namen der Anzeigemodi und Designvorlagen auf schmalen Bildschirmen vollständig angezeigt.

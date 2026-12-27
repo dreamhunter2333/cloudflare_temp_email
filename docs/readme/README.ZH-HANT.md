@@ -102,7 +102,7 @@ https://temp-mail-docs.awsl.uk/zh-Hant/guide/quick-start
 
 立即體驗 → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
-![簡體中文收件箱和示例郵件](../../vitepress-docs/docs/public/screenshots/inbox-zh.webp)
+![繁體中文收件匣與範例郵件](../../vitepress-docs/docs/public/screenshots/inbox-zh-Hant.webp)
 
 <details>
 <summary>服務狀態監控</summary>

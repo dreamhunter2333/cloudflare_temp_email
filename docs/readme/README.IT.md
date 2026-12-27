@@ -102,7 +102,7 @@ https://temp-mail-docs.awsl.uk/it/guide/quick-start
 
 Prova ora → [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
-![Posta in arrivo con un messaggio campione in inglese](../../vitepress-docs/docs/public/screenshots/inbox-en.webp)
+![Posta in arrivo con un messaggio di esempio in italiano](../../vitepress-docs/docs/public/screenshots/inbox-it.webp)
 
 <details>
 <summary>Monitoraggio dello stato di servizio</summary>

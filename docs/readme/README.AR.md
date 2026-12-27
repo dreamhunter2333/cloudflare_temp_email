@@ -102,7 +102,7 @@ https://temp-mail-docs.awsl.uk/ar/guide/quick-start
 
 جربه الآن [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
-![Inbox with a sample message in English](../../vitepress-docs/docs/public/screenshots/inbox-en.webp)
+![صندوق الوارد مع رسالة نموذجية باللغة العربية](../../vitepress-docs/docs/public/screenshots/inbox-ar.webp)
 
 <details>
 <summary> دائرة رصد حالة </summary>

@@ -347,6 +347,10 @@ const showNewAddressTab = computed(() => {
     return openSettings.value.enableUserCreateEmail;
 });
 
+watch(showNewAddressTab, (visible) => {
+    if (!visible) tabValue.value = 'signin';
+});
+
 const authTabs = computed(() => {
     const items = [{ value: 'signin', label: loginAndBindTag.value, id: signinTabId, controls: signinPanelId }];
     if (showNewAddressTab.value) {

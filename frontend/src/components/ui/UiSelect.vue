@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
               : 'tw:bg-transparent tw:text-popover-foreground tw:hover:bg-accent tw:hover:text-accent-foreground'
         )"
         @click="selectOption(opt)"
-        @mouseenter="activeIndex = idx"
+        @mouseenter="!opt.disabled && (activeIndex = idx)"
       >
         <span class="tw:truncate">{{ opt.label }}</span>
         <Check v-if="opt.value === modelValue" class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />

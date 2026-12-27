@@ -102,7 +102,7 @@ https://temp-mail-docs.awsl.uk/ru/guide/quick-start
 
 Попробуйте сейчас [https://mail.awsl.uk/](https://mail.awsl.uk/)
 
-![Входящие сообщения с образцом сообщения на английском языке](../../vitepress-docs/docs/public/screenshots/inbox-en.webp)
+![Входящие с примером письма на русском языке](../../vitepress-docs/docs/public/screenshots/inbox-ru.webp)
 
 <details>
 <summary> Сервисный мониторинг состояния </summary>
