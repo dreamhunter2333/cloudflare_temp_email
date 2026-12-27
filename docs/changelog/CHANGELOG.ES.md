@@ -38,6 +38,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Volver al formulario de inicio de sesión cuando ya no se pueda crear un buzón y conservar la selección del teclado al pasar el cursor sobre opciones deshabilitadas.
 - fix: |Frontend| Conservar la URL de destino al reintentar la carga diferida de una página.
 - fix: |Frontend| Reintentar la carga de la hoja de estilos principal hasta tres veces sin recargar la página.
 - fix: |Frontend| Mostrar completos los nombres de los modos y temas predefinidos en la página de apariencia en pantallas estrechas.

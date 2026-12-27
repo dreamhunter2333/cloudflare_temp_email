@@ -54,6 +54,19 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
   });
 }
 
+test('mailbox login returns to sign-in when creation becomes unavailable', async ({ page }) => {
+  await page.goto(`${FRONTEND_URL}/en/`);
+  await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
+  await expect(page.getByTestId('register-form')).toBeVisible();
+  await page.evaluate(async () => {
+    const storeModule = '/src/store/index.ts';
+    const { useGlobalState } = await import(storeModule);
+    useGlobalState().openSettings.value.disableAnonymousUserCreateEmail = true;
+  });
+  await expect(page.getByTestId('login-form')).toBeVisible();
+  await expect(page.getByTestId('register-form')).toHaveCount(0);
+});
+
 test('standalone user login page fetches /user_api/open_settings only once', async ({ page }) => {
   let openSettingsRequests = 0;
   page.on('request', (request) => {

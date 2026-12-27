@@ -182,7 +182,7 @@ test.describe('Locale switching', () => {
 
     await page.goto(`${FRONTEND_URL}/fr/`);
 
-    expect(failedRequests).toBeGreaterThan(0);
+    await expect.poll(() => failedRequests).toBeGreaterThan(0);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
   });

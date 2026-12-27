@@ -158,6 +158,7 @@ test('mail notifications require opt-in and stale devices cannot renew or unbind
     await toggle.click();
     const prompt = page.getByRole('dialog');
     await expect(prompt).toContainText(`This device will receive new mail notifications for ${address}.`);
+    await expect(prompt).not.toHaveClass(/enter-active/);
     await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(prompt).toBeHidden();
     expect(await page.evaluate(() => localStorage.asked)).toBeUndefined();
