@@ -38,6 +38,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Conserver l’URL de destination lors d’une nouvelle tentative après l’échec du chargement différé d’une page.
 - fix: |Interface| Réessayer de charger la feuille de style principale jusqu’à trois fois sans recharger la page.
 - fix: |Interface| Afficher en entier les noms des modes et des thèmes prédéfinis sur les écrans étroits dans les paramètres d’apparence.
 - fix: |Interface| Aligner le texte de l’annonce sur la page « À propos » selon le sens de lecture.
@@ -47,7 +48,7 @@
 - fix: |Transmission des courriels| Si une destination de `FORWARD_ADDRESS_LIST` échoue (par exemple parce qu’elle n’est pas vérifiée), le transfert continue vers les autres adresses.
 - fix: |Interface| Le menu des langues reste accessible lorsqu’une annonce du site est affichée.
 - fix: |Interface| Les longs libellés de liens et les URL extraits par l’IA passent à la ligne dans la vue mobile des messages.
-- fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, la page est rechargée 1, 3 et 8 secondes après le premier échec, au maximum trois fois par minute.
+- fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, le chargement est relancé 1, 3 et 8 secondes après le premier échec, au maximum trois fois par minute.
 - fix: |Interface| Cloudflare Pages renvoie le code HTTP 404 pour les fichiers introuvables sous `/assets/`.
 - fix: |Administration| Évite les requêtes en double lors d’un changement de type ou d’une recherche de codes d’échange à partir de la deuxième page.
 - fix: |E-mail| Journaliser le motif du rejet d’une requête par `/user_api/verify_code` avec le statut HTTP 400.
