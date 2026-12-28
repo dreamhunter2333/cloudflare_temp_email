@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref, watch, type PropType, type VNodeChild } from 'vue'
+import { computed, h, onBeforeUnmount, onMounted, ref, watch, type PropType, type VNodeChild } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { NTag, useMessage, type SelectGroupOption, type SelectOption } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
-import { Copy } from '@vicons/fa'
+import { Check, Copy } from '@lucide/vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -278,10 +279,26 @@ const onAddressChange = async (value: string | null) => {
     }
 }
 
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
+
+const buttonSize = computed<'xs' | 'sm' | 'md' | 'lg'>(() => {
+    if (props.size === 'tiny') return 'xs'
+    if (props.size === 'small') return 'sm'
+    if (props.size === 'large') return 'lg'
+    return 'md'
+})
+
 const copy = async () => {
     try {
         await toClipboard(settings.value.address)
         message.success(t('copied'));
+        copied.value = true
+        if (copiedTimer) clearTimeout(copiedTimer)
+        copiedTimer = setTimeout(() => {
+            copied.value = false
+            copiedTimer = null
+        }, 1600)
     } catch (e) {
         message.error(getErrorMessage(e));
     }
@@ -291,37 +308,36 @@ onMounted(async () => {
     await refreshAddressOptions();
 });
 
+onBeforeUnmount(() => {
+    if (copiedTimer) {
+        clearTimeout(copiedTimer);
+        copiedTimer = null;
+    }
+});
+
 watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => settings.value.address, () => openSettings.value.addressPasswordLoginOnly], async () => {
     await refreshAddressOptions();
 });
 </script>
 
 <template>
-    <n-flex class="address-row" align="center" justify="center" :wrap="true">
+    <div class="address-row tw:flex tw:w-full tw:flex-wrap tw:items-center tw:justify-center tw:gap-2.5">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
-        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
-        </n-button>
-    </n-flex>
+        <UiButton v-if="showCopy" class="address-copy tw:shrink-0 tw:whitespace-nowrap" variant="brand" :size="buttonSize" @click="copy">
+            <Check v-if="copied" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <Copy v-else class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('copy') }}</span>
+        </UiButton>
+    </div>
 </template>
 
 <style scoped>
-.address-row {
-    width: 100%;
-    gap: 10px;
-}
-
 .address-select {
     min-width: 220px;
     max-width: 420px;
     flex: 1 1 220px;
-}
-
-.address-copy {
-    flex: 0 0 auto;
-    white-space: nowrap;
 }
 </style>
