@@ -7,6 +7,7 @@ import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
 import UiInput from '../UiInput.vue'
 import UiSelect from '../UiSelect.vue'
+import UiSwitch from '../UiSwitch.vue'
 import UiTabs from '../UiTabs.vue'
 
 describe('UI primitives', () => {
@@ -226,5 +227,42 @@ describe('UI primitives', () => {
     expect(open.value).toBe(false)
     expect(document.activeElement).toBe(trigger)
     trigger.remove()
+  })
+
+  it('toggles UiSwitch and exposes role=switch with aria-checked', async () => {
+    const enabled = ref(false)
+    const root = mountComponent(() =>
+      h(UiSwitch, {
+        modelValue: enabled.value,
+        'onUpdate:modelValue': (v: boolean) => { enabled.value = v },
+      }, () => 'Auto Refresh'),
+    )
+    const sw = root.querySelector('[role="switch"]') as HTMLButtonElement
+    expect(sw).not.toBeNull()
+    expect(sw.getAttribute('aria-checked')).toBe('false')
+    expect(sw.textContent).toContain('Auto Refresh')
+    sw.click()
+    await nextTick()
+    expect(enabled.value).toBe(true)
+    expect(sw.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('supports clearable, size=sm, and prefix slot on UiInput', async () => {
+    const val = ref('hello')
+    const root = mountComponent(() =>
+      h(UiInput, {
+        modelValue: val.value,
+        'onUpdate:modelValue': (v: string) => { val.value = v },
+        size: 'sm',
+        clearable: true,
+      }, { prefix: () => h('span', { class: 'test-prefix' }, 'Q') }),
+    )
+    expect(root.querySelector('.test-prefix')).not.toBeNull()
+    const clearBtn = root.querySelector('button[aria-label="Clear"]') as HTMLButtonElement
+    expect(clearBtn).not.toBeNull()
+    clearBtn.click()
+    await nextTick()
+    expect(val.value).toBe('')
+    expect(root.querySelector('button[aria-label="Clear"]')).toBeNull()
   })
 })

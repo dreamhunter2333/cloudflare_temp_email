@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, type PropType } from 'vue'
-import { Eye, EyeOff } from '@lucide/vue'
+import { computed, ref, useAttrs, useSlots, type PropType } from 'vue'
+import { Eye, EyeOff, X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 import { useUiLabel } from './useUiLabel'
 
@@ -33,7 +33,9 @@ const props = defineProps({
   showCount: { type: Boolean, default: false },
   showPasswordToggle: { type: Boolean, default: false },
   autocomplete: { type: String, default: undefined },
-  size: { type: String as PropType<'md' | 'lg'>, default: 'md' },
+  clearable: { type: Boolean, default: false },
+  clearLabel: { type: String, default: '' },
+  size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
   inputId: { type: String, default: undefined },
   showPasswordLabel: { type: String, default: '' },
   hidePasswordLabel: { type: String, default: '' },
@@ -46,6 +48,7 @@ const emit = defineEmits<{
   (e: 'enter', event: KeyboardEvent): void
 }>()
 
+const slots = useSlots()
 const uiLabel = useUiLabel()
 const passwordVisible = ref(false)
 const passwordToggleLabel = computed(() => (
@@ -65,6 +68,10 @@ const onInput = (event: Event) => {
   emit('update:modelValue', target.value)
 }
 
+const onClear = () => {
+  emit('update:modelValue', '')
+}
+
 const onKeyupEnter = (event: KeyboardEvent) => {
   emit('enter', event)
 }
@@ -76,10 +83,16 @@ const onKeyupEnter = (event: KeyboardEvent) => {
     :class="cn(
       'tw:box-border tw:relative tw:flex tw:w-full tw:items-center tw:rounded-lg tw:border tw:border-input tw:bg-background tw:transition-colors tw:focus-within:border-brand tw:focus-within:ring-2 tw:focus-within:ring-ring/30',
       disabled && 'tw:opacity-60 tw:bg-muted/60',
-      size === 'lg' ? 'tw:h-11' : 'tw:h-9',
+      size === 'lg' ? 'tw:h-11' : size === 'sm' ? 'tw:h-8' : 'tw:h-9',
       $props.class,
     )"
   >
+    <span
+      v-if="slots.prefix"
+      class="tw:inline-flex tw:shrink-0 tw:items-center tw:ps-2.5 tw:text-muted-foreground tw:pointer-events-none"
+    >
+      <slot name="prefix" />
+    </span>
     <input
       v-bind="getInputAttrs()"
       :id="getResolvedId()"
@@ -94,11 +107,22 @@ const onKeyupEnter = (event: KeyboardEvent) => {
       @input="onInput"
       @keyup.enter="onKeyupEnter"
       :class="cn(
-        'tw:box-border tw:h-full tw:w-full tw:min-w-0 tw:border-0 tw:bg-transparent tw:px-3 tw:text-sm tw:text-foreground tw:placeholder:text-muted-foreground tw:focus:outline-none',
+        'tw:box-border tw:h-full tw:w-full tw:min-w-0 tw:border-0 tw:bg-transparent tw:text-foreground tw:placeholder:text-muted-foreground tw:focus:outline-none',
+        size === 'sm' ? 'tw:text-xs' : 'tw:text-sm',
+        slots.prefix ? 'tw:ps-2 tw:pe-3' : 'tw:px-3',
         disabled && 'tw:cursor-not-allowed',
         inputClass,
       )"
     />
+    <button
+      v-if="clearable && modelValue && !disabled"
+      type="button"
+      :aria-label="clearLabel || uiLabel('clear', 'Clear')"
+      @click="onClear"
+      class="tw:shrink-0 tw:inline-flex tw:h-full tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:px-2 tw:text-muted-foreground tw:hover:text-foreground tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60 tw:cursor-pointer"
+    >
+      <X class="tw:h-3.5 tw:w-3.5" />
+    </button>
     <span
       v-if="showCount && maxlength"
       class="tw:shrink-0 tw:pe-2.5 tw:text-xs tw:tabular-nums tw:text-muted-foreground tw:select-none"

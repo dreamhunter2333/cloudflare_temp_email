@@ -4,7 +4,7 @@ import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { UnauthorizedError } from '../api'
-import { CheckSquare, ChevronLeft, ChevronRight, Download, Inbox, RefreshCw, Trash2, X } from '@lucide/vue'
+import { CheckSquare, ChevronLeft, ChevronRight, Download, Inbox, RefreshCw, Search, Trash2, X } from '@lucide/vue'
 import { useIsMobile } from '../utils/composables'
 import { processItem, type MailItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
@@ -15,6 +15,8 @@ import InboxPagination from "./InboxPagination.vue";
 import UiBadge from '@/components/ui/UiBadge.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiDialog from '@/components/ui/UiDialog.vue';
+import UiInput from '@/components/ui/UiInput.vue';
+import UiSwitch from '@/components/ui/UiSwitch.vue';
 import type { MailTranslationState } from "./mail-ai-processing/useMailProcessing";
 
 interface MailboxItem extends MailItem {
@@ -496,21 +498,25 @@ onBeforeUnmount(() => {
           <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" />
           <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
             show-size-picker />
-          <n-switch v-model:value="autoRefresh" :round="false">
-            <template #checked>
-              {{ autoRefreshLabel }}
-            </template>
-            <template #unchecked>
-              {{ t('autoRefresh') }}
-            </template>
-          </n-switch>
           <UiButton size="sm" variant="outline" @click="backFirstPageAndRefresh">
             <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
             <span>{{ t('refresh') }}</span>
           </UiButton>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" size="small" style="width: 210px;"
-            clearable />
+          <UiSwitch v-model="autoRefresh">
+            {{ autoRefresh ? autoRefreshLabel : t('autoRefresh') }}
+          </UiSwitch>
+          <UiInput
+            v-if="showFilterInput"
+            v-model="localFilterKeyword"
+            size="sm"
+            clearable
+            :placeholder="t('keywordQueryTip')"
+            class="tw:ms-auto tw:w-56"
+          >
+            <template #prefix>
+              <Search class="tw:h-3.5 tw:w-3.5" />
+            </template>
+          </UiInput>
         </div>
       </div>
       <div v-if="!mailListView || curMail" class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
@@ -589,15 +595,10 @@ onBeforeUnmount(() => {
         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
           <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" compact />
           <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-          <div class="tw:flex tw:items-center tw:gap-2">
-            <n-switch v-model:value="autoRefresh" size="small" :round="false">
-              <template #checked>
-                {{ autoRefreshLabel }}
-              </template>
-              <template #unchecked>
-                {{ t('autoRefresh') }}
-              </template>
-            </n-switch>
+          <div class="tw:flex tw:items-center tw:gap-1.5">
+            <UiSwitch v-model="autoRefresh" size="sm">
+              {{ autoRefresh ? autoRefreshLabel : t('autoRefresh') }}
+            </UiSwitch>
             <UiButton size="xs" variant="outline" @click="backFirstPageAndRefresh">
               <RefreshCw class="tw:h-3 tw:w-3 tw:shrink-0" />
               <span>{{ t('refresh') }}</span>
@@ -605,8 +606,16 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div v-if="showFilterInput" class="tw:mt-2">
-          <n-input v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" size="small" clearable />
+          <UiInput
+            v-model="localFilterKeyword"
+            size="sm"
+            clearable
+            :placeholder="t('keywordQueryTip')"
+          >
+            <template #prefix>
+              <Search class="tw:h-3.5 tw:w-3.5" />
+            </template>
+          </UiInput>
         </div>
       </div>
       <div class="mail-list-scroll mail-list-compact tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-2xs">
