@@ -330,7 +330,8 @@ const handleSaveToS3 = async (filename: string, blob: Blob) => {
     <div class="mail-content" :class="{ 'dark-mode': isDark }" :lang="translated?.language">
       <div v-if="canProcessMail" role="status" class="mail-processing-status tw:space-y-2.5">
         <UiAlert v-if="processingError" variant="destructive">{{ processingError }}</UiAlert>
-        <UiAlert v-if="summary" variant="info" closable :title="aiT('summary')" @close="closeSummary">
+        <UiAlert v-if="summary" variant="info" closable @close="closeSummary">
+          <div class="tw:mb-1 tw:font-semibold tw:text-foreground">{{ aiT('summary') }}</div>
           <div class="mail-processing-summary" :lang="summary.language">{{ summary.text }}</div>
         </UiAlert>
       </div>

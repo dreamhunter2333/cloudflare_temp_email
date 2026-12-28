@@ -417,7 +417,7 @@ test('attachment action keeps its label, count and downloads on narrow mobile', 
     await expect(attachments).toHaveClass(/n-button--default-type/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await attachments.click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('dialog', { name: 'Attachments', exact: true });
     await expect(dialog).toContainText('report.txt');
     await expect(dialog).toContainText('summary.csv');
     const downloaded = page.waitForEvent('download');

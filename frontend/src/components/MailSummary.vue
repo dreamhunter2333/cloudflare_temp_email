@@ -104,7 +104,7 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 .mail-summary-preview {
   font-size: 13px;
   line-height: 18px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .mail-summary-preview :deep(.n-ellipsis) {
