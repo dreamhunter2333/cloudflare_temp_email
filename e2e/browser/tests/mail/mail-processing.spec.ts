@@ -35,7 +35,7 @@ for (const reader of ['desktop', 'mobile', 'simple']) {
       const summary = page.locator('.mail-processing-summary');
       const translation = page.locator('.mail-content > .mail-translation');
       const title = page.locator('.mail-item .n-card-header__main, .n-drawer-header__main, h3').filter({ hasText: 'Delivery update' });
-      const close = page.getByRole('status').filter({ has: summary }).getByRole('button', { name: 'close', exact: true });
+      const close = page.getByRole('status').filter({ has: summary }).getByRole('button', { name: 'Dismiss', exact: true });
       await expect(summarize).toBeVisible();
       if (reader !== 'simple') {
         const actions = page.locator('.mail-actions');

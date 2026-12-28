@@ -31,9 +31,17 @@ const props = defineProps({
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
 })
 
+const emit = defineEmits<{
+  close: []
+}>()
+
 const uiLabel = useUiLabel()
 const dismissed = ref(false)
 const classes = computed(() => cn(alertVariants({ variant: props.variant }), props.class))
+const handleClose = () => {
+  dismissed.value = true
+  emit('close')
+}
 </script>
 
 <template>
@@ -45,7 +53,7 @@ const classes = computed(() => cn(alertVariants({ variant: props.variant }), pro
       v-if="closable"
       type="button"
       :aria-label="dismissLabel || uiLabel('dismiss', 'Dismiss')"
-      @click="dismissed = true"
+      @click="handleClose"
       class="tw:shrink-0 tw:inline-flex tw:h-5 tw:w-5 tw:items-center tw:justify-center tw:rounded tw:border-0 tw:bg-transparent tw:text-current tw:opacity-65 tw:hover:opacity-100 tw:cursor-pointer"
     >
       <X class="tw:h-3.5 tw:w-3.5" />

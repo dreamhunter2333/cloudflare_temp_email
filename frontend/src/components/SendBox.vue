@@ -285,7 +285,7 @@ onMounted(async () => {
                       <span class="tw:min-w-0 tw:truncate tw:text-muted-foreground">TO: {{ row.to_mail }}</span>
                       <span class="tw:shrink-0 tw:tabular-nums tw:text-muted-foreground">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
                     </div>
-                    <div class="tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
+                    <div class="n-thing-header__title tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
                       {{ row.subject || '—' }}
                     </div>
                     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
@@ -323,8 +323,8 @@ onMounted(async () => {
                   </n-popconfirm>
                 </div>
               </div>
-              <pre v-if="showCode" class="tw:mt-2 tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
-              <pre v-else-if="!curMail.is_html" class="tw:mt-2">{{ curMail.content }}</pre>
+              <pre v-if="showCode" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
+              <pre v-else-if="!curMail.is_html" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
               <div v-else v-html="sanitizedMailContent" class="tw:mt-2 tw:wrap-anywhere"></div>
             </n-card>
             <div v-else class="mail-item tw:flex tw:min-h-[55vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:p-8 tw:text-center">
@@ -361,7 +361,7 @@ onMounted(async () => {
                 <span class="tw:min-w-0 tw:truncate tw:text-muted-foreground">TO: {{ row.to_mail }}</span>
                 <span class="tw:shrink-0 tw:tabular-nums tw:text-muted-foreground">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
               </div>
-              <div class="tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
+              <div class="n-thing-header__title tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
                 {{ row.subject || '—' }}
               </div>
               <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
@@ -399,8 +399,8 @@ onMounted(async () => {
                 </n-popconfirm>
               </div>
             </div>
-            <pre v-if="showCode" class="tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
-            <pre v-else-if="!curMail.is_html">{{ curMail.content }}</pre>
+            <pre v-if="showCode" class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
+            <pre v-else-if="!curMail.is_html" class="tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
             <div v-else v-html="sanitizedMailContent" class="tw:wrap-anywhere"></div>
           </div>
         </n-drawer-content>
@@ -440,17 +440,17 @@ onMounted(async () => {
 }
 
 .sendbox-list-scroll :deep(.n-list-item.overlay-dark-backgroud) {
-  background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+  background-color: rgba(255, 255, 255, 0.1);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
 .sendbox-list-scroll :deep(.n-list-item.overlay-light-backgroud) {
-  background-color: color-mix(in srgb, var(--brand) 9%, transparent);
+  background-color: rgba(0, 0, 0, 0.1);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-:global(html[dir="rtl"]) .sendbox-list-scroll :deep(.n-list-item.overlay-dark-backgroud),
-:global(html[dir="rtl"]) .sendbox-list-scroll :deep(.n-list-item.overlay-light-backgroud) {
+html[dir="rtl"] .sendbox-list-scroll :deep(.n-list-item.overlay-dark-backgroud),
+html[dir="rtl"] .sendbox-list-scroll :deep(.n-list-item.overlay-light-backgroud) {
   box-shadow: inset -3px 0 0 var(--brand);
 }
 

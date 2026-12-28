@@ -85,7 +85,7 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 }
 
 .mail-summary-recipient {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .mail-summary-recipient :deep(.n-ellipsis) {
@@ -94,7 +94,7 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 
 .mail-summary-subject {
   font-size: 15px;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .mail-summary-muted {

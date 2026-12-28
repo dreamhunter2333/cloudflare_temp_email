@@ -679,17 +679,17 @@ onBeforeUnmount(() => {
 }
 
 .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud) {
-  background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+  background-color: rgba(255, 255, 255, 0.1);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
 .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
-  background-color: color-mix(in srgb, var(--brand) 9%, transparent);
+  background-color: rgba(0, 0, 0, 0.1);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-:global(html[dir="rtl"]) .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud),
-:global(html[dir="rtl"]) .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
+html[dir="rtl"] .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud),
+html[dir="rtl"] .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
   box-shadow: inset -3px 0 0 var(--brand);
 }
 
