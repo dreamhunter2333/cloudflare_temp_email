@@ -325,7 +325,7 @@ onMounted(async () => {
               </div>
               <pre v-if="showCode" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
               <pre v-else-if="!curMail.is_html" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
-              <div v-else v-html="sanitizedMailContent" class="tw:mt-2 tw:wrap-anywhere"></div>
+              <div v-else v-html="sanitizedMailContent" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto tw:wrap-anywhere"></div>
             </n-card>
             <div v-else class="mail-item tw:flex tw:min-h-[55vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:p-8 tw:text-center">
               <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
@@ -401,7 +401,7 @@ onMounted(async () => {
             </div>
             <pre v-if="showCode" class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" class="tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
-            <div v-else v-html="sanitizedMailContent" class="tw:wrap-anywhere"></div>
+            <div v-else v-html="sanitizedMailContent" class="tw:max-w-full tw:overflow-x-auto tw:wrap-anywhere"></div>
           </div>
         </n-drawer-content>
       </n-drawer>

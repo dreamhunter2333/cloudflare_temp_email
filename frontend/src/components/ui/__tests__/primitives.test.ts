@@ -258,11 +258,25 @@ describe('UI primitives', () => {
       }, { prefix: () => h('span', { class: 'test-prefix' }, 'Q') }),
     )
     expect(root.querySelector('.test-prefix')).not.toBeNull()
+    const input = root.querySelector('input') as HTMLInputElement
     const clearBtn = root.querySelector('button[aria-label="Clear"]') as HTMLButtonElement
     expect(clearBtn).not.toBeNull()
+    clearBtn.focus()
     clearBtn.click()
     await nextTick()
     expect(val.value).toBe('')
     expect(root.querySelector('button[aria-label="Clear"]')).toBeNull()
+    expect(document.activeElement).toBe(input)
+
+    // IME composition should defer model updates until compositionend
+    input.dispatchEvent(new Event('compositionstart'))
+    input.value = 'zhong'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(val.value).toBe('')
+    input.value = '中'
+    input.dispatchEvent(new Event('compositionend'))
+    await nextTick()
+    expect(val.value).toBe('中')
   })
 })

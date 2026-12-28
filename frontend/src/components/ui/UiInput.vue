@@ -50,6 +50,8 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 const uiLabel = useUiLabel()
+const inputRef = ref<HTMLInputElement | null>(null)
+const isComposing = ref(false)
 const passwordVisible = ref(false)
 const passwordToggleLabel = computed(() => (
   passwordVisible.value
@@ -64,12 +66,24 @@ const resolvedType = computed(() => {
 })
 
 const onInput = (event: Event) => {
+  if (isComposing.value || (event as InputEvent).isComposing) return
+  const target = event.target as HTMLInputElement
+  emit('update:modelValue', target.value)
+}
+
+const onCompositionStart = () => {
+  isComposing.value = true
+}
+
+const onCompositionEnd = (event: CompositionEvent) => {
+  isComposing.value = false
   const target = event.target as HTMLInputElement
   emit('update:modelValue', target.value)
 }
 
 const onClear = () => {
   emit('update:modelValue', '')
+  inputRef.value?.focus()
 }
 
 const onKeyupEnter = (event: KeyboardEvent) => {
@@ -94,6 +108,7 @@ const onKeyupEnter = (event: KeyboardEvent) => {
       <slot name="prefix" />
     </span>
     <input
+      ref="inputRef"
       v-bind="getInputAttrs()"
       :id="getResolvedId()"
       :type="resolvedType"
@@ -105,6 +120,8 @@ const onKeyupEnter = (event: KeyboardEvent) => {
       :maxlength="maxlength"
       :autocomplete="autocomplete"
       @input="onInput"
+      @compositionstart="onCompositionStart"
+      @compositionend="onCompositionEnd"
       @keyup.enter="onKeyupEnter"
       :class="cn(
         'tw:box-border tw:h-full tw:w-full tw:min-w-0 tw:border-0 tw:bg-transparent tw:text-foreground tw:placeholder:text-muted-foreground tw:focus:outline-none',
