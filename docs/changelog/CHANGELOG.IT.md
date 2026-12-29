@@ -43,6 +43,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Evitare che il badge della console di amministrazione venga tagliato sugli schermi stretti.
 - fix: |Frontend| Tradurre i nomi dei temi, sostituire la scheda Informazioni duplicata con la pagina di supporto e reindirizzare `/admin` a `/admin-portal` per evitare conflitti con le API.
 - fix: |Frontend| Evitare che i numeri di pagina vengano tagliati al ridimensionamento e invertire le frecce di navigazione nei layout da destra a sinistra.
 - fix: |Frontend| Consentire lo scorrimento della pagina sui grafici delle statistiche di amministrazione mantenendo lo zoom con Ctrl + rotellina.
