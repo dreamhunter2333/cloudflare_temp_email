@@ -319,7 +319,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
                 type="button"
                 role="checkbox"
                 :aria-checked="checkedSet.has(rowKey(row)) ? 'true' : 'false'"
-                :aria-label="uiLabel('selectRow', 'Select row')"
+                :aria-label="`${uiLabel('selectRow', 'Select row')} ${rowKey(row)}`"
                 class="tw:inline-flex tw:h-4 tw:w-4 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-[4px] tw:border tw:p-0 tw:transition-colors"
                 :class="checkedSet.has(rowKey(row))
                   ? 'tw:border-brand tw:bg-brand tw:text-brand-foreground'
