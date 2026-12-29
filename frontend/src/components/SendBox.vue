@@ -116,6 +116,10 @@ const refresh = async () => {
       pageSize.value, (currentPage - 1) * pageSize.value
     );
     if (seq !== refreshSeq) return;
+    if (results.length === 0 && currentPage > 1) {
+      page.value = currentPage - 1;
+      return;
+    }
     hasLoaded.value = true;
     fetchError.value = null;
     data.value = results.map((item) => {
