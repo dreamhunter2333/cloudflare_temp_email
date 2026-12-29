@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { h, ref } from 'vue'
+import { h, ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
 import { NButton, NPopconfirm, type DataTableColumns } from 'naive-ui'
+import { KeyRound, LogOut, Plus } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 interface PasskeyItem {
     passkey_id: string
@@ -35,6 +41,10 @@ const currentPasskeyId = ref<string | null>(null)
 const currentPasskeyName = ref('')
 
 const { t } = useScopedI18n('views.user.UserSettings')
+const { t: accountT } = useScopedI18n('views.index.AccountSettings')
+const passkeyFieldPrefix = useId()
+const createPasskeyInputId = `${passkeyFieldPrefix}-create-passkey`
+const renamePasskeyInputId = `${passkeyFieldPrefix}-rename-passkey`
 
 
 const logout = async () => {
@@ -176,67 +186,68 @@ const renamePasskey = async () => {
 </script>
 
 <template>
-    <div class="center" v-if="userSettings.user_email">
-        <n-card :bordered="false" embedded>
-            <n-button @click="showPasskeyList = true; fetchPasskeyList();" secondary block strong>
-                {{ t('showPasskeyList') }}
-            </n-button>
-            <n-button @click="showCreatePasskey = true" type="primary" secondary block strong>
-                {{ t('createPasskey') }}
-            </n-button>
-            <n-alert :show-icon="false" :bordered="false">
-                <span>
-                    {{ t('passordTip') }}
-                </span>
-            </n-alert>
-            <n-button @click="showLogout = true" secondary block strong>
-                {{ t('logout') }}
-            </n-button>
-        </n-card>
-        <n-modal v-model:show="showCreatePasskey" preset="dialog" :title="t('createPasskey')">
-            <n-input v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
-            <template #action>
-                <n-button :loading="createPasskeyLoading" @click="createPasskey" size="small" tertiary type="primary">
+    <div class="tw:mx-auto tw:w-full tw:max-w-[800px] tw:text-start" v-if="userSettings.user_email">
+        <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:space-y-3">
+            <div class="tw:flex tw:flex-col tw:gap-2.5">
+                <UiButton variant="brand" size="md" block @click="showCreatePasskey = true">
+                    <Plus class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('createPasskey') }}</span>
+                </UiButton>
+                <UiButton variant="outline" size="md" block @click="showPasskeyList = true; fetchPasskeyList();">
+                    <KeyRound class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('showPasskeyList') }}</span>
+                </UiButton>
+            </div>
+            <UiAlert variant="info">
+                <span>{{ t('passordTip') }}</span>
+            </UiAlert>
+            <UiSeparator />
+            <UiButton variant="destructive-outline" size="md" block @click="showLogout = true">
+                <LogOut class="tw:h-4 tw:w-4 tw:shrink-0" />
+                <span>{{ t('logout') }}</span>
+            </UiButton>
+        </div>
+
+        <UiDialog v-model:show="showCreatePasskey" :title="t('createPasskey')" class="tw:max-w-[440px]">
+            <div class="tw:space-y-1.5">
+                <label :for="createPasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
+                <UiInput v-model="passkeyName" :input-id="createPasskeyInputId" :placeholder="t('passkeyNamePlaceholder')" @enter="createPasskey" />
+            </div>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showCreatePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="createPasskeyLoading" @click="createPasskey">
                     {{ t('createPasskey') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showRenamePasskey" preset="dialog" :title="t('renamePasskey')">
-            <n-input v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
-            <template #action>
-                <n-button :loading="renamePasskeyLoading" @click="renamePasskey" size="small" tertiary type="primary">
+                </UiButton>
+            </div>
+        </UiDialog>
+
+        <UiDialog v-model:show="showRenamePasskey" :title="t('renamePasskey')" class="tw:max-w-[440px]">
+            <div class="tw:space-y-1.5">
+                <label :for="renamePasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
+                <UiInput v-model="currentPasskeyName" :input-id="renamePasskeyInputId" :placeholder="t('renamePasskeyNamePlaceholder')" @enter="renamePasskey" />
+            </div>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showRenamePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="renamePasskeyLoading" @click="renamePasskey">
                     {{ t('renamePasskey') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showPasskeyList" preset="card" :title="t('showPasskeyList')">
-            <n-data-table :columns="passkeyColumns" :data="passkeyData" :bordered="false" embedded />
-        </n-modal>
-        <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
-            <p>{{ t('logoutConfirm') }}</p>
-            <template #action>
-                <n-button @click="logout" size="small" tertiary type="warning">
+                </UiButton>
+            </div>
+        </UiDialog>
+
+        <UiDialog v-model:show="showPasskeyList" :title="t('showPasskeyList')" class="tw:max-w-[760px]">
+            <div class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:border tw:border-border">
+                <n-data-table :columns="passkeyColumns" :data="passkeyData" :bordered="false" embedded />
+            </div>
+        </UiDialog>
+
+        <UiDialog v-model:show="showLogout" :title="t('logout')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('logoutConfirm') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showLogout = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="logout">
                     {{ t('logout') }}
-                </n-button>
-            </template>
-        </n-modal>
+                </UiButton>
+            </div>
+        </UiDialog>
     </div>
 </template>
-
-<style scoped>
-.center {
-    display: flex;
-    justify-content: center;
-}
-
-
-.n-card {
-    max-width: 800px;
-    text-align: start;
-}
-
-.n-button {
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-</style>

@@ -71,7 +71,7 @@ test.describe('Passkey Browser Flow', () => {
       await page.getByRole('button', { name: 'Create Passkey' }).click();
 
       // Fill passkey name in the modal
-      const createModal = page.locator('.n-dialog');
+      const createModal = page.getByRole('dialog', { name: 'Create Passkey' });
       await expect(createModal).toBeVisible({ timeout: 5_000 });
       await createModal.getByRole('textbox').fill('E2E Test Passkey');
 
@@ -84,15 +84,15 @@ test.describe('Passkey Browser Flow', () => {
       // === Step 4: Verify passkey appears in the list ===
       await page.getByRole('button', { name: 'Show Passkey List' }).click();
 
-      const listModal = page.locator('.n-card-header:has-text("Show Passkey List")').locator('..');
-      await expect(page.getByText('E2E Test Passkey')).toBeVisible({ timeout: 5_000 });
+      const listModal = page.getByRole('dialog', { name: 'Show Passkey List' });
+      await expect(listModal.getByText('E2E Test Passkey')).toBeVisible({ timeout: 5_000 });
 
       // Close the list modal
       await page.keyboard.press('Escape');
 
       // === Step 5: Logout ===
       await page.getByRole('button', { name: 'Logout' }).click();
-      const logoutModal = page.locator('.n-dialog');
+      const logoutModal = page.getByRole('dialog', { name: 'Logout' });
       await expect(logoutModal).toBeVisible({ timeout: 5_000 });
       await logoutModal.getByRole('button', { name: 'Logout' }).click();
 

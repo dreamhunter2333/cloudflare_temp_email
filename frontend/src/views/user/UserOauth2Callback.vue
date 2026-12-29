@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router';
+import { Loader2 } from '@lucide/vue';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api';
@@ -65,8 +66,13 @@ onMounted(async () => {
 </script>
 
 <template>
-    <n-card :bordered="false" embedded>
-        <n-result status="info" :title="t('logging')" :description="errorInfo">
-        </n-result>
-    </n-card>
+    <div class="tw:mx-auto tw:my-10 tw:w-full tw:max-w-md tw:px-4">
+        <div class="tw:box-border tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs">
+            <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-brand-soft tw:text-brand">
+                <Loader2 class="tw:h-6 tw:w-6 tw:animate-spin" />
+            </span>
+            <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('logging') }}</h2>
+            <p v-if="errorInfo" class="tw:m-0 tw:text-sm tw:text-destructive">{{ errorInfo }}</p>
+        </div>
+    </div>
 </template>

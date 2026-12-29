@@ -19,6 +19,7 @@
 
 ### Features
 
+- feat: |UI| Modernize User Center pages (Address Management, User Inbox/Sent/Compose, User Settings & Passkey dialogs, Bind Address, and OAuth2 callback) with theme-aware cards, dialogs, and search toolbars.
 - feat: |UI| Modernize index mailbox pages (Send Mail composer, Mailbox Settings, Web Push, Auto Reply, S3 Attachments, Local Addresses, and Simple Mode) with theme-aware cards, dialogs, switches, and unified controls.
 - feat: |UI| Modernize core mail components (MailBox, SendBox, MailSummary, MailContentRenderer, AddressSelect) with theme-aware toolbars, split panes, dialogs, and brand-accented selection states.
 - feat: |UI| Refresh entry views (Login, Address Bar, Redeem, About) with theme-aware cards, cleaner spacing, and responsive modals.

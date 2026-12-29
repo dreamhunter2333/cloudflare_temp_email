@@ -6,7 +6,9 @@ import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { useGlobalState } from '../../store'
 import { getErrorMessage } from '../../utils'
+import { Search, Send } from '@lucide/vue'
 import SendBox from '../../components/SendBox.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 interface BindAddressItem {
     id: number
@@ -131,21 +133,28 @@ onMounted(fetchAddresses)
 <template>
     <div class="user-send-box">
         <template v-if="mode === 'send_mail'">
-            <n-empty v-if="!selectedAddressId" class="address-empty" :description="t('noAddress')" />
+            <div v-if="!selectedAddressId" class="tw:box-border tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:py-16 tw:px-4 tw:text-center tw:shadow-xs">
+                <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+                    <Send class="tw:h-6 tw:w-6" />
+                </span>
+                <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('noAddress') }}</p>
+            </div>
             <SendMail v-else :key="selectedAddressId" v-model:address-id="selectedAddressId"
                 :address-options="addressOptions" :address-loading="addressLoading"
                 @address-scroll="handleAddressScroll" @sent="emit('sent')" />
         </template>
         <template v-else>
-            <n-input-group>
-                <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
-                    :loading="addressLoading" :placeholder="mailboxT('addressQueryTip')"
-                    @scroll="handleAddressScroll" />
-                <n-button @click="querySendbox" type="primary" tertiary>
-                    {{ mailboxT('query') }}
-                </n-button>
-            </n-input-group>
-            <div class="filter-spacing"></div>
+            <div class="tw:box-border tw:mb-3 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
+                <div class="tw:min-w-[200px] tw:flex-1">
+                    <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
+                        :loading="addressLoading" :placeholder="mailboxT('addressQueryTip')"
+                        @scroll="handleAddressScroll" />
+                </div>
+                <UiButton variant="brand" size="sm" @click="querySendbox">
+                    <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                    <span>{{ mailboxT('query') }}</span>
+                </UiButton>
+            </div>
             <SendBox :key="sendboxKey" :fetch-mail-data="fetchSendbox" show-e-mail-from
                 :enable-user-delete-email="openSettings.enableUserDeleteEmail"
                 :delete-mail="deleteSendboxMail" />
