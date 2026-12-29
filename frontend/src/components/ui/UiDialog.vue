@@ -94,7 +94,7 @@ const close = () => emit('update:show', false)
 const onKeydown = (event: KeyboardEvent) => {
   if (!props.show) return
   if (openDialogStack[openDialogStack.length - 1] !== dialogToken) return
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.isComposing) {
     event.preventDefault()
     event.stopImmediatePropagation()
     close()
