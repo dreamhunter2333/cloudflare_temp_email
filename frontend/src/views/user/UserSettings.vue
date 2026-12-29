@@ -120,6 +120,7 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
                             tertiary: true,
                             type: "primary",
                             onClick: () => {
+                                if (renamePasskeyLoading.value) return;
                                 showRenamePasskey.value = true;
                                 currentPasskeyId.value = row.passkey_id;
                             }
@@ -227,26 +228,48 @@ const deletePasskey = async () => {
             </UiButton>
         </div>
 
-        <UiDialog v-model:show="showCreatePasskey" :title="t('createPasskey')" class="tw:max-w-[440px]">
+        <UiDialog
+            :show="showCreatePasskey"
+            :title="t('createPasskey')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!createPasskeyLoading) showCreatePasskey = val }"
+        >
             <div class="tw:space-y-1.5">
                 <label :for="createPasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
                 <UiInput v-model="passkeyName" :input-id="createPasskeyInputId" :placeholder="t('passkeyNamePlaceholder')" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showCreatePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
+                    :disabled="createPasskeyLoading"
+                    @click="showCreatePasskey = false"
+                >{{ accountT('cancel') }}</UiButton>
                 <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="createPasskeyLoading" @click="createPasskey">
                     {{ t('createPasskey') }}
                 </UiButton>
             </div>
         </UiDialog>
 
-        <UiDialog v-model:show="showRenamePasskey" :title="t('renamePasskey')" class="tw:max-w-[440px]">
+        <UiDialog
+            :show="showRenamePasskey"
+            :title="t('renamePasskey')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!renamePasskeyLoading) showRenamePasskey = val }"
+        >
             <div class="tw:space-y-1.5">
                 <label :for="renamePasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
                 <UiInput v-model="currentPasskeyName" :input-id="renamePasskeyInputId" :placeholder="t('renamePasskeyNamePlaceholder')" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showRenamePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
+                    :disabled="renamePasskeyLoading"
+                    @click="showRenamePasskey = false"
+                >{{ accountT('cancel') }}</UiButton>
                 <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="renamePasskeyLoading" @click="renamePasskey">
                     {{ t('renamePasskey') }}
                 </UiButton>

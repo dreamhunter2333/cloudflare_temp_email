@@ -247,6 +247,7 @@ const columns = computed<DataTableColumns<BindAddressRow>>(() => [
                         tertiary: true,
                         type: "primary",
                         onClick: () => {
+                            if (transferLoading.value) return;
                             currentAddressId.value = row.id;
                             currentAddress.value = row.name;
                             showTranferAddress.value = true;
@@ -287,7 +288,12 @@ watch([page, pageSize], async () => {
     <div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="credentialAddress"
             :jwt="currentAddressCredential" />
-        <UiDialog v-model:show="showTranferAddress" :title="t('transferAddress')" class="tw:max-w-[460px]">
+        <UiDialog
+            :show="showTranferAddress"
+            :title="t('transferAddress')"
+            class="tw:max-w-[460px]"
+            @update:show="(val: boolean) => { if (!transferLoading) showTranferAddress = val }"
+        >
             <div class="tw:space-y-3">
                 <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t("transferAddressTip") }}</p>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
@@ -300,7 +306,13 @@ watch([page, pageSize], async () => {
                 </div>
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showTranferAddress = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
+                    :disabled="transferLoading"
+                    @click="showTranferAddress = false"
+                >{{ accountT('cancel') }}</UiButton>
                 <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || transferLoading" @click="transferAddress">
                     {{ t('transferAddress') }}
                 </UiButton>

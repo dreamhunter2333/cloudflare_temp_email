@@ -7,9 +7,20 @@ import {
   FRONTEND_URL,
   WORKER_URL,
   createTestAddress,
-  deleteAddress,
   hashPassword,
 } from '../../../fixtures/test-helpers';
+
+async function deleteAddressByName(request: APIRequestContext, addressName: string) {
+  const res = await request.get(`${WORKER_URL}/admin/address`, {
+    params: { limit: '100', offset: '0', query: addressName },
+  });
+  if (!res.ok()) return;
+  const body = await res.json();
+  const row = body.results?.find((item: { id: number; name: string }) => item.name === addressName);
+  if (row) {
+    await request.delete(`${WORKER_URL}/admin/delete_address/${row.id}`);
+  }
+}
 
 async function saveUserSettings(request: APIRequestContext, settings: Record<string, unknown>) {
   const response = await request.post(`${WORKER_URL}/admin/user_settings`, { data: settings });
@@ -100,25 +111,38 @@ test.describe('User address transfer dialog', () => {
       // Full long address must be readable without horizontal overflow at 320px
       const addressBadge = transferDialog.getByText(createdAddress.address, { exact: true });
       await expect(addressBadge).toBeVisible();
-      const layoutMetrics = await transferDialog.evaluate((dialogEl, addressText) => {
-        const dialogRect = dialogEl.getBoundingClientRect();
-        const badgeEl = Array.from(dialogEl.querySelectorAll('span'))
-          .find((el) => el.textContent?.trim() === addressText);
-        const badgeRect = badgeEl?.getBoundingClientRect();
+      const layoutMetrics = await addressBadge.evaluate((badgeEl) => {
+        const badgeRect = badgeEl.getBoundingClientRect();
+        const dialogOverlay = badgeEl.closest('[role="dialog"]');
+        const ancestors: Array<{ scrollWidth: number; clientWidth: number; right: number }> = [];
+        let el: HTMLElement | null = badgeEl.parentElement;
+        while (el && el !== dialogOverlay) {
+          const rect = el.getBoundingClientRect();
+          ancestors.push({
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            right: rect.right,
+          });
+          el = el.parentElement;
+        }
         return {
-          dialogScrollWidth: dialogEl.scrollWidth,
-          dialogClientWidth: dialogEl.clientWidth,
-          dialogRight: dialogRect.right,
-          badgeRight: badgeRect?.right ?? 0,
-          badgeLeft: badgeRect?.left ?? 0,
+          badgeScrollWidth: badgeEl.scrollWidth,
+          badgeClientWidth: badgeEl.clientWidth,
+          badgeLeft: badgeRect.left,
+          badgeRight: badgeRect.right,
           viewportWidth: window.innerWidth,
+          ancestors,
         };
-      }, createdAddress.address);
+      });
 
-      expect(layoutMetrics.dialogScrollWidth).toBeLessThanOrEqual(layoutMetrics.dialogClientWidth + 1);
-      expect(layoutMetrics.dialogRight).toBeLessThanOrEqual(layoutMetrics.viewportWidth + 1);
-      expect(layoutMetrics.badgeRight).toBeLessThanOrEqual(layoutMetrics.dialogRight + 1);
+      expect(layoutMetrics.badgeScrollWidth).toBeLessThanOrEqual(layoutMetrics.badgeClientWidth + 1);
       expect(layoutMetrics.badgeLeft).toBeGreaterThanOrEqual(0);
+      expect(layoutMetrics.badgeRight).toBeLessThanOrEqual(layoutMetrics.viewportWidth + 1);
+      expect(layoutMetrics.ancestors.length).toBeGreaterThan(0);
+      for (const ancestor of layoutMetrics.ancestors) {
+        expect(ancestor.scrollWidth).toBeLessThanOrEqual(ancestor.clientWidth + 1);
+        expect(ancestor.right).toBeLessThanOrEqual(layoutMetrics.viewportWidth + 1);
+      }
 
       // Confirming input via IME compositionend + Enter must NOT trigger transfer
       const targetEmailInput = transferDialog.getByRole('textbox');
@@ -148,15 +172,17 @@ test.describe('User address transfer dialog', () => {
     } finally {
       try {
         try {
+          const cleanups: Promise<unknown>[] = [];
           if (createdAddress) {
-            await deleteAddress(request, createdAddress.jwt);
+            cleanups.push(deleteAddressByName(request, createdAddress.address));
           }
           if (sourceUserId !== undefined) {
-            await request.delete(`${WORKER_URL}/admin/users/${sourceUserId}`);
+            cleanups.push(request.delete(`${WORKER_URL}/admin/users/${sourceUserId}`));
           }
           if (targetUserId !== undefined) {
-            await request.delete(`${WORKER_URL}/admin/users/${targetUserId}`);
+            cleanups.push(request.delete(`${WORKER_URL}/admin/users/${targetUserId}`));
           }
+          await Promise.allSettled(cleanups);
         } finally {
           if (originalUserSettings) {
             await saveUserSettings(request, originalUserSettings);
