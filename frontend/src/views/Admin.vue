@@ -8,13 +8,11 @@ import {
   Cpu,
   Database,
   FileQuestion,
-  Info,
   KeyRound,
   LogOut,
   Mail,
   Mailbox,
   MailPlus,
-  Palette,
   Send,
   SendHorizontal,
   Settings,
@@ -50,10 +48,8 @@ import UserOauth2Settings from './admin/UserOauth2Settings.vue';
 import RoleAddressConfig from './admin/RoleAddressConfig.vue';
 import Mails from './admin/Mails.vue';
 import MailsUnknow from './admin/MailsUnknow.vue';
-import About from './common/About.vue';
 import Maintenance from './admin/Maintenance.vue';
 import DatabaseManager from './admin/DatabaseManager.vue';
-import Appearance from './common/Appearance.vue';
 import Telegram from './admin/Telegram.vue';
 import Webhook from './admin/Webhook.vue';
 import MailWebhook from './admin/MailWebhook.vue';
@@ -169,9 +165,7 @@ const navGroups = computed<AdminNavGroup[]>(() => {
       items: [
         { key: 'telegram', label: t('telegram'), icon: Bot },
         { key: 'maintenance', label: t('maintenance'), icon: Wrench },
-        { key: 'appearance', label: t('appearance'), icon: Palette },
         { key: 'adminAccount', label: t('adminAccount'), icon: ShieldCheck },
-        { key: 'about', label: t('about'), icon: Info },
       ],
     },
   ]
@@ -334,7 +328,6 @@ onMounted(async () => {
 
         <Telegram v-else-if="adminTab === 'telegram'" />
         <Maintenance v-else-if="adminTab === 'maintenance'" />
-        <Appearance v-else-if="adminTab === 'appearance'" />
 
         <div v-else-if="adminTab === 'adminAccount'" class="tw:mx-auto tw:w-full tw:max-w-[600px] tw:py-4 tw:text-start">
           <div class="tw:box-border tw:space-y-4 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-5 tw:shadow-xs">
@@ -356,8 +349,6 @@ onMounted(async () => {
             </template>
           </div>
         </div>
-
-        <About v-else-if="adminTab === 'about'" />
       </div>
     </div>
 

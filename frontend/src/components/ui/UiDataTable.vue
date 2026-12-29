@@ -1,0 +1,183 @@
+<script setup lang="ts" generic="T extends Record<string, any>">
+import { computed, defineComponent, h, type PropType, type VNodeChild } from 'vue'
+import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
+
+export type UiTableSortOrder = 'ascend' | 'descend' | false
+
+export interface UiTableColumn<Row = Record<string, any>> {
+  key: string
+  title?: string
+  width?: number | string
+  minWidth?: number | string
+  align?: 'left' | 'center' | 'right'
+  sorter?: boolean
+  sortOrder?: UiTableSortOrder
+  render?: (row: Row, index: number) => VNodeChild
+}
+
+export interface UiTableSortState {
+  columnKey: string
+  order: UiTableSortOrder
+}
+
+const props = defineProps({
+  columns: { type: Array as PropType<UiTableColumn<T>[]>, required: true },
+  data: { type: Array as PropType<T[]>, default: () => [] },
+  rowKey: { type: Function as PropType<(row: T) => string | number>, required: true },
+  selectable: { type: Boolean, default: false },
+  checkedRowKeys: { type: Array as PropType<Array<string | number>>, default: () => [] },
+  minWidth: { type: [Number, String], default: '100%' },
+  emptyText: { type: String, default: '—' },
+})
+
+const emit = defineEmits<{
+  (e: 'update:checkedRowKeys', value: Array<string | number>): void
+  (e: 'update:sorter', value: UiTableSortState): void
+}>()
+
+const CellRenderer = defineComponent({
+  name: 'UiTableCellRenderer',
+  props: {
+    renderFn: { type: Function as PropType<(row: T, index: number) => VNodeChild>, required: true },
+    row: { type: Object as PropType<T>, required: true },
+    index: { type: Number, required: true },
+  },
+  setup(cellProps) {
+    return () => cellProps.renderFn(cellProps.row, cellProps.index)
+  },
+})
+
+const checkedSet = computed(() => new Set(props.checkedRowKeys))
+const allKeys = computed(() => props.data.map(row => props.rowKey(row)))
+const allChecked = computed(() => allKeys.value.length > 0 && allKeys.value.every(k => checkedSet.value.has(k)))
+const someChecked = computed(() => allKeys.value.some(k => checkedSet.value.has(k)) && !allChecked.value)
+
+const toggleAll = () => {
+  if (allChecked.value) {
+    const pageSet = new Set(allKeys.value)
+    emit('update:checkedRowKeys', props.checkedRowKeys.filter(k => !pageSet.has(k)))
+  } else {
+    const merged = new Set(props.checkedRowKeys)
+    allKeys.value.forEach(k => merged.add(k))
+    emit('update:checkedRowKeys', Array.from(merged))
+  }
+}
+
+const toggleRow = (key: string | number) => {
+  if (checkedSet.value.has(key)) {
+    emit('update:checkedRowKeys', props.checkedRowKeys.filter(k => k !== key))
+  } else {
+    emit('update:checkedRowKeys', [...props.checkedRowKeys, key])
+  }
+}
+
+const toggleSort = (col: UiTableColumn<T>) => {
+  if (!col.sorter) return
+  let next: UiTableSortOrder = 'ascend'
+  if (col.sortOrder === 'ascend') next = 'descend'
+  else if (col.sortOrder === 'descend') next = false
+  emit('update:sorter', { columnKey: col.key, order: next })
+}
+
+const formatDim = (val?: number | string) => {
+  if (val === undefined) return undefined
+  return typeof val === 'number' ? `${val}px` : val
+}
+
+const colStyle = (col: UiTableColumn<T>) => ({
+  width: formatDim(col.width),
+  minWidth: formatDim(col.minWidth),
+})
+
+const alignClass = (align?: 'left' | 'center' | 'right') => {
+  if (align === 'center') return 'tw:text-center'
+  if (align === 'right') return 'tw:text-right'
+  return 'tw:text-start'
+}
+
+const tableMinWidth = computed(() => formatDim(props.minWidth))
+const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1 : 0))
+</script>
+
+<template>
+  <div class="tw:box-border tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-card tw:shadow-xs">
+    <div class="tw:w-full tw:overflow-x-auto">
+      <table
+        class="tw:w-full tw:border-collapse tw:text-start tw:text-[13px]"
+        :style="{ minWidth: tableMinWidth }"
+      >
+        <thead>
+          <tr class="tw:border-b tw:border-border tw:bg-muted/40">
+            <th v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
+              <input
+                type="checkbox"
+                :checked="allChecked"
+                :indeterminate="someChecked"
+                aria-label="Select all"
+                class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
+                @change="toggleAll"
+              />
+            </th>
+            <th
+              v-for="col in columns"
+              :key="col.key"
+              :style="colStyle(col)"
+              class="tw:whitespace-nowrap tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground"
+              :class="alignClass(col.align)"
+            >
+              <button
+                v-if="col.sorter"
+                type="button"
+                class="tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:border-0 tw:bg-transparent tw:p-0 tw:text-xs tw:font-medium tw:text-muted-foreground tw:transition-colors tw:hover:text-foreground"
+                @click="toggleSort(col)"
+              >
+                <span>{{ col.title }}</span>
+                <ArrowUp v-if="col.sortOrder === 'ascend'" class="tw:h-3.5 tw:w-3.5 tw:text-brand" />
+                <ArrowDown v-else-if="col.sortOrder === 'descend'" class="tw:h-3.5 tw:w-3.5 tw:text-brand" />
+                <ArrowUpDown v-else class="tw:h-3.5 tw:w-3.5 tw:opacity-50" />
+              </button>
+              <span v-else>{{ col.title }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="data.length === 0">
+            <td :colspan="totalColSpan" class="tw:px-4 tw:py-10 tw:text-center tw:text-sm tw:text-muted-foreground">
+              <slot name="empty">{{ emptyText }}</slot>
+            </td>
+          </tr>
+          <tr
+            v-for="(row, rowIdx) in data"
+            v-else
+            :key="rowKey(row)"
+            class="tw:border-b tw:border-border/70 tw:transition-colors tw:last:border-b-0 tw:hover:bg-accent/50"
+            :class="selectable && checkedSet.has(rowKey(row)) ? 'tw:bg-brand-soft/30' : ''"
+          >
+            <td v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
+              <input
+                type="checkbox"
+                :checked="checkedSet.has(rowKey(row))"
+                aria-label="Select row"
+                class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
+                @change="toggleRow(rowKey(row))"
+              />
+            </td>
+            <td
+              v-for="col in columns"
+              :key="col.key"
+              :style="colStyle(col)"
+              class="tw:px-3.5 tw:py-2.5 tw:align-middle tw:text-foreground"
+              :class="alignClass(col.align)"
+            >
+              <CellRenderer v-if="col.render" :render-fn="col.render" :row="row" :index="rowIdx" />
+              <template v-else>{{ row[col.key] }}</template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div v-if="$slots.footer" class="tw:border-t tw:border-border tw:bg-muted/20 tw:px-3.5 tw:py-2.5">
+      <slot name="footer" />
+    </div>
+  </div>
+</template>

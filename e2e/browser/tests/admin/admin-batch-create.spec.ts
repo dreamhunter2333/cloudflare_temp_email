@@ -231,7 +231,7 @@ test('requires a domain', async ({ page }) => {
   await openCreate(page, 'en', []);
   await expect(createBatch(page)).toBeDisabled();
   await page.locator('.n-radio').getByText('Single creation', { exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Create Email Address', exact: true })).toBeDisabled();
+  await expect(form(page).getByRole('button', { name: 'Create Email Address', exact: true })).toBeDisabled();
   expect(calls).toBe(0);
 });
 

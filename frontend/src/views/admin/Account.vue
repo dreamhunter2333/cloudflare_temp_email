@@ -1,22 +1,26 @@
 <script setup lang="ts">
 import { ref, h, onMounted, watch, computed, useId } from 'vue';
 import {
-    NBadge, NButton, NMenu, useMessage,
-    type DataTableColumns, type DataTableSortState
+    NDropdown, useMessage,
+    type DropdownOption
 } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
-import { Search } from '@lucide/vue'
+import {
+    Eraser, KeyRound, LockKeyhole, Mail, MoreHorizontal,
+    Search, SendHorizontal, Trash2
+} from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
-import { MenuFilled } from '@vicons/material'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiDataTable, { type UiTableColumn, type UiTableSortState } from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiPagination from '@/components/ui/UiPagination.vue'
 
 interface AddressRow {
     id: number
@@ -297,7 +301,7 @@ const searchData = () => {
     }
 }
 
-const handleSorterChange = (sorter: DataTableSortState) => {
+const handleSorterChange = (sorter: UiTableSortState) => {
     sortBy.value = sorter.columnKey ? String(sorter.columnKey) : "";
     sortOrder.value = sorter.order || false;
     if (page.value === 1) {
@@ -307,43 +311,124 @@ const handleSorterChange = (sorter: DataTableSortState) => {
     }
 }
 
-const columns = computed<DataTableColumns<AddressRow>>(() => [
+const handleRowAction = (key: string, row: AddressRow) => {
+    switch (key) {
+        case 'credential':
+            void showCredential(row)
+            break
+        case 'viewMails':
+            adminMailTabAddress.value = row.name
+            adminTab.value = 'mails'
+            break
+        case 'viewSendBox':
+            adminSendBoxTabAddress.value = row.name
+            adminTab.value = 'sendBox'
+            break
+        case 'clearInbox':
+            if (clearInboxLoading.value) return
+            curClearInboxAddressId.value = row.id
+            showClearInbox.value = true
+            break
+        case 'clearSentItems':
+            if (clearSentLoading.value) return
+            curClearSentItemsAddressId.value = row.id
+            showClearSentItems.value = true
+            break
+        case 'resetPassword':
+            if (resetPasswordLoading.value) return
+            curResetPasswordAddressId.value = row.id
+            showResetPassword.value = true
+            break
+        case 'delete':
+            if (deleteLoading.value) return
+            curDeleteAddressId.value = row.id
+            showDeleteAccount.value = true
+            break
+    }
+}
+
+const getRowActionOptions = (row: AddressRow): DropdownOption[] => [
     {
-        type: 'selection'
+        label: t('showCredential'),
+        key: 'credential',
+        icon: () => h(KeyRound, { class: 'tw:h-3.5 tw:w-3.5' }),
     },
+    ...(row.mail_count > 0 ? [{
+        label: t('viewMails'),
+        key: 'viewMails',
+        icon: () => h(Mail, { class: 'tw:h-3.5 tw:w-3.5' }),
+    }] : []),
+    ...(row.send_count > 0 ? [{
+        label: t('viewSendBox'),
+        key: 'viewSendBox',
+        icon: () => h(SendHorizontal, { class: 'tw:h-3.5 tw:w-3.5' }),
+    }] : []),
+    ...(row.mail_count > 0 ? [{
+        label: t('clearInbox'),
+        key: 'clearInbox',
+        icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
+    }] : []),
+    ...(row.send_count > 0 ? [{
+        label: t('clearSentItems'),
+        key: 'clearSentItems',
+        icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
+    }] : []),
+    ...(openSettings.value?.enableAddressPassword ? [{
+        label: t('resetPassword'),
+        key: 'resetPassword',
+        icon: () => h(LockKeyhole, { class: 'tw:h-3.5 tw:w-3.5' }),
+    }] : []),
+    { type: 'divider', key: 'divider-delete' },
+    {
+        label: t('delete'),
+        key: 'delete',
+        icon: () => h(Trash2, { class: 'tw:h-3.5 tw:w-3.5 tw:text-destructive' }),
+        props: { class: 'tw:text-destructive' },
+    },
+]
+
+const columns = computed<UiTableColumn<AddressRow>[]>(() => [
     {
         title: "ID",
         key: "id",
+        width: 56,
         sorter: true,
         sortOrder: sortBy.value === 'id' ? sortOrder.value : false
     },
     {
         title: t('emailAddress'),
         key: "name",
+        minWidth: 190,
         sorter: true,
-        sortOrder: sortBy.value === 'name' ? sortOrder.value : false
+        sortOrder: sortBy.value === 'name' ? sortOrder.value : false,
+        render(row) {
+            return h('span', { class: 'tw:font-mono tw:text-[13px] tw:text-foreground tw:whitespace-nowrap' }, row.name)
+        }
     },
     {
         title: t('created_at'),
         key: "created_at",
+        width: 152,
         sorter: true,
         sortOrder: sortBy.value === 'created_at' ? sortOrder.value : false,
         render(row) {
-            return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.created_at, useUTCDate.value));
+            return h('span', { class: 'tw:text-xs tw:text-muted-foreground tw:whitespace-nowrap tw:tabular-nums' }, utcToLocalDate(row.created_at, useUTCDate.value));
         }
     },
     {
         title: t('updated_at'),
         key: "updated_at",
+        width: 152,
         sorter: true,
         sortOrder: sortBy.value === 'updated_at' ? sortOrder.value : false,
         render(row) {
-            return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.updated_at, useUTCDate.value));
+            return h('span', { class: 'tw:text-xs tw:text-muted-foreground tw:whitespace-nowrap tw:tabular-nums' }, utcToLocalDate(row.updated_at, useUTCDate.value));
         }
     },
     ...(openSettings.value.enableAddressExpiry ? [{
         title: t('expires_at'),
         key: "expires_at",
+        width: 96,
         render(row: AddressRow) {
             return renderAddressExpiryCell(row.expires_at, useUTCDate.value, t, nowMs.value);
         }
@@ -351,32 +436,40 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
     {
         title: t('source_meta'),
         key: "source_meta",
+        width: 108,
         sorter: true,
         sortOrder: sortBy.value === 'source_meta' ? sortOrder.value : false,
         render(row) {
             const val = row.source_meta;
-            if (!val) return '';
+            if (!val) return h('span', { class: 'tw:text-muted-foreground' }, '—');
             const ipv4Regex = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
             const ipv6Regex = /^[0-9a-fA-F:]+$/;
             if (ipv4Regex.test(val) || (val.includes(':') && ipv6Regex.test(val) && !val.startsWith('tg:'))) {
                 return h('a', {
                     href: `https://ip.im/${val}`,
                     target: '_blank',
-                    rel: 'noopener noreferrer'
+                    rel: 'noopener noreferrer',
+                    class: 'tw:font-mono tw:text-xs tw:text-brand tw:no-underline tw:hover:underline tw:whitespace-nowrap'
                 }, val);
             }
-            return val;
+            return h('span', { class: 'tw:font-mono tw:text-xs tw:text-muted-foreground tw:whitespace-nowrap' }, val);
         }
     },
     {
         title: t('mail_count'),
         key: "mail_count",
+        width: 82,
+        align: 'center',
         sorter: true,
         sortOrder: sortBy.value === 'mail_count' ? sortOrder.value : false,
         render(row) {
-            return h(NButton,
+            return h('button',
                 {
-                    text: true,
+                    type: 'button',
+                    'aria-label': row.mail_count > 0 ? t('viewMails') : String(row.mail_count),
+                    title: row.mail_count > 0 ? t('viewMails') : undefined,
+                    disabled: row.mail_count <= 0,
+                    class: 'tw:inline-flex tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:p-0 tw:cursor-pointer tw:disabled:cursor-default',
                     onClick: () => {
                         if (row.mail_count > 0) {
                             adminMailTabAddress.value = row.name;
@@ -384,27 +477,30 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                         }
                     }
                 },
-                {
-                    icon: () => h(NBadge, {
-                        value: row.mail_count,
-                        'show-zero': true,
-                        max: 99,
-                        type: "success"
-                    }),
-                    default: () => row.mail_count > 0 ? t('viewMails') : ""
-                }
+                [
+                    h(UiBadge, {
+                        variant: row.mail_count > 0 ? 'brand' : 'default',
+                        class: 'tw:min-w-6 tw:justify-center',
+                    }, { default: () => row.mail_count > 99 ? '99+' : String(row.mail_count) }),
+                ]
             )
         }
     },
     {
         title: t('send_count'),
         key: "send_count",
+        width: 82,
+        align: 'center',
         sorter: true,
         sortOrder: sortBy.value === 'send_count' ? sortOrder.value : false,
         render(row) {
-            return h(NButton,
+            return h('button',
                 {
-                    text: true,
+                    type: 'button',
+                    'aria-label': row.send_count > 0 ? t('viewSendBox') : String(row.send_count),
+                    title: row.send_count > 0 ? t('viewSendBox') : undefined,
+                    disabled: row.send_count <= 0,
+                    class: 'tw:inline-flex tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:p-0 tw:cursor-pointer tw:disabled:cursor-default',
                     onClick: () => {
                         if (row.send_count > 0) {
                             adminSendBoxTabAddress.value = row.name;
@@ -412,126 +508,34 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                         }
                     }
                 },
-                {
-                    icon: () => h(NBadge, {
-                        value: row.send_count,
-                        'show-zero': true,
-                        max: 99,
-                        type: "success"
-                    }),
-                    default: () => row.send_count > 0 ? t('viewSendBox') : ""
-                }
+                [
+                    h(UiBadge, {
+                        variant: row.send_count > 0 ? 'brand' : 'default',
+                        class: 'tw:min-w-6 tw:justify-center',
+                    }, { default: () => row.send_count > 99 ? '99+' : String(row.send_count) }),
+                ]
             )
         }
     },
     {
         title: t('actions'),
         key: 'actions',
+        width: 60,
+        align: 'center',
         render(row) {
-            return h('div', [
-                h(NMenu, {
-                    mode: "horizontal",
-                    options: [
-                        {
-                            label: t('actions'),
-                            icon: () => h(MenuFilled),
-                            key: "action",
-                            children: [
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => showCredential(row)
-                                        },
-                                        { default: () => t('showCredential') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminMailTabAddress.value = row.name;
-                                                adminTab.value = "mails";
-                                            }
-                                        },
-                                        { default: () => t('viewMails') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminSendBoxTabAddress.value = row.name;
-                                                adminTab.value = "sendBox";
-                                            }
-                                        },
-                                        { default: () => t('viewSendBox') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                if (clearInboxLoading.value) return;
-                                                curClearInboxAddressId.value = row.id;
-                                                showClearInbox.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearInbox') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                if (clearSentLoading.value) return;
-                                                curClearSentItemsAddressId.value = row.id;
-                                                showClearSentItems.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearSentItems') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                if (resetPasswordLoading.value) return;
-                                                curResetPasswordAddressId.value = row.id;
-                                                showResetPassword.value = true;
-                                            }
-                                        },
-                                        { default: () => t('resetPassword') }
-                                    ),
-                                    show: openSettings.value?.enableAddressPassword
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                if (deleteLoading.value) return;
-                                                curDeleteAddressId.value = row.id;
-                                                showDeleteAccount.value = true;
-                                            }
-                                        },
-                                        { default: () => t('delete') }
-                                    )
-                                }
-                            ]
-                        }
-                    ]
-                })
-            ])
+            return h(NDropdown, {
+                trigger: 'click',
+                placement: 'bottom-end',
+                options: getRowActionOptions(row),
+                onSelect: (key: string | number) => handleRowAction(String(key), row),
+            }, {
+                default: () => h('button', {
+                    type: 'button',
+                    'aria-label': t('actions'),
+                    title: t('actions'),
+                    class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-foreground',
+                }, [h(MoreHorizontal, { class: 'tw:h-4 tw:w-4' })]),
+            })
         }
     }
 ])
@@ -666,18 +670,28 @@ onMounted(async () => {
             </n-popconfirm>
         </div>
 
-        <div class="admin-table-scroll tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-3 tw:shadow-xs">
-            <div style="display: inline-block;">
-                <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                    :page-sizes="[20, 50, 100]" show-size-picker>
+        <UiDataTable
+            v-model:checked-row-keys="checkedRowKeys"
+            :columns="columns"
+            :data="data"
+            :row-key="(row: AddressRow) => row.id"
+            selectable
+            :min-width="960"
+            @update:sorter="handleSorterChange"
+        >
+            <template #footer>
+                <UiPagination
+                    v-model:page="page"
+                    v-model:page-size="pageSize"
+                    :item-count="count"
+                    :page-sizes="[20, 50, 100]"
+                >
                     <template #prefix="{ itemCount }">
                         {{ t('itemCount') }}: {{ itemCount }}
                     </template>
-                </n-pagination>
-            </div>
-            <n-data-table v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
-                :row-key="(row: AddressRow) => row.id" remote @update:sorter="handleSorterChange" embedded />
-        </div>
+                </UiPagination>
+            </template>
+        </UiDataTable>
 
         <!-- Multi-action progress modal -->
         <UiDialog
@@ -714,12 +728,16 @@ onMounted(async () => {
     overflow-x: auto;
 }
 
+.admin-table-scroll :deep(.n-data-table-th) {
+    white-space: nowrap;
+}
+
 .n-pagination {
     margin-top: 10px;
     margin-bottom: 10px;
 }
 
 .n-data-table {
-    min-width: 1000px;
+    min-width: 1120px;
 }
 </style>

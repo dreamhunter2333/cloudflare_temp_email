@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { ref, h, onMounted, watch } from 'vue';
-import { NButton, NPopconfirm, NTag, type DataTableColumns } from 'naive-ui'
+import { NPopconfirm, NTag } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
-import { Search } from '@lucide/vue'
+import { Pencil, Search, Trash2 } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage, utcToLocalDate } from '../../utils';
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiPagination from '@/components/ui/UiPagination.vue'
 
 interface SenderAccessRow {
   id: number
@@ -86,29 +88,38 @@ const fetchData = async () => {
   }
 }
 
-const columns: DataTableColumns<SenderAccessRow> = [
+const columns: UiTableColumn<SenderAccessRow>[] = [
   {
     title: "ID",
-    key: "id"
+    key: "id",
+    width: 72,
   },
   {
     title: t('address'),
-    key: "address"
+    key: "address",
+    minWidth: 220,
+    render(row) {
+      return h('span', { class: 'tw:font-mono tw:text-[13px] tw:text-foreground tw:whitespace-nowrap' }, row.address);
+    }
   },
   {
     title: t('created_at'),
     key: "created_at",
+    width: 175,
     render(row) {
-      return h('span', { style: 'white-space: nowrap;' }, utcToLocalDate(row.created_at, useUTCDate.value));
+      return h('span', { class: 'tw:text-xs tw:text-muted-foreground tw:whitespace-nowrap tw:tabular-nums' }, utcToLocalDate(row.created_at, useUTCDate.value));
     }
   },
   {
     title: t('balance'),
-    key: "balance"
+    key: "balance",
+    width: 96,
+    align: 'center',
   },
   {
     title: t('reviewStatus'),
     key: 'review_status',
+    width: 110,
     render(row) {
       if (!row.review_status) return '—';
       if (row.review_status === 'revoked') return t('revoked');
@@ -120,32 +131,33 @@ const columns: DataTableColumns<SenderAccessRow> = [
   {
     title: t('is_enabled'),
     key: "enabled",
+    width: 96,
     render(row) {
-      return h('div', [
-        h('span', row.enabled ? t('enable') : t('disable'))
-      ])
+      return h('span', { class: row.enabled ? 'tw:text-xs tw:font-medium tw:text-brand' : 'tw:text-xs tw:text-muted-foreground' },
+        row.enabled ? t('enable') : t('disable'))
     }
   },
   {
     title: t('action'),
     key: 'actions',
+    width: 96,
+    align: 'center',
     render(row) {
-      return h('div', [
-        h(NButton,
-          {
-            type: 'success',
-            disabled: row.review_status === 'revoked',
-            tertiary: true,
-            onClick: () => {
-              if (updateLoading.value) return;
-              showModal.value = true;
-              curRow.value = row;
-              senderEnabled.value = row.enabled ? true : false;
-              senderBalance.value = row.balance;
-            }
-          },
-          { default: () => t('modify') }
-        ),
+      return h('div', { class: 'tw:inline-flex tw:items-center tw:gap-1' }, [
+        h('button', {
+          type: 'button',
+          disabled: row.review_status === 'revoked',
+          'aria-label': t('modify'),
+          title: t('modify'),
+          class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-foreground tw:disabled:pointer-events-none tw:disabled:opacity-40',
+          onClick: () => {
+            if (updateLoading.value) return;
+            showModal.value = true;
+            curRow.value = row;
+            senderEnabled.value = row.enabled ? true : false;
+            senderBalance.value = row.balance;
+          }
+        }, [h(Pencil, { class: 'tw:h-3.5 tw:w-3.5' })]),
         h(NPopconfirm,
           {
             onPositiveClick: async () => {
@@ -154,13 +166,12 @@ const columns: DataTableColumns<SenderAccessRow> = [
             }
           },
           {
-            trigger: () => h(NButton,
-              {
-                tertiary: true,
-                type: "error",
-              },
-              { default: () => t('delete') }
-            ),
+            trigger: () => h('button', {
+              type: 'button',
+              'aria-label': t('delete'),
+              title: t('delete'),
+              class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-destructive/30 tw:hover:bg-destructive/10 tw:hover:text-destructive',
+            }, [h(Trash2, { class: 'tw:h-3.5 tw:w-3.5' })]),
             default: () => t('deleteTip')
           }
         ),
@@ -227,32 +238,24 @@ onMounted(async () => {
       </UiButton>
     </div>
 
-    <div class="sender-table-scroll tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-3 tw:shadow-xs">
-      <div style="display: inline-block;">
-        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
-          show-size-picker>
+    <UiDataTable
+      :columns="columns"
+      :data="data"
+      :row-key="(row: SenderAccessRow) => row.id"
+      :min-width="820"
+    >
+      <template #footer>
+        <UiPagination
+          v-model:page="page"
+          v-model:page-size="pageSize"
+          :item-count="count"
+          :page-sizes="[20, 50, 100]"
+        >
           <template #prefix="{ itemCount }">
             {{ t('itemCount') }}: {{ itemCount }}
           </template>
-        </n-pagination>
-      </div>
-      <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
-    </div>
+        </UiPagination>
+      </template>
+    </UiDataTable>
   </div>
 </template>
-
-<style scoped>
-.sender-table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.n-pagination {
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.n-data-table {
-  min-width: 700px;
-}
-</style>
