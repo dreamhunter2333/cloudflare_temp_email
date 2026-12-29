@@ -48,9 +48,9 @@ const confirmEnablePush = () => {
     </div>
     <UiDialog v-model:show="showPushConfirm" :title="t('pushTitle')" class="tw:max-w-[440px]">
         <p class="tw:m-0 tw:text-sm tw:text-muted-foreground tw:wrap-anywhere">{{ t('pushConfirm', { address: settings.address }) }}</p>
-        <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-            <UiButton variant="outline" size="sm" @click="showPushConfirm = false">{{ t('cancel') }}</UiButton>
-            <UiButton variant="brand" size="sm" :loading="busy" @click="confirmEnablePush">{{ t('pushEnable') }}</UiButton>
+        <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+            <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showPushConfirm = false">{{ t('cancel') }}</UiButton>
+            <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="busy" @click="confirmEnablePush">{{ t('pushEnable') }}</UiButton>
         </div>
     </UiDialog>
 </template>

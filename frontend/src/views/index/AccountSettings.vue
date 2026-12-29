@@ -148,36 +148,36 @@ const changePassword = async () => {
 
         <UiDialog v-model:show="showLogout" :title="t('logout')" class="tw:max-w-[440px]">
             <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('logoutConfirm') }}</p>
-            <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" @click="showLogout = false">{{ t('cancel') }}</UiButton>
-                <UiButton variant="destructive" size="sm" :loading="loading" @click="logout">
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showLogout = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="logout">
                     {{ t('logout') }}
                 </UiButton>
             </div>
         </UiDialog>
         <UiDialog v-model:show="showDeleteAccount" :title="t('deleteMailbox')" class="tw:max-w-[440px]">
             <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('deleteAccountConfirm') }}</p>
-            <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" @click="showDeleteAccount = false">{{ t('cancel') }}</UiButton>
-                <UiButton variant="destructive" size="sm" :loading="loading" @click="deleteAccount">
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showDeleteAccount = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="deleteAccount">
                     {{ t('deleteMailbox') }}
                 </UiButton>
             </div>
         </UiDialog>
         <UiDialog v-model:show="showClearInbox" :title="t('clearInbox')" class="tw:max-w-[440px]">
             <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearInboxConfirm') }}</p>
-            <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" @click="showClearInbox = false">{{ t('cancel') }}</UiButton>
-                <UiButton variant="destructive" size="sm" :loading="loading" @click="clearInbox">
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showClearInbox = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="clearInbox">
                     {{ t('clearInbox') }}
                 </UiButton>
             </div>
         </UiDialog>
         <UiDialog v-model:show="showClearSentItems" :title="t('clearSentItems')" class="tw:max-w-[440px]">
             <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearSentItemsConfirm') }}</p>
-            <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" @click="showClearSentItems = false">{{ t('cancel') }}</UiButton>
-                <UiButton variant="destructive" size="sm" :loading="loading" @click="clearSentItems">
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showClearSentItems = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="clearSentItems">
                     {{ t('clearSentItems') }}
                 </UiButton>
             </div>
@@ -194,9 +194,9 @@ const changePassword = async () => {
                     <UiInput v-model="confirmPassword" :input-id="confirmPasswordId" type="password" show-password-toggle @enter="changePassword" />
                 </div>
             </div>
-            <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" @click="showChangePassword = false">{{ t('cancel') }}</UiButton>
-                <UiButton variant="brand" size="sm" :loading="loading" @click="changePassword">
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showChangePassword = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="changePassword">
                     {{ t('changePassword') }}
                 </UiButton>
             </div>

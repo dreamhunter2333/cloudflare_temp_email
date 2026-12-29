@@ -555,3 +555,38 @@ test('the original local mailbox list saves the current token when settings fail
     await deleteAddress(request, other.jwt);
   }
 });
+
+test('narrow-screen AccountSettings dialogs keep both actions visible and cancel without submitting', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'narrow-dialog');
+  try {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(`${FRONTEND_URL}/es/?jwt=${mailbox.jwt}`);
+    await page.locator('.n-tabs-tab').getByText('Configuración del buzón', { exact: true }).click();
+
+    const logoutLabel = 'Cerrar sesión de la dirección de correo actual';
+    await page.getByRole('button', { name: logoutLabel, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: logoutLabel, exact: true });
+    const cancelBtn = dialog.getByRole('button', { name: 'Cancelar', exact: true });
+    const confirmBtn = dialog.getByRole('button', { name: logoutLabel, exact: true });
+    await expect(cancelBtn).toBeVisible();
+    await expect(confirmBtn).toBeVisible();
+
+    const panelBox = await dialog.locator('> div').boundingBox();
+    const cancelBox = await cancelBtn.boundingBox();
+    const confirmBox = await confirmBtn.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(cancelBox).not.toBeNull();
+    expect(confirmBox).not.toBeNull();
+    for (const box of [cancelBox!, confirmBox!]) {
+      expect(box.x).toBeGreaterThanOrEqual(panelBox!.x - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(panelBox!.x + panelBox!.width + 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+    }
+
+    await cancelBtn.click();
+    await expect(dialog).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('jwt'))).toBe(mailbox.jwt);
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
