@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, h, onMounted, watch, computed } from 'vue';
+import { ref, h, onMounted, watch, computed, useId } from 'vue';
 import {
     NBadge, NButton, NMenu, useMessage,
     type DataTableColumns, type DataTableSortState
 } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
+import { Search } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -12,6 +13,10 @@ import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
 import { MenuFilled } from '@vicons/material'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
+import UiInput from '@/components/ui/UiInput.vue'
 
 interface AddressRow {
     id: number
@@ -44,6 +49,8 @@ const {
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.Account')
+const { t: accountT } = useScopedI18n('views.index.AccountSettings')
+const resetPasswordInputId = `${useId()}-new-password`
 const nowMs = useNowMs()
 
 const showEmailCredential = ref(false)
@@ -55,6 +62,11 @@ const curClearSentItemsAddressId = ref(0);
 const showResetPassword = ref(false);
 const curResetPasswordAddressId = ref(0);
 const newPassword = ref('');
+
+const deleteLoading = ref(false)
+const clearInboxLoading = ref(false)
+const clearSentLoading = ref(false)
+const resetPasswordLoading = ref(false)
 
 // Multi-action mode state
 const checkedRowKeys = ref<Array<string | number>>([]);
@@ -91,51 +103,62 @@ const showCredential = async (row: AddressRow) => {
 }
 
 const deleteEmail = async () => {
+    if (deleteLoading.value) return
+    deleteLoading.value = true
     try {
         await api.adminDeleteAddress(curDeleteAddressId.value)
         message.success(t("success"));
         await fetchData()
+        showDeleteAccount.value = false
     } catch (error) {
         message.error(getErrorMessage(error));
     } finally {
-        showDeleteAccount.value = false
+        deleteLoading.value = false
     }
 }
 
 const clearInbox = async () => {
+    if (clearInboxLoading.value) return
+    clearInboxLoading.value = true
     try {
         await api.fetch(`/admin/clear_inbox/${curClearInboxAddressId.value}`, {
             method: 'DELETE'
         });
         message.success(t("success"));
         await fetchData()
+        showClearInbox.value = false
     } catch (error) {
         message.error(getErrorMessage(error));
     } finally {
-        showClearInbox.value = false
+        clearInboxLoading.value = false
     }
 }
 
 const clearSentItems = async () => {
+    if (clearSentLoading.value) return
+    clearSentLoading.value = true
     try {
         await api.fetch(`/admin/clear_sent_items/${curClearSentItemsAddressId.value}`, {
             method: 'DELETE'
         });
         message.success(t("success"));
         await fetchData()
+        showClearSentItems.value = false
     } catch (error) {
         message.error(getErrorMessage(error));
     } finally {
-        showClearSentItems.value = false
+        clearSentLoading.value = false
     }
 }
 
 const resetPassword = async () => {
+    if (resetPasswordLoading.value) return
     const normalizedPassword = newPassword.value.trim()
     if (!normalizedPassword) {
         message.error(t("newPassword"));
         return;
     }
+    resetPasswordLoading.value = true
     try {
         await api.fetch(`/admin/address/${curResetPasswordAddressId.value}/reset_password`, {
             method: 'POST',
@@ -148,6 +171,8 @@ const resetPassword = async () => {
         showResetPassword.value = false;
     } catch (error) {
         message.error(getErrorMessage(error));
+    } finally {
+        resetPasswordLoading.value = false
     }
 }
 
@@ -452,6 +477,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                if (clearInboxLoading.value) return;
                                                 curClearInboxAddressId.value = row.id;
                                                 showClearInbox.value = true;
                                             }
@@ -465,6 +491,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                if (clearSentLoading.value) return;
                                                 curClearSentItemsAddressId.value = row.id;
                                                 showClearSentItems.value = true;
                                             }
@@ -478,6 +505,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                if (resetPasswordLoading.value) return;
                                                 curResetPasswordAddressId.value = row.id;
                                                 showResetPassword.value = true;
                                             }
@@ -491,6 +519,7 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                if (deleteLoading.value) return;
                                                 curDeleteAddressId.value = row.id;
                                                 showDeleteAccount.value = true;
                                             }
@@ -517,83 +546,127 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
+    <div class="tw:mt-2.5 tw:space-y-3">
         <AddressCredentialModal v-model:show="showEmailCredential" :address="curEmailAddress"
             :jwt="curEmailCredential" />
-        <n-modal v-model:show="showDeleteAccount" preset="dialog" :title="t('deleteMailbox')">
-            <p>{{ t('deleteTip') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="deleteEmail" size="small" tertiary type="error">
+
+        <UiDialog
+            :show="showDeleteAccount"
+            :title="t('deleteMailbox')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!deleteLoading) showDeleteAccount = val }"
+        >
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('deleteTip') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="deleteLoading" @click="showDeleteAccount = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || deleteLoading" @click="deleteEmail">
                     {{ t('deleteMailbox') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showClearInbox" preset="dialog" :title="t('clearInbox')">
-            <p>{{ t('clearInboxTip') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="clearInbox" size="small" tertiary type="error">
+                </UiButton>
+            </div>
+        </UiDialog>
+
+        <UiDialog
+            :show="showClearInbox"
+            :title="t('clearInbox')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!clearInboxLoading) showClearInbox = val }"
+        >
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearInboxTip') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="clearInboxLoading" @click="showClearInbox = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || clearInboxLoading" @click="clearInbox">
                     {{ t('clearInbox') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showClearSentItems" preset="dialog" :title="t('clearSentItems')">
-            <p>{{ t('clearSentItemsTip') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="clearSentItems" size="small" tertiary type="error">
+                </UiButton>
+            </div>
+        </UiDialog>
+
+        <UiDialog
+            :show="showClearSentItems"
+            :title="t('clearSentItems')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!clearSentLoading) showClearSentItems = val }"
+        >
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearSentItemsTip') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="clearSentLoading" @click="showClearSentItems = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || clearSentLoading" @click="clearSentItems">
                     {{ t('clearSentItems') }}
-                </n-button>
-            </template>
-        </n-modal>
+                </UiButton>
+            </div>
+        </UiDialog>
 
-        <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
-            <n-form-item :label="t('newPassword')">
+        <UiDialog
+            :show="showResetPassword"
+            :title="t('resetPassword')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!resetPasswordLoading) showResetPassword = val }"
+        >
+            <div class="tw:space-y-1.5">
+                <label :for="resetPasswordInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
                 <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                    @keyup.enter="resetPassword" />
-            </n-form-item>
-            <template #action>
-                <n-button :loading="loading" @click="resetPassword" size="small" tertiary type="info">
+                    :input-props="{ id: resetPasswordInputId }" />
+            </div>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="resetPasswordLoading" @click="showResetPassword = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || resetPasswordLoading" @click="resetPassword">
                     {{ t('resetPassword') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-input-group style="margin-bottom: 10px;">
-            <n-input v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
-                @keydown.enter="searchData" />
-            <n-button @click="searchData" type="primary" tertiary>
-                {{ t('query') }}
-            </n-button>
-        </n-input-group>
+                </UiButton>
+            </div>
+        </UiDialog>
 
-        <n-space v-if="showMultiActionBar" style="margin-bottom: 10px;">
-            <n-button @click="multiActionSelectAll" tertiary>
+        <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
+            <UiInput
+                v-model="addressQuery"
+                size="sm"
+                clearable
+                :placeholder="t('addressQueryTip')"
+                class="tw:min-w-[180px] tw:flex-1"
+                @enter="searchData"
+            >
+                <template #prefix>
+                    <Search class="tw:h-3.5 tw:w-3.5" />
+                </template>
+            </UiInput>
+            <UiButton variant="brand" size="sm" @click="searchData">
+                <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('query') }}</span>
+            </UiButton>
+        </div>
+
+        <div
+            v-if="showMultiActionBar"
+            class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-brand/25 tw:bg-brand-soft/40 tw:p-2.5"
+        >
+            <UiBadge variant="brand">
+                {{ t('selectedItems') }}: {{ selectedCount }}
+            </UiBadge>
+            <UiButton variant="outline" size="sm" @click="multiActionSelectAll">
                 {{ t('selectAll') }}
-            </n-button>
-            <n-button @click="multiActionUnselectAll" tertiary>
+            </UiButton>
+            <UiButton variant="outline" size="sm" @click="multiActionUnselectAll">
                 {{ t('unselectAll') }}
-            </n-button>
+            </UiButton>
             <n-popconfirm @positive-click="multiActionDeleteAccounts">
                 <template #trigger>
-                    <n-button tertiary type="error">{{ t('multiDelete') }}</n-button>
+                    <UiButton variant="destructive-outline" size="sm">{{ t('multiDelete') }}</UiButton>
                 </template>
                 {{ t('multiDeleteTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearInbox">
                 <template #trigger>
-                    <n-button tertiary type="warning">{{ t('multiClearInbox') }}</n-button>
+                    <UiButton variant="outline" size="sm">{{ t('multiClearInbox') }}</UiButton>
                 </template>
                 {{ t('multiClearInboxTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearSentItems">
                 <template #trigger>
-                    <n-button tertiary type="warning">{{ t('multiClearSentItems') }}</n-button>
+                    <UiButton variant="outline" size="sm">{{ t('multiClearSentItems') }}</UiButton>
                 </template>
                 {{ t('multiClearSentItemsTip') }}
             </n-popconfirm>
-            <n-tag type="info">
-                {{ t('selectedItems') }}: {{ selectedCount }}
-            </n-tag>
-        </n-space>
-        <div style="overflow: auto;">
+        </div>
+
+        <div class="admin-table-scroll tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-3 tw:shadow-xs">
             <div style="display: inline-block;">
                 <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
                     :page-sizes="[20, 50, 100]" show-size-picker>
@@ -607,20 +680,40 @@ onMounted(async () => {
         </div>
 
         <!-- Multi-action progress modal -->
-        <n-modal v-model:show="showMultiActionModal" preset="dialog" :title="multiActionTitle" negative-text="OK">
-            <n-space justify="center">
+        <UiDialog
+            :show="showMultiActionModal"
+            :title="multiActionTitle"
+            class="tw:max-w-[400px]"
+            @update:show="(val: boolean) => { if (!loading) showMultiActionModal = val }"
+        >
+            <div class="tw:flex tw:justify-center tw:py-2">
                 <n-progress type="circle" status="info" :percentage="multiActionProgress.percentage">
-                    <span style="text-align: center">
+                    <span class="tw:text-center">
                         {{ multiActionProgress.tip }}
                     </span>
                 </n-progress>
-            </n-space>
-        </n-modal>
-
+            </div>
+            <div class="tw:mt-4 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
+                    :disabled="loading"
+                    @click="showMultiActionModal = false"
+                >
+                    OK
+                </UiButton>
+            </div>
+        </UiDialog>
     </div>
 </template>
 
 <style scoped>
+.admin-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .n-pagination {
     margin-top: 10px;
     margin-bottom: 10px;

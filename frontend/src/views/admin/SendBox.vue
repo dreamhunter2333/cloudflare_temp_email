@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { Search } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import SendBox from '../../components/SendBox.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiInput from '@/components/ui/UiInput.vue';
 
 interface SentMailItem {
     id: string | number
@@ -48,21 +51,26 @@ const deleteSenboxMail = async (curMailId: string | number) => {
 </script>
 
 <template>
-    <div>
-        <n-input-group>
-            <n-input v-model:value="adminSendBoxTabAddress" :placeholder="t('queryTip')" @keydown.enter="querySendBox" />
-            <n-button @click="querySendBox" type="primary" tertiary>
-                {{ t('query') }}
-            </n-button>
-        </n-input-group>
-        <SendBox :key="sendBoxKey" style="margin-top: 10px;" :enableUserDeleteEmail="true" :deleteMail="deleteSenboxMail"
+    <div class="tw:mt-2.5 tw:space-y-3">
+        <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
+            <UiInput
+                v-model="adminSendBoxTabAddress"
+                size="sm"
+                clearable
+                :placeholder="t('queryTip')"
+                class="tw:min-w-[180px] tw:flex-1"
+                @enter="querySendBox"
+            >
+                <template #prefix>
+                    <Search class="tw:h-3.5 tw:w-3.5" />
+                </template>
+            </UiInput>
+            <UiButton variant="brand" size="sm" @click="querySendBox">
+                <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('query') }}</span>
+            </UiButton>
+        </div>
+        <SendBox :key="sendBoxKey" :enableUserDeleteEmail="true" :deleteMail="deleteSenboxMail"
             :fetchMailData="fetchData" :showEMailFrom="true" />
     </div>
 </template>
-
-<style scoped>
-.n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-</style>

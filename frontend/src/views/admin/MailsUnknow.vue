@@ -29,7 +29,7 @@ const deleteMail = async (curMailId: string | number) => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
+    <div class="tw:mt-2.5">
         <MailBox :enableUserDeleteEmail="true" :fetchMailData="fetchMailUnknowData" :deleteMail="deleteMail" />
     </div>
 </template>
