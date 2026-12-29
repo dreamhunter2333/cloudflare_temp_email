@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { inject, ref } from 'vue'
+import { inject, ref, useId } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
+import { KeyRound, Lock, LogOut, Trash2, Inbox, Send } from '@lucide/vue'
 import WebPushSettings from './WebPushSettings.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -27,6 +32,9 @@ const showClearSentItems = ref(false)
 const showChangePassword = ref(false)
 const newPassword = ref('')
 const confirmPassword = ref('')
+const passwordFieldPrefix = useId()
+const newPasswordId = `${passwordFieldPrefix}-new-password`
+const confirmPasswordId = `${passwordFieldPrefix}-confirm-password`
 const { locale, t } = useScopedI18n('views.index.AccountSettings')
 
 const logout = async () => {
@@ -103,102 +111,95 @@ const changePassword = async () => {
 </script>
 
 <template>
-    <div class="center" v-if="settings.address">
-        <n-card :bordered="false" embedded class="account-card">
+    <div class="tw:mx-auto tw:flex tw:w-full tw:max-w-[800px] tw:flex-col tw:gap-3 tw:text-start" v-if="settings.address">
+        <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:space-y-3">
             <WebPushSettings v-if="!isTelegram && (openSettings.webPushPublicKey || enabled)" />
-            <n-button @click="showAddressCredential = true" type="primary" secondary block strong>
-                {{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}
-            </n-button>
-            <n-button v-if="openSettings?.enableAddressPassword" @click="showChangePassword = true" type="info" secondary block strong>
-                {{ t('changePassword') }}
-            </n-button>
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showClearInbox = true" type="warning" secondary
-                block strong>
-                {{ t('clearInbox') }}
-            </n-button>
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showClearSentItems = true" type="warning"
-                secondary block strong>
-                {{ t('clearSentItems') }}
-            </n-button>
-            <n-button @click="showLogout = true" secondary block strong>
-                {{ t('logout') }}
-            </n-button>
-            <n-divider v-if="openSettings.enableUserDeleteEmail" />
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showDeleteAccount = true" type="error" secondary
-                block strong>
-                {{ t('deleteMailbox') }}
-            </n-button>
-        </n-card>
-        <MailboxAiSettings v-if="settings.enableMailProcessing || settings.enableCustomMailProcessing" class="account-card" />
+            <div class="tw:flex tw:flex-col tw:gap-2.5">
+                <UiButton variant="brand" size="md" block @click="showAddressCredential = true">
+                    <KeyRound class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}</span>
+                </UiButton>
+                <UiButton v-if="openSettings?.enableAddressPassword" variant="outline" size="md" block @click="showChangePassword = true">
+                    <Lock class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('changePassword') }}</span>
+                </UiButton>
+                <UiButton v-if="openSettings.enableUserDeleteEmail" variant="outline" size="md" block @click="showClearInbox = true">
+                    <Inbox class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('clearInbox') }}</span>
+                </UiButton>
+                <UiButton v-if="openSettings.enableUserDeleteEmail" variant="outline" size="md" block @click="showClearSentItems = true">
+                    <Send class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('clearSentItems') }}</span>
+                </UiButton>
+                <UiButton variant="secondary" size="md" block @click="showLogout = true">
+                    <LogOut class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('logout') }}</span>
+                </UiButton>
+            </div>
+            <template v-if="openSettings.enableUserDeleteEmail">
+                <UiSeparator class="tw:my-1" />
+                <UiButton variant="destructive-outline" size="md" block @click="showDeleteAccount = true">
+                    <Trash2 class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('deleteMailbox') }}</span>
+                </UiButton>
+            </template>
+        </div>
+        <MailboxAiSettings v-if="settings.enableMailProcessing || settings.enableCustomMailProcessing" class="tw:w-full" />
 
-        <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
-            <p>{{ t('logoutConfirm') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="logout" size="small" tertiary type="warning">
+        <UiDialog v-model:show="showLogout" :title="t('logout')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('logoutConfirm') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showLogout = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="logout">
                     {{ t('logout') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showDeleteAccount" preset="dialog" :title="t('deleteMailbox')">
-            <p>{{ t('deleteAccountConfirm') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="deleteAccount" size="small" tertiary type="error">
+                </UiButton>
+            </div>
+        </UiDialog>
+        <UiDialog v-model:show="showDeleteAccount" :title="t('deleteMailbox')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('deleteAccountConfirm') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showDeleteAccount = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="deleteAccount">
                     {{ t('deleteMailbox') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showClearInbox" preset="dialog" :title="t('clearInbox')">
-            <p>{{ t('clearInboxConfirm') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="clearInbox" size="small" tertiary type="warning">
+                </UiButton>
+            </div>
+        </UiDialog>
+        <UiDialog v-model:show="showClearInbox" :title="t('clearInbox')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearInboxConfirm') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showClearInbox = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="clearInbox">
                     {{ t('clearInbox') }}
-                </n-button>
-            </template>
-        </n-modal>
-        <n-modal v-model:show="showClearSentItems" preset="dialog" :title="t('clearSentItems')">
-            <p>{{ t('clearSentItemsConfirm') }}</p>
-            <template #action>
-                <n-button :loading="loading" @click="clearSentItems" size="small" tertiary type="warning">
+                </UiButton>
+            </div>
+        </UiDialog>
+        <UiDialog v-model:show="showClearSentItems" :title="t('clearSentItems')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('clearSentItemsConfirm') }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showClearSentItems = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="clearSentItems">
                     {{ t('clearSentItems') }}
-                </n-button>
-            </template>
-        </n-modal>
-        
-        <n-modal v-model:show="showChangePassword" preset="dialog" :title="t('changePassword')">
-            <n-form :model="{ newPassword, confirmPassword }">
-                <n-form-item :label="t('newPassword')">
-                    <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                        @keyup.enter="changePassword" />
-                </n-form-item>
-                <n-form-item :label="t('confirmPassword')">
-                    <n-input v-model:value="confirmPassword" type="password" placeholder="" show-password-on="click"
-                        @keyup.enter="changePassword" />
-                </n-form-item>
-            </n-form>
-            <template #action>
-                <n-button :loading="loading" @click="changePassword" size="small" tertiary type="info">
+                </UiButton>
+            </div>
+        </UiDialog>
+
+        <UiDialog v-model:show="showChangePassword" :title="t('changePassword')" class="tw:max-w-[440px]">
+            <div class="tw:space-y-3.5">
+                <div class="tw:space-y-1.5">
+                    <label :for="newPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
+                    <UiInput v-model="newPassword" :input-id="newPasswordId" type="password" show-password-toggle @enter="changePassword" />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label :for="confirmPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('confirmPassword') }}</label>
+                    <UiInput v-model="confirmPassword" :input-id="confirmPasswordId" type="password" show-password-toggle @enter="changePassword" />
+                </div>
+            </div>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showChangePassword = false">{{ t('cancel') }}</UiButton>
+                <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="changePassword">
                     {{ t('changePassword') }}
-                </n-button>
-            </template>
-        </n-modal>
+                </UiButton>
+            </div>
+        </UiDialog>
     </div>
 </template>
-
-<style scoped>
-.center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.account-card {
-    max-width: 800px;
-    text-align: start;
-}
-
-.n-button {
-    margin-top: 14px;
-}
-
-</style>

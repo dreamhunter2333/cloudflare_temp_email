@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch, onBeforeUnmount, type ComponentPublicInstance } from 'vue'
+import { ref, onMounted, computed, watch, onBeforeUnmount } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
 import {
-    ExitToAppFilled,
-    ContentCopyFilled,
-    RefreshFilled,
-    ArrowBackIosNewFilled,
-    ArrowForwardIosFilled,
-    SettingsFilled
-} from '@vicons/material'
+    ChevronLeft,
+    ChevronRight,
+    Copy,
+    Inbox,
+    Maximize2,
+    RefreshCw,
+    Settings,
+    X
+} from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api, UnauthorizedError } from '../../api'
@@ -20,6 +22,8 @@ import type { MailTranslationState } from '../../components/mail-ai-processing/u
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import { useUiLabel } from '@/components/ui/useUiLabel'
 
 const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading, inboxShowTotal } = useGlobalState()
 const message = useMessage()
@@ -43,12 +47,13 @@ const currentMail = ref<MailItem | null>(null)
 const mailTranslation = ref<MailTranslationState | null>(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
 const showAccountSettingsCard = ref(false)
-const accountSettingsCard = ref<ComponentPublicInstance | null>(null)
+const accountSettingsCard = ref<HTMLElement | null>(null)
 const currentAutoRefreshInterval = ref(60)
 const timer = ref<ReturnType<typeof setInterval> | null>(null)
 const refreshPaused = ref(false)
 
 const { t } = useScopedI18n('views.index.SimpleIndex')
+const uiLabel = useUiLabel()
 
 const openAccountSettings = () => {
     mailTranslation.value = null
@@ -170,7 +175,7 @@ onMounted(async () => {
             currentAutoRefreshInterval.value = 60
             return
         }
-        if (accountSettingsCard.value?.$el.querySelector('[data-custom-model-editing]')) return
+        if (accountSettingsCard.value?.querySelector('[data-custom-model-editing]')) return
 
         if (--currentAutoRefreshInterval.value <= 0) {
             await refreshMails()
@@ -190,100 +195,80 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="center">
+    <div class="tw:mx-auto tw:w-full tw:max-w-[800px] tw:space-y-4">
         <div v-if="!settings.address">
-            <n-card :bordered="false" embedded>
-                <Login />
-            </n-card>
+            <Login />
         </div>
 
-        <div v-else>
-            <n-card :bordered="false" embedded>
-                <div style="text-align: center; margin-bottom: 16px; font-size: 18px;">
+        <template v-else>
+            <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:space-y-3.5">
+                <div class="tw:text-center">
                     <AddressSelect :showCopy="false" size="small" />
                 </div>
-                <n-flex justify="center">
-                    <n-button @click="refreshMails" :loading="loading" type="primary" tertiary size="small">
-                        <template #icon>
-                            <n-icon>
-                                <RefreshFilled />
-                            </n-icon>
-                        </template>
-                        {{ t('refreshMails') }}
-                    </n-button>
-                    <n-button @click="copyAddress" tertiary size="small">
-                        <template #icon>
-                            <n-icon>
-                                <ContentCopyFilled />
-                            </n-icon>
-                        </template>
-                        {{ t('copyAddress') }}
-                    </n-button>
-                    <n-button @click="useSimpleIndex = false" tertiary size="small">
-                        <template #icon>
-                            <n-icon>
-                                <ExitToAppFilled />
-                            </n-icon>
-                        </template>
-                        {{ t('exitSimpleIndex') }}
-                    </n-button>
-                    <n-button @click="openAccountSettings" tertiary size="small">
-                        <template #icon>
-                            <n-icon>
-                                <SettingsFilled />
-                            </n-icon>
-                        </template>
-                        {{ t('mailboxSettings') }}
-                    </n-button>
-                </n-flex>
-                <div v-if="canAutoRefresh" style="text-align: center; margin-top: 12px;">
-                    <n-text depth="3" size="12">
-                        {{ t('refreshAfter', { msg: Math.max(0, currentAutoRefreshInterval) }) }}
-                    </n-text>
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2">
+                    <UiButton variant="brand" size="sm" :loading="loading" @click="refreshMails">
+                        <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('refreshMails') }}</span>
+                    </UiButton>
+                    <UiButton variant="outline" size="sm" @click="copyAddress">
+                        <Copy class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('copyAddress') }}</span>
+                    </UiButton>
+                    <UiButton variant="outline" size="sm" @click="useSimpleIndex = false">
+                        <Maximize2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('exitSimpleIndex') }}</span>
+                    </UiButton>
+                    <UiButton variant="outline" size="sm" @click="openAccountSettings">
+                        <Settings class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('mailboxSettings') }}</span>
+                    </UiButton>
                 </div>
-            </n-card>
+                <p v-if="canAutoRefresh" class="tw:m-0 tw:text-center tw:text-xs tw:tabular-nums tw:text-muted-foreground">
+                    {{ t('refreshAfter', { msg: Math.max(0, currentAutoRefreshInterval) }) }}
+                </p>
+            </div>
 
             <!-- 账户设置卡片 -->
-            <n-card v-if="showAccountSettingsCard" ref="accountSettingsCard" :bordered="false" embedded closable
-                @close="showAccountSettingsCard = false" :title="t('mailboxSettings')">
+            <div v-if="showAccountSettingsCard" ref="accountSettingsCard"
+                class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:text-start">
+                <div class="tw:mb-4 tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:pb-3">
+                    <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('mailboxSettings') }}</h2>
+                    <UiButton variant="ghost" size="icon-sm" @click="showAccountSettingsCard = false" :aria-label="uiLabel('close', 'Close')">
+                        <X class="tw:h-4 tw:w-4" />
+                    </UiButton>
+                </div>
                 <AccountSettings />
-            </n-card>
+            </div>
 
-            <n-card v-else :bordered="false" embedded style="text-align: start;">
-
-                <div v-if="hasMore === undefined ? totalCount > 1 : (!isFirstPage || hasMore)">
-                    <n-flex justify="space-between">
-                        <n-button @click="prevPage" :disabled="!canGoPrev" text size="small">
-                            <template #icon>
-                                <n-icon>
-                                    <ArrowBackIosNewFilled />
-                                </n-icon>
-                            </template>
-                            {{ t('prevPage') }}
-                        </n-button>
-                        <n-text v-if="hasMore === undefined" size="small">
-                            {{ t('mailCount', { current: currentPageDisplay, total: totalCount }) }}
-                        </n-text>
-                        <n-button @click="nextPage" :disabled="!canGoNext" text size="small" icon-placement="right">
-                            <template #icon>
-                                <n-icon>
-                                    <ArrowForwardIosFilled />
-                                </n-icon>
-                            </template>
-                            {{ t('nextPage') }}
-                        </n-button>
-                    </n-flex>
+            <div v-else class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:text-start">
+                <div v-if="hasMore === undefined ? totalCount > 1 : (!isFirstPage || hasMore)"
+                    class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-border tw:pb-3">
+                    <UiButton variant="ghost" size="xs" :disabled="!canGoPrev" @click="prevPage">
+                        <ChevronLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                        <span>{{ t('prevPage') }}</span>
+                    </UiButton>
+                    <span v-if="hasMore === undefined" class="tw:text-xs tw:tabular-nums tw:text-muted-foreground">
+                        {{ t('mailCount', { current: currentPageDisplay, total: totalCount }) }}
+                    </span>
+                    <UiButton variant="ghost" size="xs" :disabled="!canGoNext" class="tw:ms-auto" @click="nextPage">
+                        <span>{{ t('nextPage') }}</span>
+                        <ChevronRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                    </UiButton>
                 </div>
 
-                <div v-if="!currentMail" class="no-mail">
-                    <n-empty :description="t('noMails')" />
+                <div v-if="!currentMail" class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-2.5 tw:py-12 tw:text-center">
+                    <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+                        <Inbox class="tw:h-6 tw:w-6" />
+                    </span>
+                    <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('noMails') }}</p>
                 </div>
                 <div v-else>
                     <h3 v-if="mailTranslation?.subject ?? currentMail.subject"
+                        class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:wrap-anywhere"
                         :class="{ 'mail-title-unread': openSettings.enableMailReadStatus && currentMail.is_unread === 1 }">
                         {{ mailTranslation?.subject ?? currentMail.subject }}
                     </h3>
-                    <div style="margin-top: 16px;">
+                    <div class="tw:mt-4">
                         <MailContentRenderer v-model:translation="mailTranslation" :mail="currentMail" :showEMailTo="false" :showReply="false"
                             :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :showSaveS3="false"
                             :enableMailReadStatus="openSettings.enableMailReadStatus"
@@ -292,23 +277,13 @@ onBeforeUnmount(() => {
                             :onDelete="deleteMail" />
                     </div>
                 </div>
-            </n-card>
-        </div>
+            </div>
+        </template>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt" />
     </div>
 </template>
 
 <style scoped>
-.center {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.n-card {
-    margin-top: 20px;
-    width: 100%;
-}
-
 .mail-title-unread {
     font-weight: 700;
 }
@@ -319,7 +294,7 @@ onBeforeUnmount(() => {
     height: 7px;
     margin-inline-end: 8px;
     border-radius: 50%;
-    background: #2080f0;
+    background: var(--brand);
     content: '';
     vertical-align: middle;
 }

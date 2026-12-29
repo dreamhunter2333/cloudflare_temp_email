@@ -7,7 +7,10 @@ import { useGlobalState } from '../store'
 import { api } from '../api'
 import { useIsMobile } from '../utils/composables'
 import type { MailItem } from '../utils/email-parser'
-import { FullscreenExitOutlined } from '@vicons/material'
+import { Minimize2, Search } from '@lucide/vue'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiInput from '@/components/ui/UiInput.vue'
 
 import { useWebPush } from './index/useWebPush'
 import AddressBar from './index/AddressBar.vue';
@@ -158,24 +161,24 @@ watch(() => route.query.mail_id, (mailId) => {
       <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement"
         :tab-style="isMobile ? { paddingInline: 'clamp(5px, 10vw - 27px, 10px)' } : undefined">
         <template #prefix v-if="!isMobile">
-          <n-button @click="enterSimpleMode" tertiary size="small">
-            <template #icon>
-              <n-icon>
-                <FullscreenExitOutlined />
-              </n-icon>
-            </template>
-            {{ t('enterSimpleMode') }}
-          </n-button>
+          <UiButton variant="outline" size="sm" @click="enterSimpleMode">
+            <Minimize2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('enterSimpleMode') }}</span>
+          </UiButton>
         </template>
         <n-tab-pane name="mailbox" :tab="t('inbox')">
-          <div v-if="showMailIdQuery" style="margin-bottom: 10px;">
-            <n-input-group>
-              <n-input v-model:value="mailIdQuery" />
-              <n-button @click="queryMail" type="primary" tertiary>
+          <div v-if="showMailIdQuery" class="tw:mb-3 tw:space-y-2">
+            <div class="tw:flex tw:items-center tw:gap-2">
+              <UiInput v-model="mailIdQuery" size="sm" clearable @enter="queryMail" class="tw:flex-1">
+                <template #prefix>
+                  <Search class="tw:h-3.5 tw:w-3.5" />
+                </template>
+              </UiInput>
+              <UiButton variant="brand" size="sm" @click="queryMail">
                 {{ t('query') }}
-              </n-button>
-            </n-input-group>
-            <n-text v-if="missingMail" type="warning">{{ t('missingMail') }}</n-text>
+              </UiButton>
+            </div>
+            <UiAlert v-if="missingMail" variant="warning">{{ t('missingMail') }}</UiAlert>
           </div>
           <MailBox :key="`${mailBoxKey}:${inboxShowTotal}`" :showEMailTo="false" :showReply="openSettings.enableSendMail" :showSaveS3="openSettings.isS3Enabled"
             :saveToS3="saveToS3" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"

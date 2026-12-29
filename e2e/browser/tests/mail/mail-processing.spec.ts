@@ -442,7 +442,7 @@ test('returning from mailbox settings in the simple reader restores the original
     await expect(page.locator('.mail-content .mail-html p')).toHaveText('Translation (en): HTML pickup details');
 
     await page.getByRole('button', { name: 'Mailbox Settings', exact: true }).click();
-    await page.getByRole('button', { name: 'close', exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Pickup notice', exact: true })).toBeVisible();
     await expect(page.locator('.mail-content .mail-text')).toHaveText('Plain pickup details');
     await expect(page.getByRole('button', { name: 'Translate', exact: true })).toBeVisible();
