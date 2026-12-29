@@ -233,6 +233,7 @@ const multiActionDownloadZip = ref<MultiActionDownloadZip>({})
 const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
+const { t: uiT } = useScopedI18n('components.ui')
 
 const setupAutoRefresh = async (autoRefresh: boolean) => {
   // auto refresh every configAutoRefreshInterval seconds
@@ -550,7 +551,7 @@ onBeforeUnmount(() => {
           </p>
           <UiButton size="sm" variant="outline" @click="localFilterKeyword = ''">
             <X class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-            <span>{{ t('cancel') }}</span>
+            <span>{{ uiT('clear') }}</span>
           </UiButton>
         </template>
         <template v-else-if="hasLoaded">
