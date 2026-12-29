@@ -106,6 +106,8 @@ const props = defineProps({
 })
 
 const localFilterKeyword = ref('')
+const hasLoaded = ref(false)
+const fetchError = ref<string | null>(null)
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
@@ -286,6 +288,8 @@ const refresh = async () => {
     }));
     if (requestedPage !== pagination) return false
     rawData.value = rows
+    hasLoaded.value = true
+    fetchError.value = null
     hasMore.value = typeof more === 'boolean' ? more : undefined
     loadedPage = pagination
     if (typeof totalCount === 'number' && (pagination.page === 1 || totalCount > 0)) {
@@ -299,7 +303,9 @@ const refresh = async () => {
   } catch (error) {
     if (requestedPage !== pagination) return false
     if (error instanceof UnauthorizedError) refreshPaused.value = true
-    message.error(getErrorMessage(error));
+    const errMsg = getErrorMessage(error)
+    fetchError.value = errMsg
+    message.error(errMsg);
     console.error(error);
     if (page.value === pagination.page && pageSize.value === pagination.pageSize) {
       page.value = loadedPage.page
@@ -523,12 +529,38 @@ onBeforeUnmount(() => {
         v-if="!data.length && !curMail"
         class="tw:box-border tw:flex tw:min-h-[45vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs"
       >
-        <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
-          <Inbox class="tw:h-7 tw:w-7" />
-        </span>
-        <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
-          {{ page === 1 && !rawData.length ? t('emptyInbox') : t('pleaseSelectMail') }}
-        </p>
+        <template v-if="fetchError">
+          <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-destructive/10 tw:text-destructive">
+            <Inbox class="tw:h-7 tw:w-7" />
+          </span>
+          <p class="tw:m-0 tw:max-w-md tw:text-sm tw:font-medium tw:text-destructive">
+            {{ fetchError }}
+          </p>
+          <UiButton size="sm" variant="outline" @click="refresh">
+            <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('refresh') }}</span>
+          </UiButton>
+        </template>
+        <template v-else-if="rawData.length > 0 && localFilterKeyword.trim()">
+          <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+            <Search class="tw:h-7 tw:w-7" />
+          </span>
+          <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+            {{ t('keywordQueryTip') }} (0 / {{ rawData.length }})
+          </p>
+          <UiButton size="sm" variant="outline" @click="localFilterKeyword = ''">
+            <X class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('cancel') }}</span>
+          </UiButton>
+        </template>
+        <template v-else-if="hasLoaded">
+          <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+            <Inbox class="tw:h-7 tw:w-7" />
+          </span>
+          <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+            {{ t('emptyInbox') }}
+          </p>
+        </template>
       </div>
       <div v-else-if="!mailListView || curMail" class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
         <n-split class="left" direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"

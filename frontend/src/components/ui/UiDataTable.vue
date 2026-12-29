@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
-import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance, type PropType, type VNodeChild } from 'vue'
+import { computed, defineComponent, h, ref, type PropType, type VNodeChild } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Minus } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
@@ -83,115 +84,23 @@ const toggleSort = (col: UiTableColumn<T>) => {
   emit('update:sorter', { columnKey: col.key, order: next })
 }
 
-const parsePx = (val?: number | string): number => {
-  if (typeof val === 'number') return val
-  if (typeof val === 'string') {
-    const parsed = Number.parseFloat(val)
-    if (Number.isFinite(parsed)) return parsed
-  }
-  return 80
-}
-
-const SELECT_COL_WIDTH = 44
-
 const selectThRef = ref<HTMLElement | null>(null)
-const headerCellRefs = new Map<string, HTMLElement>()
-const measuredSelectWidth = ref<number>(0)
-const measuredColWidths = ref<Record<string, number>>({})
-let resizeObserver: ResizeObserver | null = null
-
-const setHeaderCellRef = (key: string, el: Element | ComponentPublicInstance | null) => {
-  if (el instanceof HTMLElement) {
-    headerCellRefs.set(key, el)
-  } else {
-    headerCellRefs.delete(key)
-  }
-}
-
-const measureStickyWidths = () => {
-  if (props.selectable && selectThRef.value) {
-    const w = selectThRef.value.getBoundingClientRect().width
-    if (w > 0) measuredSelectWidth.value = w
-  } else {
-    measuredSelectWidth.value = 0
-  }
-  const nextWidths: Record<string, number> = {}
-  for (const col of props.columns) {
-    if (!col.fixed) continue
-    const el = headerCellRefs.get(col.key)
-    const w = el ? el.getBoundingClientRect().width : 0
-    if (w > 0) nextWidths[col.key] = w
-  }
-  measuredColWidths.value = nextWidths
-}
-
-const syncResizeObserver = () => {
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-  }
-  if (typeof ResizeObserver === 'undefined') return
-  resizeObserver = new ResizeObserver(() => {
-    measureStickyWidths()
-  })
-  if (props.selectable && selectThRef.value) {
-    resizeObserver.observe(selectThRef.value)
-  }
-  for (const col of props.columns) {
-    if (!col.fixed) continue
-    const el = headerCellRefs.get(col.key)
-    if (el) resizeObserver.observe(el)
-  }
-}
-
-onMounted(() => {
-  void nextTick(() => {
-    measureStickyWidths()
-    syncResizeObserver()
-  })
-})
-
-watch(
-  () => [props.selectable, props.columns.map(c => `${c.key}:${c.fixed ?? ''}:${c.width ?? ''}`).join('|')],
-  () => {
-    void nextTick(() => {
-      measureStickyWidths()
-      syncResizeObserver()
-    })
-  },
+const { width: selectColWidth } = useElementSize(
+  selectThRef,
+  { width: 44, height: 0 },
+  { box: 'border-box' },
 )
-
-onBeforeUnmount(() => {
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
-  }
-})
 
 const hasLeftFixed = computed(() => props.columns.some(c => c.fixed === 'left'))
 
-const stickyOffsets = computed(() => {
-  const leftMap = new Map<string, number>()
-  const rightMap = new Map<string, number>()
-  let leftAcc = props.selectable ? (measuredSelectWidth.value || SELECT_COL_WIDTH) : 0
+const stickyEdges = computed(() => {
   let lastLeftKey = ''
-  for (const col of props.columns) {
-    if (col.fixed === 'left') {
-      leftMap.set(col.key, leftAcc)
-      leftAcc += measuredColWidths.value[col.key] || parsePx(col.width ?? col.minWidth)
-      lastLeftKey = col.key
-    }
-  }
-  let rightAcc = 0
   let firstRightKey = ''
-  for (let i = props.columns.length - 1; i >= 0; i--) {
-    const col = props.columns[i]
-    if (col.fixed === 'right') {
-      rightMap.set(col.key, rightAcc)
-      rightAcc += measuredColWidths.value[col.key] || parsePx(col.width ?? col.minWidth)
-      firstRightKey = col.key
-    }
+  for (const col of props.columns) {
+    if (col.fixed === 'left') lastLeftKey = col.key
+    if (col.fixed === 'right' && !firstRightKey) firstRightKey = col.key
   }
-  return { leftMap, rightMap, lastLeftKey, firstRightKey }
+  return { lastLeftKey, firstRightKey }
 })
 
 const formatDim = (val?: number | string) => {
@@ -205,18 +114,18 @@ const colStyle = (col: UiTableColumn<T>) => {
     minWidth: formatDim(col.minWidth),
   }
   if (col.fixed === 'left') {
-    style.insetInlineStart = `${stickyOffsets.value.leftMap.get(col.key) ?? 0}px`
+    style.insetInlineStart = `${props.selectable ? selectColWidth.value : 0}px`
   } else if (col.fixed === 'right') {
-    style.insetInlineEnd = `${stickyOffsets.value.rightMap.get(col.key) ?? 0}px`
+    style.insetInlineEnd = '0px'
   }
   return style
 }
 
 const stickyThClass = (col: UiTableColumn<T>) => {
   if (!col.fixed) return ''
-  const edge = col.key === stickyOffsets.value.lastLeftKey
+  const edge = col.key === stickyEdges.value.lastLeftKey
     ? 'ui-sticky-left-edge'
-    : col.key === stickyOffsets.value.firstRightKey
+    : col.key === stickyEdges.value.firstRightKey
       ? 'ui-sticky-right-edge'
       : ''
   return `tw:sticky tw:z-20 tw:bg-secondary ${edge}`
@@ -224,9 +133,9 @@ const stickyThClass = (col: UiTableColumn<T>) => {
 
 const stickyTdClass = (col: UiTableColumn<T>, isSelected: boolean) => {
   if (!col.fixed) return ''
-  const edge = col.key === stickyOffsets.value.lastLeftKey
+  const edge = col.key === stickyEdges.value.lastLeftKey
     ? 'ui-sticky-left-edge'
-    : col.key === stickyOffsets.value.firstRightKey
+    : col.key === stickyEdges.value.firstRightKey
       ? 'ui-sticky-right-edge'
       : ''
   const bg = isSelected ? 'tw:bg-secondary' : 'tw:bg-card tw:group-hover/row:bg-accent'
@@ -276,7 +185,6 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             <th
               v-for="col in columns"
               :key="col.key"
-              :ref="(el) => setHeaderCellRef(col.key, el)"
               :style="colStyle(col)"
               :aria-sort="col.sorter ? (col.sortOrder === 'ascend' ? 'ascending' : col.sortOrder === 'descend' ? 'descending' : 'none') : undefined"
               class="tw:whitespace-nowrap tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground"
