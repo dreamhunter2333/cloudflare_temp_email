@@ -952,6 +952,7 @@ export const ruMessages = {
   "views.admin.Webhook.webhookAllowList": "Webhook Allow List (Введите адрес электронной почты, который разрешен для использования веб-хука и ввода)",
   "views.common.AdminContact.adminContact": "Если вам нужна помощь, пожалуйста, свяжитесь с администратором ({msg})",
 
+  "components.ui.clear": "Очистить",
   "components.ui.close": "Закрыть",
   "components.ui.dismiss": "Скрыть уведомление",
   "components.ui.showPassword": "Показать пароль",

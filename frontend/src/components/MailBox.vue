@@ -4,7 +4,7 @@ import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { UnauthorizedError } from '../api'
-import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
+import { CheckSquare, ChevronLeft, ChevronRight, Download, Inbox, RefreshCw, Search, Trash2, X } from '@lucide/vue'
 import { useIsMobile } from '../utils/composables'
 import { processItem, type MailItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
@@ -12,6 +12,11 @@ import { useMailboxSplit } from '../utils/mailbox-split'
 import MailContentRenderer from "./MailContentRenderer.vue";
 import MailSummary from "./MailSummary.vue";
 import InboxPagination from "./InboxPagination.vue";
+import UiBadge from '@/components/ui/UiBadge.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiDialog from '@/components/ui/UiDialog.vue';
+import UiInput from '@/components/ui/UiInput.vue';
+import UiSwitch from '@/components/ui/UiSwitch.vue';
 import type { MailTranslationState } from "./mail-ai-processing/useMailProcessing";
 
 interface MailboxItem extends MailItem {
@@ -459,123 +464,120 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
-        <n-space v-if="multiActionMode" align="center">
-          <n-button @click="multiActionModeClick(false)" tertiary>
-            {{ t('cancelMultiAction') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(true)" tertiary>
+      <div class="tw:box-border tw:mb-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2 tw:shadow-2xs">
+        <div v-if="multiActionMode" class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+          <UiButton size="sm" variant="outline" @click="multiActionModeClick(false)">
+            <X class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('cancelMultiAction') }}</span>
+          </UiButton>
+          <UiButton size="sm" variant="secondary" @click="multiActionSelectAll(true)">
             {{ t('selectAll') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(false)" tertiary>
+          </UiButton>
+          <UiButton size="sm" variant="secondary" @click="multiActionSelectAll(false)">
             {{ t('unselectAll') }}
-          </n-button>
+          </UiButton>
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
             <template #trigger>
-              <n-button tertiary type="error">{{ t('delete') }}</n-button>
+              <UiButton size="sm" variant="destructive-outline">
+                <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('delete') }}</span>
+              </UiButton>
             </template>
             {{ t('deleteMailTip') }}
           </n-popconfirm>
-          <n-button @click="multiActionDownload" tertiary type="info">
-            <template #icon>
-              <n-icon :component="CloudDownloadRound" />
-            </template>
-            {{ t('downloadMail') }}
-          </n-button>
-        </n-space>
-        <n-space v-else align="center">
-          <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
-            {{ t('multiAction') }}
-          </n-button>
+          <UiButton size="sm" variant="outline" @click="multiActionDownload">
+            <Download class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('downloadMail') }}</span>
+          </UiButton>
+        </div>
+        <div v-else class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
+          <UiButton size="sm" variant="secondary" @click="multiActionModeClick(true)">
+            <CheckSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('multiAction') }}</span>
+          </UiButton>
           <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" />
           <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
             show-size-picker />
-          <n-switch v-model:value="autoRefresh" :round="false">
-            <template #checked>
-              {{ autoRefreshLabel }}
+          <UiButton size="sm" variant="outline" @click="backFirstPageAndRefresh">
+            <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('refresh') }}</span>
+          </UiButton>
+          <UiSwitch v-model="autoRefresh">
+            {{ autoRefresh ? autoRefreshLabel : t('autoRefresh') }}
+          </UiSwitch>
+          <UiInput
+            v-if="showFilterInput"
+            v-model="localFilterKeyword"
+            size="sm"
+            clearable
+            :placeholder="t('keywordQueryTip')"
+            class="tw:ms-auto tw:w-56"
+          >
+            <template #prefix>
+              <Search class="tw:h-3.5 tw:w-3.5" />
             </template>
-            <template #unchecked>
-              {{ t('autoRefresh') }}
-            </template>
-          </n-switch>
-          <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
-            {{ t('refresh') }}
-          </n-button>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" style="width: 200px; display: flex; align-items: center;"
-            clearable />
-        </n-space>
+          </UiInput>
+        </div>
       </div>
-      <n-split class="left" direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
-        :size="splitSize" :on-update:size="onSplitUpdate" v-if="!mailListView || curMail">
-        <template #resize-trigger>
-          <div class="split-handle">
-            <div class="split-handle__grip" />
-          </div>
-        </template>
-        <template #1>
-          <div class="mail-list-scroll mail-list-compact">
-            <n-list hoverable clickable>
-              <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-                :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
-                <template #prefix v-if="multiActionMode">
-                  <n-checkbox v-model:checked="row.checked" @click.stop />
-                </template>
-                <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
-                  :previewLineClamp="mailListPreviewLineClampValue" />
-              </n-list-item>
-            </n-list>
-          </div>
-        </template>
-        <template #2>
-          <div v-if="curMail" style="margin: 8px;">
-            <n-flex justify="space-between" align="center">
-              <n-space :wrap="false" align="center">
-                <n-button v-if="mailListView" @click="curMail = null" text size="small">
-                  <template #icon>
-                    <n-icon>
-                      <ArrowBackIosNewFilled />
-                    </n-icon>
+      <div v-if="!mailListView || curMail" class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
+        <n-split class="left" direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
+          :size="splitSize" :on-update:size="onSplitUpdate">
+          <template #resize-trigger>
+            <div class="split-handle">
+              <div class="split-handle__grip" />
+            </div>
+          </template>
+          <template #1>
+            <div class="mail-list-scroll mail-list-compact">
+              <n-list hoverable clickable>
+                <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+                  :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
+                  <template #prefix v-if="multiActionMode">
+                    <n-checkbox v-model:checked="row.checked" @click.stop />
                   </template>
-                  {{ t('backToList') }}
-                </n-button>
-                <n-button @click="prevMail" :disabled="!canGoPrevMail" text size="small">
-                  <template #icon>
-                    <n-icon>
-                      <ArrowBackIosNewFilled />
-                    </n-icon>
-                  </template>
-                  {{ t('prevMail') }}
-                </n-button>
-              </n-space>
-              <n-button @click="nextMail" :disabled="!canGoNextMail" text size="small" icon-placement="right">
-                <template #icon>
-                  <n-icon>
-                    <ArrowForwardIosFilled />
-                  </n-icon>
-                </template>
-                {{ t('nextMail') }}
-              </n-button>
-            </n-flex>
-          </div>
-          <n-card :bordered="false" v-if="curMail" class="mail-item" :title="mailTranslation?.subject ?? curMail.subject"
-            style="overflow: auto; max-height: 100vh;">
-            <MailContentRenderer v-model:translation="mailTranslation" :mail="curMail" :showEMailTo="showEMailTo"
-              :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
-              :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
-              :enableMailProcessing="enableMailProcessing"
-              :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
-          </n-card>
-          <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result status="info" :title="page === 1 && !rawData.length ? t('emptyInbox') : t('pleaseSelectMail')">
-              <template #icon>
-                <n-icon :component="InboxRound" :size="100" />
-              </template>
-            </n-result>
-          </n-card>
-        </template>
-      </n-split>
-      <div v-else class="mail-list-scroll mail-list-compact">
+                  <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
+                    :previewLineClamp="mailListPreviewLineClampValue" />
+                </n-list-item>
+              </n-list>
+            </div>
+          </template>
+          <template #2>
+            <div v-if="curMail" class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-1.5 tw:border-b tw:border-border tw:bg-muted/30 tw:px-3 tw:py-1.5">
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1">
+                <UiButton v-if="mailListView" variant="ghost" size="xs" @click="curMail = null">
+                  <ChevronLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                  <span>{{ t('backToList') }}</span>
+                </UiButton>
+                <UiButton variant="ghost" size="xs" :disabled="!canGoPrevMail" @click="prevMail">
+                  <ChevronLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+                  <span>{{ t('prevMail') }}</span>
+                </UiButton>
+              </div>
+              <UiButton variant="ghost" size="xs" :disabled="!canGoNextMail" class="tw:ms-auto" @click="nextMail">
+                <span>{{ t('nextMail') }}</span>
+                <ChevronRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
+              </UiButton>
+            </div>
+            <n-card :bordered="false" v-if="curMail" class="mail-item" :title="mailTranslation?.subject ?? curMail.subject"
+              style="overflow: auto; max-height: 100vh;">
+              <MailContentRenderer v-model:translation="mailTranslation" :mail="curMail" :showEMailTo="showEMailTo"
+                :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
+                :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
+                :enableMailProcessing="enableMailProcessing"
+                :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
+            </n-card>
+            <div v-else class="mail-item tw:flex tw:min-h-[55vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:p-8 tw:text-center">
+              <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+                <Inbox class="tw:h-7 tw:w-7" />
+              </span>
+              <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+                {{ page === 1 && !rawData.length ? t('emptyInbox') : t('pleaseSelectMail') }}
+              </p>
+            </div>
+          </template>
+        </n-split>
+      </div>
+      <div v-else class="mail-list-scroll mail-list-compact tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
         <n-list hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
             :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
@@ -589,27 +591,40 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div class="left" v-else>
-      <n-space justify="space-between" align="center" :size="[8, 8]">
-        <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" compact />
-        <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-        <n-switch v-model:value="autoRefresh" size="small" :round="false">
-          <template #checked>
-            {{ autoRefreshLabel }}
-          </template>
-          <template #unchecked>
-            {{ t('autoRefresh') }}
-          </template>
-        </n-switch>
-        <n-button @click="backFirstPageAndRefresh" tertiary size="small" type="primary">
-          {{ t('refresh') }}
-        </n-button>
-      </n-space>
-      <div v-if="showFilterInput" style="padding: 0 10px; margin-top: 8px; margin-bottom: 10px;">
-        <n-input v-model:value="localFilterKeyword"
-          :placeholder="t('keywordQueryTip')" size="small" clearable />
+      <div class="tw:box-border tw:mb-2.5 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2 tw:shadow-2xs">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+          <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" compact />
+          <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
+          <div class="tw:flex tw:min-w-0 tw:max-w-full tw:flex-wrap tw:items-center tw:gap-1.5">
+            <UiSwitch v-model="autoRefresh" size="sm">
+              {{ autoRefresh ? autoRefreshLabel : t('autoRefresh') }}
+            </UiSwitch>
+            <UiButton size="xs" variant="outline" @click="backFirstPageAndRefresh">
+              <RefreshCw class="tw:h-3 tw:w-3 tw:shrink-0" />
+              <span>{{ t('refresh') }}</span>
+            </UiButton>
+          </div>
+        </div>
+        <div v-if="showFilterInput" class="tw:mt-2">
+          <UiInput
+            v-model="localFilterKeyword"
+            size="sm"
+            clearable
+            :placeholder="t('keywordQueryTip')"
+          >
+            <template #prefix>
+              <Search class="tw:h-3.5 tw:w-3.5" />
+            </template>
+          </UiInput>
+        </div>
       </div>
-      <div class="mail-list-scroll mail-list-compact">
-        <n-empty v-if="!loading && page === 1 && !rawData.length" class="tw:mt-8" :description="t('emptyInbox')" />
+      <div class="mail-list-scroll mail-list-compact tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-2xs">
+        <div v-if="!loading && page === 1 && !rawData.length" class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-2.5 tw:py-12 tw:px-4 tw:text-center">
+          <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+            <Inbox class="tw:h-6 tw:w-6" />
+          </span>
+          <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('emptyInbox') }}</p>
+        </div>
         <n-list v-else hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
             :class="{ 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }">
@@ -632,16 +647,18 @@ onBeforeUnmount(() => {
         </n-drawer-content>
       </n-drawer>
     </div>
-    <n-modal v-model:show="showMultiActionDownload" preset="dialog" :title="t('downloadMail')">
-      <n-tag type="info">
-        {{ multiActionDownloadZip.filename }}
-      </n-tag>
-      <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="multiActionDownloadZip.filename"
-        :href="multiActionDownloadZip.url">
-        <n-icon :component="CloudDownloadRound" />
-        {{ t('downloadMail') + " zip" }}
-      </n-button>
-    </n-modal>
+    <UiDialog v-model:show="showMultiActionDownload" :title="t('downloadMail')" class="tw:max-w-[440px]">
+      <div class="tw:flex tw:flex-col tw:items-start tw:gap-3">
+        <UiBadge variant="default" class="tw:max-w-full tw:truncate">
+          {{ multiActionDownloadZip.filename }}
+        </UiBadge>
+        <UiButton as="a" target="_blank" rel="noopener noreferrer" variant="brand" size="md" block
+          :download="multiActionDownloadZip.filename" :href="multiActionDownloadZip.url" class="tw:no-underline">
+          <Download class="tw:h-4 tw:w-4 tw:shrink-0" />
+          <span>{{ t('downloadMail') + " zip" }}</span>
+        </UiButton>
+      </div>
+    </UiDialog>
     <n-modal v-model:show="showMultiActionDelete" preset="dialog" :title="t('delete') + t('success')"
       negative-text="OK">
       <n-space justify="center">
@@ -672,10 +689,17 @@ onBeforeUnmount(() => {
 
 .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud) {
   background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 
 .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
   background-color: rgba(0, 0, 0, 0.1);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+html[dir="rtl"] .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud),
+html[dir="rtl"] .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
+  box-shadow: inset -3px 0 0 var(--brand);
 }
 
 .mail-item {

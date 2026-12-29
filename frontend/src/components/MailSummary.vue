@@ -26,20 +26,27 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 </script>
 
 <template>
-  <div class="mail-summary">
-    <n-flex align="center" :wrap="false" :size="6">
+  <div class="mail-summary tw:min-w-0 tw:w-full">
+    <div class="tw:flex tw:items-center tw:gap-2 tw:min-w-0">
       <div class="mail-summary-sender" :title="mail.source">
-        <span v-if="enableMailReadStatus && mail.is_unread === 1" class="mail-summary-unread-dot" />
+        <span
+          v-if="enableMailReadStatus && mail.is_unread === 1"
+          class="mail-summary-unread-dot tw:bg-brand tw:ring-2 tw:ring-brand-soft"
+        />
         <n-ellipsis :tooltip="!isMobile">
           <n-text v-if="showEMailTo" depth="3" class="mail-summary-muted">{{ t('from') }}: </n-text><n-text depth="2">{{ mail.source || '—' }}</n-text>
         </n-ellipsis>
       </div>
-      <n-text depth="3" class="mail-summary-date mail-summary-muted" :title="utcToLocalDate(mail.created_at, useUTCDate)">
+      <n-text
+        depth="3"
+        class="mail-summary-date mail-summary-muted tw:shrink-0 tw:tabular-nums"
+        :title="utcToLocalDate(mail.created_at, useUTCDate)"
+      >
         <n-time v-if="!Number.isNaN(receivedAt.getTime())" :time="receivedAt"
           :time-zone="useUTCDate ? 'UTC' : undefined" format="yy/MM/dd" />
         <template v-else>{{ utcToLocalDate(mail.created_at, useUTCDate) }}</template>
       </n-text>
-    </n-flex>
+    </div>
     <div v-if="showEMailTo" class="mail-summary-recipient">
       <n-ellipsis :tooltip="!isMobile">
         <n-text depth="3" class="mail-summary-muted">{{ t('to') }}: </n-text><n-text depth="2">{{ mail.address }}</n-text>
@@ -57,8 +64,6 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 
 <style scoped>
 .mail-summary {
-  min-width: 0;
-  width: 100%;
   line-height: 20px;
 }
 
@@ -116,11 +121,10 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
   flex: 0 0 7px;
   height: 7px;
   border-radius: 50%;
-  background: v-bind('themeVars.infoColor');
 }
 
 .mail-summary :deep(.ai-extract-info) {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
 }
 
 .mail-summary :deep(.n-tag) {

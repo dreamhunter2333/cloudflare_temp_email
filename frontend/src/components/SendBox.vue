@@ -7,7 +7,9 @@ import { useIsMobile } from '../utils/composables'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import { utcToLocalDate } from '../utils';
 import { useMailboxSplit } from '../utils/mailbox-split'
-import { SendRound } from '@vicons/material'
+import { CheckSquare, Code, RefreshCw, Send, Trash2, X } from '@lucide/vue'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 interface SentMailItem {
   id: string | number
@@ -227,175 +229,180 @@ onMounted(async () => {
 <template>
   <div>
     <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
-        <n-space v-if="multiActionMode">
-          <n-button @click="multiActionModeClick(false)" tertiary>
-            {{ t('cancelMultiAction') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(true)" tertiary>
+      <div class="tw:box-border tw:mb-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2 tw:shadow-2xs">
+        <div v-if="multiActionMode" class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+          <UiButton size="sm" variant="outline" @click="multiActionModeClick(false)">
+            <X class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('cancelMultiAction') }}</span>
+          </UiButton>
+          <UiButton size="sm" variant="secondary" @click="multiActionSelectAll(true)">
             {{ t('selectAll') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(false)" tertiary>
+          </UiButton>
+          <UiButton size="sm" variant="secondary" @click="multiActionSelectAll(false)">
             {{ t('unselectAll') }}
-          </n-button>
+          </UiButton>
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
             <template #trigger>
-              <n-button tertiary type="error">{{ t('delete') }}</n-button>
+              <UiButton size="sm" variant="destructive-outline">
+                <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('delete') }}</span>
+              </UiButton>
             </template>
             {{ t('deleteMailTip') }}
           </n-popconfirm>
-        </n-space>
-        <n-space v-else>
-          <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
-            {{ t('multiAction') }}
-          </n-button>
-          <div style="display: inline-block; margin-inline-end: 10px;">
-            <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-              :page-sizes="[20, 50, 100]" show-size-picker />
-          </div>
-          <n-button @click="refresh" type="primary" tertiary>
-            {{ t('refresh') }}
-          </n-button>
-        </n-space>
+        </div>
+        <div v-else class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
+          <UiButton v-if="showMultiActionMode" size="sm" variant="secondary" @click="multiActionModeClick(true)">
+            <CheckSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('multiAction') }}</span>
+          </UiButton>
+          <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+            :page-sizes="[20, 50, 100]" show-size-picker />
+          <UiButton size="sm" variant="outline" @click="refresh">
+            <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('refresh') }}</span>
+          </UiButton>
+        </div>
       </div>
-      <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
-        :size="splitSize" :on-update:size="onSplitUpdate">
-        <template #resize-trigger>
-          <div class="split-handle">
-            <div class="split-handle__grip" />
-          </div>
-        </template>
-        <template #1>
-          <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
-            <n-list hoverable clickable>
-              <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-                :class="mailItemClass(row)">
-                <template #prefix v-if="multiActionMode">
-                  <n-checkbox v-model:checked="row.checked" />
-                </template>
-                <n-thing :title="row.subject">
-                  <template #description>
-                    <n-tag type="info">
-                      ID: {{ row.id }}
-                    </n-tag>
-                    <n-tag type="info">
-                      {{ utcToLocalDate(row.created_at, useUTCDate) }}
-                    </n-tag>
-                    <n-tag v-if="showEMailFrom" type="info">
-                      FROM: {{ row.address }}
-                    </n-tag>
-                    <n-tag type="info">
-                      TO: {{ row.to_mail }}
-                    </n-tag>
+      <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
+        <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
+          :size="splitSize" :on-update:size="onSplitUpdate">
+          <template #resize-trigger>
+            <div class="split-handle">
+              <div class="split-handle__grip" />
+            </div>
+          </template>
+          <template #1>
+            <div class="sendbox-list-scroll">
+              <n-list hoverable clickable>
+                <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+                  :class="mailItemClass(row)">
+                  <template #prefix v-if="multiActionMode">
+                    <n-checkbox v-model:checked="row.checked" @click.stop />
                   </template>
-                </n-thing>
-              </n-list-item>
-            </n-list>
-          </div>
-        </template>
-        <template #2>
-          <n-card :bordered="false" embedded v-if="curMail" class="mail-item" :title="curMail.subject"
-            style="overflow: auto; max-height: 100vh;">
-            <n-space>
-              <n-tag type="info">
-                ID: {{ curMail.id }}
-              </n-tag>
-              <n-tag type="info">
-                {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-              </n-tag>
-              <n-tag type="info">
-                FROM: {{ curMail.address }}
-              </n-tag>
-              <n-tag type="info">
-                TO: {{ curMail.to_mail }}
-              </n-tag>
-              <n-button size="small" tertiary type="info" @click="showCode = !showCode">
-                {{ t('showCode') }}
-              </n-button>
-              <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
-                <template #trigger>
-                  <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
-                </template>
-                {{ t('deleteMailTip') }}
-              </n-popconfirm>
-            </n-space>
-            <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
-            <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
-          </n-card>
-          <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
-              <template #icon>
-                <n-icon :component="SendRound" :size="100" />
-              </template>
-            </n-result>
-          </n-card>
-        </template>
-      </n-split>
+                  <div class="tw:min-w-0 tw:w-full tw:space-y-1">
+                    <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:text-xs">
+                      <span class="tw:min-w-0 tw:truncate tw:text-muted-foreground">TO: {{ row.to_mail }}</span>
+                      <span class="tw:shrink-0 tw:tabular-nums tw:text-muted-foreground">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
+                    </div>
+                    <div class="n-thing-header__title tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
+                      {{ row.subject || '—' }}
+                    </div>
+                    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
+                      <UiBadge variant="default">ID: {{ row.id }}</UiBadge>
+                      <UiBadge v-if="showEMailFrom" variant="outline" class="tw:max-w-full tw:truncate">FROM: {{ row.address }}</UiBadge>
+                    </div>
+                  </div>
+                </n-list-item>
+              </n-list>
+            </div>
+          </template>
+          <template #2>
+            <n-card :bordered="false" v-if="curMail" class="mail-item" :title="curMail.subject"
+              style="overflow: auto; max-height: 100vh;">
+              <div class="tw:box-border tw:mb-3 tw:rounded-xl tw:border tw:border-border tw:bg-muted/35 tw:px-3.5 tw:py-3 tw:space-y-2">
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
+                  <UiBadge variant="default">ID: {{ curMail.id }}</UiBadge>
+                  <UiBadge variant="default" class="tw:tabular-nums">{{ utcToLocalDate(curMail.created_at, useUTCDate) }}</UiBadge>
+                  <UiBadge variant="outline" class="tw:max-w-full tw:wrap-anywhere">FROM: {{ curMail.address }}</UiBadge>
+                  <UiBadge variant="outline" class="tw:max-w-full tw:wrap-anywhere">TO: {{ curMail.to_mail }}</UiBadge>
+                </div>
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                  <UiButton size="xs" variant="outline" @click="showCode = !showCode">
+                    <Code class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                    <span>{{ t('showCode') }}</span>
+                  </UiButton>
+                  <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
+                    <template #trigger>
+                      <UiButton size="xs" variant="destructive-outline">
+                        <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ t('delete') }}</span>
+                      </UiButton>
+                    </template>
+                    {{ t('deleteMailTip') }}
+                  </n-popconfirm>
+                </div>
+              </div>
+              <pre v-if="showCode" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
+              <pre v-else-if="!curMail.is_html" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
+              <div v-else v-html="sanitizedMailContent" class="tw:mt-2 tw:max-w-full tw:overflow-x-auto tw:wrap-anywhere"></div>
+            </n-card>
+            <div v-else class="mail-item tw:flex tw:min-h-[55vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:p-8 tw:text-center">
+              <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+                <Send class="tw:h-7 tw:w-7" />
+              </span>
+              <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+                {{ count === 0 ? t('emptySent') : t('pleaseSelectMail') }}
+              </p>
+            </div>
+          </template>
+        </n-split>
+      </div>
     </div>
     <div class="left" v-else>
-      <div class="center">
-        <div style="display: inline-block; margin-inline-end: 10px;">
-          <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-        </div>
-        <n-button @click="refresh" size="small" type="primary">
-          {{ t('refresh') }}
-        </n-button>
+      <div class="tw:box-border tw:mb-2.5 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2 tw:shadow-2xs">
+        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
+        <UiButton size="xs" variant="outline" @click="refresh">
+          <RefreshCw class="tw:h-3 tw:w-3 tw:shrink-0" />
+          <span>{{ t('refresh') }}</span>
+        </UiButton>
       </div>
-      <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
-        <n-empty v-if="!loading && page === 1 && !data.length" class="tw:mt-8" :description="t('emptySent')" />
+      <div class="sendbox-list-scroll tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-2xs">
+        <div v-if="!loading && page === 1 && !data.length" class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-2.5 tw:py-12 tw:px-4 tw:text-center">
+          <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+            <Send class="tw:h-6 tw:w-6" />
+          </span>
+          <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('emptySent') }}</p>
+        </div>
         <n-list v-else hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)">
-            <n-thing :title="row.subject">
-              <template #description>
-                <n-tag type="info">
-                  ID: {{ row.id }}
-                </n-tag>
-                <n-tag type="info">
-                  {{ utcToLocalDate(row.created_at, useUTCDate) }}
-                </n-tag>
-                <n-tag v-if="showEMailFrom" type="info">
-                  FROM: {{ row.address }}
-                </n-tag>
-                <n-tag type="info">
-                  TO: {{ row.to_mail }}
-                </n-tag>
-              </template>
-            </n-thing>
+            <div class="tw:min-w-0 tw:w-full tw:space-y-1">
+              <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:text-xs">
+                <span class="tw:min-w-0 tw:truncate tw:text-muted-foreground">TO: {{ row.to_mail }}</span>
+                <span class="tw:shrink-0 tw:tabular-nums tw:text-muted-foreground">{{ utcToLocalDate(row.created_at, useUTCDate) }}</span>
+              </div>
+              <div class="n-thing-header__title tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">
+                {{ row.subject || '—' }}
+              </div>
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
+                <UiBadge variant="default">ID: {{ row.id }}</UiBadge>
+                <UiBadge v-if="showEMailFrom" variant="outline" class="tw:max-w-full tw:truncate">FROM: {{ row.address }}</UiBadge>
+              </div>
+            </div>
           </n-list-item>
         </n-list>
       </div>
       <n-drawer v-model:show="showMobileDrawer" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
         style="height: 80vh;">
         <n-drawer-content :title="curMail ? curMail.subject : ''" closable>
-          <n-card v-if="curMail" :bordered="false" embedded style="overflow: auto;">
-            <n-space>
-              <n-tag type="info">
-                ID: {{ curMail.id }}
-              </n-tag>
-              <n-tag type="info">
-                {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-              </n-tag>
-              <n-tag type="info">
-                FROM: {{ curMail.address }}
-              </n-tag>
-              <n-tag type="info">
-                TO: {{ curMail.to_mail }}
-              </n-tag>
-              <n-button size="small" tertiary type="info" @click="showCode = !showCode">
-                {{ t('showCode') }}
-              </n-button>
-              <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
-                <template #trigger>
-                  <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
-                </template>
-                {{ t('deleteMailTip') }}
-              </n-popconfirm>
-            </n-space>
-            <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
-            <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
-          </n-card>
+          <div v-if="curMail" class="tw:space-y-3">
+            <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-muted/35 tw:px-3.5 tw:py-3 tw:space-y-2">
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
+                <UiBadge variant="default">ID: {{ curMail.id }}</UiBadge>
+                <UiBadge variant="default" class="tw:tabular-nums">{{ utcToLocalDate(curMail.created_at, useUTCDate) }}</UiBadge>
+                <UiBadge variant="outline" class="tw:max-w-full tw:wrap-anywhere">FROM: {{ curMail.address }}</UiBadge>
+                <UiBadge variant="outline" class="tw:max-w-full tw:wrap-anywhere">TO: {{ curMail.to_mail }}</UiBadge>
+              </div>
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                <UiButton size="xs" variant="outline" @click="showCode = !showCode">
+                  <Code class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                  <span>{{ t('showCode') }}</span>
+                </UiButton>
+                <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
+                  <template #trigger>
+                    <UiButton size="xs" variant="destructive-outline">
+                      <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                      <span>{{ t('delete') }}</span>
+                    </UiButton>
+                  </template>
+                  {{ t('deleteMailTip') }}
+                </n-popconfirm>
+              </div>
+            </div>
+            <pre v-if="showCode" class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:bg-muted/40 tw:p-3 tw:text-xs tw:font-mono">{{ curMail.raw }}</pre>
+            <pre v-else-if="!curMail.is_html" class="tw:max-w-full tw:overflow-x-auto">{{ curMail.content }}</pre>
+            <div v-else v-html="sanitizedMailContent" class="tw:max-w-full tw:overflow-x-auto tw:wrap-anywhere"></div>
+          </div>
         </n-drawer-content>
       </n-drawer>
     </div>
@@ -417,12 +424,34 @@ onMounted(async () => {
   z-index: 1000;
 }
 
-.overlay-dark-backgroud {
-  background-color: rgba(255, 255, 255, 0.1);
+.sendbox-list-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 60vh;
+  max-height: 100vh;
 }
 
-.overlay-light-backgroud {
+.sendbox-list-scroll :deep(.n-list-item) {
+  padding: 12px 14px;
+}
+
+.sendbox-list-scroll :deep(.n-list-item__main) {
+  min-width: 0;
+}
+
+.sendbox-list-scroll :deep(.n-list-item.overlay-dark-backgroud) {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.sendbox-list-scroll :deep(.n-list-item.overlay-light-backgroud) {
   background-color: rgba(0, 0, 0, 0.1);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+html[dir="rtl"] .sendbox-list-scroll :deep(.n-list-item.overlay-dark-backgroud),
+html[dir="rtl"] .sendbox-list-scroll :deep(.n-list-item.overlay-light-backgroud) {
+  box-shadow: inset -3px 0 0 var(--brand);
 }
 
 .mail-item {

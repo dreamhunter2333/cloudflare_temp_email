@@ -952,6 +952,7 @@ export const jaMessages = {
   "views.Redeem.viewResult": "引き換え結果を表示",
   "views.Redeem.userEmailPlaceholder": "アカウントのメールアドレスを入力してください",
 
+  "components.ui.clear": "クリア",
   "components.ui.close": "閉じる",
   "components.ui.dismiss": "通知を閉じる",
   "components.ui.showPassword": "パスワードを表示",

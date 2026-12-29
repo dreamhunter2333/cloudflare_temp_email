@@ -283,8 +283,8 @@ for (const layout of [
         await page.getByRole('button', { name: '更多操作', exact: true }).click();
         await page.getByRole('button', { name: '邮件详情', exact: true }).click();
         await expect(details.getByRole('heading', { name: 'Mail details', exact: true }).first()).toBeVisible();
-        expect(await details.locator('.n-descriptions-table-content__label').allTextContents()).toEqual(
-          expect.arrayContaining(['Subject:', 'From:', 'Received at:', 'Message-ID:', 'ID:'])
+        expect(await details.locator('dt').allTextContents()).toEqual(
+          expect.arrayContaining(['Subject', 'From', 'Received at', 'Message-ID', 'ID'])
         );
       }
     } finally {
@@ -408,6 +408,7 @@ test('attachment action keeps its label, count and downloads on narrow mobile', 
     await expect(sender).toContainText('Reports Team');
     await expect(sender).toContainText('sender@test.example.com');
     await expect(sender).toHaveAttribute('title', /sender@test\.example\.com/);
+    await page.locator('.address-select').click();
     await item.getByText(subject).click();
     const attachments = page.getByRole('button', { name: 'Attachments', exact: true });
     await expect(attachments).toContainText('Attachments');
@@ -417,7 +418,7 @@ test('attachment action keeps its label, count and downloads on narrow mobile', 
     await expect(attachments).toHaveClass(/n-button--default-type/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await attachments.click();
-    const dialog = page.locator('.n-dialog[role="dialog"]');
+    const dialog = page.getByRole('dialog', { name: 'Attachments', exact: true });
     await expect(dialog).toContainText('report.txt');
     await expect(dialog).toContainText('summary.csv');
     const downloaded = page.waitForEvent('download');
