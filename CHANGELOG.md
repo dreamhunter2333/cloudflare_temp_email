@@ -41,6 +41,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep passkey details and actions visible on narrow screens.
 - fix: |Frontend| Wrap long dialog titles instead of truncating them on narrow screens.
 - fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.
 - fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.

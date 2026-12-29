@@ -41,6 +41,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.
 - fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.
 - fix: |Frontend| Segnalare le cartelle vuote e mostrare per intero la scheda delle impostazioni della casella anche su schermi da 320 px. Rimuovere le caselle eliminate dall’elenco locale.
 - fix: |Frontend| Mostrare il nome della casella e il dominio sulla stessa riga se c’è spazio, centrare Turnstile e spostare il pulsante di aggiornamento in alto a destra.
