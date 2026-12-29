@@ -292,11 +292,11 @@ watch([page, pageSize], async () => {
                 <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t("transferAddressTip") }}</p>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
                     <span class="tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('transferAddress') }}:</span>
-                    <UiBadge variant="outline" class="tw:font-mono">{{ currentAddress }}</UiBadge>
+                    <UiBadge variant="outline" class="tw:max-w-full tw:whitespace-normal tw:wrap-anywhere tw:text-start tw:font-mono">{{ currentAddress }}</UiBadge>
                 </div>
                 <div class="tw:space-y-1.5">
                     <label :for="transferEmailInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('targetUserEmail') }}</label>
-                    <UiInput v-model="targetUserEmail" :input-id="transferEmailInputId" :placeholder="t('targetUserEmail')" @enter="transferAddress" />
+                    <UiInput v-model="targetUserEmail" :input-id="transferEmailInputId" :placeholder="t('targetUserEmail')" />
                 </div>
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">

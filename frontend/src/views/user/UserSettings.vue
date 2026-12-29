@@ -230,7 +230,7 @@ const deletePasskey = async () => {
         <UiDialog v-model:show="showCreatePasskey" :title="t('createPasskey')" class="tw:max-w-[440px]">
             <div class="tw:space-y-1.5">
                 <label :for="createPasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
-                <UiInput v-model="passkeyName" :input-id="createPasskeyInputId" :placeholder="t('passkeyNamePlaceholder')" @enter="createPasskey" />
+                <UiInput v-model="passkeyName" :input-id="createPasskeyInputId" :placeholder="t('passkeyNamePlaceholder')" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showCreatePasskey = false">{{ accountT('cancel') }}</UiButton>
@@ -243,7 +243,7 @@ const deletePasskey = async () => {
         <UiDialog v-model:show="showRenamePasskey" :title="t('renamePasskey')" class="tw:max-w-[440px]">
             <div class="tw:space-y-1.5">
                 <label :for="renamePasskeyInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('passkey_name') }}</label>
-                <UiInput v-model="currentPasskeyName" :input-id="renamePasskeyInputId" :placeholder="t('renamePasskeyNamePlaceholder')" @enter="renamePasskey" />
+                <UiInput v-model="currentPasskeyName" :input-id="renamePasskeyInputId" :placeholder="t('renamePasskeyNamePlaceholder')" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showRenamePasskey = false">{{ accountT('cancel') }}</UiButton>
