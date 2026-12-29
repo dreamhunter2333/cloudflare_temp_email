@@ -735,6 +735,18 @@ export const MESSAGE_REGISTRY = {
       "en": "Database",
       "zh": "数据库"
     },
+    "groupExtensions": {
+      "en": "Extensions & Analytics",
+      "zh": "扩展与统计"
+    },
+    "groupMails": {
+      "en": "Mail Management",
+      "zh": "邮件管理"
+    },
+    "groupSystem": {
+      "en": "System & Security",
+      "zh": "系统与安全"
+    },
     "ipBlacklistSettings": {
       "en": "IP Blacklist",
       "zh": "IP 黑名单"

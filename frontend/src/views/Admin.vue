@@ -89,7 +89,7 @@ interface AdminNavItem {
 
 interface AdminNavGroup {
   key: string
-  label?: string
+  label: string
   items: AdminNavItem[]
 }
 
@@ -153,6 +153,7 @@ const navGroups = computed<AdminNavGroup[]>(() => {
     },
     {
       key: 'emails',
+      label: t('groupMails'),
       items: [
         { key: 'mails', label: t('mails'), icon: Mail },
         { key: 'unknow', label: t('unknow'), icon: FileQuestion },
@@ -163,6 +164,7 @@ const navGroups = computed<AdminNavGroup[]>(() => {
     },
     {
       key: 'tools',
+      label: t('groupExtensions'),
       items: [
         { key: 'telegram', label: t('telegram'), icon: Bot },
         { key: 'statistics', label: t('statistics'), icon: BarChart3 },
@@ -171,6 +173,7 @@ const navGroups = computed<AdminNavGroup[]>(() => {
     },
     {
       key: 'maintenance',
+      label: t('groupSystem'),
       items: [
         { key: 'maintenance', label: t('maintenance'), icon: Wrench },
         { key: 'adminAccount', label: t('adminAccount'), icon: ShieldCheck },
