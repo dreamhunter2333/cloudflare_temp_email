@@ -156,7 +156,7 @@ const stickyTdClass = (col: UiTableColumn<T>, isSelected: boolean) => {
     : col.key === stickyOffsets.value.firstRightKey
       ? 'ui-sticky-right-edge'
       : ''
-  const bg = isSelected ? 'tw:bg-brand-soft/40' : 'tw:bg-card tw:group-hover/row:bg-accent'
+  const bg = isSelected ? 'tw:bg-secondary' : 'tw:bg-card tw:group-hover/row:bg-accent'
   return `tw:sticky tw:z-10 ${bg} ${edge}`
 }
 
@@ -238,7 +238,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             <td
               v-if="selectable"
               class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
-              :class="hasLeftFixed ? (checkedSet.has(rowKey(row)) ? 'tw:sticky tw:left-0 tw:z-10 tw:bg-brand-soft/40' : 'tw:sticky tw:left-0 tw:z-10 tw:bg-card tw:group-hover/row:bg-accent') : ''"
+              :class="hasLeftFixed ? (checkedSet.has(rowKey(row)) ? 'tw:sticky tw:left-0 tw:z-10 tw:bg-secondary' : 'tw:sticky tw:left-0 tw:z-10 tw:bg-card tw:group-hover/row:bg-accent') : ''"
             >
               <button
                 type="button"
