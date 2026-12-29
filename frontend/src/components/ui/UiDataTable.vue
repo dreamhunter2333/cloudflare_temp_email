@@ -132,9 +132,9 @@ const colStyle = (col: UiTableColumn<T>) => {
     minWidth: formatDim(col.minWidth),
   }
   if (col.fixed === 'left') {
-    style.left = `${stickyOffsets.value.leftMap.get(col.key) ?? 0}px`
+    style.insetInlineStart = `${stickyOffsets.value.leftMap.get(col.key) ?? 0}px`
   } else if (col.fixed === 'right') {
-    style.right = `${stickyOffsets.value.rightMap.get(col.key) ?? 0}px`
+    style.insetInlineEnd = `${stickyOffsets.value.rightMap.get(col.key) ?? 0}px`
   }
   return style
 }
@@ -182,7 +182,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             <th
               v-if="selectable"
               class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
-              :class="hasLeftFixed ? 'tw:sticky tw:left-0 tw:z-20 tw:bg-secondary' : ''"
+              :class="hasLeftFixed ? 'tw:sticky tw:start-0 tw:z-20 tw:bg-secondary' : ''"
             >
               <button
                 type="button"
@@ -238,7 +238,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             <td
               v-if="selectable"
               class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
-              :class="hasLeftFixed ? (checkedSet.has(rowKey(row)) ? 'tw:sticky tw:left-0 tw:z-10 tw:bg-secondary' : 'tw:sticky tw:left-0 tw:z-10 tw:bg-card tw:group-hover/row:bg-accent') : ''"
+              :class="hasLeftFixed ? (checkedSet.has(rowKey(row)) ? 'tw:sticky tw:start-0 tw:z-10 tw:bg-secondary' : 'tw:sticky tw:start-0 tw:z-10 tw:bg-card tw:group-hover/row:bg-accent') : ''"
             >
               <button
                 type="button"
@@ -290,5 +290,13 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
 
 .ui-sticky-right-edge {
   box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.12);
+}
+
+:global(html[dir='rtl']) .ui-sticky-left-edge {
+  box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.12);
+}
+
+:global(html[dir='rtl']) .ui-sticky-right-edge {
+  box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.12);
 }
 </style>

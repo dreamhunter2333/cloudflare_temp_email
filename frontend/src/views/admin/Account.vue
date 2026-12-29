@@ -77,6 +77,7 @@ const resetPasswordLoading = ref(false)
 const multiActionMode = ref(false);
 const checkedRowKeys = ref<Array<string | number>>([]);
 const showMultiActionModal = ref(false);
+const batchRunning = ref(false);
 const multiActionProgress = ref({ percentage: 0, tip: '0/0' });
 const multiActionTitle = ref('');
 
@@ -205,7 +206,9 @@ const executeBatchOperation = async ({
     title,
     operationName = 'operation'
 }: BatchOperationOptions) => {
+    if (batchRunning.value) return;
     try {
+        batchRunning.value = true;
         loading.value = true;
         const selectedAddresses = data.value.filter((item) =>
             checkedRowKeys.value.includes(item.id)
@@ -247,6 +250,7 @@ const executeBatchOperation = async ({
     } catch (error) {
         message.error(getErrorMessage(error));
     } finally {
+        batchRunning.value = false;
         loading.value = false;
     }
 }
@@ -674,19 +678,19 @@ onMounted(async () => {
             </UiButton>
             <n-popconfirm @positive-click="multiActionDeleteAccounts">
                 <template #trigger>
-                    <UiButton variant="destructive-outline" size="sm">{{ t('multiDelete') }}</UiButton>
+                    <UiButton variant="destructive-outline" size="sm" :disabled="batchRunning">{{ t('multiDelete') }}</UiButton>
                 </template>
                 {{ t('multiDeleteTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearInbox">
                 <template #trigger>
-                    <UiButton variant="outline" size="sm">{{ t('multiClearInbox') }}</UiButton>
+                    <UiButton variant="outline" size="sm" :disabled="batchRunning">{{ t('multiClearInbox') }}</UiButton>
                 </template>
                 {{ t('multiClearInboxTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearSentItems">
                 <template #trigger>
-                    <UiButton variant="outline" size="sm">{{ t('multiClearSentItems') }}</UiButton>
+                    <UiButton variant="outline" size="sm" :disabled="batchRunning">{{ t('multiClearSentItems') }}</UiButton>
                 </template>
                 {{ t('multiClearSentItemsTip') }}
             </n-popconfirm>
@@ -720,7 +724,7 @@ onMounted(async () => {
             :show="showMultiActionModal"
             :title="multiActionTitle"
             class="tw:max-w-[400px]"
-            @update:show="(val: boolean) => { if (!loading) showMultiActionModal = val }"
+            @update:show="(val: boolean) => { if (!batchRunning) showMultiActionModal = val }"
         >
             <div class="tw:flex tw:justify-center tw:py-2">
                 <n-progress type="circle" status="info" :percentage="multiActionProgress.percentage">
@@ -734,7 +738,7 @@ onMounted(async () => {
                     variant="outline"
                     size="sm"
                     class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
-                    :disabled="loading"
+                    :disabled="batchRunning"
                     @click="showMultiActionModal = false"
                 >
                     OK
