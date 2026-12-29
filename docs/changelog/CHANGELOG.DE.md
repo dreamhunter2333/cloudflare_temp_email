@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |UI| Startseiten- und Postfach-Unteransichten (E-Mail senden, Postfacheinstellungen, Web Push, Automatische Antwort, S3-Anhänge, Lokale Adressen und Einfachmodus) mit themenbewussten Karten, Dialogen und Steuerelementen modernisiert.
 - feat: |UI| Kern-Mail-Komponenten (Posteingang, Gesendet, Mail-Zusammenfassung, Mail-Renderer und Adressauswahl) mit Theme-Toolbars, Split-Ansichten, Dialogen und Marken-Auswahlhervorhebung modernisiert.
 - feat: |UI| Überarbeitet die Einstiegsansichten (Anmeldung, Adressleiste, Einlösen, Über) mit themenbewussten Karten, saubereren Abständen und responsiven Dialogen.
 - feat: |UI| Überarbeitet Kopfzeile, Fußzeile und Seitenrahmen mit fixierter Navigationsleiste, schnellem Hell/Dunkel-Umschalter und Vollbild-Navigations-Drawer mit dreistufiger Themenauswahl auf Mobilgeräten.

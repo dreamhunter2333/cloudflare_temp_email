@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
+import { Download } from '@lucide/vue'
 
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
 import { NPopconfirm, type DataTableColumns } from 'naive-ui';
+import UiBadge from '@/components/ui/UiBadge.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiDialog from '@/components/ui/UiDialog.vue';
 
 interface AttachmentRow {
     key: string
@@ -109,14 +113,17 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
-        <n-modal v-model:show="showDownload" preset="dialog" :title="t('download')">
-            <n-tag type="info">{{ curRow.key }}</n-tag>
-            <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="curRow.key.replace('/', '_')"
-                :href="curDownloadUrl">
-                {{ t('download') }}
-            </n-button>
-        </n-modal>
+    <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
+        <UiDialog v-model:show="showDownload" :title="t('download')" class="tw:max-w-[440px]">
+            <div class="tw:flex tw:flex-col tw:items-start tw:gap-3">
+                <UiBadge variant="default" class="tw:max-w-full tw:truncate">{{ curRow.key }}</UiBadge>
+                <UiButton as="a" target="_blank" rel="noopener noreferrer" variant="brand" size="md" block
+                    :download="curRow.key.replace('/', '_')" :href="curDownloadUrl" class="tw:no-underline">
+                    <Download class="tw:h-4 tw:w-4 tw:shrink-0" />
+                    <span>{{ t('download') }}</span>
+                </UiButton>
+            </div>
+        </UiDialog>
         <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
     </div>
 </template>

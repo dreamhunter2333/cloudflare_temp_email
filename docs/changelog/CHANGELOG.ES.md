@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |UI| Modernización de las páginas del buzón principal (Redactar correo, Configuración del buzón, Web Push, Respuesta automática, Adjuntos S3, Direcciones locales y Modo simple) con tarjetas, diálogos y controles adaptados al tema.
 - feat: |UI| Modernización de los componentes principales de correo (Bandeja de entrada, Enviados, resumen, visor y selector de direcciones) con barras de herramientas, paneles divididos y diálogos adaptados al tema.
 - feat: |UI| Renueva las vistas de entrada (Inicio de sesión, Barra de direcciones, Canje y Acerca de) con tarjetas adaptadas al tema, mejor espaciado y modales responsivos.
 - feat: |UI| Renueva la barra superior, el pie de página y la estructura principal con cabecera fija, cambio rápido de tema y cajón de pantalla completa en móvil con selector de tema de tres estados.

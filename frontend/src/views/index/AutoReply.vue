@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { useScopedI18n } from '@/i18n/app'
 import { onMounted, ref } from 'vue'
+import { Save } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiSwitch from '@/components/ui/UiSwitch.vue'
 
 interface AutoReplyResponse {
     source_prefix?: string
@@ -68,61 +72,43 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="center">
-        <n-card :bordered="false" embedded v-if="settings.address" :title='t("settings")' style="width: 100%;">
+    <div class="tw:mx-auto tw:w-full tw:max-w-[800px] tw:text-start" v-if="settings.address">
+        <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-5 tw:shadow-xs">
+            <div class="tw:mb-4 tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:pb-3.5">
+                <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t("settings") }}</h2>
+                <UiButton v-if="!initialLoading" variant="brand" size="sm" @click="saveData">
+                    <Save class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                    <span>{{ t('save') }}</span>
+                </UiButton>
+            </div>
             <n-skeleton v-if="initialLoading" text :repeat="5" />
-            <template v-else>
-            <div class="right">
-                <n-button type="primary" @click="saveData">{{ t('save') }}</n-button>
+            <div v-else class="tw:space-y-4">
+                <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/30 tw:px-3.5 tw:py-2.5">
+                    <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableAutoReply') }}</span>
+                    <UiSwitch v-model="enableAutoReply" />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('name') }}</label>
+                    <UiInput v-model="name" :disabled="!enableAutoReply" />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('sourcePrefix') }}</label>
+                    <UiInput v-model="sourcePrefix" :disabled="!enableAutoReply" :placeholder="t('sourcePrefixPlaceholder')" />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('subject') }}</label>
+                    <UiInput v-model="subject" :disabled="!enableAutoReply" />
+                </div>
+                <div class="tw:space-y-1.5">
+                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('autoReply') }}</label>
+                    <textarea
+                        v-model="autoReplyMessage"
+                        :disabled="!enableAutoReply"
+                        rows="5"
+                        class="tw:box-border tw:w-full tw:rounded-lg tw:border tw:border-input tw:bg-background tw:px-3 tw:py-2 tw:text-sm tw:text-foreground tw:placeholder:text-muted-foreground tw:transition-colors tw:focus:border-brand tw:focus:outline-none tw:focus:ring-2 tw:focus:ring-ring/30 tw:disabled:cursor-not-allowed tw:disabled:opacity-60 tw:disabled:bg-muted/60"
+                    />
+                </div>
             </div>
-            <div class="left">
-                <n-form-item :label="t('enableAutoReply')" label-placement="left">
-                    <n-switch v-model:value="enableAutoReply" />
-                </n-form-item>
-                <n-form-item :label="t('name')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="name" />
-                </n-form-item>
-                <n-form-item :label="t('sourcePrefix')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="sourcePrefix"
-                        :placeholder="t('sourcePrefixPlaceholder')" />
-                </n-form-item>
-                <n-form-item :label="t('subject')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="subject" />
-                </n-form-item>
-                <n-form-item :label="t('autoReply')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
-                </n-form-item>
-            </div>
-            </template>
-        </n-card>
+        </div>
     </div>
 </template>
-
-<style scoped>
-.n-card {
-    max-width: 800px;
-}
-
-.n-button {
-    text-align: start;
-}
-
-.center {
-    display: flex;
-    text-align: center;
-    place-items: center;
-    justify-content: center;
-}
-
-.left {
-    text-align: start;
-    place-items: left;
-    justify-content: left;
-}
-
-.right {
-    text-align: end;
-    place-items: right;
-    justify-content: right;
-}
-</style>
