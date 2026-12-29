@@ -297,6 +297,8 @@ const fetchData = async () => {
             + (sortOrder.value ? `&sort_order=${sortOrder.value}` : "")
         );
         data.value = results;
+        const visibleIds = new Set(results.map((item) => item.id));
+        checkedRowKeys.value = checkedRowKeys.value.filter((id) => visibleIds.has(Number(id)));
         if (page.value === 1 || addressCount > 0) {
             count.value = addressCount ?? 0;
         }
