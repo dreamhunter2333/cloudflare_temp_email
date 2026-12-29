@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { Download } from '@lucide/vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
 
 interface BatchExportRow {
     address: string
@@ -54,23 +57,25 @@ const download = () => {
 </script>
 
 <template>
-    <n-modal v-model:show="modalShow" preset="card" :title="t('title')"
-        style="width: min(560px, calc(100vw - 32px));">
+    <UiDialog v-model:show="modalShow" :title="t('title')" class="tw:max-w-[560px]">
         <n-radio-group v-model:value="mode" name="batch-export-format">
-            <n-space vertical>
-                <n-radio value="spreadsheet">{{ t('spreadsheet') }}</n-radio>
-                <n-text depth="3">{{ t('spreadsheetTip') }}</n-text>
-                <n-radio value="raw">{{ t('raw') }}</n-radio>
-                <n-text depth="3">{{ t('rawTip') }}</n-text>
-            </n-space>
+            <div class="tw:space-y-3">
+                <div class="tw:space-y-1">
+                    <n-radio value="spreadsheet">{{ t('spreadsheet') }}</n-radio>
+                    <p class="tw:m-0 tw:pl-6 tw:text-xs tw:text-muted-foreground">{{ t('spreadsheetTip') }}</p>
+                </div>
+                <div class="tw:space-y-1">
+                    <n-radio value="raw">{{ t('raw') }}</n-radio>
+                    <p class="tw:m-0 tw:pl-6 tw:text-xs tw:text-muted-foreground">{{ t('rawTip') }}</p>
+                </div>
+            </div>
         </n-radio-group>
-        <template #footer>
-            <n-space justify="end">
-                <n-button @click="modalShow = false">{{ t('close') }}</n-button>
-                <n-button type="primary" :disabled="!rows.length" @click="download">
-                    {{ t('download') }}
-                </n-button>
-            </n-space>
-        </template>
-    </n-modal>
+        <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+            <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="modalShow = false">{{ t('close') }}</UiButton>
+            <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="!rows.length" @click="download">
+                <Download class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('download') }}</span>
+            </UiButton>
+        </div>
+    </UiDialog>
 </template>

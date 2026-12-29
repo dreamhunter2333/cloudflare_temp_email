@@ -53,21 +53,15 @@ onBeforeUnmount(() => disconnect(props.group))
 </script>
 
 <template>
-    <n-card class="trend-panel" size="small">
-        <h3>{{ title }}</h3>
-        <div class="panel-total"><strong>{{ format(total) }}</strong></div>
+    <div class="tw:box-border tw:min-w-0 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs">
+        <h3 class="tw:m-0 tw:text-sm tw:font-semibold tw:text-foreground">{{ title }}</h3>
+        <div class="tw:my-2.5 tw:flex tw:items-baseline tw:gap-3">
+            <strong class="tw:text-[26px] tw:font-semibold tw:leading-tight tw:tracking-tight tw:text-foreground tw:tabular-nums">{{ format(total) }}</strong>
+        </div>
         <VChart class="trend-chart" :option="option" :group="group" autoresize />
-    </n-card>
+    </div>
 </template>
 
 <style scoped>
-.trend-panel { min-width: 0; border-radius: 12px; }
-.trend-panel :deep(.n-card__content) { padding: 22px 24px 18px; }
-h3 { font-size: 14px; font-weight: 600; margin: 0; }
-.panel-total { display: flex; gap: 12px; align-items: baseline; margin: 12px 0 14px; }
-.panel-total strong { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
 .trend-chart { height: 210px; }
-@media (max-width: 600px) {
-    .trend-panel :deep(.n-card__content) { padding: 18px 16px 14px; }
-}
 </style>

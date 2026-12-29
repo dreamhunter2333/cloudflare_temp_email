@@ -17,10 +17,13 @@ const adminLabels: Record<string, { mails: string; webhook: string; condition: s
 };
 
 async function openAdminWebhook(page: Page, locale = 'zh') {
-  const { mails, webhook } = adminLabels[locale];
+  const { webhook } = adminLabels[locale];
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
-  await page.getByText(mails, { exact: true }).click();
-  await page.getByText(webhook, { exact: true }).click();
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 768) {
+    await page.getByTestId('admin-mobile-nav-trigger').click();
+  }
+  await page.getByRole('button', { name: webhook, exact: true }).click();
 }
 
 test('Webhook configures the generic editor with server-supported fields and operators', { lock: 'webhook-settings' }, async ({ page, request }) => {

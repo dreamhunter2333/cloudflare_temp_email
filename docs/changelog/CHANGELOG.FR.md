@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |Interface| Modernisation de la mise en page de la console d'administration avec une barre latérale groupée sur bureau et un menu mobile, et refonte des pages Statistiques, Boîtes mail, Création/Création par lot, E-mails/Envoyés/Rédiger et Accès expéditeur avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
 - feat: |UI| Modernisation des pages du centre utilisateur (Gestion des adresses, Boîte/Envoyés/Rédaction utilisateur, Paramètres et dialogues Passkey, Liaison d’adresse et retour OAuth2) avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
 - feat: |UI| Modernisation des pages de boîte aux lettres (Rédaction d’e-mail, Paramètres du compte, Web Push, Réponse automatique, Pièces jointes S3, Adresses locales et Mode simplifié) avec des cartes, boîtes de dialogue et contrôles adaptés au thème.
 - feat: |UI| Modernisation des composants principaux de messagerie (boîte de réception, envoyés, résumé, lecteur et sélecteur d’adresse) avec barres d’outils, panneaux scindés et boîtes de dialogue adaptés au thème.

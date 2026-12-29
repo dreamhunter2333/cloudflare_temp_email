@@ -2,10 +2,13 @@
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { useThemeVars } from 'naive-ui'
-import { DateRangeOutlined, KeyboardArrowDownOutlined, RefreshOutlined } from '@vicons/material'
+import { CalendarRange, ChevronDown, RefreshCw } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 const StatisticsTrend = defineAsyncComponent(() => import('./StatisticsTrend.vue'))
 const chartGroup = `statistics-${useId()}`
@@ -77,9 +80,6 @@ const panels = computed(() => [
     { metric: 'userCount', title: t('newUsers'), color: theme.value.textColor2 },
     { metric: 'addressCount', title: t('newAddresses'), color: theme.value.infoColor },
 ])
-const colors = computed(() => ({
-    '--text': theme.value.textColor1, '--line': theme.value.borderColor,
-}))
 
 const fetchDashboard = async (params: StatisticsParams, previousTotals?: StatisticsTotals): Promise<DashboardData> => {
     const query = new URLSearchParams()
@@ -143,68 +143,86 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
 </script>
 
 <template>
-    <section class="dashboard" :style="colors" :aria-busy="loading">
-        <div class="filters">
-            <div class="toolbar-actions">
-                <n-popover v-model:show="showTime" trigger="click" placement="bottom-end" :show-arrow="false" :style="{ padding: 0 }">
-                    <template #trigger>
-                        <n-button :disabled="loading" :aria-label="t('dateRange')" :aria-expanded="showTime" aria-haspopup="dialog" :title="`${from} – ${to}`">
-                            <template #icon><n-icon :component="DateRangeOutlined" /></template>
-                            {{ rangeLabel }}<n-icon :component="KeyboardArrowDownOutlined" />
-                        </n-button>
-                    </template>
-                    <div class="time-panel" role="dialog" :aria-label="t('dateRange')" @keydown.esc="showTime = false">
-                        <n-scrollbar style="max-height: 60vh">
-                            <div class="quick-ranges">
-                                <n-button v-for="option in presets" :key="option.days" size="small" :type="preset?.days === option.days ? 'primary' : 'default'"
-                                    :secondary="preset?.days === option.days" @click="selectPreset(option)">{{ t(option.label) }}</n-button>
-                                <n-tag size="small" :bordered="false">UTC</n-tag>
-                            </div>
-                            <n-date-picker v-model:formatted-value="draftRange" value-format="yyyy-MM-dd" panel type="daterange" :actions="['confirm']"
-                                :is-date-disabled="(timestamp: number) => timestamp > new Date(`${utcDay()}T00:00:00`).getTime()" @confirm="applyRange">
-                                <template #footer><span class="range-help">{{ draftError || t('rangeHelp') }}</span></template>
-                                <template #confirm="{ onConfirm, disabled }"><n-button size="small" type="primary" :disabled="disabled || !!draftError" @click="onConfirm">{{ t('applyRange') }}</n-button></template>
-                            </n-date-picker>
-                        </n-scrollbar>
-                    </div>
-                </n-popover>
-                <n-button secondary :loading="loading" :disabled="loading" @click="refresh">
-                    <template #icon><n-icon :component="RefreshOutlined" /></template>{{ t('refresh') }}
-                </n-button>
+    <section class="dashboard tw:space-y-5 tw:text-start tw:tabular-nums tw:text-foreground" :aria-busy="loading">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-2 tw:border-b tw:border-border tw:pb-4">
+            <n-popover v-model:show="showTime" trigger="click" placement="bottom-end" :show-arrow="false" :style="{ padding: 0 }">
+                <template #trigger>
+                    <UiButton
+                        variant="outline"
+                        size="sm"
+                        :disabled="loading"
+                        :aria-label="t('dateRange')"
+                        :aria-expanded="showTime"
+                        aria-haspopup="dialog"
+                        :title="`${from} – ${to}`"
+                    >
+                        <CalendarRange class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                        <span>{{ rangeLabel }}</span>
+                        <ChevronDown class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:opacity-70" />
+                    </UiButton>
+                </template>
+                <div class="time-panel" role="dialog" :aria-label="t('dateRange')" @keydown.esc="showTime = false">
+                    <n-scrollbar style="max-height: 60vh">
+                        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:border-b tw:border-border tw:px-4 tw:py-3">
+                            <UiButton
+                                v-for="option in presets"
+                                :key="option.days"
+                                :variant="preset?.days === option.days ? 'brand' : 'outline'"
+                                size="sm"
+                                @click="selectPreset(option)"
+                            >
+                                {{ t(option.label) }}
+                            </UiButton>
+                            <UiBadge variant="default">UTC</UiBadge>
+                        </div>
+                        <n-date-picker v-model:formatted-value="draftRange" value-format="yyyy-MM-dd" panel type="daterange" :actions="['confirm']"
+                            :is-date-disabled="(timestamp: number) => timestamp > new Date(`${utcDay()}T00:00:00`).getTime()" @confirm="applyRange">
+                            <template #footer><span class="tw:text-xs tw:text-muted-foreground">{{ draftError || t('rangeHelp') }}</span></template>
+                            <template #confirm="{ onConfirm, disabled }">
+                                <UiButton variant="brand" size="sm" :disabled="disabled || !!draftError" @click="onConfirm">{{ t('applyRange') }}</UiButton>
+                            </template>
+                        </n-date-picker>
+                    </n-scrollbar>
+                </div>
+            </n-popover>
+            <UiButton variant="outline" size="sm" :loading="loading" :disabled="loading" @click="refresh">
+                <RefreshCw v-if="!loading" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('refresh') }}</span>
+            </UiButton>
+        </div>
+
+        <UiAlert v-if="loadError" variant="destructive" class="error">
+            <span>{{ loadError }}</span>
+        </UiAlert>
+
+        <div class="totals tw:grid tw:grid-cols-2 tw:gap-3.5 tw:lg:grid-cols-4">
+            <div
+                v-for="key in totalMetrics"
+                :key="key"
+                class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-xs tw:transition-colors tw:hover:border-brand/30"
+            >
+                <div class="tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t(key) }}</div>
+                <div class="tw:mt-2 tw:text-2xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:tabular-nums">
+                    <template v-if="totals?.[key] != null">{{ format(totals[key]) }}</template>
+                    <n-skeleton v-else-if="loading" height="30px" width="90px" />
+                    <span v-else class="tw:text-muted-foreground">—</span>
+                </div>
             </div>
         </div>
-        <n-alert v-if="loadError" type="error" class="error">{{ loadError }}</n-alert>
-        <div class="totals">
-            <n-card v-for="key in totalMetrics" :key="key" size="small">
-                <n-statistic :label="t(key)" :value="totals?.[key] != null ? format(totals[key]) : undefined" tabular-nums>
-                    <template v-if="totals?.[key] == null" #default><n-skeleton v-if="loading" height="30px" width="100px" /><span v-else>—</span></template>
-                </n-statistic>
-            </n-card>
+
+        <div v-if="loading" class="tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
+            <n-skeleton v-for="panel in panels" :key="panel.metric" height="322px" style="border-radius: 12px;" />
         </div>
-        <div v-if="loading" class="charts"><n-skeleton v-for="panel in panels" :key="panel.metric" height="322px" /></div>
-        <div v-else-if="!loadError && statistics?.daily.length" class="charts">
+        <div v-else-if="!loadError && statistics?.daily.length" class="tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
             <StatisticsTrend v-for="panel in panels" :key="panel.metric" v-bind="panel" :points="statistics.daily" :group="chartGroup" />
         </div>
     </section>
 </template>
 
 <style scoped>
-.dashboard { color: var(--text); font-variant-numeric: tabular-nums; text-align: start; }
-.filters { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
-.toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .time-panel { max-width: calc(100vw - 24px); }
 .time-panel :deep(.n-scrollbar-container) { overscroll-behavior: contain; }
-.quick-ranges { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--n-divider-color); }
-.range-help { font-size: 12px; }
-.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
-.error { margin-bottom: 20px; }
-@media (max-width: 1024px) {
-    .dashboard { padding-inline: 16px; }
-}
 @media (max-width: 650px) {
-    .charts { grid-template-columns: 1fr; gap: 16px; }
-    .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .time-panel :deep(.n-date-panel--daterange) { grid-template-areas: "left-calendar" "right-calendar" "footer" "action"; }
     .time-panel :deep(.n-date-panel__vertical-divider) { display: none; }
 }

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
+import { Download, Layers, Trash2 } from '@lucide/vue'
 import { api } from '../../api'
 import { getErrorMessage, resolveExpiryPayload } from '../../utils'
 import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../utils/admin-address-name'
 import BatchExportModal from './BatchExportModal.vue'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 interface BatchCreateOptions {
     enablePrefix?: boolean
@@ -101,26 +104,34 @@ const clearBatch = () => {
 </script>
 
 <template>
-    <div>
+    <div class="tw:space-y-3">
         <BatchExportModal v-model:show="showExportModal" :rows="batchRows" />
         <n-form-item-row :label="t('batchCount')" :validation-status="exceedsNameCapacity ? 'error' : undefined"
             :feedback="t(exceedsNameCapacity ? 'oneLetterLimit' : 'randomNameTip')">
             <n-input-number v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
                 :input-props="{ 'aria-label': t('batchCount') }" style="width: 100%;" />
         </n-form-item-row>
-        <n-button @click="createBatch" type="primary" block :loading="busy"
-            :disabled="busy || disabled || !validBatchCount || exceedsNameCapacity">
-            {{ t('createBatch') }}
-        </n-button>
-        <p>{{ t('batchProgress', { completed: batchCompleted, requested: batchRequested }) }}</p>
-        <n-alert v-if="batchError" type="error" style="margin-bottom: 12px;">
-            {{ t('batchStopped') }} {{ batchError }}
-        </n-alert>
-        <n-space>
-            <n-button @click="showExportModal = true" :disabled="busy || !batchRows.length">{{ t('exportCsv') }}</n-button>
-            <n-button @click="clearBatch" :disabled="busy || !batchRows.length">{{ t('clearResults') }}</n-button>
-        </n-space>
-        <p>{{ t('batchTotal', { count: batchRows.length }) }}</p>
-        <p>{{ t('batchSecurity') }}</p>
+        <UiButton variant="brand" size="md" block :loading="busy"
+            :disabled="busy || disabled || !validBatchCount || exceedsNameCapacity"
+            @click="createBatch">
+            <Layers v-if="!busy" class="tw:h-4 tw:w-4 tw:shrink-0" />
+            <span>{{ t('createBatch') }}</span>
+        </UiButton>
+        <p class="tw:m-0 tw:text-sm tw:text-foreground">{{ t('batchProgress', { completed: batchCompleted, requested: batchRequested }) }}</p>
+        <UiAlert v-if="batchError" variant="destructive">
+            <span>{{ t('batchStopped') }} {{ batchError }}</span>
+        </UiAlert>
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+            <UiButton variant="outline" size="sm" :disabled="busy || !batchRows.length" @click="showExportModal = true">
+                <Download class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('exportCsv') }}</span>
+            </UiButton>
+            <UiButton variant="destructive-outline" size="sm" :disabled="busy || !batchRows.length" @click="clearBatch">
+                <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('clearResults') }}</span>
+            </UiButton>
+        </div>
+        <p class="tw:m-0 tw:text-sm tw:text-foreground">{{ t('batchTotal', { count: batchRows.length }) }}</p>
+        <p class="tw:m-0 tw:text-xs tw:text-muted-foreground">{{ t('batchSecurity') }}</p>
     </div>
 </template>

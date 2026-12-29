@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, h, onMounted } from 'vue'
+import { ref, computed, defineAsyncComponent, h, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Mail, User, ShieldCheck, Sun, Moon, Monitor, Globe, ChevronDown,
-  Menu, Activity, ExternalLink, Lock, HelpCircle
+  Menu, Activity, ExternalLink, Lock, HelpCircle, Palette
 } from '@lucide/vue'
 
 import { useIsMobile } from '../utils/composables'
@@ -17,6 +17,9 @@ import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
 import UiButton from '../components/ui/UiButton.vue'
+import UiDialog from '../components/ui/UiDialog.vue'
+
+const Appearance = defineAsyncComponent(() => import('./common/Appearance.vue'))
 
 const message = useMessage()
 const notification = useNotification()
@@ -30,6 +33,20 @@ const router = useRouter()
 const isMobile = useIsMobile()
 
 const showMobileMenu = ref(false)
+const showAppearanceDialog = ref(false)
+const pendingAppearanceDialog = ref(false)
+
+const openAppearanceFromDrawer = () => {
+  pendingAppearanceDialog.value = true
+  showMobileMenu.value = false
+}
+
+const onMobileMenuAfterLeave = () => {
+  if (pendingAppearanceDialog.value) {
+    pendingAppearanceDialog.value = false
+    showAppearanceDialog.value = true
+  }
+}
 const activeNav = computed(() => {
   if (route.path.includes('user')) return 'user'
   if (route.path.includes('admin')) return 'admin'
@@ -67,6 +84,7 @@ const currentLocaleLabel = computed(() => {
 })
 
 const { t, locale } = useScopedI18n('views.Header')
+const { t: adminT } = useScopedI18n('views.Admin')
 
 const toggleThemeLabel = computed(() => (isDark.value ? t('light') : t('dark')))
 
@@ -86,6 +104,12 @@ const themeOptions = computed(() => [
     label: t('dark'),
     icon: () => h(Moon, { class: 'tw:h-3.5 tw:w-3.5' }),
   },
+  { type: 'divider', key: 'divider-appearance' },
+  {
+    key: 'appearance',
+    label: adminT('appearance'),
+    icon: () => h(Palette, { class: 'tw:h-3.5 tw:w-3.5' }),
+  },
 ])
 
 const currentThemeLabel = computed(() => {
@@ -96,6 +120,8 @@ const currentThemeLabel = computed(() => {
 const onSelectThemeMode = (key: string | number) => {
   if (key === 'auto' || key === 'light' || key === 'dark') {
     setThemeMode(key as ThemeMode)
+  } else if (key === 'appearance') {
+    showAppearanceDialog.value = true
   }
 }
 
@@ -375,7 +401,7 @@ onMounted(async () => {
     </div>
 
     <!-- Mobile Fullscreen Navigation Drawer -->
-    <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true">
+    <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true" @after-leave="onMobileMenuAfterLeave">
       <n-drawer-content closable>
         <template #header>
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />
@@ -467,6 +493,17 @@ onMounted(async () => {
             </button>
           </n-dropdown>
 
+          <button
+            type="button"
+            class="tw:box-border tw:flex tw:items-center tw:justify-between tw:w-full tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-3 tw:py-2.5 tw:text-sm tw:text-muted-foreground tw:hover:text-foreground tw:cursor-pointer"
+            @click="openAppearanceFromDrawer"
+          >
+            <span class="tw:flex tw:items-center tw:gap-2">
+              <Palette class="tw:h-4 tw:w-4 tw:shrink-0" />
+              {{ adminT('appearance') }}
+            </span>
+          </button>
+
           <a
             v-if="showGithubForCurrentUser"
             href="https://github.com/dreamhunter2333/cloudflare_temp_email"
@@ -485,6 +522,11 @@ onMounted(async () => {
         </div>
       </n-drawer-content>
     </n-drawer>
+
+    <!-- Appearance Dialog -->
+    <UiDialog v-model:show="showAppearanceDialog" :title="adminT('appearance')" class="tw:max-w-[760px]">
+      <Appearance />
+    </UiDialog>
 
     <!-- Global Site Access Password Modal -->
     <n-modal

@@ -13,7 +13,7 @@ async function openCreate(page: Page, locale = 'en', domains = ['test.example.co
     await route.fulfill({ json: { ...await response.json(), domains, prefix: 'tmp', randomSubdomainDomains: domains } });
   });
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
-  await page.locator('.n-tabs-tab').getByText(locale === 'en' ? 'Create Email Address' : '创建邮箱', { exact: true }).click();
+  await page.getByRole('button', { name: locale === 'en' ? 'Create Email Address' : '创建邮箱', exact: true }).click();
   await expect(page.getByRole('radio', { name: locale === 'en' ? 'Single creation' : '单个创建', exact: true })).toBeChecked();
   await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Number to create' : '创建数量' })).toBeHidden();
   await page.locator('.n-radio').getByText(locale === 'en' ? 'Batch creation' : '批量创建', { exact: true }).click();
@@ -22,9 +22,7 @@ async function openCreate(page: Page, locale = 'en', domains = ['test.example.co
 
 const countInput = (page: Page) => page.getByRole('textbox', { name: 'Number to create' });
 const createBatch = (page: Page) => page.getByRole('button', { name: /Create batch$/ });
-const form = (page: Page) => page.locator('.n-card').filter({
-  has: page.getByRole('radio', { name: /^(Single creation|单个创建)$/ }),
-});
+const form = (page: Page) => page.getByTestId('admin-create-account-card');
 const row = (index: number) => ({ address: `server${index}@random.test.example.com`, jwt: `jwt${index}+/?=&%#`, address_id: index });
 
 const labels = {
@@ -36,14 +34,14 @@ const labels = {
 async function exportCsv(page: Page, { mode = 'spreadsheet', locale = 'en' }: { mode?: 'spreadsheet' | 'raw'; locale?: 'en' | 'zh' } = {}) {
   const text = labels[locale];
   await page.getByRole('button', { name: text.open, exact: true }).click();
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   await expect(modal).toBeVisible();
   await modal.getByText(text[mode]).click();
   const downloading = page.waitForEvent('download');
   await modal.getByRole('button', { name: text.download, exact: true }).click();
   const download = await downloading;
   const records: string[][] = parse(await readFile((await download.path())!, 'utf8'));
-  await modal.getByRole('button', { name: text.close, exact: true }).click();
+  await modal.getByRole('button', { name: text.close, exact: true }).last().click();
   await expect(modal).toBeHidden();
   return { filename: download.suggestedFilename(), records };
 }
@@ -233,7 +231,7 @@ test('requires a domain', async ({ page }) => {
   await openCreate(page, 'en', []);
   await expect(createBatch(page)).toBeDisabled();
   await page.locator('.n-radio').getByText('Single creation', { exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Create Email Address', exact: true })).toBeDisabled();
+  await expect(form(page).getByRole('button', { name: 'Create Email Address', exact: true })).toBeDisabled();
   expect(calls).toBe(0);
 });
 
@@ -264,7 +262,7 @@ test('export format arrow keys do not change creation or subdomain modes', async
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Export CSV', exact: true }).click();
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   const spreadsheet = modal.getByRole('radio', { name: labels.en.spreadsheet });
   const raw = modal.getByRole('radio', { name: labels.en.raw });
   await spreadsheet.press('ArrowRight');
@@ -276,7 +274,7 @@ test('export format arrow keys do not change creation or subdomain modes', async
   await spreadsheet.press('ArrowLeft');
   await expect(raw).toBeFocused();
   await expect(raw).toBeChecked();
-  await modal.getByRole('button', { name: 'Close', exact: true }).click();
+  await modal.getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(page.getByRole('radio', { name: 'Batch creation', exact: true })).toBeChecked();
   await expect(form(page).getByRole('radio', { name: 'Use Random Subdomain', exact: true })).toBeChecked();
   expect(calls).toBe(1);
@@ -371,11 +369,11 @@ test('export dialog offers a lossless CSV and a spreadsheet-safe CSV', async ({ 
   await createBatch(page).click();
   await expect(page.getByText(`Saved results: ${rows.length}`, { exact: true })).toBeVisible();
 
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   await page.getByRole('button', { name: 'Export CSV', exact: true }).click();
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('Export login links');
-  await modal.getByRole('button', { name: 'Close', exact: true }).click();
+  await modal.getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(modal).toBeHidden();
 
   const raw = await exportCsv(page, { mode: 'raw' });
@@ -460,7 +458,7 @@ for (const scenario of [
     await button.click();
     await expect(page.getByText(chinese ? '已完成：2 / 5' : `Completed: ${scenario.successes} / 5`, { exact: true })).toBeVisible();
     await expect(page.getByText(chinese ? /批量创建已停止。中断的请求/ : /Batch stopped\. Interrupted requests/)).toBeVisible();
-    if (scenario.status) await expect(page.locator('.n-alert')).toContainText('batch-test-failure');
+    if (scenario.status) await expect(page.getByRole('alert')).toContainText('batch-test-failure');
     await expect(button).toBeEnabled();
     expect(calls).toBe(scenario.successes + 1);
     if (scenario.successes) {
@@ -488,13 +486,13 @@ test('leaving the create pane stops an outstanding batch', async ({ page }) => {
   try {
     await createBatch(page).click();
     await expect.poll(() => calls).toBe(1);
-    await page.locator('.n-tabs-tab').getByText('Mailboxes', { exact: true }).click();
+    await page.getByRole('button', { name: 'Mailboxes', exact: true }).click();
     await expect(countInput(page)).toHaveCount(0);
     const response = page.waitForResponse('**/admin/new_address');
     held.release();
     await response;
     await finished.promise;
-    await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+    await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
     await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
     await expect(page.getByText('Saved results: 0', { exact: true })).toBeVisible();
     // Give the abandoned continuation a chance to send another request.

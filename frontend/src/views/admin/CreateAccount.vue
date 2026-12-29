@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
+import { Plus, Sparkles } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -11,6 +12,7 @@ import {
 } from '../../utils/admin-address-name'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 interface CreateAddressResponse {
     jwt: string
@@ -176,10 +178,10 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="center">
+    <div class="tw:mx-auto tw:mt-3 tw:w-full tw:max-w-[640px] tw:text-start">
         <AddressCredentialModal v-model:show="showReultModal" :address="createdAddress" :jwt="result"
             :address-password="addressPassword" />
-        <n-card :bordered="false" embedded style="max-width: 600px;">
+        <div data-testid="admin-create-account-card" class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
             <n-form-item-row :label="t('creationMode')">
                 <n-radio-group v-model:value="creationMode" name="admin-creation-mode" :disabled="busy">
                     <n-space>
@@ -212,9 +214,10 @@ onMounted(async () => {
                     :input-props="{ 'aria-label': t('randomNameLength') }" style="width: 100%;" />
             </n-form-item-row>
             <n-form-item-row v-if="isSingleRandom" :show-label="false">
-                <n-button :disabled="busy || invalidRandomLength || invalidPrefix" @click="generateName">
-                    {{ t('generateName') }}
-                </n-button>
+                <UiButton variant="outline" size="sm" :disabled="busy || invalidRandomLength || invalidPrefix" @click="generateName">
+                    <Sparkles class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                    <span>{{ t('generateName') }}</span>
+                </UiButton>
             </n-form-item-row>
             <n-form-item-row :label="t('address')" :show-label="creationMode === 'batch'"
                 :validation-status="invalidCombinedName ? 'error' : undefined"
@@ -244,7 +247,7 @@ onMounted(async () => {
                             <n-radio value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
                         </n-space>
                     </n-radio-group>
-                    <p v-if="subdomainMode === 'random'" style="margin: 8px 0 0; opacity: 0.75;">
+                    <p v-if="subdomainMode === 'random'" class="tw:mt-2 tw:mb-0 tw:text-xs tw:text-muted-foreground">
                         {{ t('randomSubdomainTip') }}
                     </p>
                     <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
@@ -263,25 +266,19 @@ onMounted(async () => {
                         style="width: 100%; margin-top: 8px;" />
                 </div>
             </n-form-item-row>
-            <n-button v-if="creationMode === 'single'" @click="newEmail" type="primary" block :loading="loading"
-                :disabled="busy || invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || invalidCombinedName || (isSingleRandom && !generatedName)">
-                {{ t('createEmailAddress') }}
-            </n-button>
+            <UiButton v-if="creationMode === 'single'" variant="brand" size="md" block :loading="loading"
+                :disabled="busy || invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || invalidCombinedName || (isSingleRandom && !generatedName)"
+                @click="newEmail">
+                <Plus v-if="!loading" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                <span>{{ t('createEmailAddress') }}</span>
+            </UiButton>
             <BatchCreate v-show="creationMode === 'batch'" :options="batchOptions" :address-regex="addressRegex"
                 :disabled="invalidDomain || invalidExpiry || invalidPrefix || invalidRandomLength || creationMode !== 'batch'" @busy="busy = $event" />
-        </n-card>
+        </div>
     </div>
 </template>
 
 <style scoped>
-.center {
-    display: flex;
-    text-align: start;
-    place-items: center;
-    justify-content: center;
-    margin: 20px;
-}
-
 .batch-address-group .address-domain {
     flex: 1;
 }

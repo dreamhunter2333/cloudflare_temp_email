@@ -1,6 +1,5 @@
 import { h, onBeforeUnmount, onMounted, ref } from 'vue';
-import { NTag } from 'naive-ui';
-import { isAddressExpiredAt, utcToLocalDate } from './index';
+import AddressExpiryBadge from '../components/AddressExpiryBadge.vue';
 
 /**
  * Provides a lifecycle-managed reactive timestamp (in ms) so mailbox expiry
@@ -27,8 +26,8 @@ export const useNowMs = (intervalMs: number = 10_000) => {
 };
 
 /**
- * Renders the `expires_at` cell for mailbox tables, highlighting expired
- * mailboxes that are disabled and awaiting scheduled or manual cleanup.
+ * Renders the `expires_at` cell for mailbox tables using AddressExpiryBadge,
+ * highlighting permanent, active, expiring-soon, and expired mailboxes.
  */
 export const renderAddressExpiryCell = (
     expiresAt: string | null | undefined,
@@ -36,30 +35,11 @@ export const renderAddressExpiryCell = (
     t: (key: string) => string,
     nowMs: number = Date.now(),
 ) => {
-    if (!expiresAt) {
-        return t('neverExpires');
-    }
-    const formatted = utcToLocalDate(expiresAt, useUTCDate);
-    if (!isAddressExpiredAt(expiresAt, nowMs)) {
-        return formatted;
-    }
-    return h(
-        'div',
-        {
-            style: {
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                flexWrap: 'wrap',
-            },
-        },
-        [
-            h(
-                NTag,
-                { type: 'error', size: 'small', bordered: false },
-                { default: () => t('expiredPendingDeletion') },
-            ),
-            h('span', formatted),
-        ],
-    );
+    return h(AddressExpiryBadge, {
+        expiresAt,
+        useUtcDate: useUTCDate,
+        nowMs,
+        neverLabel: t('neverExpires'),
+        expiredLabel: t('expiredPendingDeletion'),
+    });
 };

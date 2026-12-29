@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+import { FRONTEND_URL } from '../../../fixtures/test-helpers';
+
+test.describe('Admin Table Pagination (320px)', () => {
+  test('fits both pagination arrows inside the card at 320px and loads page 2 on Next', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+
+    const requestedOffsets: number[] = [];
+    await page.route('**/admin/address*', route => {
+      const url = new URL(route.request().url());
+      const limit = Number(url.searchParams.get('limit') || 20);
+      const offset = Number(url.searchParams.get('offset') || 0);
+      requestedOffsets.push(offset);
+
+      const results = Array.from({ length: limit }, (_, idx) => {
+        const id = offset + idx + 1;
+        return {
+          id,
+          name: `page-user-${id}@test.example.com`,
+          created_at: '2026-01-01 00:00:00',
+          updated_at: '2026-01-01 00:00:00',
+          expires_at: null,
+          mail_count: 0,
+          send_count: 0,
+        };
+      });
+
+      return route.fulfill({
+        json: { results, count: 140 },
+      });
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem('adminAuth', 'e2e-admin-pass');
+      sessionStorage.setItem('adminTab', 'account');
+    });
+    await page.goto(`${FRONTEND_URL}/en/admin`);
+
+    await expect(page.getByText('page-user-1@test.example.com', { exact: true })).toBeVisible();
+
+    const prevButton = page.getByRole('button', { name: 'Previous page', exact: true });
+    const nextButton = page.getByRole('button', { name: 'Next page', exact: true });
+    await nextButton.scrollIntoViewIfNeeded();
+    await expect(prevButton).toBeVisible();
+    await expect(nextButton).toBeVisible();
+
+    const tableCard = page.locator('table').locator('xpath=ancestor::div[contains(@class, "tw:overflow-hidden")][1]');
+    const cardBox = await tableCard.boundingBox();
+    const prevBox = await prevButton.boundingBox();
+    const nextBox = await nextButton.boundingBox();
+
+    expect(cardBox).not.toBeNull();
+    expect(prevBox).not.toBeNull();
+    expect(nextBox).not.toBeNull();
+
+    // Both 32px arrow buttons must sit completely inside the table card without clipping
+    expect(prevBox!.x).toBeGreaterThanOrEqual(cardBox!.x - 1);
+    expect(prevBox!.x + prevBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
+    expect(nextBox!.x).toBeGreaterThanOrEqual(cardBox!.x - 1);
+    expect(nextBox!.x + nextBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
+
+    await nextButton.click();
+    await expect(page.getByText('page-user-21@test.example.com', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-current', 'page');
+    expect(requestedOffsets).toContain(20);
+  });
+});

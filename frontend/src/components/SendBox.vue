@@ -104,11 +104,24 @@ watch([page, pageSize], async ([page, pageSize], [oldPage, oldPageSize]) => {
   }
 })
 
+const hasLoaded = ref(false)
+const fetchError = ref<string | null>(null)
+let refreshSeq = 0
+
 const refresh = async () => {
+  const seq = ++refreshSeq
+  const currentPage = page.value
   try {
     const { results, count: totalCount } = await props.fetchMailData(
-      pageSize.value, (page.value - 1) * pageSize.value
+      pageSize.value, (currentPage - 1) * pageSize.value
     );
+    if (seq !== refreshSeq) return;
+    if (results.length === 0 && currentPage > 1) {
+      page.value = currentPage - 1;
+      return;
+    }
+    hasLoaded.value = true;
+    fetchError.value = null;
     data.value = results.map((item) => {
       try {
         const parsed = JSON.parse(item.raw) as ParsedSentMailPayload;
@@ -133,14 +146,17 @@ const refresh = async () => {
       }
       return item;
     });
-    if (totalCount > 0) {
+    if (totalCount > 0 || currentPage === 1) {
       count.value = totalCount;
     }
     if (!isMobile.value && !curMail.value && data.value.length > 0) {
       curMail.value = data.value[0];
     }
   } catch (error) {
-    message.error(getErrorMessage(error));
+    if (seq !== refreshSeq) return;
+    const errMsg = getErrorMessage(error);
+    fetchError.value = errMsg;
+    message.error(errMsg);
     console.error(error);
   }
 };
@@ -212,6 +228,7 @@ const multiActionDeleteMail = async () => {
       };
     }
     message.success(t("success"));
+    curMail.value = null;
     await refresh();
   } catch (error) {
     message.error(getErrorMessage(error));
@@ -264,7 +281,32 @@ onMounted(async () => {
           </UiButton>
         </div>
       </div>
-      <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
+      <div
+        v-if="!data.length && !curMail"
+        class="tw:box-border tw:flex tw:min-h-[45vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs"
+      >
+        <template v-if="fetchError">
+          <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-destructive/10 tw:text-destructive">
+            <Send class="tw:h-7 tw:w-7" />
+          </span>
+          <p class="tw:m-0 tw:max-w-md tw:text-sm tw:font-medium tw:text-destructive">
+            {{ fetchError }}
+          </p>
+          <UiButton size="sm" variant="outline" @click="refresh">
+            <RefreshCw class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('refresh') }}</span>
+          </UiButton>
+        </template>
+        <template v-else-if="hasLoaded">
+          <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+            <Send class="tw:h-7 tw:w-7" />
+          </span>
+          <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+            {{ count === 0 ? t('emptySent') : t('pleaseSelectMail') }}
+          </p>
+        </template>
+      </div>
+      <div v-else class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
         <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
           :size="splitSize" :on-update:size="onSplitUpdate">
           <template #resize-trigger>

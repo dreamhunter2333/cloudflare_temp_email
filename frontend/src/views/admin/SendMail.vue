@@ -5,10 +5,11 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
-import { SendRound } from '@vicons/material'
+import { Send } from '@lucide/vue'
 import { api } from '../../api'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 import { useGlobalState } from '../../store'
 import { getErrorMessage } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
@@ -164,15 +165,13 @@ const handleCreated = (editor: IDomEditor) => {
 
 <template>
     <div class="composer-page">
-        <n-card class="composer-card" :bordered="false" embedded>
-            <template #header>
-                <div class="composer-title">
-                    <h2>{{ t('composeMail') }}</h2>
-                    <n-text depth="3">{{ t('adminComposeTip') }}</n-text>
-                    <MailTemplates scope="admin"
-                        v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
-                </div>
-            </template>
+        <div class="composer-card tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
+            <div class="composer-title tw:mb-4 tw:border-b tw:border-border tw:pb-3.5">
+                <h2 class="tw:m-0 tw:text-lg tw:font-semibold tw:text-foreground">{{ t('composeMail') }}</h2>
+                <span class="tw:text-[13px] tw:text-muted-foreground">{{ t('adminComposeTip') }}</span>
+                <MailTemplates scope="admin"
+                    v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
+            </div>
 
             <n-form class="composer-form" :model="sendMailModel" label-placement="top">
                 <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
@@ -212,20 +211,20 @@ const handleCreated = (editor: IDomEditor) => {
                         :input-props="{ id: 'admin-send-mail-subject' }" />
                 </n-form-item>
 
-                <div class="editor-panel">
-                    <div class="editor-panel-header">
-                        <n-text id="admin-send-mail-content-label" strong>{{ t('content') }} <span
-                                class="required-mark">*</span></n-text>
+                <div class="editor-panel tw:overflow-hidden tw:rounded-xl tw:border tw:border-border">
+                    <div class="editor-panel-header tw:border-b tw:border-border tw:bg-muted/30">
+                        <span id="admin-send-mail-content-label" class="tw:text-sm tw:font-semibold tw:text-foreground">{{ t('content') }} <span
+                                class="required-mark">*</span></span>
                         <div class="editor-controls">
                             <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
                                 size="small" aria-labelledby="admin-send-mail-content-label">
                                 <n-radio-button v-for="option in contentTypes" :key="option.value"
                                     :value="option.value" :label="option.label" />
                             </n-radio-group>
-                            <n-button v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
+                            <UiButton v-if="sendMailModel.contentType !== 'text'" variant="outline" size="sm"
                                 @click="isPreview = !isPreview">
                                 {{ isPreview ? t('edit') : t('preview') }}
-                            </n-button>
+                            </UiButton>
                         </div>
                     </div>
 
@@ -243,15 +242,15 @@ const handleCreated = (editor: IDomEditor) => {
                         :autosize="{ minRows: 14, maxRows: 24 }" />
                 </div>
 
-                <div class="composer-actions">
-                    <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
-                    <n-button type="primary" :loading="sending" :disabled="sending" @click="send">
-                        <template #icon><n-icon :component="SendRound" /></template>
-                        {{ t('send') }}
-                    </n-button>
+                <div class="composer-actions tw:border-t tw:border-border">
+                    <span class="draft-status tw:text-[13px] tw:text-muted-foreground">{{ t('draftSaved') }}</span>
+                    <UiButton variant="brand" size="md" :loading="sending" :disabled="sending" @click="send">
+                        <Send v-if="!sending" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                        <span>{{ t('send') }}</span>
+                    </UiButton>
                 </div>
             </n-form>
-        </n-card>
+        </div>
     </div>
 </template>
 

@@ -7,13 +7,11 @@ async function openAdminCreate(page: Page, baseUrl: string) {
     sessionStorage.setItem('adminTab', 'account');
   });
   await page.goto(`${baseUrl}/en/admin`);
-  await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+  await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Single creation', exact: true })).toBeChecked();
 }
 
-const formCard = (page: Page) => page.locator('.n-card').filter({
-  has: page.getByRole('radio', { name: 'Single creation', exact: true }),
-});
+const formCard = (page: Page) => page.getByTestId('admin-create-account-card');
 
 test.describe('Address Expiration UI', () => {
   test('hides expiry controls when ENABLE_ADDRESS_EXPIRY is unset/off', async ({ page }) => {
