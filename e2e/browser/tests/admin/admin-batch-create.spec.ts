@@ -22,9 +22,7 @@ async function openCreate(page: Page, locale = 'en', domains = ['test.example.co
 
 const countInput = (page: Page) => page.getByRole('textbox', { name: 'Number to create' });
 const createBatch = (page: Page) => page.getByRole('button', { name: /Create batch$/ });
-const form = (page: Page) => page.locator('.n-card').filter({
-  has: page.getByRole('radio', { name: /^(Single creation|单个创建)$/ }),
-});
+const form = (page: Page) => page.getByTestId('admin-create-account-card');
 const row = (index: number) => ({ address: `server${index}@random.test.example.com`, jwt: `jwt${index}+/?=&%#`, address_id: index });
 
 const labels = {
@@ -36,7 +34,7 @@ const labels = {
 async function exportCsv(page: Page, { mode = 'spreadsheet', locale = 'en' }: { mode?: 'spreadsheet' | 'raw'; locale?: 'en' | 'zh' } = {}) {
   const text = labels[locale];
   await page.getByRole('button', { name: text.open, exact: true }).click();
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   await expect(modal).toBeVisible();
   await modal.getByText(text[mode]).click();
   const downloading = page.waitForEvent('download');
@@ -264,7 +262,7 @@ test('export format arrow keys do not change creation or subdomain modes', async
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Export CSV', exact: true }).click();
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   const spreadsheet = modal.getByRole('radio', { name: labels.en.spreadsheet });
   const raw = modal.getByRole('radio', { name: labels.en.raw });
   await spreadsheet.press('ArrowRight');
@@ -371,7 +369,7 @@ test('export dialog offers a lossless CSV and a spreadsheet-safe CSV', async ({ 
   await createBatch(page).click();
   await expect(page.getByText(`Saved results: ${rows.length}`, { exact: true })).toBeVisible();
 
-  const modal = page.locator('.n-modal');
+  const modal = page.getByRole('dialog');
   await page.getByRole('button', { name: 'Export CSV', exact: true }).click();
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('Export login links');
@@ -460,7 +458,7 @@ for (const scenario of [
     await button.click();
     await expect(page.getByText(chinese ? '已完成：2 / 5' : `Completed: ${scenario.successes} / 5`, { exact: true })).toBeVisible();
     await expect(page.getByText(chinese ? /批量创建已停止。中断的请求/ : /Batch stopped\. Interrupted requests/)).toBeVisible();
-    if (scenario.status) await expect(page.locator('.n-alert')).toContainText('batch-test-failure');
+    if (scenario.status) await expect(page.getByRole('alert')).toContainText('batch-test-failure');
     await expect(button).toBeEnabled();
     expect(calls).toBe(scenario.successes + 1);
     if (scenario.successes) {

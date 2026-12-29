@@ -181,7 +181,7 @@ onMounted(async () => {
     <div class="tw:mx-auto tw:mt-3 tw:w-full tw:max-w-[640px] tw:text-start">
         <AddressCredentialModal v-model:show="showReultModal" :address="createdAddress" :jwt="result"
             :address-password="addressPassword" />
-        <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
+        <div data-testid="admin-create-account-card" class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
             <n-form-item-row :label="t('creationMode')">
                 <n-radio-group v-model:value="creationMode" name="admin-creation-mode" :disabled="busy">
                     <n-space>

@@ -9,7 +9,6 @@ import {
   LogOut,
   Mail,
   Mailbox,
-  Menu,
   Palette,
   Rocket,
   ShieldCheck,
@@ -21,6 +20,7 @@ import {
 import { useGlobalState } from '../store'
 import { api } from '../api'
 import { getRouterPathWithLang } from '../utils'
+import { useIsMobile } from '../utils/composables'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
@@ -54,6 +54,7 @@ const {
   showAdminPage, userSettings,
   openSettings, showUserSystem
 } = useGlobalState()
+const isMobile = useIsMobile()
 const message = useMessage()
 const notification = useNotification()
 const router = useRouter()
@@ -66,7 +67,6 @@ const SendMail = defineAsyncComponent(() => {
 
 const showLogoutModal = ref(false)
 const logoutLoading = ref(false)
-const showMobileNav = ref(false)
 
 interface AdminNavItem {
   key: string
@@ -128,12 +128,21 @@ const navGroups = computed<Array<{ key: string; items: AdminNavItem[] }>>(() => 
 })).filter(group => group.items.length > 0))
 
 const allNavItems = computed(() => navGroups.value.flatMap(g => g.items))
-const activeNavItem = computed(() => allNavItems.value.find(item => item.key === adminTab.value) || allNavItems.value[0])
 
 const selectAdminTab = (key: string) => {
   adminTab.value = key
-  showMobileNav.value = false
 }
+
+watch(
+  [() => openSettings.value.fetched, () => userSettings.value.fetched, allNavItems, adminTab],
+  ([openFetched, userFetched, items, current]) => {
+    if (!openFetched || !userFetched || items.length === 0) return
+    if (!items.some(item => item.key === current)) {
+      adminTab.value = items[0].key
+    }
+  },
+  { immediate: true }
+)
 
 let isActive = true
 const needsAdminAuth = computed(() => !showAdminPage.value || showAdminAuth.value)
@@ -183,19 +192,31 @@ onMounted(async () => {
 <template>
   <div v-if="openSettings.fetched && userSettings.fetched">
     <div v-if="showAdminPage && !showAdminAuth" class="tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-start tw:md:gap-5">
-      <!-- Mobile section switcher -->
-      <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2 tw:shadow-2xs tw:md:hidden">
-        <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2">
-          <component :is="activeNavItem.icon" v-if="activeNavItem" class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-brand" />
-          <span class="tw:truncate tw:text-sm tw:font-medium tw:text-foreground">{{ activeNavItem?.label }}</span>
-        </div>
-        <UiButton variant="outline" size="sm" @click="showMobileNav = true">
-          <Menu class="tw:h-4 tw:w-4 tw:shrink-0" />
-        </UiButton>
-      </div>
+      <!-- Mobile horizontal scrollable pill navigation -->
+      <nav
+        v-if="isMobile"
+        class="tw:box-border tw:flex tw:w-full tw:items-center tw:gap-1.5 tw:overflow-x-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1.5 tw:shadow-2xs"
+      >
+        <button
+          v-for="item in allNavItems"
+          :key="item.key"
+          type="button"
+          class="tw:box-border tw:flex tw:shrink-0 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:whitespace-nowrap tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:transition-colors"
+          :class="adminTab === item.key
+            ? 'tw:bg-brand-soft tw:text-brand'
+            : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+          @click="selectAdminTab(item.key)"
+        >
+          <component :is="item.icon" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
 
       <!-- Desktop grouped sidebar -->
-      <aside class="tw:hidden tw:w-52 tw:shrink-0 tw:flex-col tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-xs tw:md:sticky tw:md:top-20 tw:md:flex">
+      <aside
+        v-else
+        class="tw:flex tw:w-52 tw:shrink-0 tw:flex-col tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-xs tw:md:sticky tw:md:top-20"
+      >
         <template v-for="(group, groupIdx) in navGroups" :key="group.key">
           <UiSeparator v-if="groupIdx > 0" />
           <nav class="tw:flex tw:flex-col tw:gap-0.5">
@@ -215,30 +236,6 @@ onMounted(async () => {
           </nav>
         </template>
       </aside>
-
-      <!-- Mobile navigation dialog -->
-      <UiDialog v-model:show="showMobileNav" :title="activeNavItem?.label || t('adminAccount')" class="tw:max-w-[360px]">
-        <div class="tw:flex tw:flex-col tw:gap-2.5">
-          <template v-for="(group, groupIdx) in navGroups" :key="group.key">
-            <UiSeparator v-if="groupIdx > 0" />
-            <nav class="tw:flex tw:flex-col tw:gap-1">
-              <button
-                v-for="item in group.items"
-                :key="item.key"
-                type="button"
-                class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-3 tw:py-2.5 tw:text-start tw:text-sm tw:font-medium tw:transition-colors"
-                :class="adminTab === item.key
-                  ? 'tw:bg-brand-soft tw:text-brand'
-                  : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-                @click="selectAdminTab(item.key)"
-              >
-                <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
-                <span class="tw:truncate">{{ item.label }}</span>
-              </button>
-            </nav>
-          </template>
-        </div>
-      </UiDialog>
 
       <!-- Main content area -->
       <div class="admin-content tw:min-w-0 tw:flex-1">

@@ -604,7 +604,7 @@ onMounted(async () => {
             <div class="tw:space-y-1.5">
                 <label :for="resetPasswordInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
                 <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                    :input-props="{ id: resetPasswordInputId }" />
+                    :input-props="{ id: resetPasswordInputId }" @keyup.enter="resetPassword" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="resetPasswordLoading" @click="showResetPassword = false">{{ accountT('cancel') }}</UiButton>

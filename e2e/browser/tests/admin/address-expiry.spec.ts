@@ -11,9 +11,7 @@ async function openAdminCreate(page: Page, baseUrl: string) {
   await expect(page.getByRole('radio', { name: 'Single creation', exact: true })).toBeChecked();
 }
 
-const formCard = (page: Page) => page.locator('.n-card').filter({
-  has: page.getByRole('radio', { name: 'Single creation', exact: true }),
-});
+const formCard = (page: Page) => page.getByTestId('admin-create-account-card');
 
 test.describe('Address Expiration UI', () => {
   test('hides expiry controls when ENABLE_ADDRESS_EXPIRY is unset/off', async ({ page }) => {
