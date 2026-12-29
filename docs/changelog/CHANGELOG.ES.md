@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |UI| Modernización de las páginas del Centro de usuario (Gestión de direcciones, Bandeja/Enviados/Redactar del usuario, Configuración y diálogos de Passkey, Vincular dirección y retorno OAuth2) con tarjetas, diálogos y barras de búsqueda adaptadas al tema.
 - feat: |UI| Modernización de las páginas del buzón principal (Redactar correo, Configuración del buzón, Web Push, Respuesta automática, Adjuntos S3, Direcciones locales y Modo simple) con tarjetas, diálogos y controles adaptados al tema.
 - feat: |UI| Modernización de los componentes principales de correo (Bandeja de entrada, Enviados, resumen, visor y selector de direcciones) con barras de herramientas, paneles divididos y diálogos adaptados al tema.
 - feat: |UI| Renueva las vistas de entrada (Inicio de sesión, Barra de direcciones, Canje y Acerca de) con tarjetas adaptadas al tema, mejor espaciado y modales responsivos.

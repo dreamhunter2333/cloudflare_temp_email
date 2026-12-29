@@ -68,31 +68,81 @@ test.describe('Passkey Browser Flow', () => {
       await page.getByText('User Settings').click();
 
       // === Step 3: Create a passkey ===
+      let registerRequestCount = 0;
+      let renameRequestCount = 0;
+      const trackPasskeyRequests = (req: { url: () => string; method: () => string }) => {
+        const pathname = new URL(req.url()).pathname;
+        if (pathname === '/user_api/passkey/register_request' && req.method() === 'POST') {
+          registerRequestCount += 1;
+        }
+        if (pathname === '/user_api/passkey/rename' && req.method() === 'POST') {
+          renameRequestCount += 1;
+        }
+      };
+      page.on('request', trackPasskeyRequests);
+
       await page.getByRole('button', { name: 'Create Passkey' }).click();
 
       // Fill passkey name in the modal
-      const createModal = page.locator('.n-dialog');
+      const createModal = page.getByRole('dialog', { name: 'Create Passkey' });
       await expect(createModal).toBeVisible({ timeout: 5_000 });
-      await createModal.getByRole('textbox').fill('E2E Test Passkey');
+      const createInput = createModal.getByRole('textbox');
+      await createInput.fill('E2E Test Passkey');
+
+      // Confirming an IME candidate (compositionend followed by Enter keyup) must not submit
+      await createInput.evaluate((el) => {
+        el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'E2E Test Passkey' }));
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+      });
+      await createInput.press('Enter');
+      await page.waitForTimeout(250);
+      expect(registerRequestCount).toBe(0);
+      await expect(createModal).toBeVisible();
 
       // Click the Create Passkey button inside the modal
       await createModal.getByRole('button', { name: 'Create Passkey' }).click();
 
       // Wait for success — modal should close
       await expect(createModal).not.toBeVisible({ timeout: 10_000 });
+      expect(registerRequestCount).toBe(1);
 
-      // === Step 4: Verify passkey appears in the list ===
+      // === Step 4: Verify passkey appears in the list & test rename IME Enter ===
       await page.getByRole('button', { name: 'Show Passkey List' }).click();
 
-      const listModal = page.locator('.n-card-header:has-text("Show Passkey List")').locator('..');
-      await expect(page.getByText('E2E Test Passkey')).toBeVisible({ timeout: 5_000 });
+      const listModal = page.getByRole('dialog', { name: 'Show Passkey List' });
+      await expect(listModal.getByText('E2E Test Passkey')).toBeVisible({ timeout: 5_000 });
+
+      await listModal.getByRole('button', { name: 'Rename Passkey' }).click();
+      const renameModal = page.getByRole('dialog', { name: 'Rename Passkey' });
+      await expect(renameModal).toBeVisible({ timeout: 5_000 });
+      const renameInput = renameModal.getByRole('textbox');
+      await renameInput.fill('E2E Renamed Passkey');
+
+      await renameInput.evaluate((el) => {
+        el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'E2E Renamed Passkey' }));
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+      });
+      await renameInput.press('Enter');
+      await page.waitForTimeout(250);
+      expect(renameRequestCount).toBe(0);
+      await expect(renameModal).toBeVisible();
+
+      await renameModal.getByRole('button', { name: 'Rename Passkey' }).click();
+      await expect(renameModal).not.toBeVisible({ timeout: 10_000 });
+      expect(renameRequestCount).toBe(1);
+      await expect(listModal.getByText('E2E Renamed Passkey')).toBeVisible({ timeout: 5_000 });
 
       // Close the list modal
       await page.keyboard.press('Escape');
+      page.off('request', trackPasskeyRequests);
 
       // === Step 5: Logout ===
       await page.getByRole('button', { name: 'Logout' }).click();
-      const logoutModal = page.locator('.n-dialog');
+      const logoutModal = page.getByRole('dialog', { name: 'Logout' });
       await expect(logoutModal).toBeVisible({ timeout: 5_000 });
       await logoutModal.getByRole('button', { name: 'Logout' }).click();
 

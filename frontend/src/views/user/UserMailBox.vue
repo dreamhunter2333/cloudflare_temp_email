@@ -7,7 +7,9 @@ import { api } from '../../api'
 import { useGlobalState } from '../../store'
 import { getErrorMessage } from '../../utils'
 import type { MailItem } from '../../utils/email-parser'
+import { Search } from '@lucide/vue'
 import MailBox from '../../components/MailBox.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 
 interface MailboxItem extends MailItem {
     id: string | number
@@ -79,15 +81,17 @@ onMounted(() => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-input-group>
-            <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
-                :placeholder="t('addressQueryTip')" />
-            <n-button @click="queryMail" type="primary" tertiary>
-                {{ t('query') }}
-            </n-button>
-        </n-input-group>
-        <div style="margin-top: 10px;"></div>
+    <div class="tw:mt-2.5 tw:space-y-3">
+        <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
+            <div data-testid="user-mailbox-address-filter" class="tw:min-w-[200px] tw:flex-1">
+                <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
+                    :placeholder="t('addressQueryTip')" />
+            </div>
+            <UiButton variant="brand" size="sm" @click="queryMail">
+                <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ t('query') }}</span>
+            </UiButton>
+        </div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>

@@ -117,7 +117,7 @@ test.describe('User address pagination browser flow', () => {
       await page.getByText('Inbox', { exact: true }).click();
       const initialMailboxResponse = await initialMailboxAddressesResponse;
       expect(initialMailboxResponse.ok()).toBe(true);
-      const mailboxAddressSelect = page.locator('.n-input-group .n-select').first();
+      const mailboxAddressSelect = page.getByTestId('user-mailbox-address-filter').locator('.n-select').first();
       await mailboxAddressSelect.click();
 
       const mailboxOptions = page.locator('.n-base-select-menu:visible');
