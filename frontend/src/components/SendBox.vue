@@ -264,7 +264,18 @@ onMounted(async () => {
           </UiButton>
         </div>
       </div>
-      <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
+      <div
+        v-if="!data.length && !curMail"
+        class="tw:box-border tw:flex tw:min-h-[45vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs"
+      >
+        <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+          <Send class="tw:h-7 tw:w-7" />
+        </span>
+        <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">
+          {{ count === 0 ? t('emptySent') : t('pleaseSelectMail') }}
+        </p>
+      </div>
+      <div v-else class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:overflow-hidden tw:shadow-xs">
         <n-split direction="horizontal" :max="splitMax" :min="splitMin" :resize-trigger-size="8"
           :size="splitSize" :on-update:size="onSplitUpdate">
           <template #resize-trigger>

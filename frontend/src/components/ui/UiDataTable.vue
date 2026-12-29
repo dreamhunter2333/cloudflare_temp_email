@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
-import { computed, defineComponent, h, type PropType, type VNodeChild } from 'vue'
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance, type PropType, type VNodeChild } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Minus } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
@@ -94,17 +94,90 @@ const parsePx = (val?: number | string): number => {
 
 const SELECT_COL_WIDTH = 44
 
+const selectThRef = ref<HTMLElement | null>(null)
+const headerCellRefs = new Map<string, HTMLElement>()
+const measuredSelectWidth = ref<number>(0)
+const measuredColWidths = ref<Record<string, number>>({})
+let resizeObserver: ResizeObserver | null = null
+
+const setHeaderCellRef = (key: string, el: Element | ComponentPublicInstance | null) => {
+  if (el instanceof HTMLElement) {
+    headerCellRefs.set(key, el)
+  } else {
+    headerCellRefs.delete(key)
+  }
+}
+
+const measureStickyWidths = () => {
+  if (props.selectable && selectThRef.value) {
+    const w = selectThRef.value.getBoundingClientRect().width
+    if (w > 0) measuredSelectWidth.value = w
+  } else {
+    measuredSelectWidth.value = 0
+  }
+  const nextWidths: Record<string, number> = {}
+  for (const col of props.columns) {
+    if (!col.fixed) continue
+    const el = headerCellRefs.get(col.key)
+    const w = el ? el.getBoundingClientRect().width : 0
+    if (w > 0) nextWidths[col.key] = w
+  }
+  measuredColWidths.value = nextWidths
+}
+
+const syncResizeObserver = () => {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+  }
+  if (typeof ResizeObserver === 'undefined') return
+  resizeObserver = new ResizeObserver(() => {
+    measureStickyWidths()
+  })
+  if (props.selectable && selectThRef.value) {
+    resizeObserver.observe(selectThRef.value)
+  }
+  for (const col of props.columns) {
+    if (!col.fixed) continue
+    const el = headerCellRefs.get(col.key)
+    if (el) resizeObserver.observe(el)
+  }
+}
+
+onMounted(() => {
+  void nextTick(() => {
+    measureStickyWidths()
+    syncResizeObserver()
+  })
+})
+
+watch(
+  () => [props.selectable, props.columns.map(c => `${c.key}:${c.fixed ?? ''}:${c.width ?? ''}`).join('|')],
+  () => {
+    void nextTick(() => {
+      measureStickyWidths()
+      syncResizeObserver()
+    })
+  },
+)
+
+onBeforeUnmount(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+})
+
 const hasLeftFixed = computed(() => props.columns.some(c => c.fixed === 'left'))
 
 const stickyOffsets = computed(() => {
   const leftMap = new Map<string, number>()
   const rightMap = new Map<string, number>()
-  let leftAcc = props.selectable ? SELECT_COL_WIDTH : 0
+  let leftAcc = props.selectable ? (measuredSelectWidth.value || SELECT_COL_WIDTH) : 0
   let lastLeftKey = ''
   for (const col of props.columns) {
     if (col.fixed === 'left') {
       leftMap.set(col.key, leftAcc)
-      leftAcc += parsePx(col.width ?? col.minWidth)
+      leftAcc += measuredColWidths.value[col.key] || parsePx(col.width ?? col.minWidth)
       lastLeftKey = col.key
     }
   }
@@ -114,7 +187,7 @@ const stickyOffsets = computed(() => {
     const col = props.columns[i]
     if (col.fixed === 'right') {
       rightMap.set(col.key, rightAcc)
-      rightAcc += parsePx(col.width ?? col.minWidth)
+      rightAcc += measuredColWidths.value[col.key] || parsePx(col.width ?? col.minWidth)
       firstRightKey = col.key
     }
   }
@@ -181,6 +254,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
           <tr class="tw:border-b tw:border-border tw:bg-muted/40">
             <th
               v-if="selectable"
+              ref="selectThRef"
               class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
               :class="hasLeftFixed ? 'tw:sticky tw:start-0 tw:z-20 tw:bg-secondary' : ''"
             >
@@ -202,6 +276,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             <th
               v-for="col in columns"
               :key="col.key"
+              :ref="(el) => setHeaderCellRef(col.key, el)"
               :style="colStyle(col)"
               :aria-sort="col.sorter ? (col.sortOrder === 'ascend' ? 'ascending' : col.sortOrder === 'descend' ? 'descending' : 'none') : undefined"
               class="tw:whitespace-nowrap tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground"
@@ -292,11 +367,11 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
   box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.12);
 }
 
-:global(html[dir='rtl']) .ui-sticky-left-edge {
+html[dir='rtl'] .ui-sticky-left-edge {
   box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.12);
 }
 
-:global(html[dir='rtl']) .ui-sticky-right-edge {
+html[dir='rtl'] .ui-sticky-right-edge {
   box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.12);
 }
 </style>

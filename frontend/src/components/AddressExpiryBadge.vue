@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { AlertCircle, Clock, Infinity as InfinityIcon } from '@lucide/vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import { parseAddressExpiryMs, utcToLocalDate } from '@/utils'
 
 const EXPIRING_SOON_MS = 24 * 60 * 60 * 1000
+const TICK_INTERVAL_MS = 10_000
 
 const props = withDefaults(defineProps<{
   expiresAt?: string | null
@@ -18,7 +19,33 @@ const props = withDefaults(defineProps<{
   nowMs: undefined,
 })
 
-const effectiveNowMs = computed(() => props.nowMs ?? Date.now())
+const internalNowMs = ref(Date.now())
+let timer: ReturnType<typeof setInterval> | null = null
+
+const stopTimer = () => {
+  if (timer !== null) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+
+watch(
+  () => [props.nowMs, props.expiresAt] as const,
+  ([externalNow, expiresAt]) => {
+    stopTimer()
+    if (externalNow === undefined && expiresAt) {
+      internalNowMs.value = Date.now()
+      timer = setInterval(() => {
+        internalNowMs.value = Date.now()
+      }, TICK_INTERVAL_MS)
+    }
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(stopTimer)
+
+const effectiveNowMs = computed(() => props.nowMs ?? internalNowMs.value)
 const expiryMs = computed(() => parseAddressExpiryMs(props.expiresAt))
 const formattedDate = computed(() => utcToLocalDate(props.expiresAt, props.useUtcDate))
 
