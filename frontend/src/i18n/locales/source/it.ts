@@ -202,6 +202,8 @@ export const itMessages = {
   "views.Header.dark": "Oscuro",
   "views.Header.mailbox": "Posta",
   "views.Header.light": "Luce",
+  "views.Header.theme": "Tema",
+  "views.Header.support": "Aiuto",
   "views.Header.themeAuto": "Auto",
   "views.Header.aboutAndSupport": "Info e supporto",
   "views.Header.menu": "Menu",

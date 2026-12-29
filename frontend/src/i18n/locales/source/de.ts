@@ -436,6 +436,8 @@ export const deMessages = {
   "views.common.Appearance.darkTheme": "Dunkles Design",
   "views.common.Login.getNewEmailTip2": "Wenn es leer bleibt, wird eine zufällige E-Mail-Adresse erzeugt.",
   "views.Header.light": "Hell",
+  "views.Header.theme": "Design",
+  "views.Header.support": "Hilfe",
   "views.Header.themeAuto": "Auto",
   "views.Header.aboutAndSupport": "Über & Support",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Anzahl der API-Anfragen pro IP-Adresse und Tag begrenzen",

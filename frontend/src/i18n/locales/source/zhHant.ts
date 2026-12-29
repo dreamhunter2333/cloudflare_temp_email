@@ -202,6 +202,8 @@ export const zhHantMessages = {
   "views.Header.dark": "深色",
   "views.Header.mailbox": "郵箱",
   "views.Header.light": "淺色",
+  "views.Header.theme": "主題",
+  "views.Header.support": "支援",
   "views.Header.themeAuto": "自動",
   "views.Header.aboutAndSupport": "關於與支援",
   "views.Header.menu": "選單",

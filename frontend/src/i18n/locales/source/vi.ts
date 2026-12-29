@@ -436,6 +436,8 @@ export const viMessages = {
   "views.common.Appearance.darkTheme": "Giao diện tối",
   "views.common.Login.getNewEmailTip2": "Để trống sẽ tạo một địa chỉ email ngẫu nhiên.",
   "views.Header.light": "Sáng",
+  "views.Header.theme": "Chủ đề",
+  "views.Header.support": "Hỗ trợ",
   "views.Header.themeAuto": "Tự động",
   "views.Header.aboutAndSupport": "Giới thiệu & Hỗ trợ",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Giới hạn số lượng yêu cầu API cho mỗi địa chỉ IP mỗi ngày",

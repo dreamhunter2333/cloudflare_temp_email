@@ -436,6 +436,8 @@ export const esMessages = {
   "views.common.Appearance.darkTheme": "Tema oscuro",
   "views.common.Login.getNewEmailTip2": "Si lo dejas vacío, se generará una dirección aleatoria.",
   "views.Header.light": "Claro",
+  "views.Header.theme": "Tema",
+  "views.Header.support": "Ayuda",
   "views.Header.themeAuto": "Auto",
   "views.Header.aboutAndSupport": "Acerca de y soporte",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "Limitar el número de solicitudes API por IP y día",
