@@ -43,6 +43,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Evitar que o selo do painel administrativo seja cortado em telas estreitas.
 - fix: |Frontend| Traduzir os nomes dos temas, substituir a aba Sobre duplicada pela página de suporte e redirecionar `/admin` para `/admin-portal` para evitar conflitos com a API.
 - fix: |Frontend| Evitar o corte dos números de página ao redimensionar a janela e inverter as setas de paginação em layouts da direita para a esquerda.
 - fix: |Frontend| Permitir a rolagem da página sobre os gráficos de estatísticas do painel administrativo, mantendo o zoom com Ctrl + roda do mouse.

@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { FRONTEND_URL } from '../../fixtures/test-helpers';
 
+test('keeps the admin badge visible with a custom site name', async ({ page }) => {
+  const title = 'Custom Mail Dashboard';
+  await page.route('**/open_api/settings', route => route.fulfill({ json: { title, domains: ['example.com'] } }));
+  await page.goto(`${FRONTEND_URL}/en/admin-portal/login`);
+  const brand = page.getByRole('button', { name: title, exact: true });
+  const badge = brand.getByText('Admin Console', { exact: true });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(brand.getByText(title, { exact: true })).toBeVisible();
+    await expect(badge).toBeInViewport({ ratio: 1 });
+    expect(await badge.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});
+
 test('keeps the selected theme when header labels and appearance controls collapse', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${FRONTEND_URL}/en/appearance`);

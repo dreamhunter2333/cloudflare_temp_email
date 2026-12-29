@@ -43,6 +43,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
 - fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.
 - fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.
 - fix: |Frontend| Allow page scrolling over admin statistics charts while keeping Ctrl+wheel zoom.

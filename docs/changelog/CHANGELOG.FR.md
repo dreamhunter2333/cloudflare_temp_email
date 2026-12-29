@@ -43,6 +43,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Éviter la troncature du badge de la console d’administration sur les écrans étroits.
 - fix: |Interface| Traduire les noms des thèmes, remplacer l’onglet « À propos » en double par la page d’aide et rediriger `/admin` vers `/admin-portal` pour éviter les conflits avec les routes de l’API.
 - fix: |Interface| Éviter la coupure des numéros de page au redimensionnement et inverser les flèches de pagination dans les interfaces de droite à gauche.
 - fix: |Interface| Permettre le défilement de la page sur les graphiques des statistiques d’administration tout en conservant le zoom avec Ctrl + molette.
