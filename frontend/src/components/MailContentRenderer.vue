@@ -405,7 +405,7 @@ const handleSaveToS3 = async (filename: string, blob: Blob) => {
 
   <!-- 附件模态框 -->
   <UiDialog v-model:show="showAttachments" :title="t('attachments')" class="tw:max-w-[480px]">
-    <div class="tw:relative tw:space-y-2.5">
+    <div class="tw:relative tw:space-y-2.5" :class="{ 'tw:min-h-12': attachmentLoding }">
       <div
         v-if="attachmentLoding"
         class="tw:absolute tw:inset-0 tw:z-10 tw:grid tw:place-items-center tw:rounded-lg tw:bg-background/70 tw:backdrop-blur-[1px]"
