@@ -106,12 +106,16 @@ watch([page, pageSize], async ([page, pageSize], [oldPage, oldPageSize]) => {
 
 const hasLoaded = ref(false)
 const fetchError = ref<string | null>(null)
+let refreshSeq = 0
 
 const refresh = async () => {
+  const seq = ++refreshSeq
+  const currentPage = page.value
   try {
     const { results, count: totalCount } = await props.fetchMailData(
-      pageSize.value, (page.value - 1) * pageSize.value
+      pageSize.value, (currentPage - 1) * pageSize.value
     );
+    if (seq !== refreshSeq) return;
     hasLoaded.value = true;
     fetchError.value = null;
     data.value = results.map((item) => {
@@ -138,13 +142,14 @@ const refresh = async () => {
       }
       return item;
     });
-    if (totalCount > 0) {
+    if (totalCount > 0 || currentPage === 1) {
       count.value = totalCount;
     }
     if (!isMobile.value && !curMail.value && data.value.length > 0) {
       curMail.value = data.value[0];
     }
   } catch (error) {
+    if (seq !== refreshSeq) return;
     const errMsg = getErrorMessage(error);
     fetchError.value = errMsg;
     message.error(errMsg);
@@ -219,6 +224,7 @@ const multiActionDeleteMail = async () => {
       };
     }
     message.success(t("success"));
+    curMail.value = null;
     await refresh();
   } catch (error) {
     message.error(getErrorMessage(error));

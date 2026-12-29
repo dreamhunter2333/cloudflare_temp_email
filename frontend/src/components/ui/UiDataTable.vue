@@ -12,6 +12,7 @@ export interface UiTableColumn<Row = Record<string, any>> {
   width?: number | string
   minWidth?: number | string
   align?: 'left' | 'center' | 'right'
+  /** Pin at most one column per edge ('left' = inline-start, 'right' = inline-end). */
   fixed?: 'left' | 'right'
   sorter?: boolean
   sortOrder?: UiTableSortOrder
