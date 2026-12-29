@@ -566,6 +566,8 @@ test('narrow-screen AccountSettings dialogs keep both actions visible and cancel
     const logoutLabel = 'Cerrar sesión de la dirección de correo actual';
     await page.getByRole('button', { name: logoutLabel, exact: true }).click();
     const dialog = page.getByRole('dialog', { name: logoutLabel, exact: true });
+    const title = dialog.getByRole('heading', { name: logoutLabel });
+    expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     const cancelBtn = dialog.getByRole('button', { name: 'Cancelar', exact: true });
     const confirmBtn = dialog.getByRole('button', { name: logoutLabel, exact: true });
     await expect(cancelBtn).toBeVisible();

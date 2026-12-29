@@ -40,6 +40,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.
 - fix: |Frontend| Segnalare le cartelle vuote e mostrare per intero la scheda delle impostazioni della casella anche su schermi da 320 px. Rimuovere le caselle eliminate dall’elenco locale.
 - fix: |Frontend| Mostrare il nome della casella e il dominio sulla stessa riga se c’è spazio, centrare Turnstile e spostare il pulsante di aggiornamento in alto a destra.
 - fix: |Frontend| Tornare al modulo di accesso quando non è più possibile creare una casella e mantenere la selezione da tastiera al passaggio del mouse sulle opzioni disabilitate.

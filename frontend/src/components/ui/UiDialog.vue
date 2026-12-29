@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
         )"
       >
         <div class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:px-5 tw:py-3.5">
-          <h3 :id="titleId" class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:truncate">{{ title }}</h3>
+          <h3 :id="titleId" class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground tw:wrap-anywhere">{{ title }}</h3>
           <button
             type="button"
             :aria-label="closeLabel || uiLabel('close', 'Close')"
