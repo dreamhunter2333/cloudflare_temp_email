@@ -131,6 +131,7 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
                             tertiary: true,
                             type: "error",
                             onClick: () => {
+                                if (deletePasskeyLoading.value) return;
                                 deletePasskeyId.value = row.passkey_id;
                                 showDeletePasskey.value = true;
                             }
@@ -180,17 +181,20 @@ const renamePasskey = async () => {
 }
 
 const deletePasskey = async () => {
-    if (deletePasskeyLoading.value || !deletePasskeyId.value) {
+    const targetId = deletePasskeyId.value
+    if (deletePasskeyLoading.value || !targetId) {
         return
     }
     deletePasskeyLoading.value = true
     try {
-        await api.fetch(`/user_api/passkey/${deletePasskeyId.value}`, {
+        await api.fetch(`/user_api/passkey/${targetId}`, {
             method: 'DELETE'
         })
         await fetchPasskeyList()
-        showDeletePasskey.value = false
-        deletePasskeyId.value = null
+        if (deletePasskeyId.value === targetId) {
+            showDeletePasskey.value = false
+            deletePasskeyId.value = null
+        }
     } catch (e) {
         console.error(e)
         message.error(getErrorMessage(e))
@@ -255,10 +259,21 @@ const deletePasskey = async () => {
             </div>
         </UiDialog>
 
-        <UiDialog v-model:show="showDeletePasskey" :title="t('deletePasskey')" class="tw:max-w-[440px]">
+        <UiDialog
+            :show="showDeletePasskey"
+            :title="t('deletePasskey')"
+            class="tw:max-w-[440px]"
+            @update:show="(val: boolean) => { if (!deletePasskeyLoading) showDeletePasskey = val }"
+        >
             <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ `${t('deletePasskey')}?` }}</p>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
-                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showDeletePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center"
+                    :disabled="deletePasskeyLoading"
+                    @click="showDeletePasskey = false"
+                >{{ accountT('cancel') }}</UiButton>
                 <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="deletePasskeyLoading" @click="deletePasskey">
                     {{ t('deletePasskey') }}
                 </UiButton>
