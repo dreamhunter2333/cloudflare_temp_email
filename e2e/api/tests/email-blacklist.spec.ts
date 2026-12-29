@@ -92,14 +92,15 @@ test.describe('Sender blacklist matching', () => {
       }
     }
 
+    // BLACK_LIST rules are trimmed and empty ones ignored, KV rules are used as stored.
     for (const [name, rule, expected] of [
       ['exact address', blocked, true],
       ['substring', 'blocked-sender', true],
       ['case sensitive', blocked.toUpperCase(), false],
-      ['does not trim rules', ` ${blockedDomain}`, false],
-      ['empty rule matches', '', true],
+      ['rule with a leading space', ` ${blockedDomain}`, source === 'environment'],
+      ['empty rule', '', source === 'KV'],
     ] as const) {
-      test(`${source}: preserves legacy ${name}`, async () => {
+      test(`${source}: ${name}`, async () => {
         const env = {
           BLACK_LIST: source === 'environment' ? `other.invalid,${rule}` : '',
           KV: { get: async () => source === 'KV' ? ['other.invalid', rule] : [] },
