@@ -70,7 +70,6 @@ type Bindings = {
     ENABLE_REDEEM_CODE: string | boolean | undefined
     REDEEM_CODE_URL: string | undefined
     SMTP_IMAP_PROXY_CONFIG: string | SmtpImapProxyConfig | undefined
-    ENABLE_INDEX_ABOUT: string | boolean | undefined
     DEFAULT_SEND_BALANCE: number | string | undefined
     DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE?: boolean | string
     NO_LIMIT_SEND_ROLE: string | undefined | null

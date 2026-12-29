@@ -216,7 +216,7 @@ const needsAdminAuth = computed(() => !showAdminPage.value || showAdminAuth.valu
 const redirectIfUnauthenticated = async () => {
   if (!isActive) return
   if (openSettings.value.fetched && userSettings.value.fetched && needsAdminAuth.value) {
-    await router.replace(getRouterPathWithLang('/admin/login', locale.value))
+    await router.replace(getRouterPathWithLang('/admin-portal/login', locale.value))
   }
 }
 

@@ -54,8 +54,8 @@ describe('theme presets and palette resolver', () => {
       const appliedDark = resolveThemePalette(true, state.lightThemePreset.value, state.darkThemePreset.value)
       expect(appliedLight.id).toBe('emerald-light')
       expect(appliedDark.id).toBe('emerald-dark')
-      expect(container.textContent).toContain(appliedLight.label)
-      expect(container.textContent).toContain(appliedDark.label)
+      expect(container.textContent).toContain(i18n.global.t('views.common.Appearance.emerald-light'))
+      expect(container.textContent).toContain(i18n.global.t('views.common.Appearance.emerald-dark'))
 
       app.unmount()
       container.remove()

@@ -88,7 +88,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
                 <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightBase.sidebar }" />
                 <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: activeLightBase.primary }" />
               </div>
-              <span class="tw:text-xs tw:text-muted-foreground tw:wrap-anywhere">{{ activeLightBase.label }}</span>
+              <span class="tw:text-xs tw:text-muted-foreground tw:wrap-anywhere">{{ t(activeLightBase.id) }}</span>
               <ChevronDown
                 class="tw:h-4 tw:w-4 tw:text-muted-foreground tw:shrink-0 tw:transition-transform tw:duration-150"
                 :class="showLightPresets ? 'tw:rotate-180' : ''"
@@ -115,7 +115,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
                     <span class="tw:h-4 tw:w-4 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: preset.sidebar }" />
                     <span class="tw:h-4 tw:w-4 tw:rounded-full tw:border tw:border-black/10" :style="{ backgroundColor: preset.primary }" />
                   </div>
-                  <span class="tw:text-xs tw:font-medium tw:text-foreground tw:wrap-anywhere">{{ preset.label }}</span>
+                  <span class="tw:text-xs tw:font-medium tw:text-foreground tw:wrap-anywhere">{{ t(preset.id) }}</span>
                 </div>
                 <Check v-if="activeLightPresetId === preset.id" class="tw:h-3.5 tw:w-3.5 tw:text-brand tw:shrink-0" />
               </button>
@@ -141,7 +141,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
                 <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkBase.sidebar }" />
                 <span class="tw:h-3.5 tw:w-3.5 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: activeDarkBase.primary }" />
               </div>
-              <span class="tw:text-xs tw:text-muted-foreground tw:wrap-anywhere">{{ activeDarkBase.label }}</span>
+              <span class="tw:text-xs tw:text-muted-foreground tw:wrap-anywhere">{{ t(activeDarkBase.id) }}</span>
               <ChevronDown
                 class="tw:h-4 tw:w-4 tw:text-muted-foreground tw:shrink-0 tw:transition-transform tw:duration-150"
                 :class="showDarkPresets ? 'tw:rotate-180' : ''"
@@ -168,7 +168,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
                     <span class="tw:h-4 tw:w-4 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: preset.sidebar }" />
                     <span class="tw:h-4 tw:w-4 tw:rounded-full tw:border tw:border-white/15" :style="{ backgroundColor: preset.primary }" />
                   </div>
-                  <span class="tw:text-xs tw:font-medium tw:text-foreground tw:wrap-anywhere">{{ preset.label }}</span>
+                  <span class="tw:text-xs tw:font-medium tw:text-foreground tw:wrap-anywhere">{{ t(preset.id) }}</span>
                 </div>
                 <Check v-if="activeDarkPresetId === preset.id" class="tw:h-3.5 tw:w-3.5 tw:text-brand tw:shrink-0" />
               </button>

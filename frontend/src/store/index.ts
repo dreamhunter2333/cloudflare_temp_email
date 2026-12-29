@@ -41,7 +41,6 @@ export interface OpenSettings {
   enableMailReadStatus: boolean
   enableAddressExpiry: boolean
   enableAutoReply: boolean
-  enableIndexAbout: boolean
   defaultDomains: string[]
   randomSubdomainDomains: string[]
   domainLabels?: string[]
@@ -164,7 +163,6 @@ export const useGlobalState = createGlobalState(() => {
     enableMailReadStatus: false,
     enableAddressExpiry: false,
     enableAutoReply: false,
-    enableIndexAbout: false,
     defaultDomains: [],
     randomSubdomainDomains: [],
     domains: [],
