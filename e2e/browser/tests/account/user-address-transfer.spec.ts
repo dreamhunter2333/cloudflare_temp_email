@@ -92,9 +92,9 @@ test.describe('User address transfer dialog', () => {
         }
       });
 
-      await page.getByRole('button', { name: 'Transfer Address' }).first().click();
+      await page.getByRole('button', { name: 'Transfer Mailbox' }).first().click();
 
-      const transferDialog = page.getByRole('dialog', { name: 'Transfer Address' });
+      const transferDialog = page.getByRole('dialog', { name: 'Transfer Mailbox' });
       await expect(transferDialog).toBeVisible({ timeout: 5_000 });
 
       // Full long address must be readable without horizontal overflow at 320px
@@ -140,7 +140,7 @@ test.describe('User address transfer dialog', () => {
         return url.pathname === '/user_api/transfer_address'
           && response.request().method() === 'POST';
       });
-      await transferDialog.getByRole('button', { name: 'Transfer Address' }).click();
+      await transferDialog.getByRole('button', { name: 'Transfer Mailbox' }).click();
       const transferResponse = await transferResponsePromise;
       expect(transferResponse.ok()).toBe(true);
       await expect(transferDialog).not.toBeVisible({ timeout: 10_000 });
