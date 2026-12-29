@@ -42,6 +42,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Permettre le défilement de la page sur les graphiques des statistiques d’administration tout en conservant le zoom avec Ctrl + molette.
 - fix: |Interface| Fixer les flèches de pagination sur une seule ligne, utiliser toute la largeur sous l’icône des annonces et retirer le bouton flottant de retour en haut.
 - fix: |Interface| Afficher les détails et les actions des clés d’accès sans défilement horizontal sur les écrans étroits.
 - fix: |Interface| Sur les écrans étroits, afficher les titres longs des boîtes de dialogue sur plusieurs lignes sans les tronquer.

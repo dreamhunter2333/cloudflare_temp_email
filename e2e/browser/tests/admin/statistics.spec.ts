@@ -35,6 +35,17 @@ async function mockStatistics(page: Page, initialFails = false) {
   return { requests, releaseInitialTotals };
 }
 
+test('scrolls the page when the wheel is over a statistics chart', async ({ page }) => {
+  const { releaseInitialTotals } = await mockStatistics(page);
+  releaseInitialTotals();
+  await page.setViewportSize({ width: 1220, height: 700 });
+  await page.goto(`${FRONTEND_URL}/en/admin`);
+  await page.locator('.trend-chart canvas').first().hover();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 240);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+});
+
 for (const initialFails of [false, true]) {
   const outcome = initialFails ? 'failure' : 'success';
   test(`date filtering waits for initial totals and works after ${outcome}`, async ({ page }) => {
