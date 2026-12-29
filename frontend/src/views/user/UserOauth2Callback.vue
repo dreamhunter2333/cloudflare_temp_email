@@ -2,11 +2,12 @@
 import { ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router';
-import { AlertCircle, Loader2 } from '@lucide/vue';
+import { AlertCircle, CheckCircle2, Loader2 } from '@lucide/vue';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api';
 import { getErrorMessage } from '../../utils';
+import UiButton from '@/components/ui/UiButton.vue';
 
 interface Oauth2CallbackResponse {
     jwt: string
@@ -21,7 +22,9 @@ const route = useRoute()
 const router = useRouter()
 const isLoading = ref(true)
 const errorInfo = ref('')
+const pendingRedirectPath = ref('')
 const { t } = useScopedI18n('views.user.UserOauth2Callback')
+const { t: headerT } = useScopedI18n('views.Header')
 
 onMounted(async () => {
     try {
@@ -58,7 +61,10 @@ onMounted(async () => {
             && !savedRedirect.includes('\\')
             && !/[\u0000-\u001f\u007f]/.test(savedRedirect)
         ) ? savedRedirect : '/user';
-        await router.push(nextPath);
+        const navResult = await router.push(nextPath);
+        if (navResult) {
+            pendingRedirectPath.value = nextPath;
+        }
     } catch (error) {
         console.error(error);
         const err = getErrorMessage(error);
@@ -88,8 +94,22 @@ onMounted(async () => {
             >
                 <AlertCircle class="tw:h-6 tw:w-6" />
             </span>
+            <span
+                v-else
+                class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-brand-soft tw:text-brand"
+            >
+                <CheckCircle2 class="tw:h-6 tw:w-6" />
+            </span>
             <h2 v-if="isLoading" class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('logging') }}</h2>
-            <p v-if="errorInfo" class="tw:m-0 tw:text-sm tw:text-destructive">{{ errorInfo }}</p>
+            <p v-else-if="errorInfo" class="tw:m-0 tw:text-sm tw:text-destructive">{{ errorInfo }}</p>
+            <UiButton
+                v-else
+                variant="brand"
+                size="sm"
+                @click="router.push(pendingRedirectPath || '/user')"
+            >
+                {{ headerT('user') }}
+            </UiButton>
         </div>
     </div>
 </template>
