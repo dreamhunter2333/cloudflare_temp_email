@@ -42,6 +42,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Evitare che i numeri di pagina vengano tagliati al ridimensionamento e invertire le frecce di navigazione nei layout da destra a sinistra.
 - fix: |Frontend| Consentire lo scorrimento della pagina sui grafici delle statistiche di amministrazione mantenendo lo zoom con Ctrl + rotellina.
 - fix: |Frontend| Fissare le frecce di paginazione su una sola riga, usare tutta la larghezza sotto l’icona degli avvisi e rimuovere il pulsante mobile per tornare in alto.
 - fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.

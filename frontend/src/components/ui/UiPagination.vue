@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, watch, type PropType } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch, type PropType } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
@@ -26,15 +27,17 @@ watch(pageCount, (nextPageCount) => {
   }
 })
 
+const compact = ref(false)
 const visiblePages = computed<Array<number | 'ellipsis-left' | 'ellipsis-right'>>(() => {
   const total = pageCount.value
   const current = props.page
-  if (total <= 7) {
+  if (total <= (compact.value ? 3 : 7)) {
     return Array.from({ length: total }, (_, i) => i + 1)
   }
   const items: Array<number | 'ellipsis-left' | 'ellipsis-right'> = [1]
-  const start = Math.max(2, current - 1)
-  const end = Math.min(total - 1, current + 1)
+  const radius = compact.value ? 0 : 1
+  const start = Math.max(2, current - radius)
+  const end = Math.min(total - 1, current + radius)
   if (start > 2) items.push('ellipsis-left')
   for (let p = start; p <= end; p++) items.push(p)
   if (end < total - 1) items.push('ellipsis-right')
@@ -43,15 +46,14 @@ const visiblePages = computed<Array<number | 'ellipsis-left' | 'ellipsis-right'>
 })
 
 const pageStrip = useTemplateRef('pageStrip')
+const { width } = useElementSize(pageStrip)
 
-watch([pageStrip, () => props.page, pageCount], () => {
+watch([width, () => props.page, pageCount], async () => {
+  compact.value = false
+  await nextTick()
   const strip = pageStrip.value
-  if (!strip || strip.scrollWidth <= strip.clientWidth) return
-  const current = strip.querySelector('[aria-current="page"]')?.getBoundingClientRect()
-  if (!current) return
-  const bounds = strip.getBoundingClientRect()
-  strip.scrollBy({ left: (current.left + current.right - bounds.left - bounds.right) / 2 })
-}, { flush: 'post' })
+  if (strip) compact.value = strip.scrollWidth > strip.clientWidth
+})
 
 const goToPage = (target: number) => {
   if (props.disabled) return
@@ -104,10 +106,10 @@ const onPageSizeChange = (event: Event) => {
           class="tw:inline-flex tw:h-8 tw:w-8 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page - 1)"
         >
-          <ChevronLeft class="tw:h-4 tw:w-4" />
+          <ChevronLeft class="tw:h-4 tw:w-4 tw:rtl:rotate-180" />
         </button>
 
-        <div ref="pageStrip" class="tw:mx-auto tw:flex tw:min-w-0 tw:overflow-x-auto tw:[scrollbar-width:none] tw:sm:gap-1 tw:[&>*]:shrink-0">
+        <div ref="pageStrip" class="tw:flex tw:min-w-0 tw:flex-1 tw:justify-center-safe tw:overflow-x-auto tw:[scrollbar-width:none] tw:sm:gap-1 tw:[&>*]:shrink-0">
           <template v-for="item in visiblePages" :key="item">
             <span
               v-if="typeof item !== 'number'"
@@ -138,7 +140,7 @@ const onPageSizeChange = (event: Event) => {
           class="tw:inline-flex tw:h-8 tw:w-8 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page + 1)"
         >
-          <ChevronRight class="tw:h-4 tw:w-4" />
+          <ChevronRight class="tw:h-4 tw:w-4 tw:rtl:rotate-180" />
         </button>
       </div>
     </div>
