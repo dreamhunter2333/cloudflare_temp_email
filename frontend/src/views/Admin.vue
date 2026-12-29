@@ -260,6 +260,7 @@ onMounted(async () => {
           v-for="item in allNavItems"
           :key="item.key"
           type="button"
+          :aria-pressed="adminTab === item.key"
           class="tw:box-border tw:flex tw:shrink-0 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:whitespace-nowrap tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:transition-colors"
           :class="adminTab === item.key
             ? 'tw:bg-brand-soft tw:text-brand'
@@ -290,6 +291,7 @@ onMounted(async () => {
                 v-for="item in group.items"
                 :key="item.key"
                 type="button"
+                :aria-pressed="adminTab === item.key"
                 class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px] tw:font-medium tw:transition-colors"
                 :class="adminTab === item.key
                   ? 'tw:bg-brand-soft tw:text-brand'

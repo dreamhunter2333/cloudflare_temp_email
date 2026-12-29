@@ -41,7 +41,7 @@ async function exportCsv(page: Page, { mode = 'spreadsheet', locale = 'en' }: { 
   await modal.getByRole('button', { name: text.download, exact: true }).click();
   const download = await downloading;
   const records: string[][] = parse(await readFile((await download.path())!, 'utf8'));
-  await modal.getByRole('button', { name: text.close, exact: true }).click();
+  await modal.getByRole('button', { name: text.close, exact: true }).last().click();
   await expect(modal).toBeHidden();
   return { filename: download.suggestedFilename(), records };
 }
@@ -274,7 +274,7 @@ test('export format arrow keys do not change creation or subdomain modes', async
   await spreadsheet.press('ArrowLeft');
   await expect(raw).toBeFocused();
   await expect(raw).toBeChecked();
-  await modal.getByRole('button', { name: 'Close', exact: true }).click();
+  await modal.getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(page.getByRole('radio', { name: 'Batch creation', exact: true })).toBeChecked();
   await expect(form(page).getByRole('radio', { name: 'Use Random Subdomain', exact: true })).toBeChecked();
   expect(calls).toBe(1);
@@ -373,7 +373,7 @@ test('export dialog offers a lossless CSV and a spreadsheet-safe CSV', async ({ 
   await page.getByRole('button', { name: 'Export CSV', exact: true }).click();
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('Export login links');
-  await modal.getByRole('button', { name: 'Close', exact: true }).click();
+  await modal.getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(modal).toBeHidden();
 
   const raw = await exportCsv(page, { mode: 'raw' });
