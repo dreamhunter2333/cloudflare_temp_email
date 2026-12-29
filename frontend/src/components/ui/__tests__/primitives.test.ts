@@ -222,10 +222,14 @@ describe('UI primitives', () => {
     expect(dialog).not.toBeNull()
     expect(dialog.contains(document.activeElement)).toBe(true)
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    const underlyingEscape = vi.fn()
+    window.addEventListener('keydown', underlyingEscape)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
     await nextTick()
     expect(open.value).toBe(false)
+    expect(underlyingEscape).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(trigger)
+    window.removeEventListener('keydown', underlyingEscape)
     trigger.remove()
   })
 

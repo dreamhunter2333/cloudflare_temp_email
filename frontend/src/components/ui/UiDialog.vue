@@ -2,6 +2,7 @@
 let activeScrollLocks = 0
 let savedBodyOverflow = ''
 let savedHtmlOverflow = ''
+const openDialogStack: symbol[] = []
 
 const lockPageScroll = () => {
   if (typeof document === 'undefined') return
@@ -43,6 +44,7 @@ const emit = defineEmits<{
 
 const uiLabel = useUiLabel()
 const titleId = useId()
+const dialogToken = Symbol('UiDialog')
 const panelRef = ref<HTMLElement | null>(null)
 const BASE_Z_INDEX = 2000
 const MAX_OVERLAY_Z_INDEX = 4999
@@ -91,7 +93,10 @@ const close = () => emit('update:show', false)
 
 const onKeydown = (event: KeyboardEvent) => {
   if (!props.show) return
+  if (openDialogStack[openDialogStack.length - 1] !== dialogToken) return
   if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopImmediatePropagation()
     close()
     return
   }
@@ -131,12 +136,15 @@ watch(
     if (typeof window === 'undefined') return
     if (open) {
       dialogZIndex.value = computeNextZIndex()
+      if (!openDialogStack.includes(dialogToken)) {
+        openDialogStack.push(dialogToken)
+      }
       if (!scrollLocked) {
         lockPageScroll()
         scrollLocked = true
       }
       previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
-      window.addEventListener('keydown', onKeydown)
+      window.addEventListener('keydown', onKeydown, true)
       await nextTick()
       const focusable = getFocusableElements()
       if (focusable.length > 0) {
@@ -145,7 +153,9 @@ watch(
         panelRef.value?.focus()
       }
     } else {
-      window.removeEventListener('keydown', onKeydown)
+      window.removeEventListener('keydown', onKeydown, true)
+      const idx = openDialogStack.indexOf(dialogToken)
+      if (idx !== -1) openDialogStack.splice(idx, 1)
       if (scrollLocked) {
         unlockPageScroll()
         scrollLocked = false
@@ -160,7 +170,9 @@ watch(
 
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('keydown', onKeydown, true)
+    const idx = openDialogStack.indexOf(dialogToken)
+    if (idx !== -1) openDialogStack.splice(idx, 1)
     if (scrollLocked) {
       unlockPageScroll()
       scrollLocked = false
