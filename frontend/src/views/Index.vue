@@ -156,7 +156,7 @@ watch(() => route.query.mail_id, (mailId) => {
     <div v-else>
       <AddressBar />
       <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement"
-        :tab-style="isMobile ? { paddingInline: '10px' } : undefined">
+        :tab-style="isMobile ? { paddingInline: 'clamp(5px, 10vw - 27px, 10px)' } : undefined">
         <template #prefix v-if="!isMobile">
           <n-button @click="enterSimpleMode" tertiary size="small">
             <template #icon>

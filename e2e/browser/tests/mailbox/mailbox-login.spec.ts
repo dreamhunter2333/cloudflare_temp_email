@@ -51,10 +51,13 @@ test('an expired account does not interrupt anonymous mailbox creation or Send M
 test('mobile mailbox shows both empty folders and the full settings tab', async ({ page, request }) => {
   const mailbox = await createTestAddress(request, 'mobile');
   try {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
     await expect(page.getByText('Your inbox is empty', { exact: true })).toBeVisible();
     const tabs = page.locator('.n-tabs-tab');
+    await expect(tabs.getByText('Inbox', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(tabs.getByText('Mailbox Settings', { exact: true })).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 390, height: 844 });
     await expect(tabs.getByText('Mailbox Settings', { exact: true })).toBeInViewport({ ratio: 1 });
     await tabs.getByText('Sent', { exact: true }).click();
     await expect(page.getByText('No sent emails', { exact: true })).toBeVisible();

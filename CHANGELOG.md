@@ -39,7 +39,7 @@
 
 ### Bug Fixes
 
-- fix: |Frontend| Show empty folders and keep Mailbox Settings visible on mobile. Remove deleted mailboxes from the local list.
+- fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.
 - fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.
 - fix: |Frontend| Return to sign-in when mailbox creation becomes unavailable and keep keyboard selection when hovering over disabled options.
 - fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
