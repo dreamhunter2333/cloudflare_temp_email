@@ -114,8 +114,20 @@ test.describe('Passkey Browser Flow', () => {
       const listModal = page.getByRole('dialog', { name: 'Show Passkey List' });
       await expect(listModal.getByText('E2E Test Passkey')).toBeVisible({ timeout: 5_000 });
 
-      await listModal.getByRole('button', { name: 'Rename Passkey' }).click();
+      const viewport = page.viewportSize()!;
+      await page.setViewportSize({ width: 320, height: 844 });
+      const renameButton = listModal.getByRole('button', { name: 'Rename Passkey' });
+      await expect(renameButton).toBeInViewport({ ratio: 1 });
+      await expect(listModal.getByRole('button', { name: 'Delete Passkey' })).toBeInViewport({ ratio: 1 });
+      await renameButton.click();
       const renameModal = page.getByRole('dialog', { name: 'Rename Passkey' });
+      await renameModal.getByRole('button', { name: 'Cancel' }).click();
+      await expect(renameModal).not.toBeVisible();
+      expect(renameRequestCount).toBe(0);
+
+      await page.setViewportSize(viewport);
+      await expect(listModal.getByRole('table')).toBeVisible();
+      await renameButton.click();
       await expect(renameModal).toBeVisible({ timeout: 5_000 });
       const renameInput = renameModal.getByRole('textbox');
       await renameInput.fill('E2E Renamed Passkey');

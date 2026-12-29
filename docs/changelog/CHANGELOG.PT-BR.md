@@ -41,6 +41,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Exibir os detalhes e as ações das chaves de acesso sem rolagem horizontal em telas estreitas.
 - fix: |Frontend| Exibir títulos longos de caixas de diálogo em várias linhas sem cortá-los em telas estreitas.
 - fix: |Frontend| Indicar pastas vazias e mostrar a aba completa de configurações da caixa de e-mail mesmo em telas de 320 px. Remover as caixas excluídas da lista local.
 - fix: |Frontend| Exibir o nome da caixa de e-mail e o domínio na mesma linha quando houver espaço, centralizar o Turnstile e mover o botão de atualização para o canto superior direito.

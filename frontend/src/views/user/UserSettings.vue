@@ -8,6 +8,7 @@ import { KeyRound, LogOut, Plus } from '@lucide/vue'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import { useIsMobile } from '../../utils/composables'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
@@ -28,6 +29,7 @@ interface NavigatorWithUserAgentData extends Navigator {
 }
 
 const { userJwt, userSettings } = useGlobalState()
+const isMobile = useIsMobile()
 const createPasskeyLoading = ref(false)
 const renamePasskeyLoading = ref(false)
 const deletePasskeyLoading = ref(false)
@@ -92,7 +94,19 @@ const createPasskey = async () => {
     }
 }
 
-const passkeyColumns: DataTableColumns<PasskeyItem> = [
+const openRenamePasskey = (row: PasskeyItem) => {
+    if (renamePasskeyLoading.value) return;
+    showRenamePasskey.value = true;
+    currentPasskeyId.value = row.passkey_id;
+}
+
+const openDeletePasskey = (row: PasskeyItem) => {
+    if (deletePasskeyLoading.value) return;
+    deletePasskeyId.value = row.passkey_id;
+    showDeletePasskey.value = true;
+}
+
+const passkeyFields = [
     {
         title: "Passkey ID",
         key: "passkey_id"
@@ -108,7 +122,11 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
     {
         title: t('updated_at'),
         key: "updated_at"
-    },
+    }
+] as const
+
+const passkeyColumns: DataTableColumns<PasskeyItem> = [
+    ...passkeyFields,
     {
         title: t('actions'),
         key: 'actions',
@@ -119,11 +137,7 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
                         {
                             tertiary: true,
                             type: "primary",
-                            onClick: () => {
-                                if (renamePasskeyLoading.value) return;
-                                showRenamePasskey.value = true;
-                                currentPasskeyId.value = row.passkey_id;
-                            }
+                            onClick: () => openRenamePasskey(row)
                         },
                         { default: () => t('renamePasskey') }
                     ),
@@ -131,11 +145,7 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
                         {
                             tertiary: true,
                             type: "error",
-                            onClick: () => {
-                                if (deletePasskeyLoading.value) return;
-                                deletePasskeyId.value = row.passkey_id;
-                                showDeletePasskey.value = true;
-                            }
+                            onClick: () => openDeletePasskey(row)
                         },
                         { default: () => t('deletePasskey') }
                     ),
@@ -277,7 +287,26 @@ const deletePasskey = async () => {
         </UiDialog>
 
         <UiDialog v-model:show="showPasskeyList" :title="t('showPasskeyList')" class="tw:max-w-[760px]">
-            <div class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:border tw:border-border">
+            <div v-if="isMobile" class="tw:space-y-3">
+                <n-empty v-if="!passkeyData.length" />
+                <div v-for="row in passkeyData" :key="row.passkey_id" class="tw:rounded-lg tw:border tw:border-border tw:p-3 tw:text-start">
+                    <dl class="tw:m-0 tw:space-y-2 tw:wrap-anywhere">
+                        <div v-for="field in passkeyFields" :key="field.key">
+                            <dt class="tw:text-xs tw:text-muted-foreground">{{ field.title }}</dt>
+                            <dd class="tw:m-0 tw:text-sm">{{ row[field.key] }}</dd>
+                        </div>
+                    </dl>
+                    <div class="tw:mt-3 tw:grid tw:gap-2">
+                        <UiButton variant="outline" class="tw:h-auto tw:min-h-9 tw:whitespace-normal" @click="openRenamePasskey(row)">
+                            {{ t('renamePasskey') }}
+                        </UiButton>
+                        <UiButton variant="destructive-outline" class="tw:h-auto tw:min-h-9 tw:whitespace-normal" @click="openDeletePasskey(row)">
+                            {{ t('deletePasskey') }}
+                        </UiButton>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:border tw:border-border">
                 <n-data-table :columns="passkeyColumns" :data="passkeyData" :bordered="false" embedded />
             </div>
         </UiDialog>
