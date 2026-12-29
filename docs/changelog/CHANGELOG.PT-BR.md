@@ -53,6 +53,7 @@
 - fix: |Frontend| Evitar o corte dos números de página ao redimensionar a janela e inverter as setas de paginação em layouts da direita para a esquerda.
 - fix: |Frontend| Permitir a rolagem da página sobre os gráficos de estatísticas do painel administrativo, mantendo o zoom com Ctrl + roda do mouse.
 - fix: |Frontend| Fixar as setas de paginação em uma única linha, usar toda a largura abaixo do ícone de avisos e remover o botão flutuante de voltar ao topo.
+- fix: |E-mail| Itens vazios e espaços em volta das vírgulas em `BLACK_LIST` são ignorados. Uma vírgula no final não bloqueia mais todos os e-mails recebidos.
 - fix: |Frontend| Exibir os detalhes e as ações das chaves de acesso sem rolagem horizontal em telas estreitas.
 - fix: |Frontend| Exibir títulos longos de caixas de diálogo em várias linhas sem cortá-los em telas estreitas.
 - fix: |Frontend| Indicar pastas vazias e mostrar a aba completa de configurações da caixa de e-mail mesmo em telas de 320 px. Remover as caixas excluídas da lista local.

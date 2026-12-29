@@ -53,6 +53,7 @@
 - fix: |Frontend| Beim Ändern der Fenstergröße die Seitenzahlen vollständig anzeigen und in Rechts-nach-links-Layouts die Blätterpfeile spiegeln.
 - fix: |Frontend| Scrollen der Seite über den Statistikdiagrammen im Adminbereich erlauben und den Zoom mit Strg + Mausrad beibehalten.
 - fix: |Frontend| Blätterpfeile in einer Zeile fixieren, unter dem Hinweissymbol die volle Breite nutzen und die schwebende Schaltfläche „Nach oben“ entfernen.
+- fix: |E-Mail| Leere Einträge und Leerzeichen um Kommas in `BLACK_LIST` werden ignoriert. Ein Komma am Ende blockiert nicht mehr alle eingehenden E-Mails.
 - fix: |Frontend| Auf schmalen Bildschirmen Passkey-Details und Aktionen ohne horizontales Scrollen anzeigen.
 - fix: |Frontend| Lange Dialogtitel auf schmalen Bildschirmen umbrechen statt abschneiden.
 - fix: |Frontend| Auf Mobilgeräten leere Ordner kennzeichnen und den Tab für die Postfacheinstellungen auch bei 320 px Breite vollständig anzeigen. Gelöschte Postfächer aus der lokalen Liste entfernen.

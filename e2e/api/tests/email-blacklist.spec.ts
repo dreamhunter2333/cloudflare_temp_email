@@ -57,6 +57,13 @@ test.describe('Sender blacklist matching', () => {
     expect(await isBlocked(senderMessage(allowed, blocked), {} as Bindings)).toBe(false);
   });
 
+  test('environment blacklist ignores empty items and spaces around commas', async () => {
+    const env = { BLACK_LIST: `other.invalid, ${blockedDomain},` } as Bindings;
+    expect(await isBlocked(senderMessage(blocked), env)).toBe(true);
+    expect(await isBlocked(senderMessage(allowed), env)).toBe(false);
+    expect(await isBlocked(senderMessage(allowed), { BLACK_LIST: ' , ' } as Bindings)).toBe(false);
+  });
+
   test('missing KV value does not reject mail', async () => {
     const env = { KV: { get: async () => null } } as unknown as Bindings;
     expect(await isBlocked(senderMessage(allowed, blocked), env)).toBe(false);

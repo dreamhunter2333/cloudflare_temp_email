@@ -53,6 +53,7 @@
 - fix: |Interface| Éviter la coupure des numéros de page au redimensionnement et inverser les flèches de pagination dans les interfaces de droite à gauche.
 - fix: |Interface| Permettre le défilement de la page sur les graphiques des statistiques d’administration tout en conservant le zoom avec Ctrl + molette.
 - fix: |Interface| Fixer les flèches de pagination sur une seule ligne, utiliser toute la largeur sous l’icône des annonces et retirer le bouton flottant de retour en haut.
+- fix: |E-mail| Les éléments vides et les espaces autour des virgules dans `BLACK_LIST` sont ignorés. Une virgule finale ne bloque plus tous les e-mails entrants.
 - fix: |Interface| Afficher les détails et les actions des clés d’accès sans défilement horizontal sur les écrans étroits.
 - fix: |Interface| Sur les écrans étroits, afficher les titres longs des boîtes de dialogue sur plusieurs lignes sans les tronquer.
 - fix: |Interface| Sur mobile, signaler les dossiers vides et afficher en entier l’onglet des paramètres de la boîte, même à 320 px de large. Retirer les boîtes supprimées de la liste locale.
