@@ -202,6 +202,8 @@ export const arMessages = {
   "views.Header.dark": "داكن",
   "views.Header.mailbox": "صندوق البريد",
   "views.Header.light": "فاتح",
+  "views.Header.theme": "السمة",
+  "views.Header.support": "الدعم",
   "views.Header.themeAuto": "تلقائي",
   "views.Header.aboutAndSupport": "حول والدعم",
   "views.Header.menu": "القائمة",

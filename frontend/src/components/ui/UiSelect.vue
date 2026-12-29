@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, type Component } from 'vue'
 import { Check, ChevronDown } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 
 export interface UiSelectOption {
   label: string
   value: string | number
+  icon?: Component
   disabled?: boolean
 }
 
@@ -177,6 +178,7 @@ onBeforeUnmount(() => {
       @click="toggleMenu"
       @keydown="onTriggerKeydown"
     >
+      <component v-if="selectedOption?.icon" :is="selectedOption.icon" class="tw:size-3.5 tw:shrink-0 tw:text-brand" />
       <span
         class="tw:min-w-0 tw:flex-1 tw:truncate"
         :class="selectedOption ? 'tw:text-foreground' : 'tw:text-muted-foreground'"
@@ -221,7 +223,8 @@ onBeforeUnmount(() => {
         @click="selectOption(opt)"
         @mouseenter="!opt.disabled && (activeIndex = idx)"
       >
-        <span class="tw:truncate">{{ opt.label }}</span>
+        <component v-if="opt.icon" :is="opt.icon" class="tw:size-3.5 tw:shrink-0" />
+        <span class="tw:truncate tw:flex-1">{{ opt.label }}</span>
         <Check v-if="opt.value === modelValue" class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
       </button>
     </div>

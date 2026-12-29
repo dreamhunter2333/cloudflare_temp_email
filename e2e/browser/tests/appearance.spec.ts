@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+import { FRONTEND_URL } from '../../fixtures/test-helpers';
+
+test('keeps the selected theme when header labels and appearance controls collapse', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${FRONTEND_URL}/en/appearance`);
+  const header = page.locator('.header-extra');
+  const appearance = header.getByRole('button', { name: 'Appearance' });
+  const modes = page.getByRole('group', { name: 'Theme Mode' });
+  await expect(appearance.getByText('Appearance')).toBeVisible();
+  await modes.getByRole('button', { name: 'Light' }).click();
+  const shortcut = header.getByTestId('header-theme-trigger');
+  await shortcut.click();
+  await expect(shortcut).toHaveAccessibleName('Theme: Dark');
+
+  await page.setViewportSize({ width: 768, height: 800 });
+  await expect(header.getByRole('navigation')).toBeVisible();
+  await expect(appearance).toBeInViewport();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(appearance).toHaveCount(0);
+  await shortcut.click();
+  await expect(shortcut).toHaveAccessibleName('Theme: Auto');
+  await shortcut.click();
+  await expect(shortcut).toHaveAccessibleName('Theme: Light');
+  await page.goto(`${FRONTEND_URL}/en/support`);
+  await header.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/appearance$/);
+  const theme = page.getByRole('combobox', { name: 'Theme Mode' });
+  await expect(theme).toHaveText('Light');
+  await expect(theme.locator('.lucide-sun')).toBeVisible();
+  await theme.click();
+  await expect(page.getByRole('option', { name: 'Dark' }).locator('.lucide-moon')).toBeVisible();
+  await page.getByRole('option', { name: 'Dark' }).click();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(modes.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(appearance.getByText('Appearance')).toBeVisible();
+});

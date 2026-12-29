@@ -42,6 +42,11 @@ const router = createRouter({
       component: () => import('../views/Redeem.vue'),
     },
     {
+      path: '/appearance',
+      alias: '/:lang/appearance',
+      component: () => import('../views/common/Appearance.vue'),
+    },
+    {
       path: '/support',
       alias: '/:lang/support',
       component: () => import('../views/Support.vue'),

@@ -202,6 +202,8 @@ export const frMessages = {
   "views.Header.dark": "Ténèbre",
   "views.Header.mailbox": "Boîte mail",
   "views.Header.light": "Lumière",
+  "views.Header.theme": "Thème",
+  "views.Header.support": "Aide",
   "views.Header.themeAuto": "Auto",
   "views.Header.aboutAndSupport": "À propos et support",
   "views.Header.menu": "Menu",

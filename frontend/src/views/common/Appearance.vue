@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { Monitor, Sun, Moon, Check, ChevronDown } from '@lucide/vue'
+import { ArrowLeft, Monitor, Sun, Moon, Check, ChevronDown, PanelTop, PanelLeft, PanelRight, PanelBottom } from '@lucide/vue'
+import { getRouterPathWithLang } from '../../utils'
 import { useIsMobile } from '../../utils/composables'
 import { useGlobalState } from '../../store'
 import {
@@ -11,13 +12,8 @@ import {
   getDarkThemePreset,
 } from '../../theme/presets'
 import UiCard from '../../components/ui/UiCard.vue'
-
-const props = defineProps({
-  showUseSimpleIndex: {
-    type: Boolean,
-    default: false
-  }
-})
+import UiButton from '../../components/ui/UiButton.vue'
+import UiChoiceRow from '../../components/ui/UiChoiceRow.vue'
 
 const {
   themeMode, setThemeMode,
@@ -27,7 +23,9 @@ const {
   useSimpleIndex, autoLoadRemoteImages
 } = useGlobalState()
 const isMobile = useIsMobile()
-const { t } = useScopedI18n('views.common.Appearance')
+const { t, locale } = useScopedI18n('views.common.Appearance')
+const { t: headerT } = useScopedI18n('views.Header')
+const { t: adminT } = useScopedI18n('views.Admin')
 
 const showLightPresets = ref(false)
 const showDarkPresets = ref(false)
@@ -36,9 +34,15 @@ const lightPresets = Object.values(LIGHT_THEME_PRESETS)
 const darkPresets = Object.values(DARK_THEME_PRESETS)
 
 const themeModeOptions = computed(() => [
-  { key: 'auto', label: t('themeModeAuto'), icon: Monitor },
-  { key: 'light', label: t('themeModeLight'), icon: Sun },
-  { key: 'dark', label: t('themeModeDark'), icon: Moon },
+  { value: 'auto', label: t('themeModeAuto'), icon: Monitor },
+  { value: 'light', label: t('themeModeLight'), icon: Sun },
+  { value: 'dark', label: t('themeModeDark'), icon: Moon },
+])
+const placementOptions = computed(() => [
+  { value: 'top', label: t('top'), icon: PanelTop },
+  { value: 'left', label: t('left'), icon: PanelLeft },
+  { value: 'right', label: t('right'), icon: PanelRight },
+  { value: 'bottom', label: t('bottom'), icon: PanelBottom },
 ])
 
 const activeLightBase = computed(() => getLightThemePreset(lightThemePreset.value))
@@ -48,30 +52,23 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
 </script>
 
 <template>
-  <div class="tw:mx-auto tw:max-w-3xl tw:space-y-5 tw:text-start tw:pb-6">
+  <div class="tw:box-border tw:mx-auto tw:w-full tw:max-w-[720px] tw:space-y-5 tw:text-start tw:py-6 tw:sm:py-10">
+    <div class="tw:grid tw:grid-cols-[1fr_auto_1fr] tw:items-center tw:gap-3">
+      <UiButton variant="outline" class="tw:justify-self-start" :aria-label="headerT('mailbox')"
+        @click="$router.push(getRouterPathWithLang('/', locale))">
+        <ArrowLeft class="tw:h-4 tw:w-4 tw:rtl:rotate-180" />
+        <span class="tw:hidden tw:sm:inline">{{ headerT('mailbox') }}</span>
+      </UiButton>
+      <h1 class="tw:m-0 tw:text-center tw:text-lg tw:font-semibold tw:tracking-tight tw:text-foreground">
+        {{ adminT('appearance') }}
+      </h1>
+    </div>
+
     <!-- Theme Mode & Collapsible Light/Dark Theme Presets -->
-    <UiCard :title="t('themeSettings')" :padded="false">
+    <UiCard :padded="false">
       <div class="tw:divide-y tw:divide-border">
-        <!-- Theme Mode (Auto / Light / Dark) -->
-        <div class="tw:px-5 tw:py-4 tw:space-y-2.5">
-          <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('themeMode') }}</div>
-          <div class="tw:grid tw:grid-cols-3 tw:gap-1.5 tw:rounded-lg tw:bg-muted tw:p-1">
-            <button
-              v-for="opt in themeModeOptions"
-              :key="opt.key"
-              type="button"
-              :aria-pressed="themeMode === opt.key"
-              class="tw:box-border tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-md tw:py-1.5 tw:px-2 tw:text-xs tw:font-medium tw:border-0 tw:cursor-pointer tw:transition-all"
-              :class="themeMode === opt.key
-                ? 'tw:bg-card tw:text-foreground tw:shadow-2xs tw:ring-1 tw:ring-border'
-                : 'tw:bg-transparent tw:text-muted-foreground tw:hover:text-foreground'"
-              @click="setThemeMode(opt.key)"
-            >
-              <component :is="opt.icon" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" :class="themeMode === opt.key ? 'tw:text-brand' : ''" />
-              <span class="tw:truncate">{{ opt.label }}</span>
-            </button>
-          </div>
-        </div>
+        <UiChoiceRow :label="t('themeMode')" :model-value="themeMode" :options="themeModeOptions"
+          @update:model-value="setThemeMode" />
 
         <!-- Light Theme (Collapsed by default) -->
         <div>
@@ -204,12 +201,12 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
           <n-switch v-model:value="mailListView" :aria-label="t('mailListView')" :round="false" />
         </div>
 
-        <div v-if="props.showUseSimpleIndex" class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
+        <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useSimpleIndex') }}</span>
           <n-switch v-model:value="useSimpleIndex" :aria-label="t('useSimpleIndex')" :round="false" />
         </div>
 
-        <div v-if="props.showUseSimpleIndex" class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
+        <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('inboxShowTotal') }}</span>
           <n-switch v-model:value="inboxShowTotal" :aria-label="t('inboxShowTotal')" :round="false" />
         </div>
@@ -271,15 +268,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useSideMargin') }}</span>
           <n-switch v-model:value="useSideMargin" :aria-label="t('useSideMargin')" :round="false" />
         </div>
-        <div class="tw:px-5 tw:py-4 tw:space-y-2.5">
-          <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('globalTabplacement') }}</div>
-          <n-radio-group v-model:value="globalTabplacement">
-            <n-radio-button value="top" :label="t('top')" />
-            <n-radio-button value="left" :label="t('left')" />
-            <n-radio-button value="right" :label="t('right')" />
-            <n-radio-button value="bottom" :label="t('bottom')" />
-          </n-radio-group>
-        </div>
+        <UiChoiceRow v-model="globalTabplacement" :label="t('globalTabplacement')" :options="placementOptions" />
       </div>
     </UiCard>
   </div>

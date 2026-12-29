@@ -436,6 +436,8 @@ export const jaMessages = {
   "views.common.Appearance.darkTheme": "ダークテーマ",
   "views.common.Login.getNewEmailTip2": "空欄のままにするとランダムなメールアドレスが生成されます。",
   "views.Header.light": "ライト",
+  "views.Header.theme": "テーマ",
+  "views.Header.support": "サポート",
   "views.Header.themeAuto": "自動",
   "views.Header.aboutAndSupport": "概要とサポート",
   "views.admin.IpBlacklistSettings.enable_daily_limit_tip": "IP ごとの 1 日あたり API リクエスト数を制限",

@@ -651,6 +651,8 @@ export const MESSAGE_REGISTRY = {
       "en": "Light",
       "zh": "浅色"
     },
+    "theme": { "en": "Theme", "zh": "主题" },
+    "support": { "en": "Support", "zh": "支持" },
     "themeAuto": {
       "en": "Auto",
       "zh": "自动"
