@@ -74,5 +74,5 @@ test('View SendBox shortcut from mailbox list opens Sent with the selected addre
 
   await expect.poll(() => requestedSendboxAddresses).toContain(mailboxName);
   await expect(page.getByRole('button', { name: 'Sent', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Shortcut sent mail', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('.sendbox-list-scroll').getByText('Shortcut sent mail', { exact: true })).toBeVisible();
 });

@@ -122,6 +122,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
               v-for="col in columns"
               :key="col.key"
               :style="colStyle(col)"
+              :aria-sort="col.sorter ? (col.sortOrder === 'ascend' ? 'ascending' : col.sortOrder === 'descend' ? 'descending' : 'none') : undefined"
               class="tw:whitespace-nowrap tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground"
               :class="alignClass(col.align)"
             >

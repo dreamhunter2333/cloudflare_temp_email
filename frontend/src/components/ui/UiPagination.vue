@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { useUiLabel } from './useUiLabel'
 
 const props = defineProps({
   page: { type: Number, default: 1 },
@@ -14,6 +15,8 @@ const emit = defineEmits<{
   (e: 'update:page', value: number): void
   (e: 'update:pageSize', value: number): void
 }>()
+
+const uiLabel = useUiLabel()
 
 const pageCount = computed(() => Math.max(1, Math.ceil(props.itemCount / Math.max(1, props.pageSize))))
 
@@ -45,6 +48,10 @@ const onPageSizeChange = (event: Event) => {
   if (props.disabled) return
   const next = Number((event.target as HTMLSelectElement).value)
   if (Number.isFinite(next) && next > 0 && next !== props.pageSize) {
+    const lastPage = Math.max(1, Math.ceil(props.itemCount / next))
+    if (props.page > lastPage) {
+      emit('update:page', lastPage)
+    }
     emit('update:pageSize', next)
   }
 }
@@ -63,12 +70,12 @@ const onPageSizeChange = (event: Event) => {
         v-if="pageSizes.length > 0"
         :value="pageSize"
         :disabled="disabled"
-        aria-label="Page size"
+        :aria-label="uiLabel('pageSize', 'Page size')"
         class="tw:box-border tw:h-8 tw:cursor-pointer tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-2 tw:text-xs tw:text-foreground tw:outline-none tw:transition-colors tw:focus:border-ring tw:disabled:cursor-not-allowed tw:disabled:opacity-50"
         @change="onPageSizeChange"
       >
         <option v-for="size in pageSizes" :key="size" :value="size">
-          {{ size }} / page
+          {{ size }} / {{ uiLabel('page', 'page') }}
         </option>
       </select>
 
@@ -76,7 +83,7 @@ const onPageSizeChange = (event: Event) => {
         <button
           type="button"
           :disabled="disabled || page <= 1"
-          aria-label="Previous page"
+          :aria-label="uiLabel('previousPage', 'Previous page')"
           class="tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page - 1)"
         >
@@ -108,7 +115,7 @@ const onPageSizeChange = (event: Event) => {
         <button
           type="button"
           :disabled="disabled || page >= pageCount"
-          aria-label="Next page"
+          :aria-label="uiLabel('nextPage', 'Next page')"
           class="tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page + 1)"
         >
