@@ -956,4 +956,10 @@ export const arMessages = {
   "components.ui.dismiss": "إخفاء الإشعار",
   "components.ui.showPassword": "إظهار كلمة المرور",
   "components.ui.hidePassword": "إخفاء كلمة المرور",
+  "components.ui.page": "صفحة",
+  "components.ui.pageSize": "حجم الصفحة",
+  "components.ui.previousPage": "الصفحة السابقة",
+  "components.ui.nextPage": "الصفحة التالية",
+  "components.ui.selectAll": "تحديد الكل",
+  "components.ui.selectRow": "تحديد الصف",
 }

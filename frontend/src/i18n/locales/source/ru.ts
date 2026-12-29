@@ -957,4 +957,10 @@ export const ruMessages = {
   "components.ui.dismiss": "Скрыть уведомление",
   "components.ui.showPassword": "Показать пароль",
   "components.ui.hidePassword": "Скрыть пароль",
+  "components.ui.page": "стр.",
+  "components.ui.pageSize": "Размер страницы",
+  "components.ui.previousPage": "Предыдущая страница",
+  "components.ui.nextPage": "Следующая страница",
+  "components.ui.selectAll": "Выбрать все",
+  "components.ui.selectRow": "Выбрать строку",
 }

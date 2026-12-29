@@ -957,4 +957,10 @@ export const zhHantMessages = {
   "components.ui.dismiss": "關閉提示",
   "components.ui.showPassword": "顯示密碼",
   "components.ui.hidePassword": "隱藏密碼",
+  "components.ui.page": "頁",
+  "components.ui.pageSize": "每頁筆數",
+  "components.ui.previousPage": "上一頁",
+  "components.ui.nextPage": "下一頁",
+  "components.ui.selectAll": "全選",
+  "components.ui.selectRow": "選擇此列",
 }

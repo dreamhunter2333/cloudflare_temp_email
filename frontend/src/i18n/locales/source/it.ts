@@ -957,4 +957,10 @@ export const itMessages = {
   "components.ui.dismiss": "Chiudi avviso",
   "components.ui.showPassword": "Mostra password",
   "components.ui.hidePassword": "Nascondi password",
+  "components.ui.page": "pagina",
+  "components.ui.pageSize": "Elementi per pagina",
+  "components.ui.previousPage": "Pagina precedente",
+  "components.ui.nextPage": "Pagina successiva",
+  "components.ui.selectAll": "Seleziona tutto",
+  "components.ui.selectRow": "Seleziona riga",
 }

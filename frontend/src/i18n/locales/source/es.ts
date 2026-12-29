@@ -957,4 +957,10 @@ export const esMessages = {
   "components.ui.dismiss": "Descartar",
   "components.ui.showPassword": "Mostrar contraseña",
   "components.ui.hidePassword": "Ocultar contraseña",
+  "components.ui.page": "página",
+  "components.ui.pageSize": "Elementos por página",
+  "components.ui.previousPage": "Página anterior",
+  "components.ui.nextPage": "Página siguiente",
+  "components.ui.selectAll": "Seleccionar todo",
+  "components.ui.selectRow": "Seleccionar fila",
 }

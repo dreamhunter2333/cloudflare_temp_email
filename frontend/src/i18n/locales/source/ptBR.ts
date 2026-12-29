@@ -957,4 +957,10 @@ export const ptBRMessages = {
   "components.ui.dismiss": "Dispensar",
   "components.ui.showPassword": "Mostrar senha",
   "components.ui.hidePassword": "Ocultar senha",
+  "components.ui.page": "página",
+  "components.ui.pageSize": "Itens por página",
+  "components.ui.previousPage": "Página anterior",
+  "components.ui.nextPage": "Próxima página",
+  "components.ui.selectAll": "Selecionar tudo",
+  "components.ui.selectRow": "Selecionar linha",
 }

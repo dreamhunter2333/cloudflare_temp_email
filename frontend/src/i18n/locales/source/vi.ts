@@ -957,4 +957,10 @@ export const viMessages = {
   "components.ui.dismiss": "Bỏ qua",
   "components.ui.showPassword": "Hiện mật khẩu",
   "components.ui.hidePassword": "Ẩn mật khẩu",
+  "components.ui.page": "trang",
+  "components.ui.pageSize": "Số mục mỗi trang",
+  "components.ui.previousPage": "Trang trước",
+  "components.ui.nextPage": "Trang sau",
+  "components.ui.selectAll": "Chọn tất cả",
+  "components.ui.selectRow": "Chọn dòng",
 }

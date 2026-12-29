@@ -957,4 +957,10 @@ export const jaMessages = {
   "components.ui.dismiss": "通知を閉じる",
   "components.ui.showPassword": "パスワードを表示",
   "components.ui.hidePassword": "パスワードを非表示",
+  "components.ui.page": "ページ",
+  "components.ui.pageSize": "表示件数",
+  "components.ui.previousPage": "前のページ",
+  "components.ui.nextPage": "次のページ",
+  "components.ui.selectAll": "すべて選択",
+  "components.ui.selectRow": "行を選択",
 }

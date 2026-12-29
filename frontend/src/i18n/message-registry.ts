@@ -3598,6 +3598,30 @@ export const MESSAGE_REGISTRY = {
     "hidePassword": {
       "en": "Hide password",
       "zh": "隐藏密码"
+    },
+    "page": {
+      "en": "page",
+      "zh": "页"
+    },
+    "pageSize": {
+      "en": "Page size",
+      "zh": "每页条数"
+    },
+    "previousPage": {
+      "en": "Previous page",
+      "zh": "上一页"
+    },
+    "nextPage": {
+      "en": "Next page",
+      "zh": "下一页"
+    },
+    "selectAll": {
+      "en": "Select all",
+      "zh": "全选"
+    },
+    "selectRow": {
+      "en": "Select row",
+      "zh": "选择此行"
     }
   }
 } as const

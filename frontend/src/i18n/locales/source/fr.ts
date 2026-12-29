@@ -957,4 +957,10 @@ export const frMessages = {
   "components.ui.dismiss": "Ignorer",
   "components.ui.showPassword": "Afficher le mot de passe",
   "components.ui.hidePassword": "Masquer le mot de passe",
+  "components.ui.page": "page",
+  "components.ui.pageSize": "Taille de page",
+  "components.ui.previousPage": "Page précédente",
+  "components.ui.nextPage": "Page suivante",
+  "components.ui.selectAll": "Tout sélectionner",
+  "components.ui.selectRow": "Sélectionner la ligne",
 }

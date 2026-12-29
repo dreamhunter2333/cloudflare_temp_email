@@ -957,4 +957,10 @@ export const deMessages = {
   "components.ui.dismiss": "Hinweis schließen",
   "components.ui.showPassword": "Passwort anzeigen",
   "components.ui.hidePassword": "Passwort verbergen",
+  "components.ui.page": "Seite",
+  "components.ui.pageSize": "Seitengröße",
+  "components.ui.previousPage": "Vorherige Seite",
+  "components.ui.nextPage": "Nächste Seite",
+  "components.ui.selectAll": "Alle auswählen",
+  "components.ui.selectRow": "Zeile auswählen",
 }

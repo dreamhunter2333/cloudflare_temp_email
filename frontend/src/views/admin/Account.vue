@@ -466,7 +466,7 @@ const columns = computed<UiTableColumn<AddressRow>[]>(() => [
             return h('button',
                 {
                     type: 'button',
-                    'aria-label': row.mail_count > 0 ? t('viewMails') : String(row.mail_count),
+                    'aria-label': row.mail_count > 0 ? `${t('viewMails')} (${row.mail_count})` : String(row.mail_count),
                     title: row.mail_count > 0 ? t('viewMails') : undefined,
                     disabled: row.mail_count <= 0,
                     class: 'tw:inline-flex tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:p-0 tw:cursor-pointer tw:disabled:cursor-default',
@@ -497,7 +497,7 @@ const columns = computed<UiTableColumn<AddressRow>[]>(() => [
             return h('button',
                 {
                     type: 'button',
-                    'aria-label': row.send_count > 0 ? t('viewSendBox') : String(row.send_count),
+                    'aria-label': row.send_count > 0 ? `${t('viewSendBox')} (${row.send_count})` : String(row.send_count),
                     title: row.send_count > 0 ? t('viewSendBox') : undefined,
                     disabled: row.send_count <= 0,
                     class: 'tw:inline-flex tw:items-center tw:justify-center tw:border-0 tw:bg-transparent tw:p-0 tw:cursor-pointer tw:disabled:cursor-default',

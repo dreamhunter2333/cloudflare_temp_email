@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { computed, defineComponent, h, type PropType, type VNodeChild } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
+import { useUiLabel } from './useUiLabel'
 
 export type UiTableSortOrder = 'ascend' | 'descend' | false
 
@@ -34,6 +35,8 @@ const emit = defineEmits<{
   (e: 'update:checkedRowKeys', value: Array<string | number>): void
   (e: 'update:sorter', value: UiTableSortState): void
 }>()
+
+const uiLabel = useUiLabel()
 
 const CellRenderer = defineComponent({
   name: 'UiTableCellRenderer',
@@ -113,7 +116,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
                 type="checkbox"
                 :checked="allChecked"
                 :indeterminate="someChecked"
-                aria-label="Select all"
+                :aria-label="uiLabel('selectAll', 'Select all')"
                 class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
                 @change="toggleAll"
               />
@@ -158,7 +161,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
               <input
                 type="checkbox"
                 :checked="checkedSet.has(rowKey(row))"
-                aria-label="Select row"
+                :aria-label="uiLabel('selectRow', 'Select row')"
                 class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
                 @change="toggleRow(rowKey(row))"
               />

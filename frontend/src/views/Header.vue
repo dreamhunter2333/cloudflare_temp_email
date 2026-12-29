@@ -34,6 +34,19 @@ const isMobile = useIsMobile()
 
 const showMobileMenu = ref(false)
 const showAppearanceDialog = ref(false)
+const pendingAppearanceDialog = ref(false)
+
+const openAppearanceFromDrawer = () => {
+  pendingAppearanceDialog.value = true
+  showMobileMenu.value = false
+}
+
+const onMobileMenuAfterLeave = () => {
+  if (pendingAppearanceDialog.value) {
+    pendingAppearanceDialog.value = false
+    showAppearanceDialog.value = true
+  }
+}
 const activeNav = computed(() => {
   if (route.path.includes('user')) return 'user'
   if (route.path.includes('admin')) return 'admin'
@@ -388,7 +401,7 @@ onMounted(async () => {
     </div>
 
     <!-- Mobile Fullscreen Navigation Drawer -->
-    <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true">
+    <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true" @after-leave="onMobileMenuAfterLeave">
       <n-drawer-content closable>
         <template #header>
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />
@@ -483,7 +496,7 @@ onMounted(async () => {
           <button
             type="button"
             class="tw:box-border tw:flex tw:items-center tw:justify-between tw:w-full tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-3 tw:py-2.5 tw:text-sm tw:text-muted-foreground tw:hover:text-foreground tw:cursor-pointer"
-            @click="showMobileMenu = false; showAppearanceDialog = true"
+            @click="openAppearanceFromDrawer"
           >
             <span class="tw:flex tw:items-center tw:gap-2">
               <Palette class="tw:h-4 tw:w-4 tw:shrink-0" />
