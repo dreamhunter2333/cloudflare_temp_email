@@ -542,8 +542,8 @@ onBeforeUnmount(() => {
             </div>
           </template>
           <template #2>
-            <div v-if="curMail" class="tw:box-border tw:flex tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-border tw:bg-muted/30 tw:px-3 tw:py-1.5">
-              <div class="tw:flex tw:items-center tw:gap-1">
+            <div v-if="curMail" class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-1.5 tw:border-b tw:border-border tw:bg-muted/30 tw:px-3 tw:py-1.5">
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1">
                 <UiButton v-if="mailListView" variant="ghost" size="xs" @click="curMail = null">
                   <ChevronLeft class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
                   <span>{{ t('backToList') }}</span>
@@ -553,7 +553,7 @@ onBeforeUnmount(() => {
                   <span>{{ t('prevMail') }}</span>
                 </UiButton>
               </div>
-              <UiButton variant="ghost" size="xs" :disabled="!canGoNextMail" @click="nextMail">
+              <UiButton variant="ghost" size="xs" :disabled="!canGoNextMail" class="tw:ms-auto" @click="nextMail">
                 <span>{{ t('nextMail') }}</span>
                 <ChevronRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
               </UiButton>
@@ -595,7 +595,7 @@ onBeforeUnmount(() => {
         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
           <InboxPagination v-if="hasMore !== undefined" v-model:page="page" v-model:page-size="pageSize" :has-more="hasMore" :disabled="loading" compact />
           <n-pagination v-else v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-          <div class="tw:flex tw:items-center tw:gap-1.5">
+          <div class="tw:flex tw:min-w-0 tw:max-w-full tw:flex-wrap tw:items-center tw:gap-1.5">
             <UiSwitch v-model="autoRefresh" size="sm">
               {{ autoRefresh ? autoRefreshLabel : t('autoRefresh') }}
             </UiSwitch>
@@ -647,7 +647,7 @@ onBeforeUnmount(() => {
         </n-drawer-content>
       </n-drawer>
     </div>
-    <UiDialog v-model:show="showMultiActionDownload" :title="t('downloadMail')" max-width="440px">
+    <UiDialog v-model:show="showMultiActionDownload" :title="t('downloadMail')" class="tw:max-w-[440px]">
       <div class="tw:flex tw:flex-col tw:items-start tw:gap-3">
         <UiBadge variant="default" class="tw:max-w-full tw:truncate">
           {{ multiActionDownloadZip.filename }}

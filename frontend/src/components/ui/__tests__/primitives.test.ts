@@ -279,4 +279,33 @@ describe('UI primitives', () => {
     await nextTick()
     expect(val.value).toBe('中')
   })
+
+  it('stacks UiDialog above existing body overlays below toast layer and applies custom width class', async () => {
+    const drawerOverlay = document.createElement('div')
+    drawerOverlay.style.zIndex = '2001'
+    document.body.appendChild(drawerOverlay)
+    const toastOverlay = document.createElement('div')
+    toastOverlay.style.zIndex = '5000'
+    document.body.appendChild(toastOverlay)
+
+    const open = ref(true)
+    mountComponent(() =>
+      h(UiDialog, {
+        show: open.value,
+        'onUpdate:show': (v: boolean) => { open.value = v },
+        title: 'Attachments',
+        class: 'tw:max-w-[480px]',
+      }, () => 'Attachment list'),
+    )
+    await nextTick()
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement
+    expect(dialog).not.toBeNull()
+    expect(Number(dialog.style.zIndex)).toBe(2002)
+    const panel = dialog.firstElementChild as HTMLElement
+    expect(panel.className).toContain('tw:max-w-[480px]')
+    expect(panel.className).not.toContain('tw:max-w-[460px]')
+
+    drawerOverlay.remove()
+    toastOverlay.remove()
+  })
 })

@@ -18,7 +18,25 @@ const emit = defineEmits<{
 const uiLabel = useUiLabel()
 const titleId = useId()
 const panelRef = ref<HTMLElement | null>(null)
+const BASE_Z_INDEX = 2000
+const MAX_OVERLAY_Z_INDEX = 4999
+const dialogZIndex = ref(BASE_Z_INDEX)
 let previousActiveElement: HTMLElement | null = null
+
+const computeNextZIndex = (): number => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return BASE_Z_INDEX
+  let maxZ = BASE_Z_INDEX
+  for (const child of Array.from(document.body.children)) {
+    if (!(child instanceof HTMLElement)) continue
+    const style = window.getComputedStyle(child)
+    if (style.display === 'none') continue
+    const z = Number.parseInt(style.zIndex, 10)
+    if (Number.isFinite(z) && z >= BASE_Z_INDEX && z < MAX_OVERLAY_Z_INDEX && z > maxZ) {
+      maxZ = z
+    }
+  }
+  return Math.min(maxZ + 1, MAX_OVERLAY_Z_INDEX)
+}
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -85,6 +103,7 @@ watch(
   async (open, wasOpen) => {
     if (typeof window === 'undefined') return
     if (open) {
+      dialogZIndex.value = computeNextZIndex()
       previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
       window.addEventListener('keydown', onKeydown)
       await nextTick()
@@ -119,7 +138,8 @@ onBeforeUnmount(() => {
       role="dialog"
       aria-modal="true"
       :aria-labelledby="title ? titleId : undefined"
-      class="tw:fixed tw:inset-0 tw:z-[2000] tw:flex tw:items-center tw:justify-center tw:bg-black/45 tw:backdrop-blur-[2px] tw:p-3"
+      :style="{ zIndex: dialogZIndex }"
+      class="tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:bg-black/45 tw:backdrop-blur-[2px] tw:p-3"
       @click.self="close"
     >
       <div

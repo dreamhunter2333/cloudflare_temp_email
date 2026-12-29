@@ -344,7 +344,7 @@ const handleSaveToS3 = async (filename: string, blob: Blob) => {
     </div>
   </div>
 
-  <UiDialog v-model:show="showMailDetails" title="Mail details" max-width="480px" class="mail-details-modal">
+  <UiDialog v-model:show="showMailDetails" title="Mail details" class="mail-details-modal tw:max-w-[480px]">
     <dl class="tw:m-0 tw:divide-y tw:divide-border tw:text-sm tw:text-start">
       <div v-if="mail.subject" class="tw:grid tw:grid-cols-[120px_minmax(0,1fr)] tw:gap-3 tw:py-2.5">
         <dt class="tw:text-xs tw:font-medium tw:text-muted-foreground">Subject</dt>
@@ -404,7 +404,7 @@ const handleSaveToS3 = async (filename: string, blob: Blob) => {
   </n-drawer>
 
   <!-- 附件模态框 -->
-  <UiDialog v-model:show="showAttachments" :title="t('attachments')" max-width="480px">
+  <UiDialog v-model:show="showAttachments" :title="t('attachments')" class="tw:max-w-[480px]">
     <div class="tw:relative tw:space-y-2.5">
       <div
         v-if="attachmentLoding"

@@ -408,6 +408,7 @@ test('attachment action keeps its label, count and downloads on narrow mobile', 
     await expect(sender).toContainText('Reports Team');
     await expect(sender).toContainText('sender@test.example.com');
     await expect(sender).toHaveAttribute('title', /sender@test\.example\.com/);
+    await page.locator('.address-select').click();
     await item.getByText(subject).click();
     const attachments = page.getByRole('button', { name: 'Attachments', exact: true });
     await expect(attachments).toContainText('Attachments');
