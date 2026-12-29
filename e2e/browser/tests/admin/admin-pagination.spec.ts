@@ -67,4 +67,34 @@ test.describe('Admin Table Pagination (320px)', () => {
     expect((await prevButton.boundingBox())?.x).toBe(prevBox!.x);
     expect((await nextButton.boundingBox())?.x).toBe(nextBox!.x);
   });
+
+  test('keeps long page numbers visible on resize and mirrors Arabic arrows', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 740 });
+    await page.route('**/admin/address_sender*', route =>
+      route.fulfill({ json: { results: [], count: 200000 } }));
+    await page.addInitScript(() => {
+      localStorage.setItem('adminAuth', 'e2e-admin-pass');
+      sessionStorage.setItem('adminTab', 'senderAccess');
+    });
+    await page.goto(`${FRONTEND_URL}/ar/admin`);
+
+    const previous = page.getByRole('button', { name: 'الصفحة السابقة' });
+    const next = page.getByRole('button', { name: 'الصفحة التالية' });
+    const last = page.getByRole('button', { name: '10000', exact: true });
+    await last.click();
+    for (let i = 0; i < 3; i++) await previous.click();
+    const current = page.getByRole('button', { name: '9997', exact: true });
+    const neighbor = page.getByRole('button', { name: '9996', exact: true });
+    await expect(neighbor).toBeVisible();
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByRole('button', { name: '1', exact: true })).toBeInViewport({ ratio: 0.99 });
+    await expect(previous.locator('svg')).toHaveCSS('rotate', '180deg');
+    await expect(next.locator('svg')).toHaveCSS('rotate', '180deg');
+
+    await page.setViewportSize({ width: 390, height: 740 });
+    await expect(neighbor).toBeVisible();
+  });
 });
