@@ -80,7 +80,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="tw:mx-auto tw:my-10 tw:w-full tw:max-w-md tw:px-4">
+    <div class="tw:box-border tw:mx-auto tw:my-10 tw:w-full tw:max-w-md tw:px-4">
         <div class="tw:box-border tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs">
             <span
                 v-if="isLoading"
