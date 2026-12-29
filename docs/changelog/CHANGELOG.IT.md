@@ -42,6 +42,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Consentire lo scorrimento della pagina sui grafici delle statistiche di amministrazione mantenendo lo zoom con Ctrl + rotellina.
 - fix: |Frontend| Fissare le frecce di paginazione su una sola riga, usare tutta la larghezza sotto l’icona degli avvisi e rimuovere il pulsante mobile per tornare in alto.
 - fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.
 - fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.

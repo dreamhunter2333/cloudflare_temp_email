@@ -42,6 +42,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Scrollen der Seite über den Statistikdiagrammen im Adminbereich erlauben und den Zoom mit Strg + Mausrad beibehalten.
 - fix: |Frontend| Blätterpfeile in einer Zeile fixieren, unter dem Hinweissymbol die volle Breite nutzen und die schwebende Schaltfläche „Nach oben“ entfernen.
 - fix: |Frontend| Auf schmalen Bildschirmen Passkey-Details und Aktionen ohne horizontales Scrollen anzeigen.
 - fix: |Frontend| Lange Dialogtitel auf schmalen Bildschirmen umbrechen statt abschneiden.

@@ -53,7 +53,8 @@ onBeforeUnmount(() => disconnect(props.group))
 </script>
 
 <template>
-    <div class="tw:box-border tw:min-w-0 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs">
+    <div class="tw:box-border tw:min-w-0 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs"
+        @wheel.capture.passive="!$event.ctrlKey && $event.stopPropagation()">
         <h3 class="tw:m-0 tw:text-sm tw:font-semibold tw:text-foreground">{{ title }}</h3>
         <div class="tw:my-2.5 tw:flex tw:items-baseline tw:gap-3">
             <strong class="tw:text-[26px] tw:font-semibold tw:leading-tight tw:tracking-tight tw:text-foreground tw:tabular-nums">{{ format(total) }}</strong>
