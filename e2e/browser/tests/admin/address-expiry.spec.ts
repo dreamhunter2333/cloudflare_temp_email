@@ -7,7 +7,7 @@ async function openAdminCreate(page: Page, baseUrl: string) {
     sessionStorage.setItem('adminTab', 'account');
   });
   await page.goto(`${baseUrl}/en/admin`);
-  await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+  await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Single creation', exact: true })).toBeChecked();
 }
 

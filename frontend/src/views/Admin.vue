@@ -5,15 +5,28 @@ import { useRouter } from 'vue-router'
 import {
   BarChart3,
   Bot,
+  Cpu,
+  Database,
+  FileQuestion,
   Info,
+  KeyRound,
   LogOut,
   Mail,
   Mailbox,
+  MailPlus,
   Palette,
-  Rocket,
+  Send,
+  SendHorizontal,
+  Settings,
+  ShieldAlert,
+  ShieldBan,
   ShieldCheck,
+  Sliders,
+  Sparkles,
   Ticket,
+  UserCog,
   Users,
+  Webhook as WebhookIcon,
   Wrench,
 } from '@lucide/vue'
 
@@ -75,6 +88,17 @@ interface AdminNavItem {
   visible?: boolean
 }
 
+interface AdminNavGroup {
+  key: string
+  label?: string
+  items: AdminNavItem[]
+}
+
+const LEGACY_TAB_MAP: Record<string, string> = {
+  qucickSetup: 'database',
+  user: 'user_management',
+}
+
 const handleLogout = async () => {
   if (logoutLoading.value) return
   logoutLoading.value = true
@@ -95,37 +119,67 @@ const handleLogout = async () => {
 
 const { t, locale } = useScopedI18n('views.Admin')
 
-const navGroups = computed<Array<{ key: string; items: AdminNavItem[] }>>(() => [
-  {
-    key: 'core',
-    items: [
-      { key: 'qucickSetup', label: t('qucickSetup'), icon: Rocket },
-      { key: 'statistics', label: t('statistics'), icon: BarChart3 },
-    ],
-  },
-  {
-    key: 'mail',
-    items: [
-      { key: 'account', label: t('mailbox_management'), icon: Mailbox },
-      { key: 'mails', label: t('mails'), icon: Mail },
-      { key: 'user', label: t('user'), icon: Users, visible: showUserSystem.value },
-      { key: 'redeemCodes', label: t('redeemCodes'), icon: Ticket, visible: Boolean(openSettings.value.enableRedeemCode) },
-    ],
-  },
-  {
-    key: 'system',
-    items: [
-      { key: 'telegram', label: t('telegram'), icon: Bot },
-      { key: 'maintenance', label: t('maintenance'), icon: Wrench },
-      { key: 'appearance', label: t('appearance'), icon: Palette },
-      { key: 'adminAccount', label: t('adminAccount'), icon: ShieldCheck },
-      { key: 'about', label: t('about'), icon: Info },
-    ],
-  },
-].map(group => ({
-  ...group,
-  items: group.items.filter(item => item.visible !== false),
-})).filter(group => group.items.length > 0))
+const navGroups = computed<AdminNavGroup[]>(() => {
+  const rawGroups: AdminNavGroup[] = [
+    {
+      key: 'overview',
+      label: t('qucickSetup'),
+      items: [
+        { key: 'statistics', label: t('statistics'), icon: BarChart3 },
+        { key: 'database', label: t('database'), icon: Database },
+        { key: 'workerconfig', label: t('workerconfig'), icon: Cpu },
+      ],
+    },
+    {
+      key: 'mailboxes',
+      label: t('mailbox_management'),
+      items: [
+        { key: 'account', label: t('mailbox_list'), icon: Mailbox },
+        { key: 'account_create', label: t('mailbox_create'), icon: MailPlus },
+        { key: 'account_settings', label: t('mailbox_settings'), icon: Sliders },
+        { key: 'senderAccess', label: t('senderAccess'), icon: ShieldAlert },
+        { key: 'ipBlacklistSettings', label: t('ipBlacklistSettings'), icon: ShieldBan },
+        { key: 'aiExtractSettings', label: t('aiExtractSettings'), icon: Sparkles },
+        { key: 'webhook', label: t('webhookSettings'), icon: WebhookIcon },
+      ],
+    },
+    {
+      key: 'emails',
+      items: [
+        { key: 'mails', label: t('mails'), icon: Mail },
+        { key: 'unknow', label: t('unknow'), icon: FileQuestion },
+        { key: 'sendBox', label: t('sendBox'), icon: SendHorizontal },
+        { key: 'sendMail', label: t('sendMail'), icon: Send },
+        { key: 'mailWebhook', label: t('mailWebhook'), icon: WebhookIcon },
+      ],
+    },
+    {
+      key: 'users',
+      label: t('user'),
+      items: [
+        { key: 'user_management', label: t('user_management'), icon: Users, visible: showUserSystem.value },
+        { key: 'user_settings', label: t('user_settings'), icon: UserCog, visible: showUserSystem.value },
+        { key: 'userOauth2Settings', label: t('userOauth2Settings'), icon: KeyRound, visible: showUserSystem.value },
+        { key: 'roleAddressConfig', label: t('roleAddressConfig'), icon: Settings, visible: showUserSystem.value },
+        { key: 'redeemCodes', label: t('redeemCodes'), icon: Ticket, visible: Boolean(openSettings.value.enableRedeemCode) },
+      ],
+    },
+    {
+      key: 'system',
+      items: [
+        { key: 'telegram', label: t('telegram'), icon: Bot },
+        { key: 'maintenance', label: t('maintenance'), icon: Wrench },
+        { key: 'appearance', label: t('appearance'), icon: Palette },
+        { key: 'adminAccount', label: t('adminAccount'), icon: ShieldCheck },
+        { key: 'about', label: t('about'), icon: Info },
+      ],
+    },
+  ]
+  return rawGroups.map(group => ({
+    ...group,
+    items: group.items.filter(item => item.visible !== false),
+  })).filter(group => group.items.length > 0)
+})
 
 const allNavItems = computed(() => navGroups.value.flatMap(g => g.items))
 
@@ -137,8 +191,13 @@ watch(
   [() => openSettings.value.fetched, () => userSettings.value.fetched, allNavItems, adminTab],
   ([openFetched, userFetched, items, current]) => {
     if (!openFetched || !userFetched || items.length === 0) return
+    const mapped = LEGACY_TAB_MAP[current] ?? current
+    if (mapped !== current && items.some(item => item.key === mapped)) {
+      adminTab.value = mapped
+      return
+    }
     if (!items.some(item => item.key === current)) {
-      adminTab.value = items[0].key
+      adminTab.value = items.find(item => item.key === 'account')?.key || items[0].key
     }
   },
   { immediate: true }
@@ -212,169 +271,91 @@ onMounted(async () => {
         </button>
       </nav>
 
-      <!-- Desktop grouped sidebar -->
+      <!-- Desktop single-level grouped sidebar -->
       <aside
         v-else
-        class="tw:flex tw:w-52 tw:shrink-0 tw:flex-col tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-xs tw:md:sticky tw:md:top-20"
+        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:w-56 tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-xs tw:md:sticky tw:md:top-20"
       >
         <template v-for="(group, groupIdx) in navGroups" :key="group.key">
-          <UiSeparator v-if="groupIdx > 0" />
-          <nav class="tw:flex tw:flex-col tw:gap-0.5">
-            <button
-              v-for="item in group.items"
-              :key="item.key"
-              type="button"
-              class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-2 tw:text-start tw:text-[13px] tw:font-medium tw:transition-colors"
-              :class="adminTab === item.key
-                ? 'tw:bg-brand-soft tw:text-brand'
-                : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-              @click="selectAdminTab(item.key)"
+          <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5" />
+          <div class="tw:flex tw:flex-col tw:gap-0.5">
+            <div
+              v-if="group.label"
+              class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
             >
-              <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
-              <span class="tw:truncate">{{ item.label }}</span>
-            </button>
-          </nav>
+              {{ group.label }}
+            </div>
+            <nav class="tw:flex tw:flex-col tw:gap-0.5">
+              <button
+                v-for="item in group.items"
+                :key="item.key"
+                type="button"
+                class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px] tw:font-medium tw:transition-colors"
+                :class="adminTab === item.key
+                  ? 'tw:bg-brand-soft tw:text-brand'
+                  : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+                @click="selectAdminTab(item.key)"
+              >
+                <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                <span class="tw:truncate">{{ item.label }}</span>
+              </button>
+            </nav>
+          </div>
         </template>
       </aside>
 
-      <!-- Main content area -->
+      <!-- Main content area (direct leaf views, zero nested tab bars) -->
       <div class="admin-content tw:min-w-0 tw:flex-1">
-        <template v-if="adminTab === 'qucickSetup'">
-          <n-tabs key="quick-setup-tabs" type="bar" justify-content="center" animated>
-            <n-tab-pane name="database" :tab="t('database')">
-              <DatabaseManager />
-            </n-tab-pane>
-            <n-tab-pane name="account_settings" :tab="t('mailbox_settings')">
-              <AccountSettings />
-            </n-tab-pane>
-            <n-tab-pane v-if="showUserSystem" name="user_settings" :tab="t('user_settings')">
-              <UserSettings />
-            </n-tab-pane>
-            <n-tab-pane name="workerconfig" :tab="t('workerconfig')">
-              <WorkerConfig />
-            </n-tab-pane>
-          </n-tabs>
-        </template>
+        <Statistics v-if="adminTab === 'statistics'" />
+        <DatabaseManager v-else-if="adminTab === 'database'" />
+        <WorkerConfig v-else-if="adminTab === 'workerconfig'" />
 
-        <template v-else-if="adminTab === 'account'">
-          <n-tabs key="account-tabs" type="bar" justify-content="center" animated>
-            <n-tab-pane name="account" :tab="t('mailbox_list')">
-              <Account />
-            </n-tab-pane>
-            <n-tab-pane name="account_create" :tab="t('mailbox_create')">
-              <CreateAccount />
-            </n-tab-pane>
-            <n-tab-pane name="account_settings" :tab="t('mailbox_settings')">
-              <AccountSettings />
-            </n-tab-pane>
-            <n-tab-pane name="senderAccess" :tab="t('senderAccess')">
-              <SenderAccess />
-            </n-tab-pane>
-            <n-tab-pane name="ipBlacklistSettings" :tab="t('ipBlacklistSettings')">
-              <IpBlacklistSettings />
-            </n-tab-pane>
-            <n-tab-pane name="aiExtractSettings" :tab="t('aiExtractSettings')">
-              <AiExtractSettings />
-            </n-tab-pane>
-            <n-tab-pane name="webhook" :tab="t('webhookSettings')">
-              <Webhook />
-            </n-tab-pane>
-          </n-tabs>
-        </template>
+        <Account v-else-if="adminTab === 'account'" />
+        <CreateAccount v-else-if="adminTab === 'account_create'" />
+        <AccountSettings v-else-if="adminTab === 'account_settings'" />
+        <SenderAccess v-else-if="adminTab === 'senderAccess'" />
+        <IpBlacklistSettings v-else-if="adminTab === 'ipBlacklistSettings'" />
+        <AiExtractSettings v-else-if="adminTab === 'aiExtractSettings'" />
+        <Webhook v-else-if="adminTab === 'webhook'" />
 
-        <template v-else-if="adminTab === 'user' && showUserSystem">
-          <n-tabs key="user-tabs" type="bar" justify-content="center" animated>
-            <n-tab-pane name="user_management" :tab="t('user_management')">
-              <UserManagement />
-            </n-tab-pane>
-            <n-tab-pane name="user_settings" :tab="t('user_settings')">
-              <UserSettings />
-            </n-tab-pane>
-            <n-tab-pane name="userOauth2Settings" :tab="t('userOauth2Settings')">
-              <UserOauth2Settings />
-            </n-tab-pane>
-            <n-tab-pane name="roleAddressConfig" :tab="t('roleAddressConfig')">
-              <RoleAddressConfig />
-            </n-tab-pane>
-          </n-tabs>
-        </template>
+        <Mails v-else-if="adminTab === 'mails'" />
+        <MailsUnknow v-else-if="adminTab === 'unknow'" />
+        <SendBox v-else-if="adminTab === 'sendBox'" />
+        <SendMail v-else-if="adminTab === 'sendMail'" />
+        <MailWebhook v-else-if="adminTab === 'mailWebhook'" />
 
-        <template v-else-if="adminTab === 'mails'">
-          <n-tabs key="mails-tabs" type="bar" justify-content="center" animated>
-            <n-tab-pane name="mails" :tab="t('mails')">
-              <Mails />
-            </n-tab-pane>
-            <n-tab-pane name="unknow" :tab="t('unknow')">
-              <MailsUnknow />
-            </n-tab-pane>
-            <n-tab-pane name="sendBox" :tab="t('sendBox')">
-              <SendBox />
-            </n-tab-pane>
-            <n-tab-pane name="sendMail" :tab="t('sendMail')">
-              <SendMail />
-            </n-tab-pane>
-            <n-tab-pane name="mailWebhook" :tab="t('mailWebhook')">
-              <MailWebhook />
-            </n-tab-pane>
-          </n-tabs>
-        </template>
+        <UserManagement v-else-if="adminTab === 'user_management' && showUserSystem" />
+        <UserSettings v-else-if="adminTab === 'user_settings' && showUserSystem" />
+        <UserOauth2Settings v-else-if="adminTab === 'userOauth2Settings' && showUserSystem" />
+        <RoleAddressConfig v-else-if="adminTab === 'roleAddressConfig' && showUserSystem" />
+        <RedeemCodes v-else-if="adminTab === 'redeemCodes' && openSettings.enableRedeemCode" />
 
-        <template v-else-if="adminTab === 'telegram'">
-          <Telegram />
-        </template>
+        <Telegram v-else-if="adminTab === 'telegram'" />
+        <Maintenance v-else-if="adminTab === 'maintenance'" />
+        <Appearance v-else-if="adminTab === 'appearance'" />
 
-        <template v-else-if="adminTab === 'statistics'">
-          <Statistics />
-        </template>
-
-        <template v-else-if="adminTab === 'redeemCodes' && openSettings.enableRedeemCode">
-          <RedeemCodes />
-        </template>
-
-        <template v-else-if="adminTab === 'maintenance'">
-          <n-tabs key="maintenance-tabs" type="bar" justify-content="center" animated>
-            <n-tab-pane name="database" :tab="t('database')">
-              <DatabaseManager />
-            </n-tab-pane>
-            <n-tab-pane name="workerconfig" :tab="t('workerconfig')">
-              <WorkerConfig />
-            </n-tab-pane>
-            <n-tab-pane name="maintenance" :tab="t('maintenance')">
-              <Maintenance />
-            </n-tab-pane>
-          </n-tabs>
-        </template>
-
-        <template v-else-if="adminTab === 'appearance'">
-          <Appearance />
-        </template>
-
-        <template v-else-if="adminTab === 'adminAccount'">
-          <div class="tw:mx-auto tw:w-full tw:max-w-[600px] tw:py-4 tw:text-start">
-            <div class="tw:box-border tw:space-y-4 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-5 tw:shadow-xs">
-              <div class="tw:flex tw:items-start tw:gap-3">
-                <span class="tw:grid tw:h-10 tw:w-10 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brand-soft tw:text-brand">
-                  <ShieldCheck class="tw:h-5 tw:w-5" />
-                </span>
-                <div class="tw:min-w-0 tw:flex-1 tw:space-y-1">
-                  <div class="tw:text-sm tw:font-semibold tw:text-foreground">{{ t('loginMethod') }}</div>
-                  <div class="tw:text-sm tw:text-muted-foreground">{{ currentLoginMethod }}</div>
-                </div>
+        <div v-else-if="adminTab === 'adminAccount'" class="tw:mx-auto tw:w-full tw:max-w-[600px] tw:py-4 tw:text-start">
+          <div class="tw:box-border tw:space-y-4 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-5 tw:shadow-xs">
+            <div class="tw:flex tw:items-start tw:gap-3">
+              <span class="tw:grid tw:h-10 tw:w-10 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brand-soft tw:text-brand">
+                <ShieldCheck class="tw:h-5 tw:w-5" />
+              </span>
+              <div class="tw:min-w-0 tw:flex-1 tw:space-y-1">
+                <div class="tw:text-sm tw:font-semibold tw:text-foreground">{{ t('loginMethod') }}</div>
+                <div class="tw:text-sm tw:text-muted-foreground">{{ currentLoginMethod }}</div>
               </div>
-              <template v-if="isAdminPasswordLogin">
-                <UiSeparator />
-                <UiButton variant="destructive-outline" size="md" block @click="showLogoutModal = true">
-                  <LogOut class="tw:h-4 tw:w-4 tw:shrink-0" />
-                  <span>{{ t('logout') }}</span>
-                </UiButton>
-              </template>
             </div>
+            <template v-if="isAdminPasswordLogin">
+              <UiSeparator />
+              <UiButton variant="destructive-outline" size="md" block @click="showLogoutModal = true">
+                <LogOut class="tw:h-4 tw:w-4 tw:shrink-0" />
+                <span>{{ t('logout') }}</span>
+              </UiButton>
+            </template>
           </div>
-        </template>
+        </div>
 
-        <template v-else-if="adminTab === 'about'">
-          <About />
-        </template>
+        <About v-else-if="adminTab === 'about'" />
       </div>
     </div>
 
@@ -404,13 +385,5 @@ onMounted(async () => {
 .n-pagination {
   margin-top: 10px;
   margin-bottom: 10px;
-}
-
-@media (max-width: 640px) {
-  .admin-content :deep(.n-tabs-tab) {
-    padding-left: 10px;
-    padding-right: 10px;
-    font-size: 13px;
-  }
 }
 </style>

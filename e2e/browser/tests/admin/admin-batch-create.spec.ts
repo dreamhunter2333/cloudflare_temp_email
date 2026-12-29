@@ -13,7 +13,7 @@ async function openCreate(page: Page, locale = 'en', domains = ['test.example.co
     await route.fulfill({ json: { ...await response.json(), domains, prefix: 'tmp', randomSubdomainDomains: domains } });
   });
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
-  await page.locator('.n-tabs-tab').getByText(locale === 'en' ? 'Create Email Address' : '创建邮箱', { exact: true }).click();
+  await page.getByRole('button', { name: locale === 'en' ? 'Create Email Address' : '创建邮箱', exact: true }).click();
   await expect(page.getByRole('radio', { name: locale === 'en' ? 'Single creation' : '单个创建', exact: true })).toBeChecked();
   await expect(page.getByRole('textbox', { name: locale === 'en' ? 'Number to create' : '创建数量' })).toBeHidden();
   await page.locator('.n-radio').getByText(locale === 'en' ? 'Batch creation' : '批量创建', { exact: true }).click();
@@ -486,13 +486,13 @@ test('leaving the create pane stops an outstanding batch', async ({ page }) => {
   try {
     await createBatch(page).click();
     await expect.poll(() => calls).toBe(1);
-    await page.locator('.n-tabs-tab').getByText('Mailboxes', { exact: true }).click();
+    await page.getByRole('button', { name: 'Mailboxes', exact: true }).click();
     await expect(countInput(page)).toHaveCount(0);
     const response = page.waitForResponse('**/admin/new_address');
     held.release();
     await response;
     await finished.promise;
-    await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+    await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
     await page.locator('.n-radio').getByText('Batch creation', { exact: true }).click();
     await expect(page.getByText('Saved results: 0', { exact: true })).toBeVisible();
     // Give the abandoned continuation a chance to send another request.

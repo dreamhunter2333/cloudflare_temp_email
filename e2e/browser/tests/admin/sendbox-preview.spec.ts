@@ -18,7 +18,7 @@ for (const mobile of [false, true]) {
     }));
 
     await page.goto('/en/admin');
-    await page.locator('.n-tabs-tab').getByText('Sent', { exact: true }).click();
+    await page.getByRole('button', { name: 'Sent', exact: true }).click();
     if (mobile) await page.getByText(subject, { exact: true }).click();
 
     const preview = page.locator('strong').filter({ hasText: 'Formatted preview' });
