@@ -176,7 +176,7 @@ const navItems = computed(() => [
     onClick: async () => {
       loading.value = true
       try {
-        await router.push(getRouterPathWithLang('/admin', locale.value))
+        await router.push(getRouterPathWithLang('/admin-portal', locale.value))
       } finally {
         loading.value = false
         showMobileMenu.value = false
@@ -213,7 +213,7 @@ const logoClick = async () => {
     message.info('Change to admin Page')
     loading.value = true
     try {
-      await router.push(getRouterPathWithLang('/admin', locale.value))
+      await router.push(getRouterPathWithLang('/admin-portal', locale.value))
     } finally {
       loading.value = false
     }

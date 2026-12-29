@@ -513,10 +513,6 @@ export const MESSAGE_REGISTRY = {
   },
   "views.Index": {
     missingMail: { zh: "当前邮箱中未找到这封邮件。请切换到收件邮箱，或检查邮件是否已删除。", en: "Message not found in this mailbox. Switch to the receiving mailbox or check whether the message was deleted." },
-    "about": {
-      "en": "About",
-      "zh": "关于"
-    },
     "mailboxSettings": {
       "en": "Mailbox Settings",
       "zh": "邮箱设置"
@@ -659,7 +655,7 @@ export const MESSAGE_REGISTRY = {
     },
     "aboutAndSupport": {
       "en": "About & Support",
-      "zh": "关于与支持"
+      "zh": "关于和支持"
     },
     "menu": {
       "en": "Menu",
@@ -2897,6 +2893,16 @@ export const MESSAGE_REGISTRY = {
       "en": "Dark Theme",
       "zh": "深色主题"
     },
+    "emerald-light": { "en": "Emerald", "zh": "翡翠绿" },
+    "monochrome-light": { "en": "Minimal", "zh": "极简" },
+    "apple-light": { "en": "Apple Blue", "zh": "苹果蓝" },
+    "indigo-light": { "en": "Indigo", "zh": "靛蓝" },
+    "amber-light": { "en": "Amber", "zh": "琥珀色" },
+    "emerald-dark": { "en": "Supabase Emerald", "zh": "Supabase 翡翠绿" },
+    "monochrome-dark": { "en": "Minimal Dark", "zh": "极简深色" },
+    "apple-dark": { "en": "Apple Graphite", "zh": "苹果石墨灰" },
+    "indigo-dark": { "en": "Obsidian Indigo", "zh": "黑曜靛蓝" },
+    "amber-dark": { "en": "Warm Amber", "zh": "暖琥珀色" },
     "mailboxSplitSize": {
       "en": "Left list width in two-column mailbox view",
       "zh": "邮箱双栏视图左侧列表宽度占比"

@@ -1,0 +1,19 @@
+{
+  "name": "mail-deployment-e2e",
+  "main": "../../worker/src/worker.ts",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../../frontend/dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "DOMAINS": ["test.example.com"],
+    "JWT_SECRET": "local-deployment-test",
+    "ADMIN_PASSWORDS": ["e2e-admin-pass"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mail-deployment-e2e", "database_id": "local-deployment-e2e" }
+  ]
+}

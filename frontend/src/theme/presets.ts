@@ -5,7 +5,6 @@
 
 export interface ThemePreset {
   id: string
-  label: string
   background: string
   card: string
   popover: string
@@ -49,7 +48,6 @@ export interface ResolvedThemePalette extends ThemePreset {
 export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
   'emerald-light': {
     id: 'emerald-light',
-    label: 'Emerald',
     background: '#f8faf9',
     card: '#ffffff',
     popover: '#ffffff',
@@ -76,7 +74,6 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'monochrome-light': {
     id: 'monochrome-light',
-    label: 'Minimal',
     background: '#fafafa',
     card: '#ffffff',
     popover: '#ffffff',
@@ -103,7 +100,6 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'apple-light': {
     id: 'apple-light',
-    label: 'Apple Blue',
     background: '#f5f5f7',
     card: '#ffffff',
     popover: '#ffffff',
@@ -130,7 +126,6 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'indigo-light': {
     id: 'indigo-light',
-    label: 'Indigo',
     background: '#f9fafb',
     card: '#ffffff',
     popover: '#ffffff',
@@ -157,7 +152,6 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'amber-light': {
     id: 'amber-light',
-    label: 'Amber',
     background: '#faf9f7',
     card: '#ffffff',
     popover: '#ffffff',
@@ -187,7 +181,6 @@ export const LIGHT_THEME_PRESETS: Record<string, ThemePreset> = {
 export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
   'emerald-dark': {
     id: 'emerald-dark',
-    label: 'Supabase Emerald',
     background: '#0c0c0f',
     card: '#141418',
     popover: '#1b1b21',
@@ -214,7 +207,6 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'monochrome-dark': {
     id: 'monochrome-dark',
-    label: 'Minimal Dark',
     background: '#09090b',
     card: '#111113',
     popover: '#18181b',
@@ -241,7 +233,6 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'apple-dark': {
     id: 'apple-dark',
-    label: 'Apple Graphite',
     background: '#111214',
     card: '#191b1f',
     popover: '#21242a',
@@ -268,7 +259,6 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'indigo-dark': {
     id: 'indigo-dark',
-    label: 'Obsidian Indigo',
     background: '#0d1117',
     card: '#151a22',
     popover: '#1c222d',
@@ -295,7 +285,6 @@ export const DARK_THEME_PRESETS: Record<string, ThemePreset> = {
   },
   'amber-dark': {
     id: 'amber-dark',
-    label: 'Warm Amber',
     background: '#111010',
     card: '#1a1917',
     popover: '#22201d',

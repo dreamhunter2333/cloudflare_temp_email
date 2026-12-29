@@ -34,6 +34,30 @@ jobs:
           pnpm typecheck
           pnpm test
 
+  deployment:
+    name: E2E Pages and Worker with Assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build the same-origin frontend
+        run: |
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend build:pages
+          pnpm --dir worker install --frozen-lockfile
+      - name: Test both local deployments
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --only-shell chromium
+          npx playwright test --config deployment/playwright.config.ts
+
   e2e-groups:
     name: E2E ${{ matrix.project }}
     runs-on: ubuntu-latest
@@ -76,13 +100,15 @@ jobs:
 
   e2e:
     if: always()
-    needs: [unit, e2e-groups]
+    needs: [unit, deployment, e2e-groups]
     runs-on: ubuntu-latest
     steps:
       - name: Check all test groups passed
         env:
           UNIT_RESULT: ${{ needs.unit.result }}
+          DEPLOYMENT_RESULT: ${{ needs.deployment.result }}
           GROUPS_RESULT: ${{ needs.e2e-groups.result }}
         run: |
           test "$UNIT_RESULT" = success
+          test "$DEPLOYMENT_RESULT" = success
           test "$GROUPS_RESULT" = success

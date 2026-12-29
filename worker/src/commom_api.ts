@@ -46,7 +46,6 @@ api.get('/open_api/settings', async (c) => {
         "enableMailReadStatus": utils.getBooleanValue(c.env.ENABLE_MAIL_READ_STATUS),
         "enableAddressExpiry": utils.getBooleanValue(c.env.ENABLE_ADDRESS_EXPIRY),
         "enableAutoReply": utils.getBooleanValue(c.env.ENABLE_AUTO_REPLY),
-        "enableIndexAbout": utils.getBooleanValue(c.env.ENABLE_INDEX_ABOUT),
         "copyright": c.env.COPYRIGHT,
         "cfTurnstileSiteKey": c.env.CF_TURNSTILE_SITE_KEY,
         "webPushPublicKey": webPushEnabled(c.env) ? c.env.VAPID_PUBLIC_KEY : undefined,

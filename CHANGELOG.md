@@ -43,6 +43,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.
 - fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.
 - fix: |Frontend| Allow page scrolling over admin statistics charts while keeping Ctrl+wheel zoom.
 - fix: |Frontend| Keep pagination arrows fixed on a single row, let announcements use the full card width below the icon, and remove the floating back-to-top button.

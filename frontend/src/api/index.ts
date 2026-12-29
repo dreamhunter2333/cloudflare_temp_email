@@ -205,7 +205,6 @@ const getOpenSettings = async (
       enableMailReadStatus: res.enableMailReadStatus === true,
       enableAddressExpiry: res.enableAddressExpiry === true,
       enableAutoReply: res.enableAutoReply || false,
-      enableIndexAbout: res.enableIndexAbout || false,
       copyright: res.copyright || openSettings.value.copyright,
       cfTurnstileSiteKey: res.cfTurnstileSiteKey || '',
       enableWebhook: res.enableWebhook || false,

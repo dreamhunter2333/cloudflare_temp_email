@@ -43,6 +43,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Traducir los nombres de los temas, sustituir la pestaña «Acerca de» duplicada por la página de soporte y redirigir `/admin` a `/admin-portal` para evitar conflictos con la API.
 - fix: |Frontend| Evitar que se corten los números de página al cambiar el tamaño de la ventana e invertir las flechas de paginación en diseños de derecha a izquierda.
 - fix: |Frontend| Permitir desplazar la página sobre los gráficos de estadísticas del panel de administración y mantener el zoom con Ctrl + rueda.
 - fix: |Frontend| Fijar las flechas de paginación en una sola fila, aprovechar todo el ancho bajo el icono de avisos y quitar el botón flotante para volver arriba.

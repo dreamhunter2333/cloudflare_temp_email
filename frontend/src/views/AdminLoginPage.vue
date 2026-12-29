@@ -33,7 +33,7 @@ let isActive = true
 const redirectIfAuthenticated = async () => {
   if (!isActive) return
   if (openSettings.value.fetched && userSettings.value.fetched && showAdminPage.value && !showAdminAuth.value) {
-    await router.replace(getRouterPathWithLang('/admin', locale.value))
+    await router.replace(getRouterPathWithLang('/admin-portal', locale.value))
   }
 }
 
@@ -62,7 +62,7 @@ const authFunc = async () => {
     adminAuth.value = tmpAdminAuth.value
     showAdminAuth.value = false
     if (isActive) {
-      await router.replace(getRouterPathWithLang('/admin', locale.value))
+      await router.replace(getRouterPathWithLang('/admin-portal', locale.value))
     }
   } catch (error) {
     message.error(getErrorMessage(error))
