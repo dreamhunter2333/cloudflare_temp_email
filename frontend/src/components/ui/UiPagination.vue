@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type PropType } from 'vue'
+import { computed, watch, type PropType } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
@@ -19,6 +19,12 @@ const emit = defineEmits<{
 const uiLabel = useUiLabel()
 
 const pageCount = computed(() => Math.max(1, Math.ceil(props.itemCount / Math.max(1, props.pageSize))))
+
+watch(pageCount, (nextPageCount) => {
+  if (props.page > nextPageCount) {
+    emit('update:page', nextPageCount)
+  }
+})
 
 const visiblePages = computed<Array<number | 'ellipsis-left' | 'ellipsis-right'>>(() => {
   const total = pageCount.value

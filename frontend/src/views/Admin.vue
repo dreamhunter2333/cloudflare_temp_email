@@ -121,10 +121,9 @@ const { t, locale } = useScopedI18n('views.Admin')
 const navGroups = computed<AdminNavGroup[]>(() => {
   const rawGroups: AdminNavGroup[] = [
     {
-      key: 'overview',
+      key: 'quickSetup',
       label: t('qucickSetup'),
       items: [
-        { key: 'statistics', label: t('statistics'), icon: BarChart3 },
         { key: 'database', label: t('database'), icon: Database },
         { key: 'workerconfig', label: t('workerconfig'), icon: Cpu },
       ],
@@ -143,6 +142,16 @@ const navGroups = computed<AdminNavGroup[]>(() => {
       ],
     },
     {
+      key: 'users',
+      label: t('user'),
+      items: [
+        { key: 'user_management', label: t('user_management'), icon: Users, visible: showUserSystem.value },
+        { key: 'user_settings', label: t('user_settings'), icon: UserCog, visible: showUserSystem.value },
+        { key: 'userOauth2Settings', label: t('userOauth2Settings'), icon: KeyRound, visible: showUserSystem.value },
+        { key: 'roleAddressConfig', label: t('roleAddressConfig'), icon: Settings, visible: showUserSystem.value },
+      ],
+    },
+    {
       key: 'emails',
       items: [
         { key: 'mails', label: t('mails'), icon: Mail },
@@ -153,20 +162,16 @@ const navGroups = computed<AdminNavGroup[]>(() => {
       ],
     },
     {
-      key: 'users',
-      label: t('user'),
+      key: 'tools',
       items: [
-        { key: 'user_management', label: t('user_management'), icon: Users, visible: showUserSystem.value },
-        { key: 'user_settings', label: t('user_settings'), icon: UserCog, visible: showUserSystem.value },
-        { key: 'userOauth2Settings', label: t('userOauth2Settings'), icon: KeyRound, visible: showUserSystem.value },
-        { key: 'roleAddressConfig', label: t('roleAddressConfig'), icon: Settings, visible: showUserSystem.value },
+        { key: 'telegram', label: t('telegram'), icon: Bot },
+        { key: 'statistics', label: t('statistics'), icon: BarChart3 },
         { key: 'redeemCodes', label: t('redeemCodes'), icon: Ticket, visible: Boolean(openSettings.value.enableRedeemCode) },
       ],
     },
     {
-      key: 'system',
+      key: 'maintenance',
       items: [
-        { key: 'telegram', label: t('telegram'), icon: Bot },
         { key: 'maintenance', label: t('maintenance'), icon: Wrench },
         { key: 'adminAccount', label: t('adminAccount'), icon: ShieldCheck },
       ],
@@ -346,7 +351,7 @@ onMounted(async () => {
         </template>
       </aside>
 
-      <!-- Main content area (direct leaf views, zero nested tab bars) -->
+      <!-- Main content area -->
       <div class="admin-content tw:min-w-0 tw:flex-1">
         <Statistics v-if="adminTab === 'statistics'" />
         <DatabaseManager v-else-if="adminTab === 'database'" />

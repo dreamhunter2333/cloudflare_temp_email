@@ -93,6 +93,7 @@ const columns: UiTableColumn<SenderAccessRow>[] = [
     title: "ID",
     key: "id",
     width: 72,
+    fixed: 'left',
   },
   {
     title: t('address'),
@@ -141,6 +142,7 @@ const columns: UiTableColumn<SenderAccessRow>[] = [
     title: t('action'),
     key: 'actions',
     width: 96,
+    fixed: 'right',
     align: 'center',
     render(row) {
       return h('div', { class: 'tw:inline-flex tw:items-center tw:gap-1' }, [

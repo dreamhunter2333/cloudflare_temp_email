@@ -403,6 +403,7 @@ const columns = computed<UiTableColumn<AddressRow>[]>(() => [
         title: "ID",
         key: "id",
         width: 56,
+        fixed: 'left',
         sorter: true,
         sortOrder: sortBy.value === 'id' ? sortOrder.value : false
     },
@@ -532,6 +533,7 @@ const columns = computed<UiTableColumn<AddressRow>[]>(() => [
         title: t('actions'),
         key: 'actions',
         width: 60,
+        fixed: 'right',
         align: 'center',
         render(row) {
             return h(NDropdown, {

@@ -11,6 +11,7 @@ export interface UiTableColumn<Row = Record<string, any>> {
   width?: number | string
   minWidth?: number | string
   align?: 'left' | 'center' | 'right'
+  fixed?: 'left' | 'right'
   sorter?: boolean
   sortOrder?: UiTableSortOrder
   render?: (row: Row, index: number) => VNodeChild
@@ -82,15 +83,82 @@ const toggleSort = (col: UiTableColumn<T>) => {
   emit('update:sorter', { columnKey: col.key, order: next })
 }
 
+const parsePx = (val?: number | string): number => {
+  if (typeof val === 'number') return val
+  if (typeof val === 'string') {
+    const parsed = Number.parseFloat(val)
+    if (Number.isFinite(parsed)) return parsed
+  }
+  return 80
+}
+
+const SELECT_COL_WIDTH = 44
+
+const hasLeftFixed = computed(() => props.columns.some(c => c.fixed === 'left'))
+
+const stickyOffsets = computed(() => {
+  const leftMap = new Map<string, number>()
+  const rightMap = new Map<string, number>()
+  let leftAcc = props.selectable ? SELECT_COL_WIDTH : 0
+  let lastLeftKey = ''
+  for (const col of props.columns) {
+    if (col.fixed === 'left') {
+      leftMap.set(col.key, leftAcc)
+      leftAcc += parsePx(col.width ?? col.minWidth)
+      lastLeftKey = col.key
+    }
+  }
+  let rightAcc = 0
+  let firstRightKey = ''
+  for (let i = props.columns.length - 1; i >= 0; i--) {
+    const col = props.columns[i]
+    if (col.fixed === 'right') {
+      rightMap.set(col.key, rightAcc)
+      rightAcc += parsePx(col.width ?? col.minWidth)
+      firstRightKey = col.key
+    }
+  }
+  return { leftMap, rightMap, lastLeftKey, firstRightKey }
+})
+
 const formatDim = (val?: number | string) => {
   if (val === undefined) return undefined
   return typeof val === 'number' ? `${val}px` : val
 }
 
-const colStyle = (col: UiTableColumn<T>) => ({
-  width: formatDim(col.width),
-  minWidth: formatDim(col.minWidth),
-})
+const colStyle = (col: UiTableColumn<T>) => {
+  const style: Record<string, string | undefined> = {
+    width: formatDim(col.width),
+    minWidth: formatDim(col.minWidth),
+  }
+  if (col.fixed === 'left') {
+    style.left = `${stickyOffsets.value.leftMap.get(col.key) ?? 0}px`
+  } else if (col.fixed === 'right') {
+    style.right = `${stickyOffsets.value.rightMap.get(col.key) ?? 0}px`
+  }
+  return style
+}
+
+const stickyThClass = (col: UiTableColumn<T>) => {
+  if (!col.fixed) return ''
+  const edge = col.key === stickyOffsets.value.lastLeftKey
+    ? 'ui-sticky-left-edge'
+    : col.key === stickyOffsets.value.firstRightKey
+      ? 'ui-sticky-right-edge'
+      : ''
+  return `tw:sticky tw:z-20 tw:bg-secondary ${edge}`
+}
+
+const stickyTdClass = (col: UiTableColumn<T>, isSelected: boolean) => {
+  if (!col.fixed) return ''
+  const edge = col.key === stickyOffsets.value.lastLeftKey
+    ? 'ui-sticky-left-edge'
+    : col.key === stickyOffsets.value.firstRightKey
+      ? 'ui-sticky-right-edge'
+      : ''
+  const bg = isSelected ? 'tw:bg-brand-soft/40' : 'tw:bg-card tw:group-hover/row:bg-accent'
+  return `tw:sticky tw:z-10 ${bg} ${edge}`
+}
 
 const alignClass = (align?: 'left' | 'center' | 'right') => {
   if (align === 'center') return 'tw:text-center'
@@ -111,7 +179,11 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
       >
         <thead>
           <tr class="tw:border-b tw:border-border tw:bg-muted/40">
-            <th v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
+            <th
+              v-if="selectable"
+              class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
+              :class="hasLeftFixed ? 'tw:sticky tw:left-0 tw:z-20 tw:bg-secondary' : ''"
+            >
               <button
                 type="button"
                 role="checkbox"
@@ -133,7 +205,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
               :style="colStyle(col)"
               :aria-sort="col.sorter ? (col.sortOrder === 'ascend' ? 'ascending' : col.sortOrder === 'descend' ? 'descending' : 'none') : undefined"
               class="tw:whitespace-nowrap tw:px-3.5 tw:py-2.5 tw:text-xs tw:font-medium tw:text-muted-foreground"
-              :class="alignClass(col.align)"
+              :class="[alignClass(col.align), stickyThClass(col)]"
             >
               <button
                 v-if="col.sorter"
@@ -160,10 +232,14 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             v-for="(row, rowIdx) in data"
             v-else
             :key="rowKey(row)"
-            class="tw:border-b tw:border-border/70 tw:transition-colors tw:last:border-b-0 tw:hover:bg-accent/50"
+            class="tw:group/row tw:border-b tw:border-border/70 tw:transition-colors tw:last:border-b-0 tw:hover:bg-accent/50"
             :class="selectable && checkedSet.has(rowKey(row)) ? 'tw:bg-brand-soft/30' : ''"
           >
-            <td v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
+            <td
+              v-if="selectable"
+              class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center"
+              :class="hasLeftFixed ? (checkedSet.has(rowKey(row)) ? 'tw:sticky tw:left-0 tw:z-10 tw:bg-brand-soft/40' : 'tw:sticky tw:left-0 tw:z-10 tw:bg-card tw:group-hover/row:bg-accent') : ''"
+            >
               <button
                 type="button"
                 role="checkbox"
@@ -183,7 +259,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
               :key="col.key"
               :style="colStyle(col)"
               class="tw:px-3.5 tw:py-2.5 tw:align-middle tw:text-foreground"
-              :class="alignClass(col.align)"
+              :class="[alignClass(col.align), stickyTdClass(col, selectable && checkedSet.has(rowKey(row)))]"
             >
               <CellRenderer v-if="col.render" :render-fn="col.render" :row="row" :index="rowIdx" />
               <template v-else>{{ row[col.key] }}</template>
@@ -206,5 +282,13 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
 
 .ui-table-scroll::-webkit-scrollbar {
   display: none;
+}
+
+.ui-sticky-left-edge {
+  box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.12);
+}
+
+.ui-sticky-right-edge {
+  box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.12);
 }
 </style>

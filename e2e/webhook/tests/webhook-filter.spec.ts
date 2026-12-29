@@ -19,9 +19,9 @@ const adminLabels: Record<string, { mails: string; webhook: string; condition: s
 async function openAdminWebhook(page: Page, locale = 'zh') {
   const { webhook } = adminLabels[locale];
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
-  const mobileNavTrigger = page.getByTestId('admin-mobile-nav-trigger');
-  if (await mobileNavTrigger.isVisible().catch(() => false)) {
-    await mobileNavTrigger.click();
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < 768) {
+    await page.getByTestId('admin-mobile-nav-trigger').click();
   }
   await page.getByRole('button', { name: webhook, exact: true }).click();
 }
