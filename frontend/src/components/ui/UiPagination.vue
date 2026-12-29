@@ -85,7 +85,7 @@ const onPageSizeChange = (event: Event) => {
         </option>
       </select>
 
-      <div class="tw:flex tw:items-center tw:gap-1">
+      <div class="tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:gap-1">
         <button
           type="button"
           :disabled="disabled || page <= 1"
