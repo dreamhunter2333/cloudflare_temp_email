@@ -173,11 +173,12 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
       await expect(changePassword).toBeVisible();
       if (!passwordOnly) return;
       await changePassword.click();
+      const passwordDialog = page.getByRole('dialog', { name: 'Change Mailbox Password', exact: true });
       const password = 'updated-mailbox-ui-password';
-      await modal.locator('input[type="password"]').nth(0).fill(password);
-      await modal.locator('input[type="password"]').nth(1).fill(password);
+      await passwordDialog.locator('input[type="password"]').nth(0).fill(password);
+      await passwordDialog.locator('input[type="password"]').nth(1).fill(password);
       const changedResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/address_change_password');
-      await modal.getByRole('button', { name: 'Change Mailbox Password', exact: true }).click();
+      await passwordDialog.getByRole('button', { name: 'Change Mailbox Password', exact: true }).click();
       expect((await changedResponse).ok()).toBe(true);
       const login = await request.post(`${WORKER_URL}/api/address_login`, {
         headers, data: { email: mailbox.address, password: hashPassword(password) },

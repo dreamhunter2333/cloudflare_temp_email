@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, ref } from 'vue'
+import { inject, ref, useId } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -32,6 +32,9 @@ const showClearSentItems = ref(false)
 const showChangePassword = ref(false)
 const newPassword = ref('')
 const confirmPassword = ref('')
+const passwordFieldPrefix = useId()
+const newPasswordId = `${passwordFieldPrefix}-new-password`
+const confirmPasswordId = `${passwordFieldPrefix}-confirm-password`
 const { locale, t } = useScopedI18n('views.index.AccountSettings')
 
 const logout = async () => {
@@ -183,12 +186,12 @@ const changePassword = async () => {
         <UiDialog v-model:show="showChangePassword" :title="t('changePassword')" class="tw:max-w-[440px]">
             <div class="tw:space-y-3.5">
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
-                    <UiInput v-model="newPassword" type="password" show-password-toggle @enter="changePassword" />
+                    <label :for="newPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
+                    <UiInput v-model="newPassword" :input-id="newPasswordId" type="password" show-password-toggle @enter="changePassword" />
                 </div>
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('confirmPassword') }}</label>
-                    <UiInput v-model="confirmPassword" type="password" show-password-toggle @enter="changePassword" />
+                    <label :for="confirmPasswordId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('confirmPassword') }}</label>
+                    <UiInput v-model="confirmPassword" :input-id="confirmPasswordId" type="password" show-password-toggle @enter="changePassword" />
                 </div>
             </div>
             <div class="tw:mt-5 tw:flex tw:justify-end tw:gap-2">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useScopedI18n } from '@/i18n/app'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, useId } from 'vue'
 import { Save } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
@@ -30,6 +30,12 @@ const { settings } = useGlobalState()
 
 
 const { t } = useScopedI18n('views.index.AutoReply')
+const fieldIdPrefix = useId()
+const switchLabelId = `${fieldIdPrefix}-enable`
+const nameInputId = `${fieldIdPrefix}-name`
+const sourcePrefixInputId = `${fieldIdPrefix}-source-prefix`
+const subjectInputId = `${fieldIdPrefix}-subject`
+const messageInputId = `${fieldIdPrefix}-message`
 
 const fetchData = async () => {
     try {
@@ -84,24 +90,25 @@ onMounted(async () => {
             <n-skeleton v-if="initialLoading" text :repeat="5" />
             <div v-else class="tw:space-y-4">
                 <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/30 tw:px-3.5 tw:py-2.5">
-                    <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableAutoReply') }}</span>
-                    <UiSwitch v-model="enableAutoReply" />
+                    <span :id="switchLabelId" class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableAutoReply') }}</span>
+                    <UiSwitch v-model="enableAutoReply" :aria-labelledby="switchLabelId" />
                 </div>
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('name') }}</label>
-                    <UiInput v-model="name" :disabled="!enableAutoReply" />
+                    <label :for="nameInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('name') }}</label>
+                    <UiInput v-model="name" :input-id="nameInputId" :disabled="!enableAutoReply" />
                 </div>
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('sourcePrefix') }}</label>
-                    <UiInput v-model="sourcePrefix" :disabled="!enableAutoReply" :placeholder="t('sourcePrefixPlaceholder')" />
+                    <label :for="sourcePrefixInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('sourcePrefix') }}</label>
+                    <UiInput v-model="sourcePrefix" :input-id="sourcePrefixInputId" :disabled="!enableAutoReply" :placeholder="t('sourcePrefixPlaceholder')" />
                 </div>
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('subject') }}</label>
-                    <UiInput v-model="subject" :disabled="!enableAutoReply" />
+                    <label :for="subjectInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('subject') }}</label>
+                    <UiInput v-model="subject" :input-id="subjectInputId" :disabled="!enableAutoReply" />
                 </div>
                 <div class="tw:space-y-1.5">
-                    <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('autoReply') }}</label>
+                    <label :for="messageInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('autoReply') }}</label>
                     <textarea
+                        :id="messageInputId"
                         v-model="autoReplyMessage"
                         :disabled="!enableAutoReply"
                         rows="5"

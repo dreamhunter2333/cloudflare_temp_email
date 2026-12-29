@@ -243,7 +243,7 @@ onMounted(async () => {
                         :address="settings.address" v-model="sendMailModel" :disabled="sending"
                         :delete-only="!((balance?.send_balance ?? 0) > 0)" @applied="isPreview = false" />
                 </div>
-                <UiBadge v-if="(balance?.send_balance ?? 0) > 0" variant="success" class="tw:tabular-nums">
+                <UiBadge v-if="(balance?.send_balance ?? 0) > 0" variant="success" data-testid="send-balance-badge" class="tw:tabular-nums">
                     {{ t('send_balance') }} · {{ balance?.send_balance }}
                 </UiBadge>
             </div>

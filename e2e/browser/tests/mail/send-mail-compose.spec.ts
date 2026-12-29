@@ -366,7 +366,7 @@ test.describe('Send access for an unlinked mailbox', () => {
       await expect(link).toHaveCount(0);
       await signIn();
       await link.click();
-      const balance = page.locator('.composer-card .n-tag');
+      const balance = page.getByTestId('send-balance-badge');
       await expect(balance).toContainText('· 5');
       await page.reload();
       await expect(balance).toContainText('· 5');

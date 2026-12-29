@@ -23,6 +23,7 @@ import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import { useUiLabel } from '@/components/ui/useUiLabel'
 
 const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading, inboxShowTotal } = useGlobalState()
 const message = useMessage()
@@ -52,6 +53,7 @@ const timer = ref<ReturnType<typeof setInterval> | null>(null)
 const refreshPaused = ref(false)
 
 const { t } = useScopedI18n('views.index.SimpleIndex')
+const uiLabel = useUiLabel()
 
 const openAccountSettings = () => {
     mailTranslation.value = null
@@ -231,7 +233,7 @@ onBeforeUnmount(() => {
                 class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-5 tw:shadow-xs tw:text-start">
                 <div class="tw:mb-4 tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:pb-3">
                     <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('mailboxSettings') }}</h2>
-                    <UiButton variant="ghost" size="icon-sm" @click="showAccountSettingsCard = false" :aria-label="t('exitSimpleIndex')">
+                    <UiButton variant="ghost" size="icon-sm" @click="showAccountSettingsCard = false" :aria-label="uiLabel('close', 'Close')">
                         <X class="tw:h-4 tw:w-4" />
                     </UiButton>
                 </div>
