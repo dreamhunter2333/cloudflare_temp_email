@@ -42,6 +42,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Blätterpfeile in einer Zeile fixieren, unter dem Hinweissymbol die volle Breite nutzen und die schwebende Schaltfläche „Nach oben“ entfernen.
 - fix: |Frontend| Auf schmalen Bildschirmen Passkey-Details und Aktionen ohne horizontales Scrollen anzeigen.
 - fix: |Frontend| Lange Dialogtitel auf schmalen Bildschirmen umbrechen statt abschneiden.
 - fix: |Frontend| Auf Mobilgeräten leere Ordner kennzeichnen und den Tab für die Postfacheinstellungen auch bei 320 px Breite vollständig anzeigen. Gelöschte Postfächer aus der lokalen Liste entfernen.

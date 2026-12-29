@@ -42,6 +42,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Fixar as setas de paginação em uma única linha, usar toda a largura abaixo do ícone de avisos e remover o botão flutuante de voltar ao topo.
 - fix: |Frontend| Exibir os detalhes e as ações das chaves de acesso sem rolagem horizontal em telas estreitas.
 - fix: |Frontend| Exibir títulos longos de caixas de diálogo em várias linhas sem cortá-los em telas estreitas.
 - fix: |Frontend| Indicar pastas vazias e mostrar a aba completa de configurações da caixa de e-mail mesmo em telas de 320 px. Remover as caixas excluídas da lista local.

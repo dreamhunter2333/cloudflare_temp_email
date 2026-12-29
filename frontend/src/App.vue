@@ -190,8 +190,6 @@ onMounted(async () => {
 
             <Footer />
           </div>
-
-          <n-back-top />
         </n-message-provider>
       </n-notification-provider>
     </n-spin>

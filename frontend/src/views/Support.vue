@@ -139,12 +139,10 @@ onMounted(async () => {
 
       <!-- Site Announcement Card -->
       <UiCard v-if="safeAnnouncement" data-testid="support-announcement" class="tw:shadow-2xs">
-        <div class="tw:flex tw:items-start tw:gap-3.5">
-          <span class="tw:mt-0.5 tw:grid tw:h-9 tw:w-9 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-muted tw:text-muted-foreground">
-            <Megaphone class="tw:h-4 tw:w-4" />
-          </span>
+        <div class="tw:flow-root">
+          <Megaphone class="tw:float-start tw:me-2 tw:mt-1 tw:size-4 tw:text-muted-foreground" />
           <div
-            class="support-announcement-content tw:min-w-0 tw:flex-1 tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere"
+            class="support-announcement-content tw:text-sm tw:leading-relaxed tw:text-foreground tw:wrap-anywhere tw:[&>:first-child]:mt-0"
             v-html="safeAnnouncement"
           />
         </div>

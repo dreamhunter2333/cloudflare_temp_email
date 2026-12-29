@@ -42,6 +42,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Fijar las flechas de paginación en una sola fila, aprovechar todo el ancho bajo el icono de avisos y quitar el botón flotante para volver arriba.
 - fix: |Frontend| Mostrar los datos y las acciones de las llaves de acceso sin desplazamiento horizontal en pantallas estrechas.
 - fix: |Frontend| Mostrar los títulos largos de los diálogos en varias líneas sin recortarlos en pantallas estrechas.
 - fix: |Frontend| Mostrar las carpetas vacías y la pestaña completa de ajustes del buzón incluso en pantallas de 320 px. Quitar los buzones eliminados de la lista local.

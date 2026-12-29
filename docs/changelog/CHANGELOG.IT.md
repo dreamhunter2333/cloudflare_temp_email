@@ -42,6 +42,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Fissare le frecce di paginazione su una sola riga, usare tutta la larghezza sotto l’icona degli avvisi e rimuovere il pulsante mobile per tornare in alto.
 - fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.
 - fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.
 - fix: |Frontend| Segnalare le cartelle vuote e mostrare per intero la scheda delle impostazioni della casella anche su schermi da 320 px. Rimuovere le caselle eliminate dall’elenco locale.
