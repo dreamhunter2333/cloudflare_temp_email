@@ -530,7 +530,7 @@ onBeforeUnmount(() => {
         v-if="!data.length && !curMail"
         class="tw:box-border tw:flex tw:min-h-[45vh] tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs"
       >
-        <template v-if="fetchError">
+        <template v-if="fetchError && rawData.length === 0">
           <span class="tw:grid tw:h-14 tw:w-14 tw:place-items-center tw:rounded-2xl tw:bg-destructive/10 tw:text-destructive">
             <Inbox class="tw:h-7 tw:w-7" />
           </span>
