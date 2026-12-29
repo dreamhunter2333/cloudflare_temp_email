@@ -51,6 +51,7 @@ const pageSize = ref(20)
 const addressQuery = ref('')
 const activeQuery = ref('')
 const showTranferAddress = ref(false)
+const transferLoading = ref(false)
 const currentAddress = ref("")
 const currentAddressId = ref(0)
 const targetUserEmail = ref('')
@@ -104,6 +105,9 @@ const unbindAddress = async (address_id: number) => {
 }
 
 const transferAddress = async () => {
+    if (loading.value || transferLoading.value) {
+        return;
+    }
     if (!targetUserEmail.value) {
         message.error("targetUserEmail is required");
         return;
@@ -112,6 +116,7 @@ const transferAddress = async () => {
         message.error("currentAddressId is required");
         return;
     }
+    transferLoading.value = true;
     try {
         const res = await api.fetch(`/user_api/transfer_address`, {
             method: 'POST',
@@ -133,6 +138,8 @@ const transferAddress = async () => {
     } catch (error) {
         console.log(error)
         message.error(getErrorMessage(error));
+    } finally {
+        transferLoading.value = false;
     }
 }
 
@@ -294,7 +301,7 @@ watch([page, pageSize], async () => {
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showTranferAddress = false">{{ accountT('cancel') }}</UiButton>
-                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading" @click="transferAddress">
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || transferLoading" @click="transferAddress">
                     {{ t('transferAddress') }}
                 </UiButton>
             </div>

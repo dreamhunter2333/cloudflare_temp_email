@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router';
-import { Loader2 } from '@lucide/vue';
+import { AlertCircle, Loader2 } from '@lucide/vue';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api';
@@ -19,6 +19,7 @@ const {
 const message = useMessage();
 const route = useRoute()
 const router = useRouter()
+const isLoading = ref(true)
 const errorInfo = ref('')
 const { t } = useScopedI18n('views.user.UserOauth2Callback')
 
@@ -27,13 +28,17 @@ onMounted(async () => {
         const state = route.query.state;
         if (state != userOauth2SessionState.value) {
             console.error('state not match');
-            message.error(t('stateNotMatch'));
+            const err = t('stateNotMatch');
+            errorInfo.value = err;
+            message.error(err);
             return;
         }
         const code = route.query.code;
         if (!code) {
             console.error('code not found');
-            message.error(t('codeNotFound'));
+            const err = t('codeNotFound');
+            errorInfo.value = err;
+            message.error(err);
             return;
         }
         const res = await api.fetch<Oauth2CallbackResponse>(`/user_api/oauth2/callback`, {
@@ -53,11 +58,14 @@ onMounted(async () => {
             && !savedRedirect.includes('\\')
             && !/[\u0000-\u001f\u007f]/.test(savedRedirect)
         ) ? savedRedirect : '/user';
-        router.push(nextPath);
+        await router.push(nextPath);
     } catch (error) {
         console.error(error);
-        message.error(getErrorMessage(error));
+        const err = getErrorMessage(error);
+        errorInfo.value = err;
+        message.error(err);
     } finally {
+        isLoading.value = false;
         userOauth2SessionState.value = '';
         userOauth2SessionClientID.value = '';
         window.sessionStorage.removeItem('userOauth2Redirect');
@@ -68,10 +76,19 @@ onMounted(async () => {
 <template>
     <div class="tw:mx-auto tw:my-10 tw:w-full tw:max-w-md tw:px-4">
         <div class="tw:box-border tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-8 tw:text-center tw:shadow-xs">
-            <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-brand-soft tw:text-brand">
+            <span
+                v-if="isLoading"
+                class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-brand-soft tw:text-brand"
+            >
                 <Loader2 class="tw:h-6 tw:w-6 tw:animate-spin" />
             </span>
-            <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('logging') }}</h2>
+            <span
+                v-else-if="errorInfo"
+                class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-destructive/10 tw:text-destructive"
+            >
+                <AlertCircle class="tw:h-6 tw:w-6" />
+            </span>
+            <h2 v-if="isLoading" class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">{{ t('logging') }}</h2>
             <p v-if="errorInfo" class="tw:m-0 tw:text-sm tw:text-destructive">{{ errorInfo }}</p>
         </div>
     </div>

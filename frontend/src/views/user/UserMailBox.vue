@@ -83,7 +83,7 @@ onMounted(() => {
 <template>
     <div class="tw:mt-2.5 tw:space-y-3">
         <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
-            <div class="tw:min-w-[200px] tw:flex-1">
+            <div data-testid="user-mailbox-address-filter" class="tw:min-w-[200px] tw:flex-1">
                 <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
                     :placeholder="t('addressQueryTip')" />
             </div>

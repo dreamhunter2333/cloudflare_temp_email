@@ -2,7 +2,7 @@
 import { h, ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
-import { NButton, NPopconfirm, type DataTableColumns } from 'naive-ui'
+import { NButton, type DataTableColumns } from 'naive-ui'
 import { KeyRound, LogOut, Plus } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
@@ -30,6 +30,7 @@ interface NavigatorWithUserAgentData extends Navigator {
 const { userJwt, userSettings } = useGlobalState()
 const createPasskeyLoading = ref(false)
 const renamePasskeyLoading = ref(false)
+const deletePasskeyLoading = ref(false)
 const message = useMessage()
 
 const showLogout = ref(false)
@@ -37,8 +38,10 @@ const showCreatePasskey = ref(false)
 const passkeyName = ref('')
 const showPasskeyList = ref(false)
 const showRenamePasskey = ref(false)
+const showDeletePasskey = ref(false)
 const currentPasskeyId = ref<string | null>(null)
 const currentPasskeyName = ref('')
+const deletePasskeyId = ref<string | null>(null)
 
 const { t } = useScopedI18n('views.user.UserSettings')
 const { t: accountT } = useScopedI18n('views.index.AccountSettings')
@@ -53,6 +56,9 @@ const logout = async () => {
 }
 
 const createPasskey = async () => {
+    if (createPasskeyLoading.value) {
+        return
+    }
     createPasskeyLoading.value = true
     try {
         const options = await api.fetch<PublicKeyCredentialCreationOptionsJSON>(`/user_api/passkey/register_request`, {
@@ -120,30 +126,16 @@ const passkeyColumns: DataTableColumns<PasskeyItem> = [
                         },
                         { default: () => t('renamePasskey') }
                     ),
-                    h(NPopconfirm,
+                    h(NButton,
                         {
-                            onPositiveClick: async () => {
-                                try {
-                                    await api.fetch(`/user_api/passkey/${row.passkey_id}`, {
-                                        method: 'DELETE'
-                                    })
-                                    await fetchPasskeyList()
-                                } catch (e) {
-                                    console.error(e)
-                                    message.error(getErrorMessage(e))
-                                }
+                            tertiary: true,
+                            type: "error",
+                            onClick: () => {
+                                deletePasskeyId.value = row.passkey_id;
+                                showDeletePasskey.value = true;
                             }
                         },
-                        {
-                            trigger: () => h(NButton,
-                                {
-                                    tertiary: true,
-                                    type: "error",
-                                },
-                                { default: () => t('deletePasskey') }
-                            ),
-                            default: () => `${t('deletePasskey')}?`
-                        }
+                        { default: () => t('deletePasskey') }
                     ),
                 ]
             ])
@@ -164,6 +156,9 @@ const fetchPasskeyList = async () => {
 }
 
 const renamePasskey = async () => {
+    if (renamePasskeyLoading.value) {
+        return
+    }
     renamePasskeyLoading.value = true
     try {
         await api.fetch(`/user_api/passkey/rename`, {
@@ -181,6 +176,26 @@ const renamePasskey = async () => {
         renamePasskeyLoading.value = false
         currentPasskeyName.value = ''
         showRenamePasskey.value = false
+    }
+}
+
+const deletePasskey = async () => {
+    if (deletePasskeyLoading.value || !deletePasskeyId.value) {
+        return
+    }
+    deletePasskeyLoading.value = true
+    try {
+        await api.fetch(`/user_api/passkey/${deletePasskeyId.value}`, {
+            method: 'DELETE'
+        })
+        await fetchPasskeyList()
+        showDeletePasskey.value = false
+        deletePasskeyId.value = null
+    } catch (e) {
+        console.error(e)
+        message.error(getErrorMessage(e))
+    } finally {
+        deletePasskeyLoading.value = false
     }
 }
 </script>
@@ -237,6 +252,16 @@ const renamePasskey = async () => {
         <UiDialog v-model:show="showPasskeyList" :title="t('showPasskeyList')" class="tw:max-w-[760px]">
             <div class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:border tw:border-border">
                 <n-data-table :columns="passkeyColumns" :data="passkeyData" :bordered="false" embedded />
+            </div>
+        </UiDialog>
+
+        <UiDialog v-model:show="showDeletePasskey" :title="t('deletePasskey')" class="tw:max-w-[440px]">
+            <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ `${t('deletePasskey')}?` }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="showDeletePasskey = false">{{ accountT('cancel') }}</UiButton>
+                <UiButton variant="destructive" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="deletePasskeyLoading" @click="deletePasskey">
+                    {{ t('deletePasskey') }}
+                </UiButton>
             </div>
         </UiDialog>
 
