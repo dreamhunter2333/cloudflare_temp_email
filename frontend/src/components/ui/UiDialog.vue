@@ -1,3 +1,29 @@
+<script lang="ts">
+let activeScrollLocks = 0
+let savedBodyOverflow = ''
+let savedHtmlOverflow = ''
+
+const lockPageScroll = () => {
+  if (typeof document === 'undefined') return
+  if (activeScrollLocks === 0) {
+    savedBodyOverflow = document.body.style.overflow
+    savedHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+  }
+  activeScrollLocks += 1
+}
+
+const unlockPageScroll = () => {
+  if (typeof document === 'undefined' || activeScrollLocks <= 0) return
+  activeScrollLocks -= 1
+  if (activeScrollLocks === 0) {
+    document.body.style.overflow = savedBodyOverflow
+    document.documentElement.style.overflow = savedHtmlOverflow
+  }
+}
+</script>
+
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, watch, type PropType } from 'vue'
 import { X } from '@lucide/vue'
@@ -22,6 +48,7 @@ const BASE_Z_INDEX = 2000
 const MAX_OVERLAY_Z_INDEX = 4999
 const dialogZIndex = ref(BASE_Z_INDEX)
 let previousActiveElement: HTMLElement | null = null
+let scrollLocked = false
 
 const computeNextZIndex = (): number => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return BASE_Z_INDEX
@@ -104,6 +131,10 @@ watch(
     if (typeof window === 'undefined') return
     if (open) {
       dialogZIndex.value = computeNextZIndex()
+      if (!scrollLocked) {
+        lockPageScroll()
+        scrollLocked = true
+      }
       previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
       window.addEventListener('keydown', onKeydown)
       await nextTick()
@@ -115,6 +146,10 @@ watch(
       }
     } else {
       window.removeEventListener('keydown', onKeydown)
+      if (scrollLocked) {
+        unlockPageScroll()
+        scrollLocked = false
+      }
       if (wasOpen) {
         restoreFocus()
       }
@@ -126,6 +161,10 @@ watch(
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onKeydown)
+    if (scrollLocked) {
+      unlockPageScroll()
+      scrollLocked = false
+    }
     restoreFocus()
   }
 })
@@ -139,7 +178,7 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-labelledby="title ? titleId : undefined"
       :style="{ zIndex: dialogZIndex }"
-      class="tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:bg-black/45 tw:backdrop-blur-[2px] tw:p-3"
+      class="tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:overscroll-contain tw:bg-black/45 tw:backdrop-blur-[2px] tw:p-3"
       @click.self="close"
     >
       <div
@@ -161,7 +200,7 @@ onBeforeUnmount(() => {
             <X class="tw:h-4 tw:w-4" />
           </button>
         </div>
-        <div class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:p-5">
+        <div class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain tw:p-5">
           <slot />
         </div>
       </div>

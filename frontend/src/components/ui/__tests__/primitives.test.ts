@@ -304,6 +304,13 @@ describe('UI primitives', () => {
     const panel = dialog.firstElementChild as HTMLElement
     expect(panel.className).toContain('tw:max-w-[480px]')
     expect(panel.className).not.toContain('tw:max-w-[460px]')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.documentElement.style.overflow).toBe('hidden')
+
+    open.value = false
+    await nextTick()
+    expect(document.body.style.overflow).toBe('')
+    expect(document.documentElement.style.overflow).toBe('')
 
     drawerOverlay.remove()
     toastOverlay.remove()
