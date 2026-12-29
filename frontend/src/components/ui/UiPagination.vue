@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch, type PropType } from 'vue'
+import { computed, useTemplateRef, watch, type PropType } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
@@ -42,6 +42,17 @@ const visiblePages = computed<Array<number | 'ellipsis-left' | 'ellipsis-right'>
   return items
 })
 
+const pageStrip = useTemplateRef('pageStrip')
+
+watch([pageStrip, () => props.page, pageCount], () => {
+  const strip = pageStrip.value
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return
+  const current = strip.querySelector('[aria-current="page"]')?.getBoundingClientRect()
+  if (!current) return
+  const bounds = strip.getBoundingClientRect()
+  strip.scrollBy({ left: (current.left + current.right - bounds.left - bounds.right) / 2 })
+}, { flush: 'post' })
+
 const goToPage = (target: number) => {
   if (props.disabled) return
   const clamped = Math.min(Math.max(1, target), pageCount.value)
@@ -71,7 +82,7 @@ const onPageSizeChange = (event: Event) => {
       </slot>
     </div>
 
-    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+    <div class="tw:contents tw:sm:flex tw:sm:min-w-0 tw:sm:items-center tw:sm:gap-2">
       <select
         v-if="pageSizes.length > 0"
         :value="pageSize"
@@ -85,44 +96,46 @@ const onPageSizeChange = (event: Event) => {
         </option>
       </select>
 
-      <div class="tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:gap-1">
+      <div class="tw:flex tw:w-full tw:min-w-0 tw:items-center tw:gap-1 tw:sm:w-80">
         <button
           type="button"
           :disabled="disabled || page <= 1"
           :aria-label="uiLabel('previousPage', 'Previous page')"
-          class="tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
+          class="tw:inline-flex tw:h-8 tw:w-8 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page - 1)"
         >
           <ChevronLeft class="tw:h-4 tw:w-4" />
         </button>
 
-        <template v-for="item in visiblePages" :key="item">
-          <span
-            v-if="typeof item !== 'number'"
-            class="tw:inline-flex tw:h-8 tw:w-6 tw:items-center tw:justify-center tw:text-muted-foreground"
-          >
-            …
-          </span>
-          <button
-            v-else
-            type="button"
-            :disabled="disabled"
-            :aria-current="item === page ? 'page' : undefined"
-            class="tw:inline-flex tw:h-8 tw:min-w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:px-2 tw:text-xs tw:font-medium tw:transition-colors tw:disabled:cursor-not-allowed tw:disabled:opacity-50"
-            :class="item === page
-              ? 'tw:border-brand tw:bg-brand-soft tw:text-brand'
-              : 'tw:border-transparent tw:bg-transparent tw:text-foreground tw:hover:border-border tw:hover:bg-accent'"
-            @click="goToPage(item)"
-          >
-            {{ item }}
-          </button>
-        </template>
+        <div ref="pageStrip" class="tw:mx-auto tw:flex tw:min-w-0 tw:overflow-x-auto tw:[scrollbar-width:none] tw:sm:gap-1 tw:[&>*]:shrink-0">
+          <template v-for="item in visiblePages" :key="item">
+            <span
+              v-if="typeof item !== 'number'"
+              class="tw:inline-flex tw:h-8 tw:w-6 tw:items-center tw:justify-center tw:text-muted-foreground"
+            >
+              …
+            </span>
+            <button
+              v-else
+              type="button"
+              :disabled="disabled"
+              :aria-current="item === page ? 'page' : undefined"
+              class="tw:inline-flex tw:h-8 tw:min-w-7 tw:sm:min-w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:px-1 tw:sm:px-2 tw:text-xs tw:font-medium tw:transition-colors tw:disabled:cursor-not-allowed tw:disabled:opacity-50"
+              :class="item === page
+                ? 'tw:border-brand tw:bg-brand-soft tw:text-brand'
+                : 'tw:border-transparent tw:bg-transparent tw:text-foreground tw:hover:border-border tw:hover:bg-accent'"
+              @click="goToPage(item)"
+            >
+              {{ item }}
+            </button>
+          </template>
+        </div>
 
         <button
           type="button"
           :disabled="disabled || page >= pageCount"
           :aria-label="uiLabel('nextPage', 'Next page')"
-          class="tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
+          class="tw:inline-flex tw:h-8 tw:w-8 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-border tw:bg-background tw:text-foreground tw:transition-colors tw:hover:bg-accent tw:disabled:cursor-not-allowed tw:disabled:opacity-40"
           @click="goToPage(page + 1)"
         >
           <ChevronRight class="tw:h-4 tw:w-4" />

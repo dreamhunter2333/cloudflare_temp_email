@@ -42,6 +42,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep pagination arrows fixed on a single row, let announcements use the full card width below the icon, and remove the floating back-to-top button.
 - fix: |Frontend| Keep passkey details and actions visible on narrow screens.
 - fix: |Frontend| Wrap long dialog titles instead of truncating them on narrow screens.
 - fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.

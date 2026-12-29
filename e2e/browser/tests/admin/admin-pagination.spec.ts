@@ -54,6 +54,7 @@ test.describe('Admin Table Pagination (320px)', () => {
     expect(nextBox).not.toBeNull();
 
     // Both 32px arrow buttons must sit completely inside the table card without clipping
+    expect(prevBox!.y).toBe(nextBox!.y);
     expect(prevBox!.x).toBeGreaterThanOrEqual(cardBox!.x - 1);
     expect(prevBox!.x + prevBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
     expect(nextBox!.x).toBeGreaterThanOrEqual(cardBox!.x - 1);
@@ -63,5 +64,7 @@ test.describe('Admin Table Pagination (320px)', () => {
     await expect(page.getByText('page-user-21@test.example.com', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-current', 'page');
     expect(requestedOffsets).toContain(20);
+    expect((await prevButton.boundingBox())?.x).toBe(prevBox!.x);
+    expect((await nextButton.boundingBox())?.x).toBe(nextBox!.x);
   });
 });
