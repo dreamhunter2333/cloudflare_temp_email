@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { computed, defineComponent, h, type PropType, type VNodeChild } from 'vue'
-import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Minus } from '@lucide/vue'
 import { useUiLabel } from './useUiLabel'
 
 export type UiTableSortOrder = 'ascend' | 'descend' | false
@@ -104,7 +104,7 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
 
 <template>
   <div class="tw:box-border tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-card tw:shadow-xs">
-    <div class="tw:w-full tw:overflow-x-auto">
+    <div class="ui-table-scroll tw:w-full tw:overflow-x-auto">
       <table
         class="tw:w-full tw:border-collapse tw:text-start tw:text-[13px]"
         :style="{ minWidth: tableMinWidth }"
@@ -112,14 +112,20 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
         <thead>
           <tr class="tw:border-b tw:border-border tw:bg-muted/40">
             <th v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
-              <input
-                type="checkbox"
-                :checked="allChecked"
-                :indeterminate="someChecked"
+              <button
+                type="button"
+                role="checkbox"
+                :aria-checked="allChecked ? 'true' : (someChecked ? 'mixed' : 'false')"
                 :aria-label="uiLabel('selectAll', 'Select all')"
-                class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
-                @change="toggleAll"
-              />
+                class="tw:inline-flex tw:h-4 tw:w-4 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-[4px] tw:border tw:p-0 tw:transition-colors"
+                :class="allChecked || someChecked
+                  ? 'tw:border-brand tw:bg-brand tw:text-brand-foreground'
+                  : 'tw:border-border tw:bg-background tw:hover:border-foreground/40'"
+                @click="toggleAll"
+              >
+                <Check v-if="allChecked" class="tw:h-3 tw:w-3 tw:stroke-[2.5]" />
+                <Minus v-else-if="someChecked" class="tw:h-3 tw:w-3 tw:stroke-[2.5]" />
+              </button>
             </th>
             <th
               v-for="col in columns"
@@ -158,13 +164,19 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
             :class="selectable && checkedSet.has(rowKey(row)) ? 'tw:bg-brand-soft/30' : ''"
           >
             <td v-if="selectable" class="tw:w-11 tw:px-3.5 tw:py-2.5 tw:text-center">
-              <input
-                type="checkbox"
-                :checked="checkedSet.has(rowKey(row))"
+              <button
+                type="button"
+                role="checkbox"
+                :aria-checked="checkedSet.has(rowKey(row)) ? 'true' : 'false'"
                 :aria-label="uiLabel('selectRow', 'Select row')"
-                class="tw:h-4 tw:w-4 tw:cursor-pointer tw:rounded tw:accent-brand"
-                @change="toggleRow(rowKey(row))"
-              />
+                class="tw:inline-flex tw:h-4 tw:w-4 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-[4px] tw:border tw:p-0 tw:transition-colors"
+                :class="checkedSet.has(rowKey(row))
+                  ? 'tw:border-brand tw:bg-brand tw:text-brand-foreground'
+                  : 'tw:border-border tw:bg-background tw:hover:border-foreground/40'"
+                @click="toggleRow(rowKey(row))"
+              >
+                <Check v-if="checkedSet.has(rowKey(row))" class="tw:h-3 tw:w-3 tw:stroke-[2.5]" />
+              </button>
             </td>
             <td
               v-for="col in columns"
@@ -185,3 +197,14 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
     </div>
   </div>
 </template>
+
+<style scoped>
+.ui-table-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ui-table-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

@@ -6,7 +6,7 @@ import {
 } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import {
-    Eraser, KeyRound, LockKeyhole, Mail, MoreHorizontal,
+    CheckSquare, Eraser, KeyRound, LockKeyhole, Mail, MoreHorizontal,
     Search, SendHorizontal, Trash2
 } from '@lucide/vue'
 
@@ -54,6 +54,7 @@ const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.Account')
 const { t: accountT } = useScopedI18n('views.index.AccountSettings')
+const { t: mailBoxT } = useScopedI18n('components.MailBox')
 const resetPasswordInputId = `${useId()}-new-password`
 const nowMs = useNowMs()
 
@@ -73,13 +74,21 @@ const clearSentLoading = ref(false)
 const resetPasswordLoading = ref(false)
 
 // Multi-action mode state
+const multiActionMode = ref(false);
 const checkedRowKeys = ref<Array<string | number>>([]);
 const showMultiActionModal = ref(false);
 const multiActionProgress = ref({ percentage: 0, tip: '0/0' });
 const multiActionTitle = ref('');
 
 const selectedCount = computed(() => checkedRowKeys.value.length);
-const showMultiActionBar = computed(() => checkedRowKeys.value.length > 0);
+const showMultiActionBar = computed(() => multiActionMode.value || checkedRowKeys.value.length > 0);
+
+const toggleMultiActionMode = () => {
+    multiActionMode.value = !multiActionMode.value;
+    if (!multiActionMode.value) {
+        checkedRowKeys.value = [];
+    }
+}
 
 const addressQuery = ref("")
 const sortBy = ref("")
@@ -363,16 +372,18 @@ const getRowActionOptions = (row: AddressRow): DropdownOption[] => [
         key: 'viewSendBox',
         icon: () => h(SendHorizontal, { class: 'tw:h-3.5 tw:w-3.5' }),
     }] : []),
-    ...(row.mail_count > 0 ? [{
+    {
         label: t('clearInbox'),
         key: 'clearInbox',
+        disabled: row.mail_count <= 0,
         icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
-    }] : []),
-    ...(row.send_count > 0 ? [{
+    },
+    {
         label: t('clearSentItems'),
         key: 'clearSentItems',
+        disabled: row.send_count <= 0,
         icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
-    }] : []),
+    },
     ...(openSettings.value?.enableAddressPassword ? [{
         label: t('resetPassword'),
         key: 'resetPassword',
@@ -635,6 +646,15 @@ onMounted(async () => {
                 <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
                 <span>{{ t('query') }}</span>
             </UiButton>
+            <UiButton
+                :variant="multiActionMode ? 'secondary' : 'outline'"
+                size="sm"
+                :aria-pressed="multiActionMode"
+                @click="toggleMultiActionMode"
+            >
+                <CheckSquare class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ mailBoxT('multiAction') }}</span>
+            </UiButton>
         </div>
 
         <div
@@ -675,7 +695,7 @@ onMounted(async () => {
             :columns="columns"
             :data="data"
             :row-key="(row: AddressRow) => row.id"
-            selectable
+            :selectable="multiActionMode"
             :min-width="960"
             @update:sorter="handleSorterChange"
         >

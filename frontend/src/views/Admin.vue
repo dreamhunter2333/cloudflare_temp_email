@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import {
   BarChart3,
   Bot,
+  ChevronRight,
   Cpu,
   Database,
   FileQuestion,
@@ -13,6 +14,7 @@ import {
   Mail,
   Mailbox,
   MailPlus,
+  PanelLeft,
   Send,
   SendHorizontal,
   Settings,
@@ -76,6 +78,7 @@ const SendMail = defineAsyncComponent(() => {
 
 const showLogoutModal = ref(false)
 const logoutLoading = ref(false)
+const showMobileSidebar = ref(false)
 
 interface AdminNavItem {
   key: string
@@ -176,9 +179,12 @@ const navGroups = computed<AdminNavGroup[]>(() => {
 })
 
 const allNavItems = computed(() => navGroups.value.flatMap(g => g.items))
+const activeNavItem = computed(() => allNavItems.value.find(item => item.key === adminTab.value) || allNavItems.value[0])
+const activeNavGroup = computed(() => navGroups.value.find(g => g.items.some(item => item.key === adminTab.value)))
 
 const selectAdminTab = (key: string) => {
   adminTab.value = key
+  showMobileSidebar.value = false
 }
 
 watch(
@@ -245,26 +251,66 @@ onMounted(async () => {
 <template>
   <div v-if="openSettings.fetched && userSettings.fetched">
     <div v-if="showAdminPage && !showAdminAuth" class="tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-start tw:md:gap-5">
-      <!-- Mobile horizontal scrollable pill navigation -->
-      <nav
-        v-if="isMobile"
-        class="tw:box-border tw:flex tw:w-full tw:items-center tw:gap-1.5 tw:overflow-x-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1.5 tw:shadow-2xs"
-      >
+      <!-- Mobile left-sidebar trigger + slide-over drawer -->
+      <template v-if="isMobile">
         <button
-          v-for="item in allNavItems"
-          :key="item.key"
           type="button"
-          :aria-pressed="adminTab === item.key"
-          class="tw:box-border tw:flex tw:shrink-0 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:whitespace-nowrap tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:transition-colors"
-          :class="adminTab === item.key
-            ? 'tw:bg-brand-soft tw:text-brand'
-            : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-          @click="selectAdminTab(item.key)"
+          data-testid="admin-mobile-nav-trigger"
+          :aria-expanded="showMobileSidebar"
+          :aria-label="activeNavItem?.label || t('adminAccount')"
+          class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-3 tw:py-2.5 tw:text-start tw:shadow-2xs tw:transition-colors tw:hover:bg-accent/50"
+          @click="showMobileSidebar = true"
         >
-          <component :is="item.icon" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-          <span>{{ item.label }}</span>
+          <span class="tw:flex tw:min-w-0 tw:items-center tw:gap-2.5">
+            <span class="tw:grid tw:h-7 tw:w-7 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand-soft tw:text-brand">
+              <PanelLeft class="tw:h-4 tw:w-4" />
+            </span>
+            <span class="tw:flex tw:min-w-0 tw:flex-col">
+              <span v-if="activeNavGroup?.label" class="tw:truncate tw:text-[11px] tw:leading-tight tw:text-muted-foreground">
+                {{ activeNavGroup.label }}
+              </span>
+              <span class="tw:truncate tw:text-sm tw:font-medium tw:leading-snug tw:text-foreground">
+                {{ activeNavItem?.label }}
+              </span>
+            </span>
+          </span>
+          <ChevronRight class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground" />
         </button>
-      </nav>
+
+        <n-drawer v-model:show="showMobileSidebar" placement="left" :width="272">
+          <n-drawer-content :title="t('adminAccount')" closable :body-content-style="{ padding: '10px' }">
+            <div class="tw:flex tw:flex-col tw:gap-2">
+              <template v-for="(group, groupIdx) in navGroups" :key="group.key">
+                <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5" />
+                <div class="tw:flex tw:flex-col tw:gap-0.5">
+                  <div
+                    v-if="group.label"
+                    class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
+                  >
+                    {{ group.label }}
+                  </div>
+                  <nav class="tw:flex tw:flex-col tw:gap-0.5">
+                    <button
+                      v-for="item in group.items"
+                      :key="item.key"
+                      type="button"
+                      :aria-pressed="adminTab === item.key"
+                      class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-2 tw:text-start tw:text-sm tw:font-medium tw:transition-colors"
+                      :class="adminTab === item.key
+                        ? 'tw:bg-brand-soft tw:text-brand'
+                        : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+                      @click="selectAdminTab(item.key)"
+                    >
+                      <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                      <span class="tw:truncate">{{ item.label }}</span>
+                    </button>
+                  </nav>
+                </div>
+              </template>
+            </div>
+          </n-drawer-content>
+        </n-drawer>
+      </template>
 
       <!-- Desktop single-level grouped sidebar -->
       <aside

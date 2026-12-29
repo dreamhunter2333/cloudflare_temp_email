@@ -18,6 +18,9 @@ for (const mobile of [false, true]) {
     }));
 
     await page.goto('/en/admin');
+    if (mobile) {
+      await page.getByTestId('admin-mobile-nav-trigger').click();
+    }
     await page.getByRole('button', { name: 'Sent', exact: true }).click();
     if (mobile) await page.getByText(subject, { exact: true }).click();
 
