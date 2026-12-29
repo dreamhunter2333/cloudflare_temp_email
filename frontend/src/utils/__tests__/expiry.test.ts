@@ -217,27 +217,33 @@ describe('isAddressExpiredAt & renderAddressExpiryCell', () => {
     expect(isAddressExpiredAt('2099-01-01T00:00:00.000Z', nowMs)).toBe(false)
   })
 
-  it('renders neverExpires, plain formatted date, and Expired (Pending Deletion) tag', () => {
+  it('renders neverExpires, active date, and Expired (Pending Deletion) badges', () => {
     const t = (key: string) => ({
       neverExpires: 'Never',
       expiredPendingDeletion: 'Expired (Pending Deletion)',
     }[key] ?? key)
 
-    expect(renderAddressExpiryCell(null, true, t)).toBe('Never')
-    expect(renderAddressExpiryCell('2099-01-01 00:00:00', true, t)).toBe(
+    const mountCell = (expiresAt: string | null | undefined) => {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp({
+        render: () => renderAddressExpiryCell(expiresAt, true, t),
+      })
+      app.mount(container)
+      const text = container.textContent ?? ''
+      app.unmount()
+      container.remove()
+      return text
+    }
+
+    expect(mountCell(null)).toBe('Never')
+    expect(mountCell('2099-01-01 00:00:00')).toBe(
       utcToLocalDate('2099-01-01 00:00:00', true),
     )
 
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const app = createApp({
-      render: () => renderAddressExpiryCell('2020-01-01 00:00:00', true, t),
-    })
-    app.mount(container)
-    expect(container.textContent).toContain('Expired (Pending Deletion)')
-    expect(container.textContent).toContain('2020-01-01 00:00:00 UTC')
-    app.unmount()
-    container.remove()
+    const expiredText = mountCell('2020-01-01 00:00:00')
+    expect(expiredText).toContain('Expired (Pending Deletion)')
+    expect(expiredText).toContain('2020-01-01 00:00:00 UTC')
   })
 
   it('updates status automatically when the expiry deadline passes without replacing the row', async () => {
