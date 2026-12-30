@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the Apply button fully reachable in the admin statistics date picker on short screens.
 - fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
 - fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.
 - fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
