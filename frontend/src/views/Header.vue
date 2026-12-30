@@ -85,11 +85,12 @@ const currentLocaleLabel = computed(() => {
 
 const { t, locale } = useScopedI18n('views.Header')
 const { t: adminT } = useScopedI18n('views.Admin')
+const { t: appearanceT } = useScopedI18n('views.common.Appearance')
 
 const theme = computed(() => {
-  if (themeMode.value === 'light') return { icon: Sun, label: t('light'), next: 'dark' }
-  if (themeMode.value === 'dark') return { icon: Moon, label: t('dark'), next: 'auto' }
-  return { icon: Monitor, label: t('themeAuto'), next: 'light' }
+  if (themeMode.value === 'light') return { icon: Sun, label: appearanceT('themeModeLight'), next: 'dark' }
+  if (themeMode.value === 'dark') return { icon: Moon, label: appearanceT('themeModeDark'), next: 'auto' }
+  return { icon: Monitor, label: appearanceT('themeModeAuto'), next: 'light' }
 })
 
 const openSupportPage = async () => {
@@ -315,7 +316,7 @@ onMounted(async () => {
           @click="setThemeMode(theme.next)"
         >
           <component :is="theme.icon" class="tw:size-4" />
-          <span v-if="!isMobile" class="tool-label">{{ t('theme') }}</span>
+          <span v-if="!isMobile" class="tool-label">{{ theme.label }}</span>
         </UiButton>
 
         <template v-if="!isMobile">
