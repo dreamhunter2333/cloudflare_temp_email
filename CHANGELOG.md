@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
 - fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.
 - fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
 - fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.

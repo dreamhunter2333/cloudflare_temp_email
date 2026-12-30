@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Evitare che le prime lingue dell’elenco vengano tagliate nel menu su dispositivi mobili.
 - fix: |Frontend| Sui dispositivi mobili, aprire i messaggi ricevuti e inviati subito sotto la barra superiore del sito.
 - fix: |Frontend| Evitare che il badge della console di amministrazione venga tagliato sugli schermi stretti.
 - fix: |Frontend| Tradurre i nomi dei temi, sostituire la scheda Informazioni duplicata con la pagina di supporto e reindirizzare `/admin` a `/admin-portal` per evitare conflitti con le API.

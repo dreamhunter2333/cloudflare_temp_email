@@ -88,8 +88,8 @@ for (const destination of ['current mailbox', 'another language']) {
     if (destination === 'current mailbox') {
       await header.getByRole('button', { name: 'Mailbox', exact: true }).click();
     } else {
-      await header.getByRole('button', { name: 'English', exact: true }).click();
-      await page.locator('.header-locale-dropdown').getByText('简体中文', { exact: true }).click();
+      await header.getByRole('combobox', { name: 'English', exact: true }).click();
+      await page.getByRole('option', { name: '简体中文', exact: true }).click();
       await expect(page).toHaveURL('/');
     }
     const failed = page.waitForEvent('console', message =>
@@ -114,8 +114,8 @@ test('cancels a pending route retry while the next language is still loading', a
     message.type() === 'error' && /missing user chunk|dynamically imported module/i.test(message.text()));
   await page.locator('header').getByRole('button', { name: 'User Center', exact: true }).click();
   await failed;
-  await page.locator('header').getByRole('button', { name: 'English', exact: true }).click();
-  await page.locator('.header-locale-dropdown').getByText('Français', { exact: true }).click();
+  await page.locator('header').getByRole('combobox', { name: 'English', exact: true }).click();
+  await page.getByRole('option', { name: 'Français', exact: true }).click();
   const pending = await loading.promise;
   await page.clock.fastForward(10_000);
   await pending.continue();
@@ -249,7 +249,7 @@ test('a successful fallback to English cancels the pending reload', async ({ pag
   });
   await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
   await page.goto('/fr/');
-  await expect(page.getByRole('button', { name: 'English', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'English', exact: true })).toBeVisible();
   await page.clock.fastForward(10_000);
   await page.waitForLoadState('networkidle');
   expect(requests).toBe(1);
@@ -291,7 +291,7 @@ test('a locale error arriving after the English fallback does not reload the pag
   await page.route('**/open_api/settings', route => route.fulfill({ json: { domains: ['example.test'] } }));
   await page.route(frenchLocale, async route => {
     requests++;
-    await page.getByRole('button', { name: 'English', exact: true }).waitFor();
+    await page.getByRole('combobox', { name: 'English', exact: true }).waitFor();
     return route.fulfill({
       contentType: 'application/javascript',
       body: `
@@ -370,8 +370,8 @@ test('switching to Arabic does not wait for the other font after one fails', asy
   const slowFont = Promise.withResolvers<Route>();
   await page.route(arabicFont(700), route => slowFont.resolve(route));
   await page.goto('/en/');
-  await page.getByRole('button', { name: 'English', exact: true }).click();
-  await page.locator('.header-locale-dropdown').getByText('العربية', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'English', exact: true }).click();
+  await page.getByRole('option', { name: 'العربية', exact: true }).click();
   const pending = await slowFont.promise;
   try {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');

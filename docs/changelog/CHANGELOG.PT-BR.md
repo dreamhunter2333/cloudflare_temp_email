@@ -44,6 +44,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Evitar que as primeiras opções de idioma fiquem cortadas no menu em dispositivos móveis.
 - fix: |Frontend| Abrir as mensagens recebidas e enviadas logo abaixo da barra superior do site em dispositivos móveis.
 - fix: |Frontend| Evitar que o selo do painel administrativo seja cortado em telas estreitas.
 - fix: |Frontend| Traduzir os nomes dos temas, substituir a aba Sobre duplicada pela página de suporte e redirecionar `/admin` para `/admin-portal` para evitar conflitos com a API.
