@@ -67,7 +67,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
     <!-- Theme Mode & Collapsible Light/Dark Theme Presets -->
     <UiCard :padded="false">
       <div class="tw:divide-y tw:divide-border">
-        <UiChoiceRow :label="t('themeMode')" :model-value="themeMode" :options="themeModeOptions"
+        <UiChoiceRow class="tw:px-5 tw:py-3.5" :label="t('themeMode')" :model-value="themeMode" :options="themeModeOptions"
           @update:model-value="setThemeMode" />
 
         <!-- Light Theme (Collapsed by default) -->
@@ -268,7 +268,7 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useSideMargin') }}</span>
           <n-switch v-model:value="useSideMargin" :aria-label="t('useSideMargin')" :round="false" />
         </div>
-        <UiChoiceRow v-model="globalTabplacement" :label="t('globalTabplacement')" :options="placementOptions" />
+        <UiChoiceRow class="tw:px-5 tw:py-3.5" v-model="globalTabplacement" :label="t('globalTabplacement')" :options="placementOptions" />
       </div>
     </UiCard>
   </div>

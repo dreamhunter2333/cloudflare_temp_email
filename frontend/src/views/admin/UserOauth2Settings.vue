@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { ChevronDown, KeyRound, Plus, Trash2 } from '@lucide/vue'
@@ -13,7 +14,6 @@ import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
-import UiSelect from '@/components/ui/UiSelect.vue'
 import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
 import UiStringList from '@/components/ui/UiStringList.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
@@ -170,24 +170,7 @@ onMounted(async () => {
           <label class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('name') }} *</label>
           <UiInput v-model="newOauth2Name" size="sm" />
         </div>
-        <div class="tw:space-y-1.5">
-          <label class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('oauth2Type') }} *</label>
-          <div class="tw:grid tw:grid-cols-2 tw:gap-2 tw:sm:grid-cols-4">
-            <button
-              v-for="pt in providerTypes"
-              :key="pt.value"
-              type="button"
-              :aria-pressed="newOauth2Type === pt.value"
-              class="tw:cursor-pointer tw:rounded-lg tw:border tw:px-3 tw:py-2 tw:text-xs tw:font-medium tw:transition-colors"
-              :class="newOauth2Type === pt.value
-                ? 'tw:border-brand tw:bg-brand-soft tw:text-brand'
-                : 'tw:border-border tw:bg-background tw:text-foreground tw:hover:bg-accent'"
-              @click="newOauth2Type = pt.value"
-            >
-              {{ pt.label }}
-            </button>
-          </div>
-        </div>
+        <UiChoiceRow v-model="newOauth2Type" :label="t('oauth2Type') + ' *'" :options="providerTypes" />
         <div class="tw:flex tw:justify-end tw:gap-2 tw:pt-2">
           <UiButton variant="brand" size="sm" @click="addNewOauth2">
             <Plus class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
@@ -294,10 +277,8 @@ onMounted(async () => {
                 <label class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('name') }} *</label>
                 <UiInput v-model="item.name" size="sm" />
               </div>
-              <div class="tw:space-y-1.5">
-                <label class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground">Access Token Params Format *</label>
-                <UiSelect v-model="item.accessTokenFormat" :options="accessTokenFormatOptions" size="sm" />
-              </div>
+              <UiChoiceRow :model-value="item.accessTokenFormat ?? ''" label="Access Token Params Format *"
+                :options="accessTokenFormatOptions" @update:model-value="item.accessTokenFormat = $event" />
             </div>
 
             <div class="tw:space-y-1.5">

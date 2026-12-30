@@ -118,8 +118,13 @@ for (const { label, path } of protocols) {
       await page.locator('summary', { hasText: 'Mail AI Assistant' }).click();
       await expect(page.getByText(/Summarize and translate emails with your own model/)).toBeVisible();
       const form = await openModelDialog(page);
-      await form.getByText(label, { exact: true }).click();
-      await expect(form.getByRole('radio', { name: label, exact: true })).toBeChecked();
+      const protocol = form.getByRole('radio', { name: label, exact: true });
+      if (label === 'OpenAI Responses') {
+        await form.getByRole('radio', { name: 'OpenAI Chat Completions' }).press('ArrowRight');
+      } else {
+        await protocol.check();
+      }
+      await expect(protocol).toBeChecked();
       await form.getByLabel('API Base URL').fill(provider + '/v1');
       await form.getByLabel('Model name').fill(model);
       await form.getByLabel('API Key').fill(key);

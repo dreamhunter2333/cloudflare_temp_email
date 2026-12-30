@@ -44,6 +44,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Adapter les choix uniques à la largeur disponible et éviter le retour à la ligne prématuré du filtre de courrier et le décalage de la barre latérale lors des changements de menu dans l’administration.
 - fix: |Interface| Rendre le bouton Appliquer du sélecteur de dates des statistiques d’administration entièrement accessible sur les écrans de faible hauteur.
 - fix: |Interface| Corriger la coupure des premières langues en haut du menu sur mobile.
 - fix: |Interface| Sur mobile, ouvrir les messages reçus et envoyés juste sous la barre supérieure du site.

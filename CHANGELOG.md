@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Adapt single-choice controls to the available width and prevent early wrapping of the admin mail filter and sidebar shifts when switching menus.
 - fix: |Frontend| Keep the Apply button fully reachable in the admin statistics date picker on short screens.
 - fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
 - fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.

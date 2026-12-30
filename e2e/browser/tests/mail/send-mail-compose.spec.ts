@@ -65,7 +65,8 @@ test.describe('Send mail composer', () => {
       await recipient.fill('recipient@test.example.com');
       await subject.fill('Composer preview');
 
-      await page.getByText('HTML', { exact: true }).click();
+      await page.getByRole('radio', { checked: true }).press('ArrowRight');
+      await expect(page.getByRole('radio', { name: 'HTML', exact: true })).toBeChecked();
       const htmlContent = [
         '<h1>Preview heading</h1><p>Preview body</p>',
         '<script>alert("xss")</script><img src="x" onerror="alert(1)">',
@@ -98,7 +99,8 @@ test.describe('Send mail composer', () => {
       await expect(page.getByRole('textbox', { name: /^Dirección del destinatario/ })).toBeVisible();
       await expect(page.getByText('Borrador guardado en este navegador', { exact: true })).toBeVisible();
 
-      await page.getByText('HTML', { exact: true }).click();
+      await page.locator('.editor-controls').getByRole('combobox').click();
+      await page.getByRole('option', { name: 'HTML', exact: true }).click();
       const previewButton = page.getByRole('button', { name: 'Vista previa', exact: true });
       await expect(previewButton).toBeVisible();
       const previewBox = await previewButton.boundingBox();
@@ -131,7 +133,7 @@ test.describe('Send mail composer', () => {
       await recipient.fill('original@test.example.com');
       await senderName.fill('First sender');
       await subject.fill('Welcome');
-      await page.getByText('HTML', { exact: true }).click();
+      await page.getByRole('radio', { name: 'HTML', exact: true }).check();
       await body.fill(html);
       await button('Templates').click();
       await templateName.fill('  Onboarding  ');
@@ -144,7 +146,7 @@ test.describe('Send mail composer', () => {
         .toEqual([{ name: 'Onboarding', subject: 'Welcome', contentType: 'html', content: html }]);
 
       await page.reload();
-      await page.getByText('Text', { exact: true }).click();
+      await page.getByRole('radio', { name: 'Text', exact: true }).check();
       await recipient.fill('new@test.example.com');
       await senderName.fill('Another sender');
       await page.locator('#send-mail-recipient-name').fill('Another recipient');
@@ -253,6 +255,10 @@ test.describe('Send mail composer', () => {
     expect(fieldIds.filter((id) => expectedFieldOrder.includes(id))).toEqual(expectedFieldOrder);
     await expect(page.locator('.compose-textarea textarea')).toBeVisible();
 
+    await page.getByRole('radio', { checked: true }).press('ArrowRight');
+    const html = page.getByRole('radio', { name: 'HTML', exact: true });
+    await expect(html).toBeChecked();
+    await html.press('ArrowLeft');
     await page.locator('#admin-send-mail-subject').fill('Admin only');
     await page.getByRole('button', { name: 'Templates', exact: true }).click();
     await page.getByPlaceholder('Template name').fill('Reminder');

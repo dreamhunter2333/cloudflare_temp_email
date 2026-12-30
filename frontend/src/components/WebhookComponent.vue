@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, h } from 'vue'
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
+import { computed, onMounted, ref, h, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import type { DropdownOption } from 'naive-ui'
 import FilterEditor from './FilterEditor.vue'
@@ -174,6 +175,11 @@ const webhookSettings = ref<WebhookSettings>(new WebhookSettings())
 const enableWebhook = ref(false)
 const initialLoading = ref(true)
 const showTestModal = ref(false)
+const mailOptions = computed(() => [
+    { value: 'random', label: t('randomMail') },
+    { value: 'specified', label: t('specifiedMail') },
+])
+const id = useId()
 const testMode = ref('random')
 const testMailId = ref<number | null>(null)
 const testing = ref(false)
@@ -334,12 +340,8 @@ onMounted(async () => {
             class="filter-check-modal" style="width: min(420px, calc(100vw - 32px))" :mask-closable="!checkingFilter"
             :close-on-esc="!checkingFilter" :closable="!checkingFilter">
             <n-text depth="3" style="display: block; margin-bottom: 16px">{{ t('filterCheckTip') }}</n-text>
-            <n-radio-group v-model:value="filterCheckMode" :disabled="checkingFilter">
-                <n-space>
-                    <n-radio value="random">{{ t('randomMail') }}</n-radio>
-                    <n-radio value="specified">{{ t('specifiedMail') }}</n-radio>
-                </n-space>
-            </n-radio-group>
+            <UiChoiceRow v-model="filterCheckMode" :name="id + '-filter-mail'" hide-label :label="t('checkFilter')"
+                :options="mailOptions" :disabled="checkingFilter" />
             <n-form-item v-if="filterCheckMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
                 <n-input-number v-model:value="filterCheckMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="checkingFilter" :placeholder="t('mailId')"
@@ -355,12 +357,8 @@ onMounted(async () => {
         <n-modal v-model:show="showTestModal" preset="card" :title="t('test')"
             style="width: min(420px, calc(100vw - 32px))" :mask-closable="!testing"
             :close-on-esc="!testing" :closable="!testing">
-            <n-radio-group v-model:value="testMode" :disabled="testing">
-                <n-space>
-                    <n-radio value="random">{{ t('randomMail') }}</n-radio>
-                    <n-radio value="specified">{{ t('specifiedMail') }}</n-radio>
-                </n-space>
-            </n-radio-group>
+            <UiChoiceRow v-model="testMode" :name="id + '-test-mail'" hide-label :label="t('test')"
+                :options="mailOptions" :disabled="testing" />
             <n-form-item v-if="testMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
                 <n-input-number v-model:value="testMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="testing" :placeholder="t('mailId')"

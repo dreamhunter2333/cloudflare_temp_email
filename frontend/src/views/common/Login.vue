@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { ref, onMounted, computed, useId, watch, type PropType } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -583,20 +584,12 @@ onMounted(async () => {
                 </div>
 
                 <div v-if="canUseRandomSubdomain" class="tw:space-y-2">
-                    <div class="tw:space-y-1.5">
-                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
-                            <span>{{ t('normalSubdomain') }}</span>
-                        </label>
-                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
-                            <span>{{ t('enableRandomSubdomain') }}</span>
-                        </label>
-                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                            <input v-model="subdomainMode" :name="registerSubdomainName" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
-                            <span>{{ t('enableCustomSubdomain') }}</span>
-                        </label>
-                    </div>
+                    <UiChoiceRow v-model="subdomainMode" :name="registerSubdomainName" hide-label
+                        :label="t('getNewEmailTip3')" :options="[
+                            { value: 'normal', label: t('normalSubdomain') },
+                            { value: 'random', label: t('enableRandomSubdomain') },
+                            { value: 'custom', label: t('enableCustomSubdomain') },
+                        ]" />
                     <p v-if="subdomainMode === 'random'"
                         class="tw:m-0 tw:text-xs tw:text-muted-foreground tw:wrap-anywhere">
                         {{ t('randomSubdomainTip') }}
