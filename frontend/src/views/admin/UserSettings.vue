@@ -52,6 +52,8 @@ const fetchData = async () => {
   try {
     const res = await api.fetch<Partial<AdminUserSettingsModel>>('/admin/user_settings')
     Object.assign(userSettings.value, res)
+    if (res?.mailAllowList === null) userSettings.value.mailAllowList = []
+    if (res?.fallbackEmailSenders === null) userSettings.value.fallbackEmailSenders = []
   } catch (error) {
     message.error(getErrorMessage(error))
   } finally {

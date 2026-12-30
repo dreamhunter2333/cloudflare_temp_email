@@ -37,6 +37,7 @@ const addInputRef = ref<HTMLInputElement | null>(null)
 const editingIndex = ref<number | null>(null)
 const editingVal = ref('')
 const editInputRef = ref<HTMLInputElement | HTMLInputElement[] | null>(null)
+const isComposing = ref(false)
 
 let blurTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -47,7 +48,8 @@ onBeforeUnmount(() => {
   }
 })
 
-const selectedSet = computed(() => new Set(props.modelValue))
+const items = computed(() => (Array.isArray(props.modelValue) ? props.modelValue : []))
+const selectedSet = computed(() => new Set(items.value))
 
 const filteredOptions = computed(() => {
   const q = draftVal.value.trim().toLowerCase()
@@ -80,7 +82,7 @@ const addItem = (raw: string = draftVal.value, keepOpen = false) => {
   }
   if (!props.allowCreate && !props.options.some(o => o.value === val)) return
   if (!selectedSet.value.has(val)) {
-    emit('update:modelValue', [...props.modelValue, val])
+    emit('update:modelValue', [...items.value, val])
   }
   draftVal.value = ''
   if (!keepOpen) {
@@ -93,14 +95,14 @@ const removeItem = (index: number) => {
   if (props.disabled) return
   if (editingIndex.value === index) cancelEdit()
   else if (editingIndex.value !== null && editingIndex.value > index) editingIndex.value -= 1
-  emit('update:modelValue', props.modelValue.filter((_, i) => i !== index))
+  emit('update:modelValue', items.value.filter((_, i) => i !== index))
 }
 
 const startEdit = async (index: number) => {
   if (props.disabled || !props.allowCreate) return
   cancelAdd()
   editingIndex.value = index
-  editingVal.value = props.modelValue[index] ?? ''
+  editingVal.value = items.value[index] ?? ''
   await nextTick()
   const inputEl = Array.isArray(editInputRef.value) ? editInputRef.value[0] : editInputRef.value
   inputEl?.focus()
@@ -119,13 +121,25 @@ const commitEdit = () => {
     cancelEdit()
     return
   }
-  const duplicate = props.modelValue.some((item, i) => i !== idx && item === nextVal)
+  const duplicate = items.value.some((item, i) => i !== idx && item === nextVal)
   if (!duplicate) {
-    const next = [...props.modelValue]
+    const next = [...items.value]
     next[idx] = nextVal
     emit('update:modelValue', next)
   }
   cancelEdit()
+}
+
+const onEditEnter = (e: KeyboardEvent) => {
+  if (e.isComposing || isComposing.value || e.keyCode === 229) return
+  e.preventDefault()
+  commitEdit()
+}
+
+const onAddEnter = (e: KeyboardEvent) => {
+  if (e.isComposing || isComposing.value || e.keyCode === 229) return
+  e.preventDefault()
+  addItem(draftVal.value, true)
 }
 
 const onAddFocus = () => {
@@ -156,7 +170,7 @@ const onAddBlur = () => {
     >
       <!-- Existing items -->
       <div
-        v-for="(item, index) in modelValue"
+        v-for="(item, index) in items"
         :key="`${item}-${index}`"
         class="tw:flex tw:min-h-[38px] tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 tw:transition-colors tw:hover:bg-accent/40"
       >
@@ -166,8 +180,10 @@ const onAddBlur = () => {
             v-model="editingVal"
             type="text"
             class="tw:box-border tw:h-7 tw:min-w-0 tw:flex-1 tw:rounded-md tw:border tw:border-ring tw:bg-card tw:px-2 tw:font-mono tw:text-xs tw:text-foreground tw:outline-none"
+            @compositionstart="isComposing = true"
+            @compositionend="isComposing = false"
             @blur="commitEdit"
-            @keydown.enter.prevent="commitEdit"
+            @keydown.enter="onEditEnter"
             @keydown.esc.prevent="cancelEdit"
           />
           <div class="tw:inline-flex tw:shrink-0 tw:items-center tw:gap-1">
@@ -225,9 +241,11 @@ const onAddBlur = () => {
           type="text"
           :placeholder="placeholder"
           class="tw:box-border tw:h-7 tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:p-0 tw:font-mono tw:text-xs tw:text-foreground tw:outline-none tw:placeholder:font-sans tw:placeholder:text-muted-foreground"
+          @compositionstart="isComposing = true"
+          @compositionend="isComposing = false"
           @focus="onAddFocus"
           @blur="onAddBlur"
-          @keydown.enter.prevent="addItem(draftVal, true)"
+          @keydown.enter="onAddEnter"
           @keydown.esc.prevent="cancelAdd"
         />
         <div class="tw:inline-flex tw:shrink-0 tw:items-center tw:gap-1">
@@ -265,7 +283,7 @@ const onAddBlur = () => {
 
       <!-- Disabled empty state -->
       <div
-        v-else-if="modelValue.length === 0"
+        v-else-if="items.length === 0"
         class="tw:px-3 tw:py-2.5 tw:text-xs tw:text-muted-foreground"
       >
         {{ emptyText || placeholder || '—' }}

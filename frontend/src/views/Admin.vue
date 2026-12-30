@@ -256,17 +256,20 @@ const mobileNavTriggerRef = ref<HTMLButtonElement | null>(null)
 const mobileDrawerRef = ref<HTMLElement | null>(null)
 const mobileDrawerCloseRef = ref<HTMLButtonElement | null>(null)
 const desktopSidebarCollapsed = useStorage('adminSidebarCollapsed', false)
-const railTooltip = ref<{ label: string; x: number; y: number } | null>(null)
+const railTooltip = ref<{ label: string; y: number; left?: number; right?: number } | null>(null)
 
 const showRailTooltip = (event: MouseEvent | FocusEvent, label: string) => {
   if (!desktopSidebarCollapsed.value) return
   const el = event.currentTarget as HTMLElement | null
   if (!el) return
   const rect = el.getBoundingClientRect()
+  const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(el).direction === 'rtl'
   railTooltip.value = {
     label,
-    x: rect.right + 10,
     y: rect.top + rect.height / 2,
+    ...(isRtl
+      ? { right: Math.max(8, window.innerWidth - rect.left + 10) }
+      : { left: rect.right + 10 }),
   }
 }
 
@@ -501,7 +504,11 @@ onMounted(async () => {
             v-if="railTooltip && desktopSidebarCollapsed"
             role="tooltip"
             class="tw:pointer-events-none tw:fixed tw:z-[70] tw:-translate-y-1/2 tw:whitespace-nowrap tw:rounded-md tw:bg-foreground tw:px-2.5 tw:py-1 tw:text-xs tw:font-medium tw:text-background tw:shadow-md"
-            :style="{ left: `${railTooltip.x}px`, top: `${railTooltip.y}px` }"
+            :style="{
+              left: railTooltip.left !== undefined ? `${railTooltip.left}px` : undefined,
+              right: railTooltip.right !== undefined ? `${railTooltip.right}px` : undefined,
+              top: `${railTooltip.y}px`,
+            }"
           >
             {{ railTooltip.label }}
           </div>
