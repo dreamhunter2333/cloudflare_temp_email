@@ -463,7 +463,6 @@ onMounted(async () => {
 .overlay {
   width: 100%;
   height: 100%;
-  z-index: 1000;
 }
 
 .sendbox-list-scroll {

@@ -728,7 +728,6 @@ onBeforeUnmount(() => {
 .overlay {
   width: 100%;
   height: 100%;
-  z-index: 1000;
 }
 
 .mail-list-compact :deep(.n-list-item.overlay-dark-backgroud) {
