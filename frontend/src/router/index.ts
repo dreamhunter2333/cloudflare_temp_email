@@ -64,6 +64,7 @@ const router = createRouter({
     {
       path: '/admin-portal',
       alias: '/:lang/admin-portal',
+      meta: { wideLayout: true },
       component: () => import('../views/Admin.vue'),
     },
     {

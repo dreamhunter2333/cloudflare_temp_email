@@ -45,6 +45,7 @@ test.describe('Send mail composer', () => {
 
       await expect(page.getByRole('heading', { name: 'Compose email', exact: true })).toBeVisible();
       await expect(page.locator('.composer-title')).toContainText(created.address);
+      await expect(page.locator('.composer-form')).toBeVisible();
 
       const expectedFieldOrder = [
         'send-mail-sender-address',

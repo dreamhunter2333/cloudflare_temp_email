@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Hide side ads in the admin portal below 1440px to give tables more room.
 - fix: |Frontend| Keep sender access results and pagination in sync with the latest submitted search and open mobile row actions on the first tap.
 - fix: |Frontend| Keep sender access statuses visible and reset the total when a search finds no addresses.
 - fix: |Frontend| Show revoked sending permissions with a neutral badge in the admin panel.
