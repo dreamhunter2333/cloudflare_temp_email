@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Mail, ShieldCheck, Sun, Moon, Monitor, Globe,
   Menu, Activity, ExternalLink, Lock, HelpCircle, Palette,
-  LogIn, LogOut, Settings, Link2, Layers, ChevronDown, X
+  LogIn, LogOut, Settings, Link2, Layers, ChevronDown
 } from '@lucide/vue'
 
 import { useIsMobile } from '../utils/composables'
@@ -18,13 +18,9 @@ import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i
 import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
-import UserSettingsPage from './user/UserSettings.vue'
-import BindAddress from './user/BindAddress.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
-import UiTabs from '@/components/ui/UiTabs.vue'
-import { useUiLabel } from '@/components/ui/useUiLabel'
 
 const message = useMessage()
 const notification = useNotification()
@@ -32,7 +28,7 @@ const notification = useNotification()
 const {
   themeMode, setThemeMode, isTelegram, showAdminPage, showUserSystem,
   showAuth, auth, loading, openSettings, preferredLocale, userSettings, userJwt, announcement,
-  showUserAccountDrawer, userAccountDrawerTab, showAddressManageModal, clearUserSession
+  indexTab, mailboxScope, clearUserSession
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
@@ -48,9 +44,8 @@ onClickOutside(userMenuRef, () => {
 })
 
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-  if (event.key === 'Escape') {
-    if (showUserMenu.value) showUserMenu.value = false
-    else if (showUserAccountDrawer.value) showUserAccountDrawer.value = false
+  if (event.key === 'Escape' && showUserMenu.value) {
+    showUserMenu.value = false
   }
 })
 
@@ -115,7 +110,6 @@ const { t: adminT } = useScopedI18n('views.Admin')
 const { t: userT } = useScopedI18n('views.User')
 const { t: loginT } = useScopedI18n('views.user.UserLogin')
 const { t: appearanceT } = useScopedI18n('views.common.Appearance')
-const uiLabel = useUiLabel()
 
 const theme = computed(() => {
   if (themeMode.value === 'light') return { icon: Sun, label: appearanceT('themeModeLight'), next: 'dark' }
@@ -144,20 +138,14 @@ const openUserLogin = async () => {
   await router.push(getRouterPathWithLang('/user/login', locale.value))
 }
 
-const openAccountDrawer = (tab: 'settings' | 'bind' = 'settings') => {
+const openUserView = async (tab: 'user_settings' | 'bind_address' | 'address_management') => {
   showUserMenu.value = false
   showMobileMenu.value = false
-  userAccountDrawerTab.value = tab
-  showUserAccountDrawer.value = true
-}
-
-const openManageMailboxes = async () => {
-  showUserMenu.value = false
-  showMobileMenu.value = false
+  mailboxScope.value = 'all'
+  indexTab.value = tab
   if (activeNav.value !== 'home') {
     await router.push(getRouterPathWithLang('/', locale.value))
   }
-  showAddressManageModal.value = true
 }
 
 const handleSignOut = () => {
@@ -243,11 +231,6 @@ const mobileNavItems = computed(() => [
     },
   },
 ].filter(item => item.show))
-
-const accountDrawerTabs = computed(() => [
-  { value: 'settings', label: userT('user_settings') },
-  { value: 'bind', label: userT('bind_address') },
-])
 
 useHead({
   title: () => openSettings.value.title || t('title'),
@@ -461,7 +444,7 @@ onMounted(async () => {
                 role="menuitem"
                 data-testid="user-menu-settings"
                 class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
-                @click="openAccountDrawer('settings')"
+                @click="openUserView('user_settings')"
               >
                 <Settings class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
                 <span>{{ userT('user_settings') }}</span>
@@ -472,7 +455,7 @@ onMounted(async () => {
                 role="menuitem"
                 data-testid="user-menu-bind"
                 class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
-                @click="openAccountDrawer('bind')"
+                @click="openUserView('bind_address')"
               >
                 <Link2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
                 <span>{{ userT('bind_address') }}</span>
@@ -483,7 +466,7 @@ onMounted(async () => {
                 role="menuitem"
                 data-testid="user-menu-mailboxes"
                 class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
-                @click="openManageMailboxes"
+                @click="openUserView('address_management')"
               >
                 <Layers class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
                 <span>{{ userT('address_management') }}</span>
@@ -540,53 +523,6 @@ onMounted(async () => {
         </template>
       </div>
     </div>
-
-    <!-- User Account Settings & Bind Address Slide-Over Drawer -->
-    <Teleport to="body">
-      <div
-        v-if="showUserAccountDrawer && isSignedInUser"
-        class="tw:fixed tw:inset-0 tw:z-50 tw:flex tw:justify-end tw:bg-black/50 tw:backdrop-blur-xs"
-        @click="showUserAccountDrawer = false"
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          data-testid="user-account-drawer"
-          :aria-label="userT('user_settings')"
-          class="tw:box-border tw:flex tw:h-full tw:w-full tw:max-w-[520px] tw:flex-col tw:border-s tw:border-border tw:bg-card tw:shadow-xl"
-          @click.stop
-        >
-          <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:px-5 tw:py-3.5">
-            <div class="tw:min-w-0">
-              <div class="tw:flex tw:items-center tw:gap-2">
-                <h2 class="tw:m-0 tw:text-sm tw:font-semibold tw:text-foreground">{{ t('userCenter') }}</h2>
-                <UiBadge v-if="userSettings.user_role?.role" variant="brand">
-                  {{ userSettings.user_role.role }}
-                </UiBadge>
-              </div>
-              <p class="tw:m-0 tw:mt-0.5 tw:truncate tw:text-xs tw:text-muted-foreground">{{ userSettings.user_email }}</p>
-            </div>
-            <button
-              type="button"
-              :aria-label="uiLabel('close', 'Close')"
-              class="tw:inline-flex tw:h-8 tw:w-8 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:bg-accent tw:hover:text-foreground"
-              @click="showUserAccountDrawer = false"
-            >
-              <X class="tw:h-4 tw:w-4" />
-            </button>
-          </div>
-
-          <div class="tw:border-b tw:border-border tw:px-5 tw:py-2.5">
-            <UiTabs v-model="userAccountDrawerTab" :items="accountDrawerTabs" />
-          </div>
-
-          <div class="tw:flex-1 tw:overflow-y-auto tw:p-5">
-            <UserSettingsPage v-if="userAccountDrawerTab === 'settings'" />
-            <BindAddress v-else />
-          </div>
-        </div>
-      </div>
-    </Teleport>
 
     <!-- Mobile Fullscreen Navigation Drawer -->
     <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100dvh;" :block-scroll="true">

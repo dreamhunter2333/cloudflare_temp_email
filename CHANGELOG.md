@@ -19,7 +19,7 @@
 
 ### Features
 
-- feat: |UI| Merge Mailbox and User Center into a single unified page with a redesigned Address Bar (supporting All Mailboxes and single-mailbox scopes), modern placement-aware underline tabs, a right-side Admin Console entry, and a right-side User Login/Account menu with slide-over Account Settings drawer (hidden when user system is disabled).
+- feat: |UI| Merge Mailbox and User Center into a single unified page with a redesigned Address Bar (supporting All Mailboxes and single-mailbox scopes), default left-sidebar card navigation (switchable to top/right/bottom), inline Address Management / User Settings / Bind Address views without extra modals, a right-side Admin Console entry, and a right-side User Login/Account menu (hidden when user system is disabled).
 - feat: |UI| Complete migration and modern redesign of all Admin Console views (Users, Settings, OAuth2, Role Config, Global Mailbox Settings, Redeem Codes, Worker Config, Telegram, Webhook, AI Extract, IP Blacklist, Database, Maintenance, Create/Batch Create, Compose, Statistics, Sender Access, and Mobile Drawer) using self-owned UI components with zero Naive UI tags.
 - feat: |UI| Open Appearance from the header or mobile menu. Click the theme button to cycle through Auto, Light and Dark. The desktop button shows the selected mode.
 - feat: |UI| Modernize Admin Console layout with a grouped desktop sidebar and mobile drawer, and refresh Statistics, Mailboxes, Create/Batch Create, Admin Mail/Sent/Compose, and Sender Access pages with theme-aware cards, dialogs, and search toolbars.

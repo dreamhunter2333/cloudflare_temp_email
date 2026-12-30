@@ -15,8 +15,7 @@ const message = useMessage()
 const { locale } = useScopedI18n('views.User')
 
 const {
-  userJwt, userSettings, userTab, indexTab, mailboxScope,
-  showUserAccountDrawer, userAccountDrawerTab, showAddressManageModal
+  userJwt, userSettings, userTab, indexTab, mailboxScope
 } = useGlobalState()
 
 onMounted(async () => {
@@ -33,18 +32,15 @@ onMounted(async () => {
 
   mailboxScope.value = 'all'
   if (userTab.value === 'user_settings') {
-    userAccountDrawerTab.value = 'settings'
-    showUserAccountDrawer.value = true
+    indexTab.value = 'user_settings'
   } else if (userTab.value === 'bind_address') {
-    userAccountDrawerTab.value = 'bind'
-    showUserAccountDrawer.value = true
+    indexTab.value = 'bind_address'
   } else if (userTab.value === 'user_sendbox') {
     indexTab.value = 'sendbox'
   } else if (userTab.value === 'user_send_mail') {
     indexTab.value = 'sendmail'
   } else if (userTab.value === 'address_management') {
-    indexTab.value = 'mailbox'
-    showAddressManageModal.value = true
+    indexTab.value = 'address_management'
   } else {
     indexTab.value = 'mailbox'
   }

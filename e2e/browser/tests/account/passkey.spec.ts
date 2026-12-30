@@ -69,7 +69,7 @@ test.describe('Passkey Browser Flow', () => {
 
       // === Step 2: Click "User Settings" menu item ===
       await page.getByTestId('user-menu-settings').click();
-      await expect(page.getByTestId('user-account-drawer')).toBeVisible({ timeout: 5_000 });
+      await expect(page.getByRole('tab', { name: 'User Settings', exact: true })).toHaveAttribute('aria-selected', 'true');
 
       // === Step 3: Create a passkey ===
       let registerRequestCount = 0;

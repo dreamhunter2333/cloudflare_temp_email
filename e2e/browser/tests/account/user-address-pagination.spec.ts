@@ -109,7 +109,14 @@ test.describe('User address pagination browser flow', () => {
       await expect(pagination).toContainText(/Total:\s*21/);
       await expect(addressRows).toHaveCount(20);
 
-      await page.keyboard.press('Escape');
+      const initialMailboxAddressesResponse = page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.pathname === '/user_api/bind_address'
+          && url.searchParams.get('limit') === '100';
+      });
+      await page.getByRole('tab', { name: 'Inbox', exact: true }).click();
+      const initialMailboxResponse = await initialMailboxAddressesResponse;
+      expect(initialMailboxResponse.ok()).toBe(true);
       const mailboxAddressSelect = page.getByTestId('user-mailbox-address-filter').locator('.n-select').first();
       await mailboxAddressSelect.click();
 

@@ -68,13 +68,13 @@ test.describe('Unified Mailbox & User Header', () => {
     await page.getByTestId('address-scope-all').click();
     await expect(page.getByRole('tab', { name: 'Mailbox Settings', exact: true })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Inbox', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'User Settings', exact: true })).toBeVisible();
 
-    // Open top-right User Menu -> Account Settings drawer
+    // Open top-right User Menu -> switches inline to User Settings view (no modal/drawer)
     await page.getByTestId('header-user-menu-trigger').click();
     await expect(page.getByTestId('header-user-menu')).toContainText('alice@example.test');
     await page.getByTestId('user-menu-settings').click();
-    await expect(page.getByTestId('user-account-drawer')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('user-account-drawer')).toBeHidden();
+    await expect(page.getByRole('tab', { name: 'User Settings', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'Create Passkey' })).toBeVisible();
   });
 });

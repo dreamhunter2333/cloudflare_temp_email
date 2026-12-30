@@ -323,10 +323,10 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     expect(Number(renewedPayload.exp) - Number(renewedPayload.iat)).toBe(30 * 86400);
 
     await page.locator('.address-manage').click();
-    const manageDialog = page.getByRole('dialog');
-    const rows = manageDialog.locator('.n-data-table-tbody .n-data-table-tr');
+    const managePanel = page.getByTestId('inline-address-management');
+    const rows = managePanel.locator('.n-data-table-tbody .n-data-table-tr');
     await expect(rows).toHaveCount(5);
-    await expect(manageDialog.getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
+    await expect(managePanel.getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
     await expect(rows.nth(0).getByRole('cell').nth(0)).toHaveText(mailbox.address);
     await expect(rows.nth(0).getByRole('cell').nth(1)).toHaveText('Credential Login');
     await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(mailbox.address);
@@ -425,7 +425,7 @@ test('login method hints hide when either token type is alone', async ({ page, r
     await expect(options).toContainText('Credential Login');
     await page.keyboard.press('Escape');
     await page.locator('.address-manage').click();
-    const modal = page.getByRole('dialog');
+    const modal = page.getByTestId('inline-address-management');
     const methodColumn = modal.getByRole('columnheader', { name: 'Login Method', exact: true });
     await expect(methodColumn).toBeVisible();
     await modal.locator('.n-data-table-tr').filter({ hasText: 'Credential Login' })
@@ -435,7 +435,7 @@ test('login method hints hide when either token type is alone', async ({ page, r
     await testInfo.attach('Single token type hides the login method column', {
       body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png',
     });
-    await page.keyboard.press('Escape');
+    await page.locator('.address-manage').click();
     await expect(page.locator('.address-select')).not.toContainText('Password Login');
     await page.locator('.address-select').click();
     await expect(options.getByRole('option')).toHaveCount(1);

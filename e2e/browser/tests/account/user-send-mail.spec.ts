@@ -80,7 +80,6 @@ test.describe('User send mail page', () => {
       expect((await credentialResponse).ok()).toBe(true);
       await expect(page.getByRole('dialog').last()).toContainText(address.address);
       await page.keyboard.press('Escape');
-      await page.keyboard.press('Escape');
 
       const initialSettingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname

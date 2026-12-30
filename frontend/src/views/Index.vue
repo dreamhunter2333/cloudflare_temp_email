@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, provide, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  Bot, Inbox, Minimize2, Paperclip, PenSquare, Search, Send, Settings, Webhook as WebhookIcon
+  Bot, Inbox, Layers, Link2, Minimize2, Paperclip, PenSquare, Search, Send, Settings, UserCog, Webhook as WebhookIcon
 } from '@lucide/vue'
 
 import { useGlobalState } from '../store'
@@ -26,10 +26,15 @@ import Attachment from './index/Attachment.vue'
 import SimpleIndex from './index/SimpleIndex.vue'
 import UserMailBox from './user/UserMailBox.vue'
 import UserSendBox from './user/UserSendBox.vue'
+import AddressManagement from './user/AddressManagement.vue'
+import UserSettingsPage from './user/UserSettings.vue'
+import BindAddress from './user/BindAddress.vue'
+import LocalAddress from './index/LocalAddress.vue'
+import TelegramAddress from './index/TelegramAddress.vue'
 
 const {
   loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex,
-  inboxShowTotal, showUserMailboxes, userSettings, mailboxScope
+  inboxShowTotal, showUserMailboxes, userSettings, mailboxScope, isTelegram
 } = useGlobalState()
 if (indexTab.value === 'appearance' || indexTab.value === 'about') indexTab.value = 'mailbox'
 const message = useMessage()
@@ -45,6 +50,7 @@ const SendMail = defineAsyncComponent(() => {
 })
 
 const { t } = useScopedI18n('views.Index')
+const { t: userT } = useScopedI18n('views.User')
 const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 
 interface MailboxItem extends MailItem {
@@ -104,6 +110,11 @@ const tabItems = computed<UiTabItem[]>(() => {
         { value: 'sendmail', label: t('sendmail'), icon: PenSquare },
       )
     }
+    items.push(
+      { value: 'address_management', label: userT('address_management'), icon: Layers },
+      { value: 'user_settings', label: userT('user_settings'), icon: UserCog },
+      { value: 'bind_address', label: userT('bind_address'), icon: Link2 },
+    )
     return items
   }
 
@@ -129,8 +140,10 @@ const tabItems = computed<UiTabItem[]>(() => {
   return items
 })
 
+const inlineExtraTabs = new Set(['address_management', 'user_settings', 'bind_address'])
+
 watch(tabItems, (items) => {
-  if (items.length > 0 && !items.some(item => item.value === indexTab.value)) {
+  if (items.length > 0 && !items.some(item => item.value === indexTab.value) && !inlineExtraTabs.has(indexTab.value)) {
     indexTab.value = items[0].value
   }
 }, { immediate: true })
@@ -248,8 +261,19 @@ watch(() => route.query.mail_id, (mailId) => {
         />
 
         <div class="tw:min-w-0 tw:flex-1">
+          <!-- Inline Address Management & User Views (no extra modals/drawers) -->
+          <template v-if="indexTab === 'address_management'">
+            <div data-testid="inline-address-management">
+              <TelegramAddress v-if="isTelegram" />
+              <AddressManagement v-else-if="showUserMailboxes" />
+              <LocalAddress v-else />
+            </div>
+          </template>
+          <UserSettingsPage v-else-if="indexTab === 'user_settings' && showUserMailboxes" />
+          <BindAddress v-else-if="indexTab === 'bind_address' && showUserMailboxes" />
+
           <!-- Aggregated "All Mailboxes" Scope (Signed-in User) -->
-          <template v-if="isAllScope">
+          <template v-else-if="isAllScope">
             <UserMailBox v-if="indexTab === 'mailbox'" />
             <UserSendBox v-else-if="indexTab === 'sendbox' && openSettings.enableSendMail" mode="sendbox" />
             <UserSendBox

@@ -66,11 +66,8 @@ const containerClass = computed(() => {
   if (props.variant === 'pill') {
     return 'tw:box-border tw:inline-flex tw:w-full tw:items-stretch tw:gap-1 tw:rounded-lg tw:bg-muted tw:p-1'
   }
-  if (props.placement === 'left') {
-    return 'tw:box-border tw:flex tw:flex-col tw:gap-1 tw:w-44 tw:shrink-0 tw:border-e tw:border-border tw:pe-2'
-  }
-  if (props.placement === 'right') {
-    return 'tw:box-border tw:flex tw:flex-col tw:gap-1 tw:w-44 tw:shrink-0 tw:border-s tw:border-border tw:ps-2'
+  if (props.placement === 'left' || props.placement === 'right') {
+    return 'tw:box-border tw:flex tw:flex-col tw:gap-1 tw:w-48 tw:shrink-0 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs'
   }
   if (props.placement === 'bottom') {
     return 'tw:box-border tw:flex tw:w-full tw:items-center tw:gap-1 tw:border-t tw:border-border tw:overflow-x-auto'
@@ -88,12 +85,8 @@ const tabButtonClass = (active: boolean) => {
     )
   }
   if (isVertical.value) {
-    const borderSide = props.placement === 'left'
-      ? (active ? 'tw:border-e-2 tw:border-brand' : 'tw:border-e-2 tw:border-transparent')
-      : (active ? 'tw:border-s-2 tw:border-brand' : 'tw:border-s-2 tw:border-transparent')
     return cn(
       'tw:box-border tw:flex tw:w-full tw:items-center tw:justify-between tw:gap-2 tw:rounded-lg tw:border-0 tw:px-3 tw:py-2 tw:text-start tw:text-[13px] tw:font-medium tw:transition-colors tw:duration-150 tw:cursor-pointer tw:select-none tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring/60',
-      borderSide,
       active
         ? 'tw:bg-brand-soft tw:text-brand tw:font-semibold'
         : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent/70 tw:hover:text-foreground',

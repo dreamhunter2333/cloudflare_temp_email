@@ -7,7 +7,6 @@ import { ArrowLeftRight, KeyRound } from '@lucide/vue'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import TelegramAddress from './TelegramAddress.vue'
-import LocalAddress from './LocalAddress.vue'
 import AddressManagement from '../user/AddressManagement.vue'
 import { getRouterPathWithLang } from '../../utils'
 import { resolveSupportedLocale } from '../../i18n/utils'
@@ -15,13 +14,12 @@ import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
-import UiDialog from '@/components/ui/UiDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const {
-  jwt, settings, showAddressCredential, showAddressManageModal,
+  jwt, settings, showAddressCredential, indexTab,
   isTelegram, addressPassword, showUserMailboxes, userSettings, mailboxScope
 } = useGlobalState()
 
@@ -34,6 +32,10 @@ const ready = ref(false)
 const isSignedInWithUser = computed(() => Boolean(showUserMailboxes.value && userSettings.value.user_email))
 const showUnifiedBar = computed(() => Boolean(settings.value.address || isSignedInWithUser.value))
 const isAllScope = computed(() => isSignedInWithUser.value && mailboxScope.value === 'all')
+
+const toggleAddressManagement = () => {
+  indexTab.value = indexTab.value === 'address_management' ? 'mailbox' : 'address_management'
+}
 
 const redirectIfUnauthenticated = async () => {
   if (!isActive || !ready.value) return
@@ -101,9 +103,9 @@ onMounted(async () => {
           <UiButton
             class="address-manage tw:shrink-0 tw:whitespace-nowrap"
             size="sm"
-            variant="outline"
+            :variant="indexTab === 'address_management' ? 'secondary' : 'outline'"
             data-testid="address-manage-button"
-            @click="showAddressManageModal = true"
+            @click="toggleAddressManagement"
           >
             <ArrowLeftRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
             <span>{{ t('addressManage') }}</span>
@@ -129,16 +131,5 @@ onMounted(async () => {
       :jwt="jwt"
       :address-password="addressPassword"
     />
-
-    <UiDialog
-      :show="showAddressManageModal"
-      :title="t('addressManage')"
-      class="tw:max-w-[760px]"
-      @update:show="(val: boolean) => { showAddressManageModal = val }"
-    >
-      <TelegramAddress v-if="isTelegram" />
-      <AddressManagement v-else-if="showUserMailboxes" />
-      <LocalAddress v-else />
-    </UiDialog>
   </div>
 </template>
