@@ -13,6 +13,8 @@ export interface UiSelectOption {
 const props = withDefaults(defineProps<{
   modelValue?: string | number | null
   options: UiSelectOption[]
+  triggerIcon?: Component
+  flip?: boolean
   placeholder?: string
   disabled?: boolean
   size?: 'sm' | 'md'
@@ -32,6 +34,7 @@ const emit = defineEmits<{
 
 const open = ref(false)
 const alignEnd = ref(false)
+const openAbove = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const listboxRef = ref<HTMLElement | null>(null)
@@ -73,7 +76,10 @@ const openMenu = () => {
   nextTick(() => {
     if (rootRef.value && listboxRef.value && typeof window !== 'undefined') {
       const rect = rootRef.value.getBoundingClientRect()
-      const menuWidth = listboxRef.value.getBoundingClientRect().width || Math.max(rect.width, 240)
+      const menu = listboxRef.value.getBoundingClientRect()
+      const menuWidth = menu.width || Math.max(rect.width, 240)
+      const below = window.innerHeight - rect.bottom
+      openAbove.value = props.flip && below < menu.height + 6 && rect.top > below
       const isRtl = window.getComputedStyle(rootRef.value).direction === 'rtl'
       alignEnd.value = isRtl
         ? rect.right - menuWidth < 12
@@ -178,7 +184,7 @@ onBeforeUnmount(() => {
       @click="toggleMenu"
       @keydown="onTriggerKeydown"
     >
-      <component v-if="selectedOption?.icon" :is="selectedOption.icon" class="tw:size-3.5 tw:shrink-0 tw:text-brand" />
+      <component v-if="triggerIcon || selectedOption?.icon" :is="triggerIcon || selectedOption?.icon" class="tw:size-3.5 tw:shrink-0 tw:text-brand" />
       <span
         class="tw:min-w-0 tw:flex-1 tw:truncate"
         :class="selectedOption ? 'tw:text-foreground' : 'tw:text-muted-foreground'"
@@ -199,7 +205,8 @@ onBeforeUnmount(() => {
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
       :class="cn(
-        'tw:box-border tw:absolute tw:z-50 tw:mt-1.5 tw:max-h-60 tw:min-w-full tw:w-max tw:max-w-[min(320px,calc(100vw-24px))] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg',
+        'tw:box-border tw:absolute tw:z-50 tw:max-h-60 tw:min-w-full tw:w-max tw:max-w-[min(320px,calc(100vw-24px))] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg',
+        openAbove ? 'tw:bottom-full tw:mb-1.5' : 'tw:mt-1.5',
         alignEnd ? 'tw:end-0' : 'tw:start-0'
       )"
     >
