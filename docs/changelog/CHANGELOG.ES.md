@@ -43,6 +43,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Abrir los mensajes recibidos y enviados justo debajo de la barra superior del sitio en dispositivos móviles.
 - fix: |Frontend| Evitar que se recorte la insignia de la consola de administración en pantallas estrechas.
 - fix: |Frontend| Traducir los nombres de los temas, sustituir la pestaña «Acerca de» duplicada por la página de soporte y redirigir `/admin` a `/admin-portal` para evitar conflictos con la API.
 - fix: |Frontend| Evitar que se corten los números de página al cambiar el tamaño de la ventana e invertir las flechas de paginación en diseños de derecha a izquierda.

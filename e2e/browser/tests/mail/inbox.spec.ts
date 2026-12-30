@@ -127,6 +127,42 @@ test.describe('Inbox Browser Flow', () => {
   });
 });
 
+test('mobile inbox and sent drawers fill the space below the site header', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'mail-drawer');
+  try {
+    const text = 'Long message body\n'.repeat(80);
+    await seedTestMail(request, mailbox.address, { subject: 'Received message', text });
+    const sent = { version: 'v2', subject: 'Sent message', content: text, to_mail: 'recipient@example.com' };
+    await page.route('**/api/sendbox?*', route => route.fulfill({
+      json: { count: 1, results: [{ id: 1, created_at: '2026-01-01 00:00:00', raw: JSON.stringify(sent) }] },
+    }));
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(() => localStorage.setItem('preferShowTextMail', 'true'));
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+
+    const drawer = page.locator('.n-drawer');
+    const checkDrawer = async (subject: string) => {
+      await page.getByRole('listitem').getByText(subject, { exact: true }).click();
+      await expect(drawer.locator('.n-drawer-header__main')).toHaveText(subject);
+      const headerBottom = await page.locator('header').evaluate(el => el.getBoundingClientRect().bottom);
+      await expect.poll(() => drawer.evaluate(el => el.getBoundingClientRect().top)).toBe(headerBottom);
+      expect(await drawer.evaluate(el => el.getBoundingClientRect().bottom)).toBe(page.viewportSize()!.height);
+
+      const body = drawer.locator('.n-drawer-body-content-wrapper');
+      await body.hover();
+      await page.mouse.wheel(0, 300);
+      await expect.poll(() => body.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      await drawer.locator('.n-drawer-header__close').click();
+      await expect(drawer).toHaveCount(0);
+    };
+    await checkDrawer('Received message');
+    await page.getByText('Sent', { exact: true }).click();
+    await checkDrawer(sent.subject);
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
 for (const layout of [
   { name: 'desktop split', width: 1360, listView: false },
   { name: 'desktop list', width: 1360, listView: true },

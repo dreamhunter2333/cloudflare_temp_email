@@ -43,6 +43,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.
 - fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
 - fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.
 - fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.

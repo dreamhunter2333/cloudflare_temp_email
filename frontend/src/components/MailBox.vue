@@ -678,7 +678,7 @@ onBeforeUnmount(() => {
         </n-list>
       </div>
       <n-drawer v-model:show="showMobileDrawer" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
-        style="height: 80vh;">
+        height="calc(100% - var(--app-header-height))">
         <n-drawer-content :title="mailTranslation?.subject ?? curMail?.subject ?? ''" closable>
           <div v-if="curMail" class="mail-mobile-reader">
             <MailContentRenderer v-model:translation="mailTranslation" :mail="curMail" :showEMailTo="showEMailTo"
