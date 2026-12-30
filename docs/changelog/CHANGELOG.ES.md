@@ -44,6 +44,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Permitir ver completo el botón Aplicar del selector de fechas de las estadísticas de administración en pantallas de poca altura.
 - fix: |Frontend| Evitar que se recorten las primeras opciones de idioma en el menú móvil.
 - fix: |Frontend| Abrir los mensajes recibidos y enviados justo debajo de la barra superior del sitio en dispositivos móviles.
 - fix: |Frontend| Evitar que se recorte la insignia de la consola de administración en pantallas estrechas.

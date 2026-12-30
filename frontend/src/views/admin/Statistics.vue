@@ -214,7 +214,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
                     ref="panelRef"
                     role="dialog"
                     :aria-label="t('dateRange')"
-                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:w-auto tw:overflow-y-auto tw:overscroll-contain tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:inset-x-auto tw:sm:w-[320px]"
+                    class="tw:fixed tw:box-border tw:inset-x-3 tw:z-30 tw:w-auto tw:overflow-y-auto tw:overscroll-contain tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:inset-x-auto tw:sm:w-[354px]"
                     :style="panelStyle"
                     @keydown.esc="showTime = false"
                 >

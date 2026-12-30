@@ -105,23 +105,23 @@ test('closes date picker on page scroll while preserving inner panel scrolling',
   releaseInitialTotals();
 
   // 1. Short viewport: scrolling inside the picker panel must work without closing it
-  await page.setViewportSize({ width: 640, height: 150 });
+  await page.setViewportSize({ width: 640, height: 320 });
   await page.goto(`${FRONTEND_URL}/en/admin`);
   const dashboard = page.locator('.dashboard');
   await expect(dashboard).toHaveAttribute('aria-busy', 'false');
 
+  await page.setViewportSize({ width: 640, height: 150 });
   const timeRange = page.getByRole('button', { name: 'Time range', exact: true });
+  await timeRange.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await timeRange.click();
   const dialog = page.getByRole('dialog', { name: 'Time range' });
   await expect(dialog).toBeVisible();
 
-  const innerScrollTop = await dialog.evaluate(el => {
-    el.scrollTop = 40;
-    el.dispatchEvent(new Event('scroll'));
-    return el.scrollTop;
-  });
-  expect(innerScrollTop).toBeGreaterThan(0);
-  await expect(dialog).toBeVisible();
+  const before = await page.evaluate(() => window.scrollY);
+  await dialog.hover();
+  await page.mouse.wheel(0, 240);
+  await expect(dialog.getByRole('button', { name: 'Apply' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
 
   // 2. Desktop viewport: scrolling the page closes the open picker
   await page.setViewportSize({ width: 1220, height: 700 });
