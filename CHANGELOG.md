@@ -47,6 +47,7 @@
 - fix: |Frontend| Show revoked sending permissions with a neutral badge in the admin panel.
 - fix: |Frontend| Keep the admin sidebar title and toggle visible while scrolling the desktop menu.
 - fix: |Frontend| Collapse status and language labels before the main navigation on narrow desktop headers.
+- fix: |Frontend| Keep the selected email behind the navigation bar while scrolling.
 - fix: |Frontend| Adapt single-choice controls to the available width and prevent early wrapping of the admin mail filter and sidebar shifts when switching menus.
 - fix: |Frontend| Keep the Apply button fully reachable in the admin statistics date picker on short screens.
 - fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
