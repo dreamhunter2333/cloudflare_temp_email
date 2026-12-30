@@ -605,8 +605,8 @@ onMounted(async () => {
       class="tw:max-w-[420px]"
       @update:show="(val: boolean) => { if (!val) pendingDeleteRuleIndex = null }"
     >
-      <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('delete_rule_confirm') }}</p>
-      <template #footer>
+      <div class="tw:space-y-4">
+        <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('delete_rule_confirm') }}</p>
         <div class="tw:flex tw:justify-end tw:gap-2">
           <UiButton variant="outline" size="sm" @click="pendingDeleteRuleIndex = null">
             {{ uiLabel('cancel', 'Cancel') }}
@@ -615,7 +615,7 @@ onMounted(async () => {
             {{ t('delete_rule') }}
           </UiButton>
         </div>
-      </template>
+      </div>
     </UiDialog>
   </div>
 </template>

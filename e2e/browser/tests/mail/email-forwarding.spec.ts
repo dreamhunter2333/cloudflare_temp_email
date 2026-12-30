@@ -19,8 +19,8 @@ test.describe.configure({ lock: 'forwarding-settings' });
 
 for (const locale of ['en', 'zh']) {
   const labels = locale === 'en'
-    ? { tab: 'Global Mailbox Settings', config: 'Config', save: 'Save', deleteOriginal: 'Delete original after forwarding', blockUnknown: 'Block receive unknow address email', any: 'Any', all: 'All', invalid: 'Invalid regex pattern', tooLong: 'Regex pattern too long' }
-    : { tab: '全局邮箱设置', config: '配置', save: '保存', deleteOriginal: '转发成功后删除原邮件', blockUnknown: '禁止接收未知地址邮件', any: '任一', all: '全部', invalid: '无效的正则表达式', tooLong: '正则表达式过长' };
+    ? { tab: 'Global Mailbox Settings', config: 'Config', save: 'Save', cancel: 'Cancel', deleteRule: 'Delete', deleteOriginal: 'Delete original after forwarding', blockUnknown: 'Block receive unknow address email', any: 'Any', all: 'All', invalid: 'Invalid regex pattern', tooLong: 'Regex pattern too long' }
+    : { tab: '全局邮箱设置', config: '配置', save: '保存', cancel: '取消', deleteRule: '删除', deleteOriginal: '转发成功后删除原邮件', blockUnknown: '禁止接收未知地址邮件', any: '任一', all: '全部', invalid: '无效的正则表达式', tooLong: '正则表达式过长' };
 
   test(`persists recipient filters and the forwarding delete-original switch (${locale})`, async ({ page, request, originalSettings: settings }, testInfo) => {
     expect((await request.post(`${WORKER_URL}/admin/account_settings`, {
@@ -204,4 +204,77 @@ for (const locale of ['en', 'zh']) {
       await expect(toggle).toBeChecked({ checked: initialEnabled });
     });
   }
+
+  test(`confirms before deleting a forwarding rule and persists removal (${locale})`, async ({ page, request, originalSettings: settings }) => {
+    expect((await request.post(`${WORKER_URL}/admin/account_settings`, {
+      headers: ADMIN_HEADERS,
+      data: {
+        ...settings,
+        emailRuleSettings: {
+          emailForwardingList: [
+            { domains: ['first.example.invalid'], forward: 'first@test.example.com' },
+            { domains: ['second.example.invalid'], forward: 'second@test.example.com' },
+          ],
+        },
+      },
+    })).ok()).toBe(true);
+    await page.addInitScript(() => {
+      localStorage.setItem('adminAuth', 'e2e-admin-pass');
+      sessionStorage.setItem('adminTab', 'qucickSetup');
+    });
+    const loadSettings = async () => {
+      const loaded = page.waitForResponse(response => (
+        new URL(response.url()).pathname === '/admin/account_settings'
+        && response.request().method() === 'GET'
+      ));
+      await page.goto(`${FRONTEND_URL}/${locale}/admin`);
+      await page.getByText(labels.tab, { exact: true }).click();
+      expect((await loaded).ok()).toBe(true);
+    };
+    await loadSettings();
+    const configButton = page.getByRole('button', { name: labels.config, exact: true });
+    await configButton.click();
+
+    const modal = page.getByRole('dialog').first();
+    await expect(modal.locator('tbody tr')).toHaveCount(2);
+
+    // Click delete on first rule -> Cancel keeps both rules
+    await modal.locator('tbody tr').first().getByRole('button', { name: labels.deleteRule, exact: true }).click();
+    const confirmDialog = page.getByRole('dialog').last();
+    await expect(confirmDialog).toBeVisible();
+    await confirmDialog.getByRole('button', { name: labels.cancel, exact: true }).click();
+    await expect(modal.locator('tbody tr')).toHaveCount(2);
+
+    // Click delete on first rule -> Confirm removes only the first rule
+    await modal.locator('tbody tr').first().getByRole('button', { name: labels.deleteRule, exact: true }).click();
+    await expect(confirmDialog).toBeVisible();
+    await confirmDialog.getByRole('button', { name: labels.deleteRule, exact: true }).click();
+    await expect(modal.locator('tbody tr')).toHaveCount(1);
+    await expect(modal.locator('tbody tr').first().locator('td').nth(3).locator('input')).toHaveValue('second@test.example.com');
+
+    // Save modal + save page settings
+    await modal.getByRole('button', { name: labels.save, exact: true }).click();
+    await expect(modal).toBeHidden();
+    const saved = page.waitForResponse(response => (
+      new URL(response.url()).pathname === '/admin/account_settings'
+      && response.request().method() === 'POST'
+    ));
+    const refreshed = page.waitForResponse(response => (
+      new URL(response.url()).pathname === '/admin/account_settings'
+      && response.request().method() === 'GET'
+    ));
+    await page.getByRole('button', { name: labels.save, exact: true }).click();
+    expect((await saved).ok()).toBe(true);
+    expect((await refreshed).ok()).toBe(true);
+
+    // Verify persisted API state and reopened modal
+    const persisted = await request.get(`${WORKER_URL}/admin/account_settings`, { headers: ADMIN_HEADERS });
+    const rules = (await persisted.json()).emailRuleSettings.emailForwardingList;
+    expect(rules).toHaveLength(1);
+    expect(rules[0].forward).toBe('second@test.example.com');
+
+    await configButton.click();
+    await expect(modal.locator('tbody tr')).toHaveCount(1);
+    await expect(modal.locator('tbody tr').first().locator('td').nth(3).locator('input')).toHaveValue('second@test.example.com');
+  });
 }

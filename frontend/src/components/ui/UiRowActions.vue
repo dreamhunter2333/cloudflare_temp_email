@@ -41,7 +41,8 @@ const isMobile = useIsMobile()
 // Mobile "..." dropdown menu state
 const menuOpen = ref(false)
 const triggerRef = ref<HTMLButtonElement | null>(null)
-const menuPos = ref<{ top?: number; bottom?: number; right: number }>({ top: 0, right: 0 })
+const menuRef = ref<HTMLDivElement | null>(null)
+const menuPos = ref<{ top?: number; bottom?: number; left?: number; right?: number }>({ top: 0, right: 0 })
 
 const closeMenu = () => {
   menuOpen.value = false
@@ -63,13 +64,24 @@ const toggleMenu = async () => {
   if (el) {
     const rect = el.getBoundingClientRect()
     const spaceBelow = window.innerHeight - rect.bottom
-    const right = Math.max(8, window.innerWidth - rect.right)
+    const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(el).direction === 'rtl'
+    const horizontal = isRtl
+      ? { left: Math.max(8, rect.left) }
+      : { right: Math.max(8, window.innerWidth - rect.right) }
     menuPos.value = spaceBelow < 180 && rect.top > spaceBelow
-      ? { bottom: Math.max(8, window.innerHeight - rect.top + 6), right }
-      : { top: rect.bottom + 6, right }
+      ? { bottom: Math.max(8, window.innerHeight - rect.top + 6), ...horizontal }
+      : { top: rect.bottom + 6, ...horizontal }
   }
   menuOpen.value = true
   await nextTick()
+  const menuEl = menuRef.value
+  if (menuEl) {
+    const menuRect = menuEl.getBoundingClientRect()
+    if (menuRect.left < 8 || menuRect.right > window.innerWidth - 8) {
+      const clampedLeft = Math.max(8, Math.min(menuRect.left, window.innerWidth - menuRect.width - 8))
+      menuPos.value = { top: menuPos.value.top, bottom: menuPos.value.bottom, left: clampedLeft }
+    }
+  }
   window.addEventListener('keydown', onMenuKeydown)
   window.addEventListener('scroll', closeMenu, true)
   window.addEventListener('resize', closeMenu)
@@ -104,12 +116,14 @@ onBeforeUnmount(() => {
     <Teleport to="body">
       <div v-if="menuOpen" class="tw:fixed tw:inset-0 tw:z-50" @click="closeMenu">
         <div
+          ref="menuRef"
           role="menu"
           class="tw:fixed tw:max-h-[calc(100dvh-16px)] tw:min-w-[160px] tw:max-w-[240px] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1 tw:shadow-lg"
           :style="{
             top: menuPos.top !== undefined ? `${menuPos.top}px` : undefined,
             bottom: menuPos.bottom !== undefined ? `${menuPos.bottom}px` : undefined,
-            right: `${menuPos.right}px`,
+            left: menuPos.left !== undefined ? `${menuPos.left}px` : undefined,
+            right: menuPos.right !== undefined ? `${menuPos.right}px` : undefined,
           }"
           @click.stop
         >
