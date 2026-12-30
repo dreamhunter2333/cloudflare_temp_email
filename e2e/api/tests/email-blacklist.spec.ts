@@ -57,6 +57,13 @@ test.describe('Sender blacklist matching', () => {
     expect(await isBlocked(senderMessage(allowed, blocked), {} as Bindings)).toBe(false);
   });
 
+  test('environment blacklist ignores empty items and spaces around commas', async () => {
+    const env = { BLACK_LIST: `other.invalid, ${blockedDomain},` } as Bindings;
+    expect(await isBlocked(senderMessage(blocked), env)).toBe(true);
+    expect(await isBlocked(senderMessage(allowed), env)).toBe(false);
+    expect(await isBlocked(senderMessage(allowed), { BLACK_LIST: ' , ' } as Bindings)).toBe(false);
+  });
+
   test('missing KV value does not reject mail', async () => {
     const env = { KV: { get: async () => null } } as unknown as Bindings;
     expect(await isBlocked(senderMessage(allowed, blocked), env)).toBe(false);
@@ -85,14 +92,15 @@ test.describe('Sender blacklist matching', () => {
       }
     }
 
+    // BLACK_LIST rules are trimmed and empty ones ignored, KV rules are used as stored.
     for (const [name, rule, expected] of [
       ['exact address', blocked, true],
       ['substring', 'blocked-sender', true],
       ['case sensitive', blocked.toUpperCase(), false],
-      ['does not trim rules', ` ${blockedDomain}`, false],
-      ['empty rule matches', '', true],
+      ['rule with a leading space', ` ${blockedDomain}`, source === 'environment'],
+      ['empty rule', '', source === 'KV'],
     ] as const) {
-      test(`${source}: preserves legacy ${name}`, async () => {
+      test(`${source}: ${name}`, async () => {
         const env = {
           BLACK_LIST: source === 'environment' ? `other.invalid,${rule}` : '',
           KV: { get: async () => source === 'KV' ? ['other.invalid', rule] : [] },

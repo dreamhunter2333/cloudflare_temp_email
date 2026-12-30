@@ -1,6 +1,7 @@
 import { addressParser } from "postal-mime";
 
 import { CONSTANTS } from "../constants";
+import { getSplitStringListValue } from "../utils";
 
 const parseSenderAddresses = (headers: Headers): string[] => {
     try {
@@ -17,7 +18,7 @@ const parseSenderAddresses = (headers: Headers): string[] => {
 
 export const isBlocked = async (message: Pick<ForwardableEmailMessage, "from" | "headers">, env: Bindings): Promise<boolean> => {
     const senders = [message.from, ...parseSenderAddresses(message.headers)];
-    if (env.BLACK_LIST && env.BLACK_LIST.split(",").some(word => senders.some(sender => sender.includes(word)))) {
+    if (getSplitStringListValue(env.BLACK_LIST).some(word => senders.some(sender => sender.includes(word)))) {
         return true;
     }
     if (!env.KV) {

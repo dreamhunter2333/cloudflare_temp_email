@@ -53,6 +53,7 @@
 - fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.
 - fix: |Frontend| Allow page scrolling over admin statistics charts while keeping Ctrl+wheel zoom.
 - fix: |Frontend| Keep pagination arrows fixed on a single row, let announcements use the full card width below the icon, and remove the floating back-to-top button.
+- fix: |Email| Ignore empty items and spaces around commas in `BLACK_LIST`. A trailing comma no longer blocks every incoming mail.
 - fix: |Frontend| Keep passkey details and actions visible on narrow screens.
 - fix: |Frontend| Wrap long dialog titles instead of truncating them on narrow screens.
 - fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.
