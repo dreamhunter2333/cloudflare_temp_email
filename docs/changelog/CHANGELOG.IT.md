@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| I risultati e la paginazione dei permessi di invio seguono l’ultima ricerca confermata. Su dispositivi mobili il menu delle azioni si apre al primo tocco.
 - fix: |Frontend| Mantiene visibili gli stati dei permessi di invio e azzera il totale se la ricerca non restituisce risultati.
 - fix: |Frontend| Mostrare le autorizzazioni di invio revocate con un badge grigio nel pannello di amministrazione.
 - fix: |Frontend| Il titolo e il pulsante per comprimere la barra laterale restano visibili durante lo scorrimento del menu di amministrazione su desktop.

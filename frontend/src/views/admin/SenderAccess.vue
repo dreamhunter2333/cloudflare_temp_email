@@ -49,6 +49,9 @@ const senderBalance = ref(0)
 const senderEnabled = ref(false)
 
 const addressQuery = ref('')
+const listLoading = ref(false)
+let appliedAddress = ''
+let latestFetchRequest = 0
 
 const updateData = async () => {
   if (updateLoading.value) return
@@ -74,26 +77,33 @@ const updateData = async () => {
 }
 
 const fetchData = async () => {
+  const requestId = ++latestFetchRequest;
+  listLoading.value = true;
   try {
-    addressQuery.value = addressQuery.value.trim();
     const offset = (page.value - 1) * pageSize.value;
     const { results, count: addressCount } = await api.fetch<SenderAccessListResponse>(
       `/admin/address_sender`
       + `?limit=${pageSize.value}`
       + `&offset=${offset}`
-      + (addressQuery.value ? `&address=${addressQuery.value}` : '')
+      + (appliedAddress ? `&address=${appliedAddress}` : '')
     );
+    if (requestId !== latestFetchRequest) return;
     data.value = results;
     if (offset === 0) {
       count.value = addressCount;
     }
   } catch (error) {
+    if (requestId !== latestFetchRequest) return;
     console.log(error)
     message.error(getErrorMessage(error));
+  } finally {
+    if (requestId === latestFetchRequest) listLoading.value = false;
   }
 }
 
 const searchData = () => {
+  addressQuery.value = addressQuery.value.trim();
+  appliedAddress = addressQuery.value;
   if (page.value === 1) return fetchData();
   page.value = 1;
 }
@@ -285,6 +295,7 @@ onMounted(async () => {
         <UiPagination
           v-model:page="page"
           v-model:page-size="pageSize"
+          :disabled="listLoading"
           :item-count="count"
           :page-sizes="[20, 50, 100]"
         >

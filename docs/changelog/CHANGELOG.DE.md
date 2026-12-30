@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Ergebnisse und Seitenwechsel bei den Sendeberechtigungen richten sich nach der zuletzt bestätigten Suche. Das Aktionsmenü öffnet sich auf Mobilgeräten beim ersten Tippen.
 - fix: |Frontend| Die Statusspalten der Sendeberechtigungen bleiben sichtbar und eine erfolglose Suche setzt die Gesamtzahl auf null.
 - fix: |Frontend| Widerrufene Sendeberechtigungen im Adminbereich mit einem grauen Statusetikett anzeigen.
 - fix: |Frontend| Beim Scrollen im Admin-Menü auf dem Desktop bleiben Titel und Umschaltknopf der Seitenleiste sichtbar.
