@@ -35,10 +35,11 @@ test('UiStringList lets IME handle Escape during composition and cancels normall
   await expect(addInput).toBeFocused();
   await addInput.fill('zhong');
 
-  await addInput.evaluate((el: HTMLInputElement) => {
+  const addNotPrevented = await addInput.evaluate((el: HTMLInputElement) => {
     el.dispatchEvent(new Event('compositionstart'));
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true }));
+    return el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true }));
   });
+  expect(addNotPrevented).toBe(true);
   await expect(addInput).toBeVisible();
   await expect(addInput).toHaveValue('zhong');
 
@@ -54,10 +55,11 @@ test('UiStringList lets IME handle Escape during composition and cancels normall
   await expect(editInput).toBeFocused();
   await editInput.fill('xin');
 
-  await editInput.evaluate((el: HTMLInputElement) => {
+  const editNotPrevented = await editInput.evaluate((el: HTMLInputElement) => {
     el.dispatchEvent(new Event('compositionstart'));
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true }));
+    return el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true }));
   });
+  expect(editNotPrevented).toBe(true);
   await expect(editInput).toBeVisible();
   await expect(editInput).toHaveValue('xin');
 
