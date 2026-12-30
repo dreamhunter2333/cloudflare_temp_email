@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { isValidFilterExpression, type FilterExpression, type FilterField, type FilterOperator } from '@/utils/filter'
 
@@ -16,6 +17,7 @@ const emit = defineEmits<{
     'validity-change': [valid: boolean]
 }>()
 const { t } = useScopedI18n('components.FilterEditor')
+const modeName = useId()
 const mode = ref('visual')
 const json = ref('')
 const jsonError = ref(false)
@@ -70,10 +72,9 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
     <div class="filter-editor" :class="{ nested: depth > 1 }" data-testid="filter-editor">
         <n-flex v-if="depth === 1" justify="space-between" align="center" class="editor-toolbar">
             <n-text depth="3">{{ t('hint') }}</n-text>
-            <n-radio-group :value="mode" size="small" @update:value="changeMode">
-                <n-radio-button value="visual" :disabled="jsonError">{{ t('visual') }}</n-radio-button>
-                <n-radio-button value="json">JSON</n-radio-button>
-            </n-radio-group>
+            <UiChoiceRow :model-value="mode" :name="modeName" hide-label :label="t('hint')" class="tw:min-w-28 tw:flex-1"
+                :options="[{ value: 'visual', label: t('visual'), disabled: jsonError }, { value: 'json', label: 'JSON' }]"
+                @update:model-value="changeMode" />
         </n-flex>
         <template v-if="depth === 1 && mode === 'json'">
             <n-input :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"

@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Adattare i controlli a scelta singola allo spazio disponibile ed evitare che il filtro della posta vada a capo troppo presto e che la barra laterale si sposti al cambio di menu nel pannello di amministrazione.
 - fix: |Frontend| Rendere interamente visibile il pulsante Applica nel selettore di date delle statistiche di amministrazione sugli schermi bassi.
 - fix: |Frontend| Evitare che le prime lingue dell’elenco vengano tagliate nel menu su dispositivi mobili.
 - fix: |Frontend| Sui dispositivi mobili, aprire i messaggi ricevuti e inviati subito sotto la barra superiore del sito.

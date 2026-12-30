@@ -257,7 +257,7 @@ test('export format arrow keys do not change creation or subdomain modes', async
   let calls = 0;
   await page.route('**/admin/new_address', route => route.fulfill({ json: row(++calls) }));
   await openCreate(page);
-  await form(page).getByText('Use Random Subdomain', { exact: true }).click();
+  await form(page).getByRole('radio', { name: 'Use Random Subdomain', exact: true }).click();
   await countInput(page).fill('1');
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
@@ -290,7 +290,7 @@ test('switching modes retains shared settings, the single name and batch results
   await page.getByRole('radio', { name: 'Single creation', exact: true }).click();
   await form(page).getByTestId('address-input-group').locator('input').first().fill('singlemailbox');
   await form(page).getByRole('switch').click();
-  await form(page).getByText('Use Custom Subdomain', { exact: true }).click();
+  await form(page).getByRole('radio', { name: 'Use Custom Subdomain', exact: true }).click();
   await form(page).getByTestId('custom-subdomain-group').locator('input').fill('team');
   await expect(createBatch(page)).toBeHidden();
   await page.getByRole('radio', { name: 'Batch creation', exact: true }).click();
@@ -330,10 +330,10 @@ test('sends selected domain, prefix and subdomain settings and retains CSV resul
   await form(page).getByRole('switch').click();
   await form(page).getByTestId('address-input-group').getByRole('combobox').click();
   await page.getByRole('option', { name: 'other.example.com', exact: true }).click();
-  await form(page).getByText('Use Random Subdomain', { exact: true }).click();
+  await form(page).getByRole('radio', { name: 'Use Random Subdomain', exact: true }).click();
   await createBatch(page).click();
   await expect(page.getByText('Saved results: 2', { exact: true })).toBeVisible();
-  await form(page).getByText('Use Custom Subdomain', { exact: true }).click();
+  await form(page).getByRole('radio', { name: 'Use Custom Subdomain', exact: true }).click();
   await expect(createBatch(page)).toBeDisabled();
   await form(page).getByTestId('custom-subdomain-group').locator('input').fill('   ');
   await expect(createBatch(page)).toBeDisabled();
@@ -407,7 +407,7 @@ test('locks shared settings and mode switching for the entire sequential batch',
   });
   await openCreate(page);
   await countInput(page).fill('2');
-  await form(page).getByText('Use Custom Subdomain', { exact: true }).click();
+  await form(page).getByRole('radio', { name: 'Use Custom Subdomain', exact: true }).click();
   await form(page).getByTestId('custom-subdomain-group').locator('input').fill('team');
   try {
     await createBatch(page).click();
@@ -524,7 +524,14 @@ for (const locale of ['en', 'zh']) {
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
     }
     await testInfo.attach('mobile', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
-    await page.getByRole('radio', { name: chinese ? '单个创建' : 'Single creation', exact: true }).click();
+    const singleMode = chinese ? '单个创建' : 'Single creation';
+    const picker = card.getByRole('combobox', { name: chinese ? '创建方式' : 'Creation mode' });
+    if (await picker.isVisible()) {
+      await picker.click();
+      await card.getByRole('option', { name: singleMode, exact: true }).click();
+    } else {
+      await card.getByRole('radio', { name: singleMode, exact: true }).click();
+    }
     await expect(count).toBeHidden();
     await card.getByTestId('address-input-group').locator('input').first().fill('singlemailbox');
     await card.getByRole('button', { name: chinese ? '创建邮箱' : 'Create Email Address', exact: true }).click();

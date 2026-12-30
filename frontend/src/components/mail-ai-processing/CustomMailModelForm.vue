@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { ref, useId, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { customProtocols, normalizeModelBaseUrl, type CustomModelProtocol } from './customMailModel'
@@ -76,14 +77,8 @@ function clearModel() {
         <n-space v-if="!draft.useProxy && !profile?.useProxy" vertical>
             <n-text depth="2">{{ t('customAiNotice') }}</n-text>
         </n-space>
-        <n-form-item :label="t('customAiProtocol')" :label-props="{ id: id + '-protocol' }">
-            <n-radio-group v-model:value="draft.protocol" name="protocol" :aria-labelledby="id + '-protocol'"
-                @update:value="connectionChanged">
-                <n-space>
-                    <n-radio v-for="option in customProtocols" :key="option.value" :value="option.value">{{ option.label }}</n-radio>
-                </n-space>
-            </n-radio-group>
-        </n-form-item>
+        <UiChoiceRow v-model="draft.protocol" :name="id + '-protocol'" :label="t('customAiProtocol')" :options="customProtocols"
+            class="tw:mb-4" @update:model-value="connectionChanged" />
         <n-form-item label="API Base URL" required :label-props="{ for: id + '-url' }"
             :validation-status="invalidUrl ? 'error' : undefined">
             <n-input v-model:value="draft.baseUrl" placeholder="https://ai.example.com/v1"

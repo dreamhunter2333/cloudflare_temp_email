@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { computed, h, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { Plus, SlidersHorizontal, Trash2 } from '@lucide/vue'
@@ -13,7 +14,6 @@ import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
-import UiRadio from '@/components/ui/UiRadio.vue'
 import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
 import UiStringList from '@/components/ui/UiStringList.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
@@ -542,19 +542,8 @@ onMounted(async () => {
 
       <!-- Subdomain Match Mode -->
       <div class="tw:space-y-3 tw:rounded-xl tw:border tw:border-border tw:bg-background tw:p-4">
-        <div class="tw:text-xs tw:font-semibold tw:text-foreground">{{ t('create_address_subdomain_match') }}</div>
-        <div role="radiogroup" class="tw:inline-flex tw:flex-wrap tw:items-center tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-0.5">
-          <UiRadio
-            v-for="item in subdomainMatchModeOptions"
-            :key="item.value"
-            v-model="addressCreationSubdomainMatchMode"
-            name="subdomain-match-mode"
-            :value="item.value"
-            variant="segmented"
-          >
-            {{ item.label }}
-          </UiRadio>
-        </div>
+        <UiChoiceRow v-model="addressCreationSubdomainMatchMode" name="subdomain-match-mode"
+          :label="t('create_address_subdomain_match')" :options="subdomainMatchModeOptions" />
         <div class="tw:space-y-1 tw:text-xs tw:text-muted-foreground">
           <p class="tw:m-0">{{ t('create_address_subdomain_match_tip') }}</p>
           <p class="tw:m-0">{{ t('create_address_subdomain_match_note') }}</p>

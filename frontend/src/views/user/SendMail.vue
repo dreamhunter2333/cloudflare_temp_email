@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import type { IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
@@ -284,11 +285,8 @@ onMounted(async () => {
                             <n-text id="send-mail-content-label" strong>{{ t('content') }} <span
                                     class="required-mark">*</span></n-text>
                             <div class="editor-controls">
-                                <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
-                                    size="small" aria-labelledby="send-mail-content-label">
-                                    <n-radio-button v-for="option in contentTypes" :key="option.value"
-                                        :value="option.value" :label="option.label" />
-                                </n-radio-group>
+                                <UiChoiceRow v-model="sendMailModel.contentType" name="user-send-mail-content-type" :options="contentTypes"
+                                    :label="t('content')" hide-label class="tw:min-w-0 tw:flex-1" />
                                 <UiButton v-if="sendMailModel.contentType !== 'text'" variant="outline" size="xs"
                                     @click="isPreview = !isPreview">
                                     {{ isPreview ? t('edit') : t('preview') }}
@@ -395,6 +393,8 @@ onMounted(async () => {
 }
 
 .editor-controls {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -402,15 +402,6 @@ onMounted(async () => {
 
 .required-mark {
     color: #d03050;
-}
-
-.format-options {
-    display: flex;
-}
-
-.format-options :deep(.n-radio-button) {
-    min-width: 72px;
-    text-align: center;
 }
 
 .compose-preview {
@@ -489,19 +480,9 @@ onMounted(async () => {
     }
 
     .editor-controls {
-        width: 100%;
+        flex-basis: 100%;
         flex-wrap: wrap;
         justify-content: flex-end;
-    }
-
-    .format-options {
-        max-width: 100%;
-    }
-
-    .format-options :deep(.n-radio-button) {
-        min-width: 0;
-        padding-inline-end: 8px;
-        padding-inline-start: 8px;
     }
 
     .rich-editor :deep(.w-e-toolbar) {

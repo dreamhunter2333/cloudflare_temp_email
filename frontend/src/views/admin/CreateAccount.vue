@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { computed, onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { Plus, Sparkles } from '@lucide/vue'
@@ -15,7 +16,6 @@ import BatchCreate from './BatchCreate.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
-import UiRadio from '@/components/ui/UiRadio.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
 
@@ -221,17 +221,9 @@ onMounted(async () => {
 
             <div class="tw:space-y-5 tw:p-5">
                 <!-- Creation mode -->
-                <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
-                    <div class="tw:text-xs tw:font-medium tw:text-foreground">{{ t('creationMode') }}</div>
-                    <div role="radiogroup" class="tw:inline-flex tw:items-center tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-0.5">
-                        <UiRadio v-model="creationMode" name="admin-creation-mode" value="single" variant="segmented" :disabled="busy">
-                            {{ t('singleMode') }}
-                        </UiRadio>
-                        <UiRadio v-model="creationMode" name="admin-creation-mode" value="batch" variant="segmented" :disabled="busy">
-                            {{ t('batchMode') }}
-                        </UiRadio>
-                    </div>
-                </div>
+                <UiChoiceRow v-model="creationMode" name="admin-creation-mode" :label="t('creationMode')"
+                    :options="[{ value: 'single', label: t('singleMode') }, { value: 'batch', label: t('batchMode') }]"
+                    :disabled="busy" />
 
                 <!-- Prefix toggle + custom prefix -->
                 <div class="tw:space-y-3 tw:border-t tw:border-border/70 tw:pt-4">
@@ -254,17 +246,9 @@ onMounted(async () => {
                 </div>
 
                 <!-- Name mode (single only) -->
-                <div v-if="creationMode === 'single'" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:border-border/70 tw:pt-4">
-                    <div class="tw:text-xs tw:font-medium tw:text-foreground">{{ t('nameMode') }}</div>
-                    <div role="radiogroup" class="tw:inline-flex tw:items-center tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-0.5">
-                        <UiRadio v-model="nameMode" name="admin-name-mode" value="manual" variant="segmented" :disabled="busy">
-                            {{ t('manualName') }}
-                        </UiRadio>
-                        <UiRadio v-model="nameMode" name="admin-name-mode" value="random" variant="segmented" :disabled="busy">
-                            {{ t('randomName') }}
-                        </UiRadio>
-                    </div>
-                </div>
+                <UiChoiceRow v-if="creationMode === 'single'" v-model="nameMode" name="admin-name-mode"
+                    :label="t('nameMode')" :options="[{ value: 'manual', label: t('manualName') }, { value: 'random', label: t('randomName') }]"
+                    :disabled="busy" class="tw:border-t tw:border-border/70 tw:pt-4" />
 
                 <!-- Random name length -->
                 <div v-if="usesRandomName" class="tw:space-y-1.5">
@@ -351,17 +335,12 @@ onMounted(async () => {
 
                 <!-- Subdomain mode -->
                 <div v-if="canUseRandomSubdomain" class="tw:space-y-2.5 tw:border-t tw:border-border/70 tw:pt-4">
-                    <div role="radiogroup" class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-5 tw:gap-y-2">
-                        <UiRadio v-model="subdomainMode" name="admin-subdomain-mode" value="normal" :disabled="busy">
-                            {{ t('normalSubdomain') }}
-                        </UiRadio>
-                        <UiRadio v-model="subdomainMode" name="admin-subdomain-mode" value="random" :disabled="busy">
-                            {{ t('enableRandomSubdomain') }}
-                        </UiRadio>
-                        <UiRadio v-model="subdomainMode" name="admin-subdomain-mode" value="custom" :disabled="busy">
-                            {{ t('enableCustomSubdomain') }}
-                        </UiRadio>
-                    </div>
+                    <UiChoiceRow v-model="subdomainMode" name="admin-subdomain-mode" :label="t('domain')"
+                        :disabled="busy" :options="[
+                            { value: 'normal', label: t('normalSubdomain') },
+                            { value: 'random', label: t('enableRandomSubdomain') },
+                            { value: 'custom', label: t('enableCustomSubdomain') },
+                        ]" />
                     <p v-if="subdomainMode === 'random'" class="tw:m-0 tw:text-xs tw:text-muted-foreground">
                         {{ t('randomSubdomainTip') }}
                     </p>

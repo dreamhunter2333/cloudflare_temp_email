@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import type { IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
@@ -11,7 +12,6 @@ import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
-import UiRadio from '@/components/ui/UiRadio.vue'
 import { useGlobalState } from '../../store'
 import { getErrorMessage } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
@@ -217,23 +217,9 @@ const handleCreated = (editor: IDomEditor) => {
                         <span id="admin-send-mail-content-label" class="tw:text-xs tw:font-semibold tw:text-foreground">
                             {{ t('content') }} <span class="tw:text-destructive">*</span>
                         </span>
-                        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-                            <div
-                                role="radiogroup"
-                                aria-labelledby="admin-send-mail-content-label"
-                                class="tw:inline-flex tw:items-center tw:rounded-lg tw:border tw:border-border tw:bg-muted/50 tw:p-0.5"
-                            >
-                                <UiRadio
-                                    v-for="option in contentTypes"
-                                    :key="option.value"
-                                    v-model="sendMailModel.contentType"
-                                    name="admin-send-mail-content-type"
-                                    :value="option.value"
-                                    variant="segmented"
-                                >
-                                    {{ option.label }}
-                                </UiRadio>
-                            </div>
+                        <div class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:gap-2">
+                            <UiChoiceRow v-model="sendMailModel.contentType" name="admin-send-mail-content-type" :options="contentTypes"
+                                :label="t('content')" hide-label class="tw:min-w-0 tw:flex-1" />
                             <UiButton v-if="sendMailModel.contentType !== 'text'" variant="outline" size="sm"
                                 @click="isPreview = !isPreview">
                                 <Pencil v-if="isPreview" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />

@@ -18,7 +18,7 @@ for (const [locale, mails, webhook, testLabel, specified, mailId, invalid] of [
     await page.getByText(webhook, { exact: true }).click();
     await page.getByRole('button', { name: testLabel, exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByText(specified, { exact: true }).click();
+    await dialog.getByRole('radio', { name: specified, exact: true }).check();
     await expect(dialog.getByPlaceholder(mailId, { exact: true })).toBeVisible();
     await dialog.getByRole('button', { name: testLabel, exact: true }).click();
     await expect(page.getByText(invalid, { exact: true })).toBeVisible();
@@ -52,7 +52,7 @@ test('Webhook test dialog selects random or specified email', async ({ page }) =
   expect(requests).toHaveLength(1);
   expect(requests[0]).not.toHaveProperty('mail_id');
   await open.click();
-  await dialog.getByText('指定 ID', { exact: true }).click();
+  await dialog.getByRole('radio', { name: '随机邮件', exact: true }).press('ArrowRight');
   await dialog.getByRole('button', { name: '测试', exact: true }).click();
   await expect(page.getByText('请输入有效的正整数邮件 ID', { exact: true })).toBeVisible();
   expect(requests).toHaveLength(1);
@@ -67,7 +67,7 @@ test('Webhook test dialog selects random or specified email', async ({ page }) =
   await expect(dialog).toBeHidden();
   expect(requests[2].mail_id).toBe(123);
   await open.click();
-  await dialog.getByText('随机邮件', { exact: true }).click();
+  await dialog.getByRole('radio', { name: '随机邮件', exact: true }).check();
   await dialog.getByRole('button', { name: '测试', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(requests[3]).not.toHaveProperty('mail_id');

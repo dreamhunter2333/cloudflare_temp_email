@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Einzelauswahl an die verfügbare Breite anpassen und in der Verwaltung vorzeitige Umbrüche des Mailfilters sowie das Springen der Seitenleiste beim Menüwechsel verhindern.
 - fix: |Frontend| Auf niedrigen Bildschirmen bleibt die Schaltfläche „Anwenden“ in der Datumsauswahl der Admin-Statistik vollständig erreichbar.
 - fix: |Frontend| Die ersten Sprachoptionen werden im mobilen Menü nicht mehr abgeschnitten.
 - fix: |Frontend| Auf Mobilgeräten öffnen sich empfangene und gesendete Nachrichten direkt unter der Kopfzeile der Website.

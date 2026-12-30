@@ -53,7 +53,7 @@ test('Webhook configures the generic editor with server-supported fields and ope
     await page.keyboard.press('Escape');
     const openCheck = page.locator('#app').getByRole('button', { name: 'Check only', exact: true });
     await openCheck.click();
-    await page.getByRole('dialog').getByText('Specify ID', { exact: true }).click();
+    await page.getByRole('dialog').getByRole('radio', { name: 'Specify ID', exact: true }).check();
     await page.getByRole('dialog').getByPlaceholder('Email ID', { exact: true }).fill(String(mails.results[0].id));
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
     const saveAndCheck = async () => {
@@ -106,9 +106,9 @@ for (const [operator, label] of [['equals', '等于'], ['contains', '包含'], [
     await page.locator('.n-base-select-option').getByText(sensitiveLabel, { exact: true }).click();
     await save.click();
     await expect.poll(() => saved.at(-1)?.filter).toEqual(original);
-    await editor.getByText('JSON', { exact: true }).click();
+    await editor.getByRole('radio', { name: '可视化', exact: true }).press('ArrowRight');
     expect(JSON.parse(await editor.getByRole('textbox', { name: 'JSON', exact: true }).inputValue())).toEqual(original);
-    await editor.getByText('可视化', { exact: true }).click();
+    await editor.getByRole('radio', { name: '可视化', exact: true }).check();
     await expect(selector).toContainText(sensitiveLabel);
   });
 }
@@ -148,7 +148,7 @@ test('Rule checking and legacy delivery use separate dialogs, requests and mail 
   }
   await editor.getByPlaceholder('匹配值', { exact: true }).first().fill('@example.com');
   expect(await editor.locator('input[placeholder="匹配值"]').count()).toBe(2);
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   const json = editor.getByRole('textbox', { name: 'JSON', exact: true });
   const visual = JSON.parse(await json.inputValue());
   expect(visual.operator).toBe('and');
@@ -159,7 +159,7 @@ test('Rule checking and legacy delivery use separate dialogs, requests and mail 
   await expect(save).toBeDisabled();
   await json.fill(JSON.stringify(expression));
   await expect(save).toBeEnabled();
-  await editor.getByText('可视化', { exact: true }).click();
+  await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   await expect(editor.getByPlaceholder('匹配值', { exact: true }).first()).toHaveValue('^DOWN');
   const saveResponse = page.waitForResponse(res => res.url().endsWith('/admin/mail_webhook/settings') && res.request().method() === 'POST');
   await save.click();
@@ -179,7 +179,7 @@ test('Rule checking and legacy delivery use separate dialogs, requests and mail 
   const urlInput = page.locator('.n-form-item').filter({ has: page.getByText('URL', { exact: true }) }).getByRole('textbox');
   await urlInput.fill('');
   await openCheck.click();
-  await page.getByRole('dialog').getByText('指定 ID', { exact: true }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: '随机邮件', exact: true }).press('ArrowRight');
   await page.getByRole('dialog').getByRole('button', { name: '仅检查规则', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(checked).toHaveLength(1);
@@ -291,14 +291,14 @@ test('Rule check errors and loading state never affect legacy delivery tests', a
     const openCheck = page.locator('#app').getByRole('button', { name: '仅检查规则', exact: true });
     await openCheck.click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByText('指定 ID', { exact: true }).click();
+    await dialog.getByRole('radio', { name: '指定 ID', exact: true }).check();
     await dialog.getByPlaceholder('邮件 ID', { exact: true }).fill('987');
     await dialog.getByRole('button', { name: '仅检查规则', exact: true }).click();
     await expect(page.getByText('[400]: Cannot evaluate filter', { exact: true })).toBeVisible();
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: '取消', exact: true }).click();
     await page.locator('#app').getByRole('button', { name: '测试', exact: true }).click();
-    await dialog.getByText('指定 ID', { exact: true }).click();
+    await dialog.getByRole('radio', { name: '指定 ID', exact: true }).check();
     await dialog.getByPlaceholder('邮件 ID', { exact: true }).fill('123');
     await dialog.getByRole('button', { name: '测试', exact: true }).click();
     await expect.poll(() => sent.at(-1)?.mail_id).toBe(123);
@@ -326,7 +326,7 @@ test('Invalid JSON draft does not prevent disabling the webhook', async ({ page 
   });
   await openAdminWebhook(page);
   const editor = page.getByTestId('filter-editor').first();
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill('{');
   const save = page.getByRole('button', { name: '保存', exact: true });
   await expect(save).toBeDisabled();
@@ -355,9 +355,9 @@ test('Nested visual edits and failed saves never mutate the last saved filter', 
     { field: 'subject', operator: 'regex', value: '^EDITED', options: { flags: 'i' } },
     { operator: 'not', children: [{ field: 'text', operator: 'contains', value: 'paused' }] },
   ] }] };
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(JSON.stringify(updated));
-  await editor.getByText('可视化', { exact: true }).click();
+  await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   const failed = page.waitForResponse(res => res.url().endsWith('/admin/mail_webhook/settings') && res.request().method() === 'POST');
   await save.click();
   expect((await failed).status()).toBe(500);
@@ -396,10 +396,10 @@ for (const original of [expression, null]) {
           return (await request.get(endpoint)).json();
         };
         for (const expectedFilter of [original, valid]) {
-          await editor.getByText('JSON', { exact: true }).click();
+          await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
           await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(JSON.stringify(valid));
           if (mode === 'regex') {
-            await editor.getByText('可视化', { exact: true }).click();
+            await editor.getByRole('radio', { name: '可视化', exact: true }).check();
             await editor.getByRole('textbox', { name: '匹配值', exact: true }).fill('[');
           } else {
             await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(mode === 'json' ? '{' : JSON.stringify({ ...valid, field: 'headerFrom' }));
@@ -426,7 +426,7 @@ for (const original of [expression, null]) {
             await expect(save).toBeDisabled();
             await expect(editor.getByRole('textbox', { name: 'JSON', exact: true })).toHaveValue(mode === 'json' ? '{' : JSON.stringify({ ...valid, field: 'headerFrom' }));
             await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(JSON.stringify(valid));
-            await editor.getByText('可视化', { exact: true }).click();
+            await editor.getByRole('radio', { name: '可视化', exact: true }).check();
           }
           await expect(save).toBeEnabled();
           expect(await saveAndRead()).toMatchObject({ enabled: true, filter: valid });
@@ -458,7 +458,7 @@ for (const scope of ['admin', 'mailbox']) {
         await page.getByText('Webhook Settings', { exact: true }).click();
       }
       const editor = page.getByTestId('filter-editor').first();
-      await editor.getByText('JSON', { exact: true }).click();
+      await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
       const json = editor.getByRole('textbox', { name: 'JSON', exact: true });
       const save = page.getByRole('button', { name: 'Save', exact: true });
       const openCheck = page.locator('#app').getByRole('button', { name: 'Check only', exact: true });
@@ -492,7 +492,7 @@ for (const scope of ['admin', 'mailbox']) {
       // Select this test's mail explicitly, rather than depending on the random admin sample.
       const mails = await (await request.get(`${WORKER_URL}/api/mails?limit=1&offset=0`, { headers })).json();
       await openCheck.click();
-      await page.getByRole('dialog').getByText('Specify ID', { exact: true }).click();
+      await page.getByRole('dialog').getByRole('radio', { name: 'Specify ID', exact: true }).check();
       await page.getByRole('dialog').getByPlaceholder('Email ID', { exact: true }).fill(String(mails.results[0].id));
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
       await check(200);
@@ -526,7 +526,7 @@ test('Invalid editor structure blocks saving and rule checking but never legacy 
   const save = page.getByRole('button', { name: '保存', exact: true });
   const openTest = page.locator('#app').getByRole('button', { name: '测试', exact: true });
   const openCheck = page.locator('#app').getByRole('button', { name: '仅检查规则', exact: true });
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   const json = editor.getByRole('textbox', { name: 'JSON', exact: true });
   const leaf = { field: 'subject', operator: 'regex', value: '^DOWN', options: { flags: 'i' } };
   for (const invalid of [
@@ -552,7 +552,7 @@ test('Invalid editor structure blocks saving and rule checking but never legacy 
   expect(saved).toHaveLength(0);
   expect(tested).toHaveLength(0);
   await json.fill(JSON.stringify(leaf));
-  await editor.getByText('可视化', { exact: true }).click();
+  await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   const value = editor.getByRole('textbox', { name: '匹配值', exact: true });
   await value.fill('[');
   await expect(save).toBeEnabled();
@@ -575,9 +575,9 @@ test('Depth disables further grouping and node limits block saving without losin
   const leaf = { field: 'subject', operator: 'contains', value: 'DOWN' };
   let deep: any = leaf;
   for (let i = 0; i < 7; i++) deep = { operator: 'not', children: [deep] };
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(JSON.stringify(deep));
-  await editor.getByText('可视化', { exact: true }).click();
+  await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   await editor.locator('[aria-label="规则类型"]').last().click();
   await expect(page.locator('.n-base-select-option:visible')).toHaveCount(4);
   await expect(page.locator('.n-base-select-option:visible.n-base-select-option--disabled')).toHaveCount(3);
@@ -585,14 +585,14 @@ test('Depth disables further grouping and node limits block saving without losin
   const tree = (count: number): any => count === 1 ? leaf : { operator: 'and', children: [
     tree(Math.floor(count / 2)), tree(Math.ceil(count / 2)),
   ] };
-  await editor.getByText('JSON', { exact: true }).click();
+  await editor.getByRole('radio', { name: 'JSON', exact: true }).check();
   const json = editor.getByRole('textbox', { name: 'JSON', exact: true });
   await json.fill(JSON.stringify(tree(50)));
   await expect(page.getByRole('button', { name: '保存', exact: true })).toBeEnabled();
   await json.fill(JSON.stringify(tree(51)));
   await expect(page.getByRole('button', { name: '保存', exact: true })).toBeDisabled();
   await json.fill(JSON.stringify(deep));
-  await editor.getByText('可视化', { exact: true }).click();
+  await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   await expect(editor.getByRole('button', { name: '移除', exact: true }).first()).toBeVisible();
 });
 

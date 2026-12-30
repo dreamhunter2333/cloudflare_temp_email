@@ -439,7 +439,7 @@ onMounted(async () => {
       <!-- Desktop collapsible single-level grouped sidebar (full or 56px icon rail) -->
       <aside
         v-else
-        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs tw:transition-[width] tw:duration-200 tw:md:sticky tw:md:top-[72px]"
+        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs tw:transition-[width] tw:duration-200 tw:md:sticky tw:md:top-[calc(var(--app-header-height)+0.75rem)]"
         :class="desktopSidebarCollapsed ? 'tw:w-14 tw:items-center' : 'tw:w-56 tw:p-2.5'"
       >
         <div
