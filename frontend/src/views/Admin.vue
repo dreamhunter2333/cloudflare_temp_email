@@ -439,11 +439,11 @@ onMounted(async () => {
       <!-- Desktop collapsible single-level grouped sidebar (full or 56px icon rail) -->
       <aside
         v-else
-        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs tw:transition-[width] tw:duration-200 tw:md:sticky tw:md:top-[calc(var(--app-header-height)+0.75rem)]"
+        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:shrink-0 tw:flex-col tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs tw:transition-[width] tw:duration-200 tw:md:sticky tw:md:top-[calc(var(--app-header-height)+0.75rem)]"
         :class="desktopSidebarCollapsed ? 'tw:w-14 tw:items-center' : 'tw:w-56 tw:p-2.5'"
       >
         <div
-          class="tw:flex tw:w-full tw:items-center tw:border-b tw:border-border/70 tw:pb-1.5"
+          class="tw:box-border tw:flex tw:w-full tw:shrink-0 tw:items-center tw:border-b tw:border-border/70 tw:pb-1.5"
           :class="desktopSidebarCollapsed ? 'tw:justify-center' : 'tw:justify-between tw:gap-1 tw:px-2'"
         >
           <span v-if="!desktopSidebarCollapsed" class="tw:truncate tw:text-xs tw:font-semibold tw:text-foreground">
@@ -461,43 +461,45 @@ onMounted(async () => {
           </button>
         </div>
 
-        <template v-for="(group, groupIdx) in navGroups" :key="group.key">
-          <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5 tw:w-full" />
-          <div class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
-            <div
-              v-if="group.label && !desktopSidebarCollapsed"
-              class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
-            >
-              {{ group.label }}
-            </div>
-            <nav class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
-              <button
-                v-for="item in group.items"
-                :key="item.key"
-                type="button"
-                :aria-pressed="adminTab === item.key"
-                :aria-label="item.label"
-                class="tw:box-border tw:flex tw:cursor-pointer tw:items-center tw:rounded-lg tw:border-0 tw:font-medium tw:transition-colors"
-                :class="[
-                  desktopSidebarCollapsed
-                    ? 'tw:h-9 tw:w-9 tw:justify-center tw:p-0'
-                    : 'tw:w-full tw:gap-2.5 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px]',
-                  adminTab === item.key
-                    ? 'tw:bg-brand-soft tw:text-brand'
-                    : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground',
-                ]"
-                @mouseenter="showRailTooltip($event, item.label)"
-                @mouseleave="hideRailTooltip"
-                @focus="showRailTooltip($event, item.label)"
-                @blur="hideRailTooltip"
-                @click="() => { hideRailTooltip(); selectAdminTab(item.key) }"
+        <div class="tw:flex tw:min-h-0 tw:w-full tw:flex-col tw:gap-2 tw:overflow-y-auto tw:overscroll-contain">
+          <template v-for="(group, groupIdx) in navGroups" :key="group.key">
+            <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5 tw:w-full" />
+            <div class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
+              <div
+                v-if="group.label && !desktopSidebarCollapsed"
+                class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
               >
-                <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
-                <span v-if="!desktopSidebarCollapsed" class="tw:truncate">{{ item.label }}</span>
-              </button>
-            </nav>
-          </div>
-        </template>
+                {{ group.label }}
+              </div>
+              <nav class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
+                <button
+                  v-for="item in group.items"
+                  :key="item.key"
+                  type="button"
+                  :aria-pressed="adminTab === item.key"
+                  :aria-label="item.label"
+                  class="tw:box-border tw:flex tw:cursor-pointer tw:items-center tw:rounded-lg tw:border-0 tw:font-medium tw:transition-colors"
+                  :class="[
+                    desktopSidebarCollapsed
+                      ? 'tw:h-9 tw:w-9 tw:max-w-full tw:justify-center tw:p-0'
+                      : 'tw:w-full tw:gap-2.5 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px]',
+                    adminTab === item.key
+                      ? 'tw:bg-brand-soft tw:text-brand'
+                      : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground',
+                  ]"
+                  @mouseenter="showRailTooltip($event, item.label)"
+                  @mouseleave="hideRailTooltip"
+                  @focus="showRailTooltip($event, item.label)"
+                  @blur="hideRailTooltip"
+                  @click="() => { hideRailTooltip(); selectAdminTab(item.key) }"
+                >
+                  <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                  <span v-if="!desktopSidebarCollapsed" class="tw:truncate">{{ item.label }}</span>
+                </button>
+              </nav>
+            </div>
+          </template>
+        </div>
 
         <Teleport to="body">
           <div
