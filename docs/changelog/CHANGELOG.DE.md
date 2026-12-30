@@ -43,6 +43,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Auf Mobilgeräten öffnen sich empfangene und gesendete Nachrichten direkt unter der Kopfzeile der Website.
 - fix: |Frontend| Das Abzeichen der Admin-Konsole wird auf schmalen Bildschirmen nicht mehr abgeschnitten.
 - fix: |Frontend| Farbschemata übersetzen, den doppelten Tab „Über“ durch die Supportseite ersetzen und `/admin` zur Vermeidung von API-Pfadkonflikten auf `/admin-portal` umleiten.
 - fix: |Frontend| Beim Ändern der Fenstergröße die Seitenzahlen vollständig anzeigen und in Rechts-nach-links-Layouts die Blätterpfeile spiegeln.

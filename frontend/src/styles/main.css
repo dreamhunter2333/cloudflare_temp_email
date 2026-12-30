@@ -9,6 +9,7 @@
  * Theme preset overrides and .dark class synchronization are wired in PR 3.2.
  */
 :root {
+  --app-header-height: 3.5rem;
   --background: #f8faf9;
   --foreground: #0f172a;
   --card: #ffffff;

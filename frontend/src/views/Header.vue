@@ -232,7 +232,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <header class="tw:box-border tw:sticky tw:top-0 tw:z-30 tw:h-14 tw:w-full tw:border-b tw:border-border tw:bg-card/90 tw:backdrop-blur-md">
+  <header class="tw:box-border tw:sticky tw:top-0 tw:z-30 tw:h-(--app-header-height) tw:w-full tw:border-b tw:border-border tw:bg-card/90 tw:backdrop-blur-md">
     <div ref="headerBar" class="header-extra tw:box-border tw:mx-auto tw:flex tw:h-full tw:max-w-7xl tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:sm:px-6">
       <!-- Brand + Primary Navigation -->
       <div class="tw:flex tw:items-center tw:gap-3 tw:lg:gap-5 tw:min-w-0 tw:flex-1">
