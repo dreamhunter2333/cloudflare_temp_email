@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Check, Pencil, Plus, Trash2, X } from '@lucide/vue'
 
 export interface UiStringListOption {
@@ -35,6 +35,7 @@ const focused = ref(false)
 const addInputRef = ref<HTMLInputElement | null>(null)
 
 const editingIndex = ref<number | null>(null)
+const editingOriginal = ref<string | null>(null)
 const editingVal = ref('')
 const editInputRef = ref<HTMLInputElement | HTMLInputElement[] | null>(null)
 const isComposing = ref(false)
@@ -102,6 +103,7 @@ const startEdit = async (index: number) => {
   if (props.disabled || !props.allowCreate) return
   cancelAdd()
   editingIndex.value = index
+  editingOriginal.value = items.value[index] ?? null
   editingVal.value = items.value[index] ?? ''
   await nextTick()
   const inputEl = Array.isArray(editInputRef.value) ? editInputRef.value[0] : editInputRef.value
@@ -110,12 +112,17 @@ const startEdit = async (index: number) => {
 
 const cancelEdit = () => {
   editingIndex.value = null
+  editingOriginal.value = null
   editingVal.value = ''
 }
 
 const commitEdit = () => {
   if (editingIndex.value === null) return
   const idx = editingIndex.value
+  if (items.value[idx] !== editingOriginal.value) {
+    cancelEdit()
+    return
+  }
   const nextVal = editingVal.value.trim()
   if (!nextVal) {
     cancelEdit()
@@ -153,6 +160,12 @@ const onAddEsc = (e: KeyboardEvent) => {
   e.preventDefault()
   cancelAdd()
 }
+
+watch(items, (next) => {
+  if (editingIndex.value !== null && next[editingIndex.value] !== editingOriginal.value) {
+    cancelEdit()
+  }
+})
 
 const onAddFocus = () => {
   if (blurTimer) {
