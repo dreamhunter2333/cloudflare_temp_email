@@ -20,7 +20,7 @@
 ### Fonctionnalités
 
 - feat: |UI| Achève la migration et la refonte moderne de toutes les vues de la Console d’Administration (Utilisateurs, Paramètres, OAuth2, Rôles, Paramètres globaux, Codes d’échange, Config Worker, Telegram, Webhook, Extraction IA, Liste noire IP, Base de données, Maintenance, Création/Lot, Rédaction, Statistiques et tiroir mobile) avec des composants maison sans balises Naive UI.
-- feat: |Interface| Ouvrez la page Apparence depuis la barre supérieure ou le menu mobile. Le bouton de thème alterne entre les modes automatique, clair et sombre.
+- feat: |Interface| Ouvrez la page Apparence depuis la barre supérieure ou le menu mobile. Le bouton de thème alterne entre les modes automatique, clair et sombre. Sur ordinateur, le bouton affiche le mode sélectionné.
 - feat: |Interface| Modernisation de la mise en page de la console d'administration avec une barre latérale groupée sur bureau et un menu mobile, et refonte des pages Statistiques, Boîtes mail, Création/Création par lot, E-mails/Envoyés/Rédiger et Accès expéditeur avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
 - feat: |UI| Modernisation des pages du centre utilisateur (Gestion des adresses, Boîte/Envoyés/Rédaction utilisateur, Paramètres et dialogues Passkey, Liaison d’adresse et retour OAuth2) avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
 - feat: |UI| Modernisation des pages de boîte aux lettres (Rédaction d’e-mail, Paramètres du compte, Web Push, Réponse automatique, Pièces jointes S3, Adresses locales et Mode simplifié) avec des cartes, boîtes de dialogue et contrôles adaptés au thème.
