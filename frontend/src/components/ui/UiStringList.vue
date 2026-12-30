@@ -282,7 +282,7 @@ const onAddBlur = () => {
         :key="opt.value"
         type="button"
         class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-1.5 tw:text-start tw:text-xs tw:text-foreground tw:transition-colors tw:hover:bg-accent"
-        @mousedown.prevent="addItem(opt.value, true)"
+        @mousedown.left.prevent="addItem(opt.value, true)"
       >
         <span class="tw:truncate">{{ opt.label }}</span>
       </button>

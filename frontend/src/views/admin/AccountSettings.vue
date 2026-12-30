@@ -18,6 +18,7 @@ import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
 import UiStringList from '@/components/ui/UiStringList.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
 import UiTagInput from '@/components/ui/UiTagInput.vue'
+import { useUiLabel } from '@/components/ui/useUiLabel'
 
 type MatchMode = 'any' | 'all'
 
@@ -253,12 +254,22 @@ const emailForwardingColumns = computed<UiTableColumn<EmailForwardingRule>[]>(()
         'aria-label': t('delete_rule'),
         class: 'tw:inline-flex tw:h-7 tw:w-7 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-md tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-destructive',
         onClick: () => {
-          emailForwardingList.value = emailForwardingList.value.filter((_, i) => i !== index)
-          message.success(t('delete_success'))
+          pendingDeleteRuleIndex.value = index
         },
       }, [h(Trash2, { class: 'tw:h-3.5 tw:w-3.5' })]),
   },
 ])
+
+const pendingDeleteRuleIndex = ref<number | null>(null)
+const uiLabel = useUiLabel()
+
+const confirmDeleteRule = () => {
+  const index = pendingDeleteRuleIndex.value
+  if (index === null) return
+  emailForwardingList.value = emailForwardingList.value.filter((_, i) => i !== index)
+  pendingDeleteRuleIndex.value = null
+  message.success(t('delete_success'))
+}
 
 const openEmailForwardingModal = () => {
   emailForwardingList.value = emailRuleSettings.value.emailForwardingList
@@ -586,6 +597,25 @@ onMounted(async () => {
           </UiButton>
         </div>
       </div>
+    </UiDialog>
+
+    <UiDialog
+      :show="pendingDeleteRuleIndex !== null"
+      :title="t('delete_rule')"
+      class="tw:max-w-[420px]"
+      @update:show="(val: boolean) => { if (!val) pendingDeleteRuleIndex = null }"
+    >
+      <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('delete_rule_confirm') }}</p>
+      <template #footer>
+        <div class="tw:flex tw:justify-end tw:gap-2">
+          <UiButton variant="outline" size="sm" @click="pendingDeleteRuleIndex = null">
+            {{ uiLabel('cancel', 'Cancel') }}
+          </UiButton>
+          <UiButton variant="destructive" size="sm" @click="confirmDeleteRule">
+            {{ t('delete_rule') }}
+          </UiButton>
+        </div>
+      </template>
     </UiDialog>
   </div>
 </template>

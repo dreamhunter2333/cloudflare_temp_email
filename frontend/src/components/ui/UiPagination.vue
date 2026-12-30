@@ -57,7 +57,15 @@ watch([width, () => props.page, pageCount], async () => {
     compact.value = strip.scrollWidth > strip.clientWidth
     await nextTick()
     const activeBtn = strip.querySelector<HTMLElement>('[aria-current="page"]')
-    activeBtn?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+    if (activeBtn) {
+      const stripRect = strip.getBoundingClientRect()
+      const buttonRect = activeBtn.getBoundingClientRect()
+      if (buttonRect.left < stripRect.left) {
+        strip.scrollLeft += buttonRect.left - stripRect.left
+      } else if (buttonRect.right > stripRect.right) {
+        strip.scrollLeft += buttonRect.right - stripRect.right
+      }
+    }
   }
 })
 

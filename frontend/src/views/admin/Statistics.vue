@@ -173,7 +173,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
                     v-if="showTime"
                     role="dialog"
                     :aria-label="t('dateRange')"
-                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:mt-2 tw:w-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:absolute tw:sm:inset-x-auto tw:sm:end-0 tw:sm:w-[320px]"
+                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:mt-2 tw:max-h-[calc(100dvh-6rem)] tw:w-auto tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:absolute tw:sm:inset-x-auto tw:sm:end-0 tw:sm:w-[320px]"
                     @keydown.esc="showTime = false"
                 >
                     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
