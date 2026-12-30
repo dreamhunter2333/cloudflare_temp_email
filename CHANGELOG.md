@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Show revoked sending permissions with a neutral badge in the admin panel.
 - fix: |Frontend| Keep the admin sidebar title and toggle visible while scrolling the desktop menu.
 - fix: |Frontend| Collapse status and language labels before the main navigation on narrow desktop headers.
 - fix: |Frontend| Adapt single-choice controls to the available width and prevent early wrapping of the admin mail filter and sidebar shifts when switching menus.

@@ -44,6 +44,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Exibir as permissões de envio revogadas com um selo cinza no painel de administração.
 - fix: |Frontend| O título e o botão de recolher a barra lateral permanecem visíveis ao rolar o menu de administração no computador.
 - fix: |Frontend| Quando faltar espaço no cabeçalho do desktop, ocultar primeiro os rótulos de status e idioma e por último os da navegação principal.
 - fix: |Frontend| Adaptar os controles de escolha única à largura disponível e evitar que o filtro de e-mails quebre a linha antes do necessário e que a barra lateral se mova ao trocar de menu no painel de administração.
