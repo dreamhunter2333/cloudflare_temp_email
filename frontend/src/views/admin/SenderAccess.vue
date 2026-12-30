@@ -76,20 +76,26 @@ const updateData = async () => {
 const fetchData = async () => {
   try {
     addressQuery.value = addressQuery.value.trim();
+    const offset = (page.value - 1) * pageSize.value;
     const { results, count: addressCount } = await api.fetch<SenderAccessListResponse>(
       `/admin/address_sender`
       + `?limit=${pageSize.value}`
-      + `&offset=${(page.value - 1) * pageSize.value}`
+      + `&offset=${offset}`
       + (addressQuery.value ? `&address=${addressQuery.value}` : '')
     );
     data.value = results;
-    if (addressCount > 0) {
+    if (offset === 0) {
       count.value = addressCount;
     }
   } catch (error) {
     console.log(error)
     message.error(getErrorMessage(error));
   }
+}
+
+const searchData = () => {
+  if (page.value === 1) return fetchData();
+  page.value = 1;
 }
 
 const columns = computed<UiTableColumn<SenderAccessRow>[]>(() => [
@@ -102,9 +108,9 @@ const columns = computed<UiTableColumn<SenderAccessRow>[]>(() => [
   {
     title: t('address'),
     key: "address",
-    minWidth: 220,
+    minWidth: 180,
     render(row) {
-      return h('span', { class: 'tw:font-mono tw:text-[13px] tw:text-foreground tw:whitespace-nowrap' }, row.address);
+      return h('span', { class: 'tw:font-mono tw:text-[13px] tw:text-foreground tw:wrap-anywhere' }, row.address);
     }
   },
   {
@@ -127,9 +133,9 @@ const columns = computed<UiTableColumn<SenderAccessRow>[]>(() => [
     width: 110,
     render(row) {
       if (!row.review_status) return '—';
-      if (row.review_status === 'revoked') return h(UiBadge, { variant: 'default' }, () => t('revoked'));
+      if (row.review_status === 'revoked') return h(UiBadge, { variant: 'default', class: 'tw:whitespace-nowrap' }, () => t('revoked'));
       const pending = row.review_status === 'pending';
-      return h(UiBadge, { variant: pending ? 'warning' : 'brand' },
+      return h(UiBadge, { variant: pending ? 'warning' : 'brand', class: 'tw:whitespace-nowrap' },
         { default: () => t(pending ? 'pending' : 'reviewed') });
     }
   },
@@ -257,23 +263,23 @@ onMounted(async () => {
         clearable
         :placeholder="t('address')"
         class="tw:min-w-[180px] tw:flex-1"
-        @enter="fetchData"
+        @enter="searchData"
       >
         <template #prefix>
           <Search class="tw:h-3.5 tw:w-3.5" />
         </template>
       </UiInput>
-      <UiButton variant="brand" size="sm" @click="fetchData">
+      <UiButton variant="brand" size="sm" @click="searchData">
         <Search class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
         <span>{{ t('query') }}</span>
       </UiButton>
     </div>
 
     <UiDataTable
+      class="tw:[&_th]:px-2 tw:[&_td]:px-2"
       :columns="columns"
       :data="data"
       :row-key="(row: SenderAccessRow) => row.id"
-      :min-width="820"
     >
       <template #footer>
         <UiPagination

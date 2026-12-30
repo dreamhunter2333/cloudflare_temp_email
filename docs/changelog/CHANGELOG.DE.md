@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Die Statusspalten der Sendeberechtigungen bleiben sichtbar und eine erfolglose Suche setzt die Gesamtzahl auf null.
 - fix: |Frontend| Widerrufene Sendeberechtigungen im Adminbereich mit einem grauen Statusetikett anzeigen.
 - fix: |Frontend| Beim Scrollen im Admin-Menü auf dem Desktop bleiben Titel und Umschaltknopf der Seitenleiste sichtbar.
 - fix: |Frontend| Bei wenig Platz in der Desktop-Kopfzeile zuerst die Beschriftungen für Status und Sprache ausblenden, die der Hauptnavigation zuletzt.

@@ -44,6 +44,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Mantiene visibles los estados de los permisos de envío y pone el total a cero si no hay resultados.
 - fix: |Frontend| Mostrar los permisos de envío revocados con una insignia gris en el panel de administración.
 - fix: |Frontend| El título y el botón para contraer la barra lateral permanecen visibles al desplazarse por el menú de administración en escritorio.
 - fix: |Frontend| En la cabecera de escritorio, ocultar primero las etiquetas de estado e idioma y, por último, las de navegación principal.
