@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
-import { onClickOutside, useAsyncState } from '@vueuse/core'
+import { onClickOutside, useAsyncState, useEventListener } from '@vueuse/core'
 import { CalendarRange, ChevronDown, RefreshCw } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
@@ -65,7 +65,40 @@ const range = ref<DateRangeTuple>(presetRange(7))
 const preset = ref<PresetOption | null>(presets[1])
 const showTime = ref(false)
 const pickerRef = ref<HTMLElement | null>(null)
+const panelStyle = ref<Record<string, string>>({})
 onClickOutside(pickerRef, () => { showTime.value = false })
+
+const updatePanelPosition = () => {
+    const el = pickerRef.value
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const margin = 12
+    const spaceBelow = window.innerHeight - rect.bottom - margin
+    const spaceAbove = rect.top - margin
+    const style: Record<string, string> = {}
+    if (spaceBelow >= 220) {
+        style.top = `${rect.bottom + 8}px`
+        style.maxHeight = `${window.innerHeight - rect.bottom - 20}px`
+    } else if (spaceAbove >= 220) {
+        style.bottom = `${window.innerHeight - rect.top + 8}px`
+        style.maxHeight = `${rect.top - 20}px`
+    } else {
+        style.top = `${margin}px`
+        style.maxHeight = `${Math.max(120, window.innerHeight - margin * 2)}px`
+    }
+    if (window.innerWidth >= 640) {
+        const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(el).direction === 'rtl'
+        if (isRtl) {
+            style.left = `${Math.max(margin, Math.min(rect.left, window.innerWidth - 320 - margin))}px`
+        } else {
+            style.right = `${Math.max(margin, window.innerWidth - rect.right)}px`
+        }
+    }
+    panelStyle.value = style
+}
+useEventListener(window, 'resize', () => {
+    if (showTime.value) updatePanelPosition()
+})
 
 const draftFrom = ref(range.value[0])
 const draftTo = ref(range.value[1])
@@ -143,6 +176,7 @@ watch(showTime, value => {
     if (value) {
         draftFrom.value = range.value[0]
         draftTo.value = range.value[1]
+        updatePanelPosition()
     }
 })
 watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undefined, undefined, undefined]) => {
@@ -173,7 +207,8 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
                     v-if="showTime"
                     role="dialog"
                     :aria-label="t('dateRange')"
-                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:mt-2 tw:max-h-[calc(100dvh-6rem)] tw:w-auto tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:absolute tw:sm:inset-x-auto tw:sm:end-0 tw:sm:w-[320px]"
+                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:w-auto tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:inset-x-auto tw:sm:w-[320px]"
+                    :style="panelStyle"
                     @keydown.esc="showTime = false"
                 >
                     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">

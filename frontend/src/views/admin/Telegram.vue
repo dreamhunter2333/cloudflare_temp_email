@@ -108,7 +108,7 @@ onMounted(async () => {
     :show-save="telegramEnabled"
     @save="saveSettings"
   >
-    <template v-if="telegramEnabled" #actions>
+    <template #actions>
       <UiButton variant="outline" size="sm" :loading="checkingStatus" @click="fetchStatus">
         <Activity class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
         <span>{{ t('status') }}</span>

@@ -73,3 +73,29 @@ for (const initialFails of [false, true]) {
     await expect.poll(() => requests.slice(2)).toEqual(['true']);
   });
 }
+
+test('keeps date picker Apply button reachable on short landscape mobile screens', async ({ page }) => {
+  const { releaseInitialTotals } = await mockStatistics(page);
+  releaseInitialTotals();
+  await page.setViewportSize({ width: 640, height: 320 });
+  await page.goto(`${FRONTEND_URL}/en/admin`);
+
+  const dashboard = page.locator('.dashboard');
+  await expect(dashboard).toHaveAttribute('aria-busy', 'false');
+
+  const timeRange = page.getByRole('button', { name: 'Time range', exact: true });
+  await timeRange.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Time range' });
+  await expect(dialog).toBeVisible();
+
+  const applyButton = dialog.getByRole('button', { name: 'Apply', exact: true });
+  await expect(applyButton).toBeVisible();
+  const box = await applyButton.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(320);
+
+  await applyButton.click();
+  await expect(dialog).toBeHidden();
+});
