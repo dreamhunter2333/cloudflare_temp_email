@@ -44,6 +44,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| El título y el botón para contraer la barra lateral permanecen visibles al desplazarse por el menú de administración en escritorio.
 - fix: |Frontend| En la cabecera de escritorio, ocultar primero las etiquetas de estado e idioma y, por último, las de navegación principal.
 - fix: |Frontend| Adaptar los controles de selección única al ancho disponible y evitar que el filtro de correo salte de línea antes de tiempo y la barra lateral se desplace al cambiar de menú en el panel de administración.
 - fix: |Frontend| Permitir ver completo el botón Aplicar del selector de fechas de las estadísticas de administración en pantallas de poca altura.

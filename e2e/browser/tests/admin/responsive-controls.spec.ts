@@ -22,6 +22,25 @@ test('subdomain overrides survive resizing and can be cleared from the dropdown'
   expect((await saved).postDataJSON().addressCreationSettings.enableSubdomainMatch).toBeNull();
 });
 
+test('admin sidebar toggle stays in place while scrolling the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 460 });
+  await page.goto(`${FRONTEND_URL}/en/admin-portal`);
+  const sidebar = page.locator('main aside');
+  const toggle = sidebar.getByRole('button', { name: /sidebar/i });
+  const items = sidebar.locator('nav button');
+  await expect(items.first()).toBeInViewport();
+  await expect(items.last()).not.toBeInViewport();
+  const top = (await toggle.boundingBox())!.y;
+  await sidebar.hover();
+  await page.mouse.wheel(0, 1500);
+  await expect(items.last()).toBeInViewport({ ratio: 1 });
+  await page.mouse.wheel(0, 250);
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  expect((await toggle.boundingBox())!.y).toBe(top);
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName('Expand sidebar');
+});
+
 test('admin sidebar stays aligned and the mail filter fits next to five-digit pagination', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 740 });
   await page.addInitScript(() => sessionStorage.setItem('adminTab', 'mails'));
