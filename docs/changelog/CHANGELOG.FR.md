@@ -44,6 +44,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Les états des autorisations d’envoi restent visibles et le total revient à zéro si la recherche ne donne aucun résultat.
 - fix: |Interface| Afficher les autorisations d’envoi révoquées avec un badge gris dans le panneau d’administration.
 - fix: |Interface| Le titre et le bouton de repli du panneau latéral restent visibles lors du défilement du menu d’administration sur ordinateur.
 - fix: |Interface| Lorsque la barre supérieure manque de place sur ordinateur, masquer d’abord les libellés d’état et de langue, puis ceux de la navigation principale en dernier.

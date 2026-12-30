@@ -1,6 +1,44 @@
 import { expect, test } from '@playwright/test';
 import { FRONTEND_URL } from '../../../fixtures/test-helpers';
 
+test('sender access keeps statuses visible and resets the total for an empty search', async ({ page }) => {
+  await page.setViewportSize({ width: 1056, height: 920 });
+  await page.addInitScript(() => {
+    localStorage.setItem('adminAuth', 'e2e-admin-pass');
+    sessionStorage.setItem('adminTab', 'senderAccess');
+  });
+  await page.route('**/admin/address_sender*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const offset = Number(params.get('offset'));
+    const results = params.has('address') ? [] : Array.from({ length: offset ? 1 : 20 }, (_, index) => ({
+      id: 220000 + offset + index, address: `demo${offset + index + 1}@example.invalid`,
+      created_at: '2026-12-30 07:00:00', balance: 0, enabled: false, review_status: 'pending',
+    }));
+    return route.fulfill({ json: { results, count: offset || !results.length ? 0 : 21 } });
+  });
+  await page.goto(`${FRONTEND_URL}/zh/admin-portal`);
+  const badge = page.getByText('待审核', { exact: true }).first();
+  await expect(badge).toBeVisible();
+  expect(await page.locator('.ui-table-scroll').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  expect(await badge.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  })).toBe(1);
+
+  await page.getByRole('button', { name: '下一页' }).click();
+  await expect(page.getByText('demo21@example.invalid')).toBeVisible();
+  await expect(page.getByText('总数: 21')).toBeVisible();
+  const query = page.getByPlaceholder('邮箱地址');
+  await query.fill('missing@example.invalid');
+  await page.getByRole('button', { name: '查询', exact: true }).click();
+  await expect(page.getByText('总数: 0')).toBeVisible();
+  await query.clear();
+  await query.press('Enter');
+  await expect(page.getByText('demo1@example.invalid', { exact: true })).toBeVisible();
+  await expect(page.getByText('总数: 21')).toBeVisible();
+});
+
 test.describe('Admin Table Pagination (320px)', () => {
   test('fits both pagination arrows inside the card at 320px and loads page 2 on Next', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
