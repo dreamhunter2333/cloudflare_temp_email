@@ -97,7 +97,7 @@ onMounted(async () => {
     @save="save"
   >
     <!-- Registration & Quota -->
-    <div class="tw:divide-y tw:divide-border/70 tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-background">
+    <div class="tw:divide-y tw:divide-border/70 tw:rounded-xl tw:border tw:border-border tw:bg-background">
       <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-4 tw:py-3.5">
         <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableUserRegister') }}</span>
         <UiSwitch v-model="userSettings.enable" :aria-label="t('enableUserRegister')" />
@@ -116,7 +116,7 @@ onMounted(async () => {
     </div>
 
     <!-- Verification & Validation Rules -->
-    <div class="tw:divide-y tw:divide-border/70 tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-background">
+    <div class="tw:divide-y tw:divide-border/70 tw:rounded-xl tw:border tw:border-border tw:bg-background">
       <!-- Mail Verify -->
       <div class="tw:px-4 tw:py-3.5">
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4">

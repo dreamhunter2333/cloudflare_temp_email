@@ -64,7 +64,7 @@ const toggleMenu = async () => {
     const rect = el.getBoundingClientRect()
     const spaceBelow = window.innerHeight - rect.bottom
     const right = Math.max(8, window.innerWidth - rect.right)
-    menuPos.value = spaceBelow < 180
+    menuPos.value = spaceBelow < 180 && rect.top > spaceBelow
       ? { bottom: Math.max(8, window.innerHeight - rect.top + 6), right }
       : { top: rect.bottom + 6, right }
   }
@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
       <div v-if="menuOpen" class="tw:fixed tw:inset-0 tw:z-50" @click="closeMenu">
         <div
           role="menu"
-          class="tw:fixed tw:min-w-[160px] tw:max-w-[240px] tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1 tw:shadow-lg"
+          class="tw:fixed tw:max-h-[calc(100dvh-16px)] tw:min-w-[160px] tw:max-w-[240px] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1 tw:shadow-lg"
           :style="{
             top: menuPos.top !== undefined ? `${menuPos.top}px` : undefined,
             bottom: menuPos.bottom !== undefined ? `${menuPos.bottom}px` : undefined,
