@@ -50,10 +50,11 @@ for (const locale of ['en', 'zh']) {
     const toggle = modal.getByRole('switch', { name: labels.deleteOriginal });
     await expect(toggle).not.toBeChecked();
     const recipient = modal.locator('tbody tr').first().locator('td').nth(2);
-    await recipient.locator('.n-base-selection').click();
-    await recipient.locator('.n-base-selection-input-tag__input').fill('^[^@]*admin[^@]*@');
-    await recipient.locator('.n-base-selection-input-tag__input').press('Enter');
-    await recipient.locator('.n-base-selection-input-tag__input').press('Tab');
+    const recipientInput = recipient.locator('input[type="text"]');
+    await recipientInput.click();
+    await recipientInput.fill('^[^@]*admin[^@]*@');
+    await recipientInput.press('Enter');
+    await recipientInput.press('Tab');
 
     for (const enabled of [true, false]) {
       await recipient.getByText(enabled ? labels.all : labels.any, { exact: true }).click();
@@ -107,11 +108,12 @@ for (const locale of ['en', 'zh']) {
     await page.getByRole('button', { name: labels.config, exact: true }).click();
     const modal = page.getByRole('dialog');
     const recipient = modal.locator('tbody tr').first().locator('td').nth(2);
+    const recipientInput = recipient.locator('input[type="text"]');
     for (const [pattern, error] of [['[', labels.invalid], ['a'.repeat(201), labels.tooLong]]) {
-      await recipient.locator('.n-base-selection').click();
-      await recipient.locator('.n-base-selection-input-tag__input').fill(pattern);
-      await recipient.locator('.n-base-selection-input-tag__input').press('Enter');
-      await recipient.locator('.n-base-selection-input-tag__input').press('Tab');
+      await recipientInput.click();
+      await recipientInput.fill(pattern);
+      await recipientInput.press('Enter');
+      await recipientInput.press('Tab');
       await modal.getByRole('button', { name: labels.save, exact: true }).click();
       await expect(modal).toBeVisible();
       await expect(page.locator('.n-message').filter({ hasText: error })).toBeVisible();
@@ -158,19 +160,20 @@ for (const locale of ['en', 'zh']) {
       const modal = page.getByRole('dialog');
       const toggle = modal.getByRole('switch', { name: labels.deleteOriginal });
       const recipient = modal.locator('tbody tr').first().locator('td').nth(2);
-      await recipient.locator('.n-base-selection').click();
-      await recipient.locator('.n-base-selection-input-tag__input').fill('unsaved');
-      await recipient.locator('.n-base-selection-input-tag__input').press('Enter');
-      await recipient.locator('.n-base-selection-input-tag__input').press('Tab');
+      const recipientInput = recipient.locator('input[type="text"]');
+      await recipientInput.click();
+      await recipientInput.fill('unsaved');
+      await recipientInput.press('Enter');
+      await recipientInput.press('Tab');
       await recipient.getByText(labels.all, { exact: true }).click();
       await expect(toggle).toBeChecked({ checked: initialEnabled });
       await toggle.click();
       await expect(toggle).toBeChecked({ checked: !initialEnabled });
       if (initialEnabled) await page.keyboard.press('Escape');
-      else await modal.locator('.n-card-header__close').click();
+      else await modal.getByRole('button', { name: /Close|关闭/i }).first().click();
       await expect(modal).toBeHidden();
 
-      const otherSetting = page.locator('.n-form-item').filter({ hasText: labels.blockUnknown }).getByRole('switch');
+      const otherSetting = page.getByRole('switch', { name: labels.blockUnknown });
       await expect(otherSetting).not.toBeChecked();
       await otherSetting.click();
       await expect(otherSetting).toBeChecked();

@@ -3592,6 +3592,68 @@ export const MESSAGE_REGISTRY = {
       "zh": "Webhook 白名单(请输入允许使用webhook 的邮箱地址, 回车增加)"
     }
   },
+  "views.admin.WorkerConfig": {
+    "copied": {
+      "en": "Copied",
+      "zh": "已复制"
+    },
+    "copyJson": {
+      "en": "Copy JSON",
+      "zh": "复制 JSON"
+    },
+    "filterPlaceholder": {
+      "en": "Filter key or value...",
+      "zh": "筛选配置项或值..."
+    },
+    "jsonView": {
+      "en": "JSON",
+      "zh": "JSON"
+    },
+    "key": {
+      "en": "Key",
+      "zh": "配置项"
+    },
+    "refresh": {
+      "en": "Refresh",
+      "zh": "刷新"
+    },
+    "tableView": {
+      "en": "Table",
+      "zh": "表格"
+    },
+    "type": {
+      "en": "Type",
+      "zh": "类型"
+    },
+    "typeArray": {
+      "en": "Array",
+      "zh": "数组"
+    },
+    "typeBoolean": {
+      "en": "Boolean",
+      "zh": "布尔值"
+    },
+    "typeEmpty": {
+      "en": "Empty",
+      "zh": "空值"
+    },
+    "typeNumber": {
+      "en": "Number",
+      "zh": "数字"
+    },
+    "typeObject": {
+      "en": "Object",
+      "zh": "对象"
+    },
+    "typeString": {
+      "en": "String",
+      "zh": "字符串"
+    },
+    "value": {
+      "en": "Value",
+      "zh": "配置值"
+    }
+  },
   "views.common.AdminContact": {
     "adminContact": {
       "en": "If you need help, please contact the administrator ({msg})",

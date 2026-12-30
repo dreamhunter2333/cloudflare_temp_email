@@ -7,6 +7,7 @@ import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
 import UiInput from '../UiInput.vue'
 import UiSelect from '../UiSelect.vue'
+import UiStringList from '../UiStringList.vue'
 import UiSwitch from '../UiSwitch.vue'
 import UiTabs from '../UiTabs.vue'
 
@@ -318,5 +319,31 @@ describe('UI primitives', () => {
 
     drawerOverlay.remove()
     toastOverlay.remove()
+  })
+
+  it('focuses inline edit input and commits edits on blur in UiStringList', async () => {
+    const items = ref(['alice@example.com', 'bob@example.com'])
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value,
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+
+    const editButtons = root.querySelectorAll('button[aria-label="Edit"]')
+    expect(editButtons).toHaveLength(2)
+    ;(editButtons[0] as HTMLButtonElement).click()
+    await nextTick()
+
+    const editInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    expect(editInput).not.toBeNull()
+    expect(document.activeElement).toBe(editInput)
+
+    editInput.value = 'updated@example.com'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('blur'))
+    await nextTick()
+
+    expect(items.value).toEqual(['updated@example.com', 'bob@example.com'])
   })
 })

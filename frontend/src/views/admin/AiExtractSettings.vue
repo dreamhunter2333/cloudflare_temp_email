@@ -1,106 +1,92 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useMessage } from 'naive-ui'
+
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
+import UiStringList from '@/components/ui/UiStringList.vue'
+import UiSwitch from '@/components/ui/UiSwitch.vue'
 
-const message = useMessage()
-
-const { t } = useScopedI18n('views.admin.AiExtractSettings')
-
-type AiExtractSettings = {
-    enableAllowList: boolean
-    allowList: string[]
+interface AiExtractSettingsModel {
+  enableAllowList: boolean
+  allowList: string[]
 }
 
-const settings = ref<AiExtractSettings>({
-    enableAllowList: false,
-    allowList: []
+const message = useMessage()
+const { t } = useScopedI18n('views.admin.AiExtractSettings')
+
+const settings = ref<AiExtractSettingsModel>({
+  enableAllowList: false,
+  allowList: [],
 })
 const initialLoading = ref(true)
+const saving = ref(false)
 
 const fetchData = async () => {
-    try {
-        const res = await api.fetch<Partial<AiExtractSettings>>(`/admin/ai_extract/settings`)
-        Object.assign(settings.value, res)
-    } catch (error) {
-        message.error(getErrorMessage(error));
-    } finally {
-        initialLoading.value = false
-    }
+  try {
+    const res = await api.fetch<Partial<AiExtractSettingsModel>>('/admin/ai_extract/settings')
+    if (res) Object.assign(settings.value, res)
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    initialLoading.value = false
+  }
 }
 
 const saveSettings = async () => {
-    try {
-        await api.fetch(`/admin/ai_extract/settings`, {
-            method: 'POST',
-            body: JSON.stringify(settings.value),
-        })
-        message.success(t('successTip'))
-    } catch (error) {
-        message.error(getErrorMessage(error));
-    }
+  if (saving.value) return
+  saving.value = true
+  try {
+    await api.fetch('/admin/ai_extract/settings', {
+      method: 'POST',
+      body: JSON.stringify(settings.value),
+    })
+    message.success(t('successTip'))
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 
 onMounted(async () => {
-    await fetchData();
+  await fetchData()
 })
 </script>
 
 <template>
-    <div class="center">
-        <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px; width: 100%; overflow: auto;">
-            <n-skeleton v-if="initialLoading" text :repeat="4" />
-            <template v-else>
-            <n-flex justify="end">
-                <n-button @click="saveSettings" type="primary">
-                    {{ t('save') }}
-                </n-button>
-            </n-flex>
+  <UiSettingsCard
+    :title="t('title')"
+    :save-label="t('save')"
+    :saving="saving"
+    :loading="initialLoading"
+    @save="saveSettings"
+  >
+    <div class="tw:space-y-4">
+      <div class="tw:flex tw:items-center tw:justify-between tw:gap-4">
+        <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableAllowList') }}</span>
+        <UiSwitch v-model="settings.enableAllowList" :aria-label="t('enableAllowList')" />
+      </div>
 
-            <n-form-item-row :label="t('enableAllowList')">
-                <n-switch v-model:value="settings.enableAllowList" :round="false" />
-            </n-form-item-row>
+      <UiAlert v-if="!settings.enableAllowList" variant="info">
+        {{ t('disabledTip') }}
+      </UiAlert>
 
-            <n-alert v-if="!settings.enableAllowList" type="info" style="margin-bottom: 16px;">
-                {{ t('disabledTip') }}
-            </n-alert>
-
-            <div v-if="settings.enableAllowList">
-                <n-alert type="warning" style="margin-bottom: 16px;">
-                    {{ t('enableAllowListTip') }}
-                </n-alert>
-
-                <n-form-item-row :label="t('allowList')">
-                    <n-select v-model:value="settings.allowList" filterable multiple tag
-                        :placeholder="t('allowListTip')">
-                        <template #empty>
-                            <n-text depth="3">
-                                {{ t('manualInputPrompt') }}
-                            </n-text>
-                        </template>
-                    </n-select>
-                </n-form-item-row>
-
-                <n-text depth="3" style="font-size: 12px;">
-                    {{ t('allowListTip') }}
-                </n-text>
-            </div>
-            </template>
-        </n-card>
+      <div v-else class="tw:space-y-4 tw:border-t tw:border-border tw:pt-4">
+        <UiAlert variant="warning">
+          {{ t('enableAllowListTip') }}
+        </UiAlert>
+        <div class="tw:space-y-2">
+          <label class="tw:block tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('allowList') }}</label>
+          <UiStringList
+            v-model="settings.allowList"
+            :placeholder="t('allowListTip')"
+            :empty-text="t('manualInputPrompt')"
+          />
+        </div>
+      </div>
     </div>
+  </UiSettingsCard>
 </template>
-
-<style scoped>
-.center {
-    display: flex;
-    text-align: start;
-    place-items: center;
-    justify-content: center;
-}
-
-.n-button {
-    margin-top: 10px;
-}
-</style>

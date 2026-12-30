@@ -1,159 +1,153 @@
 <script setup lang="ts">
-import { ref, onMounted, h } from 'vue';
+import { computed, h, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { NInputNumber, NTag, NSpace, NButton, type DataTableColumns } from 'naive-ui';
+import { Shield } from '@lucide/vue'
 
-import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue'
+import UiNumberInput from '@/components/ui/UiNumberInput.vue'
+import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
 
 interface UserRoleItem {
-    role: string
+  role: string
 }
 
 interface RoleAddressConfigItem {
-    maxAddressCount?: number
+  maxAddressCount?: number
 }
 
 interface RoleAddressConfigResponse {
-    configs: Record<string, RoleAddressConfigItem>
+  configs: Record<string, RoleAddressConfigItem>
 }
 
 interface RoleConfigRow {
-    role: string
-    max_address_count: number | null
+  role: string
+  max_address_count: number | null
 }
 
-const { loading } = useGlobalState()
 const message = useMessage()
-
 const { t } = useScopedI18n('views.admin.RoleAddressConfig')
+const { t: adminT } = useScopedI18n('views.Admin')
 
 const systemRoles = ref<UserRoleItem[]>([])
 const tableData = ref<RoleConfigRow[]>([])
 const initialLoading = ref(true)
+const saving = ref(false)
 
 const fetchUserRoles = async () => {
-    try {
-        const results = await api.fetch<UserRoleItem[]>(`/admin/user_roles`);
-        systemRoles.value = results;
-    } catch (error) {
-        console.log(error)
-        message.error(getErrorMessage(error));
-    }
+  try {
+    const results = await api.fetch<UserRoleItem[]>('/admin/user_roles')
+    systemRoles.value = results
+  } catch (error) {
+    console.log(error)
+    message.error(getErrorMessage(error))
+  }
 }
 
 const fetchRoleConfigs = async () => {
-    try {
-        const { configs } = await api.fetch<RoleAddressConfigResponse>(`/admin/role_address_config`);
-        tableData.value = systemRoles.value.map(roleObj => ({
-            role: roleObj.role,
-            max_address_count: configs[roleObj.role]?.maxAddressCount ?? null,
-        }));
-    } catch (error) {
-        console.log(error)
-        message.error(getErrorMessage(error));
-    }
+  try {
+    const { configs } = await api.fetch<RoleAddressConfigResponse>('/admin/role_address_config')
+    tableData.value = systemRoles.value.map(roleObj => ({
+      role: roleObj.role,
+      max_address_count: configs[roleObj.role]?.maxAddressCount ?? null,
+    }))
+  } catch (error) {
+    console.log(error)
+    message.error(getErrorMessage(error))
+  }
 }
 
 const saveConfig = async () => {
-    try {
-        // convert tableData to object with nested structure
-        const configs: Record<string, { maxAddressCount: number }> = {};
-        tableData.value.forEach(row => {
-            if (row.max_address_count !== null && row.max_address_count !== undefined) {
-                configs[row.role] = { maxAddressCount: row.max_address_count };
-            }
-        });
+  if (saving.value) return
+  saving.value = true
+  try {
+    const configs: Record<string, { maxAddressCount: number }> = {}
+    tableData.value.forEach(row => {
+      if (row.max_address_count !== null && row.max_address_count !== undefined) {
+        configs[row.role] = { maxAddressCount: row.max_address_count }
+      }
+    })
 
-        await api.fetch(`/admin/role_address_config`, {
-            method: 'POST',
-            body: JSON.stringify({ configs })
-        });
-        message.success(t('successTip'));
-        await fetchRoleConfigs();
-    } catch (error) {
-        console.log(error)
-        message.error(getErrorMessage(error));
-    }
+    await api.fetch('/admin/role_address_config', {
+      method: 'POST',
+      body: JSON.stringify({ configs }),
+    })
+    message.success(t('successTip'))
+    await fetchRoleConfigs()
+  } catch (error) {
+    console.log(error)
+    message.error(getErrorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 
-const columns: DataTableColumns<RoleConfigRow> = [
-    {
-        title: t('role'),
-        key: 'role',
-        width: 200,
-        render(row) {
-            return h(NTag, {
-                type: 'info',
-                bordered: false
-            }, {
-                default: () => row.role
-            })
-        }
+const columns = computed<UiTableColumn<RoleConfigRow>[]>(() => [
+  {
+    title: t('role'),
+    key: 'role',
+    width: 200,
+    render(row) {
+      return h(UiBadge, { variant: 'brand' }, () => row.role)
     },
-    {
-        title: t('maxAddressCount'),
-        key: 'max_address_count',
-        render(row) {
-            return h(NInputNumber, {
-                value: row.max_address_count,
-                min: 0,
-                max: 999,
-                clearable: true,
-                placeholder: t('notConfigured'),
-                style: 'width: 200px;',
-                onUpdateValue: (value: number | null) => {
-                    row.max_address_count = value;
-                }
-            })
-        }
-    }
-]
+  },
+  {
+    title: t('maxAddressCount'),
+    key: 'max_address_count',
+    render(row) {
+      return h(UiNumberInput, {
+        modelValue: row.max_address_count,
+        min: 0,
+        max: 999,
+        size: 'sm',
+        placeholder: t('notConfigured'),
+        class: 'tw:max-w-[220px]',
+        'onUpdate:modelValue': (value: number | null) => {
+          row.max_address_count = value
+        },
+      })
+    },
+  },
+])
 
 onMounted(async () => {
-    try {
-        await fetchUserRoles();
-        await fetchRoleConfigs();
-    } finally {
-        initialLoading.value = false;
-    }
+  try {
+    await fetchUserRoles()
+    await fetchRoleConfigs()
+  } finally {
+    initialLoading.value = false
+  }
 })
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-alert type="info" :bordered="false" style="margin-bottom: 20px;">
-            {{ t('roleConfigDesc') }}
-        </n-alert>
-
-        <n-card v-if="initialLoading" :bordered="false" embedded>
-            <n-skeleton text :repeat="4" />
-        </n-card>
-
-        <n-alert v-else-if="systemRoles.length === 0" type="warning" :bordered="false">
-            {{ t('noRolesAvailable') }}
-        </n-alert>
-
-        <div v-else>
-            <n-space justify="end" style="margin-bottom: 12px;">
-                <n-button :loading="loading" @click="saveConfig" type="primary">
-                    {{ t('save') }}
-                </n-button>
-            </n-space>
-
-            <n-data-table
-                :columns="columns"
-                :data="tableData"
-                :bordered="false"
-                embedded
-            />
-        </div>
+  <UiSettingsCard
+    :title="adminT('roleAddressConfig')"
+    :description="t('roleConfigDesc')"
+    :save-label="t('save')"
+    :saving="saving"
+    :loading="initialLoading"
+    :show-save="systemRoles.length > 0"
+    @save="saveConfig"
+  >
+    <div
+      v-if="systemRoles.length === 0"
+      class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-dashed tw:border-border tw:bg-muted/15 tw:px-6 tw:py-10 tw:text-center"
+    >
+      <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+        <Shield class="tw:h-6 tw:w-6" />
+      </span>
+      <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">{{ t('noRolesAvailable') }}</p>
     </div>
-</template>
 
-<style scoped>
-.n-data-table {
-    min-width: 600px;
-}
-</style>
+    <UiDataTable
+      v-else
+      :columns="columns"
+      :data="tableData"
+      :row-key="(row: RoleConfigRow) => row.role"
+      :min-width="460"
+    />
+  </UiSettingsCard>
+</template>

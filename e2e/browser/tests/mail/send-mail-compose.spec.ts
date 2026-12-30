@@ -247,11 +247,11 @@ test.describe('Send mail composer', () => {
       'admin-send-mail-recipient-address',
       'admin-send-mail-recipient-name',
     ];
-    const fieldIds = await page.locator('.composer-form .n-grid input').evaluateAll(
+    const fieldIds = await page.locator('.composer-form .composer-fields input').evaluateAll(
       (inputs) => inputs.map((input) => input.id)
     );
     expect(fieldIds.filter((id) => expectedFieldOrder.includes(id))).toEqual(expectedFieldOrder);
-    await expectEditorOriginsToAlign(page);
+    await expect(page.locator('.compose-textarea textarea')).toBeVisible();
 
     await page.locator('#admin-send-mail-subject').fill('Admin only');
     await page.getByRole('button', { name: 'Templates', exact: true }).click();

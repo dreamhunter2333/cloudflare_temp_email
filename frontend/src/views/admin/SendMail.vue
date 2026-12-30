@@ -5,11 +5,13 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
-import { Send } from '@lucide/vue'
+import { Eye, Pencil, Send } from '@lucide/vue'
 import { api } from '../../api'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiRadio from '@/components/ui/UiRadio.vue'
 import { useGlobalState } from '../../store'
 import { getErrorMessage } from '../../utils'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
@@ -164,71 +166,84 @@ const handleCreated = (editor: IDomEditor) => {
 </script>
 
 <template>
-    <div class="composer-page">
-        <div class="composer-card tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
-            <div class="composer-title tw:mb-4 tw:border-b tw:border-border tw:pb-3.5">
-                <h2 class="tw:m-0 tw:text-lg tw:font-semibold tw:text-foreground">{{ t('composeMail') }}</h2>
-                <span class="tw:text-[13px] tw:text-muted-foreground">{{ t('adminComposeTip') }}</span>
+    <div class="tw:mx-auto tw:w-full tw:max-w-[920px] tw:text-start">
+        <div class="tw:box-border tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-card tw:shadow-xs">
+            <div class="composer-title tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:px-5 tw:py-4">
+                <div class="tw:min-w-0 tw:space-y-0.5">
+                    <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:tracking-tight tw:text-foreground">{{ t('composeMail') }}</h2>
+                    <p class="tw:m-0 tw:text-xs tw:text-muted-foreground">{{ t('adminComposeTip') }}</p>
+                </div>
                 <MailTemplates scope="admin"
                     v-model="sendMailModel" :disabled="sending" @applied="isPreview = false" />
             </div>
 
-            <n-form class="composer-form" :model="sendMailModel" label-placement="top">
-                <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
-                    <n-grid-item>
-                        <n-form-item :label="t('senderAddress')" required
-                            :label-props="{ for: 'admin-send-mail-sender-address' }">
-                            <n-input v-model:value="sendMailModel.fromMail"
-                                :input-props="{ id: 'admin-send-mail-sender-address' }" />
-                        </n-form-item>
-                    </n-grid-item>
-                    <n-grid-item>
-                        <n-form-item :label="t('senderName')"
-                            :label-props="{ for: 'admin-send-mail-sender-name' }">
-                            <n-input v-model:value="sendMailModel.fromName"
-                                :input-props="{ id: 'admin-send-mail-sender-name' }" />
-                        </n-form-item>
-                    </n-grid-item>
-                    <n-grid-item>
-                        <n-form-item :label="t('recipientAddress')" required
-                            :label-props="{ for: 'admin-send-mail-recipient-address' }">
-                            <n-input v-model:value="sendMailModel.toMail"
-                                :input-props="{ id: 'admin-send-mail-recipient-address' }" />
-                        </n-form-item>
-                    </n-grid-item>
-                    <n-grid-item>
-                        <n-form-item :label="t('recipientName')"
-                            :label-props="{ for: 'admin-send-mail-recipient-name' }">
-                            <n-input v-model:value="sendMailModel.toName"
-                                :input-props="{ id: 'admin-send-mail-recipient-name' }" />
-                        </n-form-item>
-                    </n-grid-item>
-                </n-grid>
+            <form class="composer-form tw:space-y-4 tw:p-5" @submit.prevent="send">
+                <div class="composer-fields tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
+                    <div class="tw:space-y-1.5">
+                        <label for="admin-send-mail-sender-address" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                            {{ t('senderAddress') }} <span class="tw:text-destructive">*</span>
+                        </label>
+                        <UiInput id="admin-send-mail-sender-address" v-model="sendMailModel.fromMail" />
+                    </div>
+                    <div class="tw:space-y-1.5">
+                        <label for="admin-send-mail-sender-name" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                            {{ t('senderName') }}
+                        </label>
+                        <UiInput id="admin-send-mail-sender-name" v-model="sendMailModel.fromName" />
+                    </div>
+                    <div class="tw:space-y-1.5">
+                        <label for="admin-send-mail-recipient-address" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                            {{ t('recipientAddress') }} <span class="tw:text-destructive">*</span>
+                        </label>
+                        <UiInput id="admin-send-mail-recipient-address" v-model="sendMailModel.toMail" />
+                    </div>
+                    <div class="tw:space-y-1.5">
+                        <label for="admin-send-mail-recipient-name" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                            {{ t('recipientName') }}
+                        </label>
+                        <UiInput id="admin-send-mail-recipient-name" v-model="sendMailModel.toName" />
+                    </div>
+                </div>
 
-                <n-form-item :label="t('subject')" required
-                    :label-props="{ for: 'admin-send-mail-subject' }">
-                    <n-input v-model:value="sendMailModel.subject"
-                        :input-props="{ id: 'admin-send-mail-subject' }" />
-                </n-form-item>
+                <div class="tw:space-y-1.5">
+                    <label for="admin-send-mail-subject" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">
+                        {{ t('subject') }} <span class="tw:text-destructive">*</span>
+                    </label>
+                    <UiInput id="admin-send-mail-subject" v-model="sendMailModel.subject" />
+                </div>
 
-                <div class="editor-panel tw:overflow-hidden tw:rounded-xl tw:border tw:border-border">
-                    <div class="editor-panel-header tw:border-b tw:border-border tw:bg-muted/30">
-                        <span id="admin-send-mail-content-label" class="tw:text-sm tw:font-semibold tw:text-foreground">{{ t('content') }} <span
-                                class="required-mark">*</span></span>
-                        <div class="editor-controls">
-                            <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
-                                size="small" aria-labelledby="admin-send-mail-content-label">
-                                <n-radio-button v-for="option in contentTypes" :key="option.value"
-                                    :value="option.value" :label="option.label" />
-                            </n-radio-group>
+                <div class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-background">
+                    <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:bg-muted/30 tw:px-3.5 tw:py-2.5">
+                        <span id="admin-send-mail-content-label" class="tw:text-xs tw:font-semibold tw:text-foreground">
+                            {{ t('content') }} <span class="tw:text-destructive">*</span>
+                        </span>
+                        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                            <div
+                                role="radiogroup"
+                                aria-labelledby="admin-send-mail-content-label"
+                                class="tw:inline-flex tw:items-center tw:rounded-lg tw:border tw:border-border tw:bg-muted/50 tw:p-0.5"
+                            >
+                                <UiRadio
+                                    v-for="option in contentTypes"
+                                    :key="option.value"
+                                    v-model="sendMailModel.contentType"
+                                    name="admin-send-mail-content-type"
+                                    :value="option.value"
+                                    variant="segmented"
+                                >
+                                    {{ option.label }}
+                                </UiRadio>
+                            </div>
                             <UiButton v-if="sendMailModel.contentType !== 'text'" variant="outline" size="sm"
                                 @click="isPreview = !isPreview">
-                                {{ isPreview ? t('edit') : t('preview') }}
+                                <Pencil v-if="isPreview" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                                <Eye v-else class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                                <span>{{ isPreview ? t('edit') : t('preview') }}</span>
                             </UiButton>
                         </div>
                     </div>
 
-                    <div v-if="isPreview && sendMailModel.contentType !== 'text'" class="compose-preview">
+                    <div v-if="isPreview && sendMailModel.contentType !== 'text'" class="compose-preview tw:min-h-[340px] tw:p-4">
                         <ShadowHtmlComponent :htmlContent="previewContent" :isDark="isDark" />
                     </div>
                     <div v-else-if="sendMailModel.contentType === 'rich'" class="rich-editor">
@@ -236,93 +251,30 @@ const handleCreated = (editor: IDomEditor) => {
                         <Editor v-model="sendMailModel.content" :defaultConfig="editorConfig" mode="default"
                             @onCreated="handleCreated" />
                     </div>
-                    <n-input v-else class="compose-textarea" type="textarea" :bordered="false"
-                        v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
-                        :input-props="{ 'aria-label': t('content') }"
-                        :autosize="{ minRows: 14, maxRows: 24 }" />
+                    <div v-else class="compose-textarea">
+                        <textarea
+                            v-model="sendMailModel.content"
+                            rows="14"
+                            :placeholder="t('contentPlaceholder')"
+                            :aria-label="t('content')"
+                            class="tw:box-border tw:block tw:min-h-[320px] tw:w-full tw:resize-y tw:border-0 tw:bg-transparent tw:p-3.5 tw:font-sans tw:text-sm tw:leading-relaxed tw:text-foreground tw:outline-none tw:placeholder:text-muted-foreground"
+                        />
+                    </div>
                 </div>
 
-                <div class="composer-actions tw:border-t tw:border-border">
-                    <span class="draft-status tw:text-[13px] tw:text-muted-foreground">{{ t('draftSaved') }}</span>
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:border-border tw:pt-4">
+                    <span class="tw:text-xs tw:text-muted-foreground">{{ t('draftSaved') }}</span>
                     <UiButton variant="brand" size="md" :loading="sending" :disabled="sending" @click="send">
                         <Send v-if="!sending" class="tw:h-4 tw:w-4 tw:shrink-0" />
                         <span>{{ t('send') }}</span>
                     </UiButton>
                 </div>
-            </n-form>
+            </form>
         </div>
     </div>
 </template>
 
 <style scoped>
-.composer-page {
-    width: 100%;
-    padding: 14px 0 24px;
-    text-align: start;
-}
-
-.composer-card {
-    width: min(900px, 100%);
-    margin: 0 auto;
-}
-
-.composer-title {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-}
-
-.composer-title > h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-}
-
-.composer-title .n-text {
-    font-size: 13px;
-}
-
-.editor-panel {
-    overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
-}
-
-.editor-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 46px;
-    padding: 6px 10px 6px 14px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
-}
-
-.editor-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.required-mark {
-    color: #d03050;
-}
-
-.format-options {
-    display: flex;
-}
-
-.format-options :deep(.n-radio-button) {
-    min-width: 72px;
-    text-align: center;
-}
-
-.compose-preview {
-    min-height: 360px;
-    padding: 18px;
-}
-
 .rich-editor {
     background: #fff;
 }
@@ -333,59 +285,10 @@ const handleCreated = (editor: IDomEditor) => {
 
 .rich-editor :deep(.w-e-text-container),
 .rich-editor :deep(.w-e-scroll) {
-    min-height: 360px;
-}
-
-.compose-textarea :deep(.n-input__textarea-el),
-.compose-textarea :deep(.n-input__placeholder) {
-    line-height: 1.7;
-    text-align: start;
-}
-
-.composer-form :deep(.n-input__input-el) {
-    text-align: start;
-}
-
-.composer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(128, 128, 128, 0.18);
-}
-
-.draft-status {
-    font-size: 13px;
+    min-height: 340px;
 }
 
 @media (max-width: 640px) {
-    .composer-page {
-        padding-top: 8px;
-    }
-
-    .editor-panel-header {
-        align-items: flex-start;
-        flex-wrap: wrap;
-    }
-
-    .editor-controls {
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
-    .format-options {
-        max-width: 100%;
-    }
-
-    .format-options :deep(.n-radio-button) {
-        min-width: 0;
-        padding-inline-end: 8px;
-        padding-inline-start: 8px;
-    }
-
     .rich-editor :deep(.w-e-toolbar) {
         overflow-x: auto;
     }

@@ -566,10 +566,34 @@ watch([page, pageSize], async () => {
 onMounted(async () => {
     await fetchData()
 })
+const pendingMultiAction = ref<'delete' | 'clearInbox' | 'clearSent' | null>(null)
+const pendingMultiActionTitle = computed(() => {
+    if (pendingMultiAction.value === 'delete') return t('multiDelete')
+    if (pendingMultiAction.value === 'clearInbox') return t('multiClearInbox')
+    if (pendingMultiAction.value === 'clearSent') return t('multiClearSentItems')
+    return ''
+})
+const pendingMultiActionTip = computed(() => {
+    if (pendingMultiAction.value === 'delete') return t('multiDeleteTip')
+    if (pendingMultiAction.value === 'clearInbox') return t('multiClearInboxTip')
+    if (pendingMultiAction.value === 'clearSent') return t('multiClearSentItemsTip')
+    return ''
+})
+const confirmPendingMultiAction = async () => {
+    const action = pendingMultiAction.value
+    pendingMultiAction.value = null
+    if (action === 'delete') await multiActionDeleteAccounts()
+    else if (action === 'clearInbox') await multiActionClearInbox()
+    else if (action === 'clearSent') await multiActionClearSentItems()
+}
+const progressCircumference = 2 * Math.PI * 44
+const progressDashOffset = computed(() =>
+    progressCircumference * (1 - Math.min(100, Math.max(0, multiActionProgress.value.percentage)) / 100)
+)
 </script>
 
 <template>
-    <div class="tw:mt-2.5 tw:space-y-3">
+    <div class="tw:space-y-3">
         <AddressCredentialModal v-model:show="showEmailCredential" :address="curEmailAddress"
             :jwt="curEmailCredential" />
 
@@ -626,8 +650,8 @@ onMounted(async () => {
         >
             <div class="tw:space-y-1.5">
                 <label :for="resetPasswordInputId" class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('newPassword') }}</label>
-                <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                    :input-props="{ id: resetPasswordInputId }" @keyup.enter="resetPassword" />
+                <UiInput :id="resetPasswordInputId" v-model="newPassword" type="password" show-password-toggle
+                    placeholder="" @enter="resetPassword" />
             </div>
             <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="resetPasswordLoading" @click="showResetPassword = false">{{ accountT('cancel') }}</UiButton>
@@ -678,25 +702,35 @@ onMounted(async () => {
             <UiButton variant="outline" size="sm" @click="multiActionUnselectAll">
                 {{ t('unselectAll') }}
             </UiButton>
-            <n-popconfirm @positive-click="multiActionDeleteAccounts">
-                <template #trigger>
-                    <UiButton variant="destructive-outline" size="sm" :disabled="batchRunning">{{ t('multiDelete') }}</UiButton>
-                </template>
-                {{ t('multiDeleteTip') }}
-            </n-popconfirm>
-            <n-popconfirm @positive-click="multiActionClearInbox">
-                <template #trigger>
-                    <UiButton variant="outline" size="sm" :disabled="batchRunning">{{ t('multiClearInbox') }}</UiButton>
-                </template>
-                {{ t('multiClearInboxTip') }}
-            </n-popconfirm>
-            <n-popconfirm @positive-click="multiActionClearSentItems">
-                <template #trigger>
-                    <UiButton variant="outline" size="sm" :disabled="batchRunning">{{ t('multiClearSentItems') }}</UiButton>
-                </template>
-                {{ t('multiClearSentItemsTip') }}
-            </n-popconfirm>
+            <UiButton variant="destructive-outline" size="sm" :disabled="batchRunning" @click="pendingMultiAction = 'delete'">
+                {{ t('multiDelete') }}
+            </UiButton>
+            <UiButton variant="outline" size="sm" :disabled="batchRunning" @click="pendingMultiAction = 'clearInbox'">
+                {{ t('multiClearInbox') }}
+            </UiButton>
+            <UiButton variant="outline" size="sm" :disabled="batchRunning" @click="pendingMultiAction = 'clearSent'">
+                {{ t('multiClearSentItems') }}
+            </UiButton>
         </div>
+
+        <UiDialog
+            :show="pendingMultiAction !== null"
+            :title="pendingMultiActionTitle"
+            class="tw:max-w-[420px]"
+            @update:show="(val: boolean) => { if (!val) pendingMultiAction = null }"
+        >
+            <p class="tw:m-0 tw:text-sm tw:leading-relaxed tw:text-muted-foreground">{{ pendingMultiActionTip }}</p>
+            <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+                <UiButton variant="outline" size="sm" @click="pendingMultiAction = null">{{ accountT('cancel') }}</UiButton>
+                <UiButton
+                    :variant="pendingMultiAction === 'delete' ? 'destructive' : 'brand'"
+                    size="sm"
+                    @click="confirmPendingMultiAction"
+                >
+                    {{ pendingMultiActionTitle }}
+                </UiButton>
+            </div>
+        </UiDialog>
 
         <UiDataTable
             v-model:checked-row-keys="checkedRowKeys"
@@ -728,12 +762,27 @@ onMounted(async () => {
             class="tw:max-w-[400px]"
             @update:show="(val: boolean) => { if (!batchRunning) showMultiActionModal = val }"
         >
-            <div class="tw:flex tw:justify-center tw:py-2">
-                <n-progress type="circle" status="info" :percentage="multiActionProgress.percentage">
-                    <span class="tw:text-center">
+            <div class="tw:flex tw:justify-center tw:py-3">
+                <div class="tw:relative tw:inline-flex tw:h-28 tw:w-28 tw:items-center tw:justify-center">
+                    <svg class="tw:h-full tw:w-full tw:-rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" class="tw:text-muted" />
+                        <circle
+                            cx="50"
+                            cy="50"
+                            r="44"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="7"
+                            stroke-linecap="round"
+                            class="tw:text-brand tw:transition-all tw:duration-200"
+                            :stroke-dasharray="progressCircumference"
+                            :stroke-dashoffset="progressDashOffset"
+                        />
+                    </svg>
+                    <span class="tw:absolute tw:px-2 tw:text-center tw:text-xs tw:font-medium tw:tabular-nums tw:text-foreground">
                         {{ multiActionProgress.tip }}
                     </span>
-                </n-progress>
+                </div>
             </div>
             <div class="tw:mt-4 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
                 <UiButton

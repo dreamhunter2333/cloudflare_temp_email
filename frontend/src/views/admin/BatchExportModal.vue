@@ -4,6 +4,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { Download } from '@lucide/vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
+import UiRadio from '@/components/ui/UiRadio.vue'
 
 interface BatchExportRow {
     address: string
@@ -58,18 +59,20 @@ const download = () => {
 
 <template>
     <UiDialog v-model:show="modalShow" :title="t('title')" class="tw:max-w-[560px]">
-        <n-radio-group v-model:value="mode" name="batch-export-format">
-            <div class="tw:space-y-3">
+        <div role="radiogroup" class="tw:space-y-2.5">
+            <UiRadio v-model="mode" name="batch-export-format" value="spreadsheet" variant="card">
                 <div class="tw:space-y-1">
-                    <n-radio value="spreadsheet">{{ t('spreadsheet') }}</n-radio>
-                    <p class="tw:m-0 tw:pl-6 tw:text-xs tw:text-muted-foreground">{{ t('spreadsheetTip') }}</p>
+                    <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('spreadsheet') }}</div>
+                    <p class="tw:m-0 tw:text-xs tw:leading-relaxed tw:text-muted-foreground">{{ t('spreadsheetTip') }}</p>
                 </div>
+            </UiRadio>
+            <UiRadio v-model="mode" name="batch-export-format" value="raw" variant="card">
                 <div class="tw:space-y-1">
-                    <n-radio value="raw">{{ t('raw') }}</n-radio>
-                    <p class="tw:m-0 tw:pl-6 tw:text-xs tw:text-muted-foreground">{{ t('rawTip') }}</p>
+                    <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('raw') }}</div>
+                    <p class="tw:m-0 tw:text-xs tw:leading-relaxed tw:text-muted-foreground">{{ t('rawTip') }}</p>
                 </div>
-            </div>
-        </n-radio-group>
+            </UiRadio>
+        </div>
         <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
             <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" @click="modalShow = false">{{ t('close') }}</UiButton>
             <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="!rows.length" @click="download">

@@ -44,7 +44,7 @@ test.describe('Admin Table Pagination (320px)', () => {
     await expect(prevButton).toBeVisible();
     await expect(nextButton).toBeVisible();
 
-    const tableCard = page.locator('table').locator('xpath=ancestor::div[contains(@class, "tw:overflow-hidden")][1]');
+    const tableCard = page.locator('table').locator('xpath=ancestor::div[contains(@class, "tw:rounded-xl")][1]');
     const cardBox = await tableCard.boundingBox();
     const prevBox = await prevButton.boundingBox();
     const nextBox = await nextButton.boundingBox();

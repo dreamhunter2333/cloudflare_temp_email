@@ -154,8 +154,8 @@ const totalColSpan = computed(() => props.columns.length + (props.selectable ? 1
 </script>
 
 <template>
-  <div class="tw:box-border tw:overflow-hidden tw:rounded-xl tw:border tw:border-border tw:bg-card tw:shadow-xs">
-    <div class="ui-table-scroll tw:w-full tw:overflow-x-auto">
+  <div class="tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:shadow-xs">
+    <div class="ui-table-scroll tw:w-full tw:overflow-x-auto tw:rounded-t-xl">
       <table
         class="tw:w-full tw:border-collapse tw:text-start tw:text-[13px]"
         :style="{ minWidth: tableMinWidth }"

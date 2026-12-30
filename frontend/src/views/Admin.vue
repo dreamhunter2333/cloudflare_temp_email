@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
+import { useStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import {
@@ -15,6 +16,8 @@ import {
   Mailbox,
   MailPlus,
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Send,
   SendHorizontal,
   Settings,
@@ -28,6 +31,7 @@ import {
   Users,
   Webhook as WebhookIcon,
   Wrench,
+  X,
 } from '@lucide/vue'
 
 import { useGlobalState } from '../store'
@@ -193,6 +197,7 @@ const activeNavGroup = computed(() => navGroups.value.find(g => g.items.some(ite
 const selectAdminTab = (key: string) => {
   adminTab.value = key
   showMobileSidebar.value = false
+  window.scrollTo({ top: 0 })
 }
 
 watch(
@@ -247,6 +252,82 @@ const currentLoginMethod = computed(() => {
   return '';
 })
 
+const mobileNavTriggerRef = ref<HTMLButtonElement | null>(null)
+const mobileDrawerRef = ref<HTMLElement | null>(null)
+const mobileDrawerCloseRef = ref<HTMLButtonElement | null>(null)
+const desktopSidebarCollapsed = useStorage('adminSidebarCollapsed', false)
+const railTooltip = ref<{ label: string; x: number; y: number } | null>(null)
+
+const showRailTooltip = (event: MouseEvent | FocusEvent, label: string) => {
+  if (!desktopSidebarCollapsed.value) return
+  const el = event.currentTarget as HTMLElement | null
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  railTooltip.value = {
+    label,
+    x: rect.right + 10,
+    y: rect.top + rect.height / 2,
+  }
+}
+
+const hideRailTooltip = () => {
+  railTooltip.value = null
+}
+
+const getMobileDrawerFocusables = (): HTMLElement[] => {
+  const container = mobileDrawerRef.value
+  if (!container) return []
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  )
+}
+
+const handleMobileDrawerKeydown = (event: KeyboardEvent) => {
+  if (!showMobileSidebar.value) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    showMobileSidebar.value = false
+    return
+  }
+  if (event.key === 'Tab') {
+    const focusables = getMobileDrawerFocusables()
+    if (focusables.length === 0) return
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    const active = document.activeElement as HTMLElement | null
+    const inside = Boolean(active && mobileDrawerRef.value?.contains(active))
+    if (event.shiftKey) {
+      if (!inside || active === first) {
+        event.preventDefault()
+        last.focus()
+      }
+    } else if (!inside || active === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+}
+
+watch(showMobileSidebar, async (open, prev) => {
+  if (open) {
+    window.addEventListener('keydown', handleMobileDrawerKeydown)
+    await nextTick()
+    mobileDrawerCloseRef.value?.focus()
+  } else {
+    window.removeEventListener('keydown', handleMobileDrawerKeydown)
+    if (prev) {
+      await nextTick()
+      mobileNavTriggerRef.value?.focus()
+    }
+  }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleMobileDrawerKeydown)
+})
+
 onMounted(async () => {
   // make sure openSettings is fetched for turnstile check
   if (!openSettings.value.fetched) await api.getOpenSettings(message, notification);
@@ -258,10 +339,14 @@ onMounted(async () => {
 
 <template>
   <div v-if="openSettings.fetched && userSettings.fetched">
-    <div v-if="showAdminPage && !showAdminAuth" class="tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-start tw:md:gap-5">
+    <div
+      v-if="showAdminPage && !showAdminAuth"
+      class="tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-start tw:md:gap-5"
+    >
       <!-- Mobile left-sidebar trigger + slide-over drawer -->
       <template v-if="isMobile">
         <button
+          ref="mobileNavTriggerRef"
           type="button"
           data-testid="admin-mobile-nav-trigger"
           :aria-expanded="showMobileSidebar"
@@ -285,73 +370,142 @@ onMounted(async () => {
           <ChevronRight class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground" />
         </button>
 
-        <n-drawer v-model:show="showMobileSidebar" placement="left" :width="272">
-          <n-drawer-content :title="t('adminAccount')" closable :body-content-style="{ padding: '10px' }">
-            <div class="tw:flex tw:flex-col tw:gap-2">
-              <template v-for="(group, groupIdx) in navGroups" :key="group.key">
-                <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5" />
-                <div class="tw:flex tw:flex-col tw:gap-0.5">
-                  <div
-                    v-if="group.label"
-                    class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
-                  >
-                    {{ group.label }}
-                  </div>
-                  <nav class="tw:flex tw:flex-col tw:gap-0.5">
-                    <button
-                      v-for="item in group.items"
-                      :key="item.key"
-                      type="button"
-                      :aria-pressed="adminTab === item.key"
-                      class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-2 tw:text-start tw:text-sm tw:font-medium tw:transition-colors"
-                      :class="adminTab === item.key
-                        ? 'tw:bg-brand-soft tw:text-brand'
-                        : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-                      @click="selectAdminTab(item.key)"
-                    >
-                      <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
-                      <span class="tw:truncate">{{ item.label }}</span>
-                    </button>
-                  </nav>
+        <Teleport to="body">
+          <div
+            v-if="showMobileSidebar"
+            ref="mobileDrawerRef"
+            class="tw:fixed tw:inset-0 tw:z-50 tw:flex"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="t('adminAccount')"
+            @keydown.esc="showMobileSidebar = false"
+          >
+            <div
+              class="tw:fixed tw:inset-0 tw:bg-black/45 tw:backdrop-blur-[1px]"
+              @click="showMobileSidebar = false"
+            />
+            <div class="tw:relative tw:z-10 tw:flex tw:h-full tw:w-[272px] tw:max-w-[85vw] tw:flex-col tw:border-e tw:border-border tw:bg-card tw:shadow-xl">
+              <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-border tw:px-4 tw:py-3">
+                <span class="tw:truncate tw:text-sm tw:font-semibold tw:text-foreground">{{ t('adminAccount') }}</span>
+                <button
+                  ref="mobileDrawerCloseRef"
+                  type="button"
+                  aria-label="Close"
+                  class="tw:inline-flex tw:h-7 tw:w-7 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-md tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:bg-accent tw:hover:text-foreground"
+                  @click="showMobileSidebar = false"
+                >
+                  <X class="tw:h-4 tw:w-4" />
+                </button>
+              </div>
+              <div class="tw:flex-1 tw:overflow-y-auto tw:p-2.5">
+                <div class="tw:flex tw:flex-col tw:gap-2">
+                  <template v-for="(group, groupIdx) in navGroups" :key="group.key">
+                    <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5" />
+                    <div class="tw:flex tw:flex-col tw:gap-0.5">
+                      <div
+                        v-if="group.label"
+                        class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
+                      >
+                        {{ group.label }}
+                      </div>
+                      <nav class="tw:flex tw:flex-col tw:gap-0.5">
+                        <button
+                          v-for="item in group.items"
+                          :key="item.key"
+                          type="button"
+                          :aria-pressed="adminTab === item.key"
+                          class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-2 tw:text-start tw:text-sm tw:font-medium tw:transition-colors"
+                          :class="adminTab === item.key
+                            ? 'tw:bg-brand-soft tw:text-brand'
+                            : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+                          @click="selectAdminTab(item.key)"
+                        >
+                          <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
+                          <span class="tw:truncate">{{ item.label }}</span>
+                        </button>
+                      </nav>
+                    </div>
+                  </template>
                 </div>
-              </template>
+              </div>
             </div>
-          </n-drawer-content>
-        </n-drawer>
+          </div>
+        </Teleport>
       </template>
 
-      <!-- Desktop single-level grouped sidebar -->
+      <!-- Desktop collapsible single-level grouped sidebar (full or 56px icon rail) -->
       <aside
         v-else
-        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:w-56 tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-xs tw:md:sticky tw:md:top-20"
+        class="tw:box-border tw:flex tw:max-h-[calc(100vh-5.5rem)] tw:shrink-0 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2 tw:shadow-xs tw:transition-[width] tw:duration-200 tw:md:sticky tw:md:top-[72px]"
+        :class="desktopSidebarCollapsed ? 'tw:w-14 tw:items-center' : 'tw:w-56 tw:p-2.5'"
       >
+        <div
+          class="tw:flex tw:w-full tw:items-center tw:border-b tw:border-border/70 tw:pb-1.5"
+          :class="desktopSidebarCollapsed ? 'tw:justify-center' : 'tw:justify-between tw:gap-1 tw:px-2'"
+        >
+          <span v-if="!desktopSidebarCollapsed" class="tw:truncate tw:text-xs tw:font-semibold tw:text-foreground">
+            {{ t('adminAccount') }}
+          </span>
+          <button
+            type="button"
+            :data-testid="desktopSidebarCollapsed ? 'admin-desktop-sidebar-expand' : 'admin-desktop-sidebar-collapse'"
+            :aria-label="desktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            class="tw:inline-flex tw:h-7 tw:w-7 tw:shrink-0 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:bg-accent tw:hover:text-foreground"
+            @click="() => { hideRailTooltip(); desktopSidebarCollapsed = !desktopSidebarCollapsed }"
+          >
+            <PanelLeftOpen v-if="desktopSidebarCollapsed" class="tw:h-4 tw:w-4" />
+            <PanelLeftClose v-else class="tw:h-3.5 tw:w-3.5" />
+          </button>
+        </div>
+
         <template v-for="(group, groupIdx) in navGroups" :key="group.key">
-          <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5" />
-          <div class="tw:flex tw:flex-col tw:gap-0.5">
+          <UiSeparator v-if="groupIdx > 0" class="tw:my-0.5 tw:w-full" />
+          <div class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
             <div
-              v-if="group.label"
+              v-if="group.label && !desktopSidebarCollapsed"
               class="tw:px-2.5 tw:pt-1 tw:pb-1 tw:text-start tw:text-[11px] tw:font-semibold tw:tracking-wide tw:text-muted-foreground/80"
             >
               {{ group.label }}
             </div>
-            <nav class="tw:flex tw:flex-col tw:gap-0.5">
+            <nav class="tw:flex tw:w-full tw:flex-col tw:gap-0.5" :class="desktopSidebarCollapsed ? 'tw:items-center' : ''">
               <button
                 v-for="item in group.items"
                 :key="item.key"
                 type="button"
                 :aria-pressed="adminTab === item.key"
-                class="tw:box-border tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px] tw:font-medium tw:transition-colors"
-                :class="adminTab === item.key
-                  ? 'tw:bg-brand-soft tw:text-brand'
-                  : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
-                @click="selectAdminTab(item.key)"
+                :aria-label="item.label"
+                class="tw:box-border tw:flex tw:cursor-pointer tw:items-center tw:rounded-lg tw:border-0 tw:font-medium tw:transition-colors"
+                :class="[
+                  desktopSidebarCollapsed
+                    ? 'tw:h-9 tw:w-9 tw:justify-center tw:p-0'
+                    : 'tw:w-full tw:gap-2.5 tw:px-2.5 tw:py-1.5 tw:text-start tw:text-[13px]',
+                  adminTab === item.key
+                    ? 'tw:bg-brand-soft tw:text-brand'
+                    : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground',
+                ]"
+                @mouseenter="showRailTooltip($event, item.label)"
+                @mouseleave="hideRailTooltip"
+                @focus="showRailTooltip($event, item.label)"
+                @blur="hideRailTooltip"
+                @click="() => { hideRailTooltip(); selectAdminTab(item.key) }"
               >
                 <component :is="item.icon" class="tw:h-4 tw:w-4 tw:shrink-0" />
-                <span class="tw:truncate">{{ item.label }}</span>
+                <span v-if="!desktopSidebarCollapsed" class="tw:truncate">{{ item.label }}</span>
               </button>
             </nav>
           </div>
         </template>
+
+        <Teleport to="body">
+          <div
+            v-if="railTooltip && desktopSidebarCollapsed"
+            role="tooltip"
+            class="tw:pointer-events-none tw:fixed tw:z-[70] tw:-translate-y-1/2 tw:whitespace-nowrap tw:rounded-md tw:bg-foreground tw:px-2.5 tw:py-1 tw:text-xs tw:font-medium tw:text-background tw:shadow-md"
+            :style="{ left: `${railTooltip.x}px`, top: `${railTooltip.y}px` }"
+          >
+            {{ railTooltip.label }}
+          </div>
+        </Teleport>
       </aside>
 
       <!-- Main content area -->
