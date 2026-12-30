@@ -65,6 +65,7 @@ const range = ref<DateRangeTuple>(presetRange(7))
 const preset = ref<PresetOption | null>(presets[1])
 const showTime = ref(false)
 const pickerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
 onClickOutside(pickerRef, () => { showTime.value = false })
 
@@ -99,6 +100,11 @@ const updatePanelPosition = () => {
 useEventListener(window, 'resize', () => {
     if (showTime.value) updatePanelPosition()
 })
+useEventListener(window, 'scroll', (e: Event) => {
+    if (!showTime.value) return
+    if (panelRef.value && e.target instanceof Node && panelRef.value.contains(e.target)) return
+    showTime.value = false
+}, { capture: true, passive: true })
 
 const draftFrom = ref(range.value[0])
 const draftTo = ref(range.value[1])
@@ -205,6 +211,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
 
                 <div
                     v-if="showTime"
+                    ref="panelRef"
                     role="dialog"
                     :aria-label="t('dateRange')"
                     class="tw:fixed tw:inset-x-3 tw:z-30 tw:w-auto tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:inset-x-auto tw:sm:w-[320px]"

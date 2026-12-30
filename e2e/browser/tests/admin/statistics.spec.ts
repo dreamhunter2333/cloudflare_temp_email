@@ -99,3 +99,33 @@ test('keeps date picker Apply button reachable on short landscape mobile screens
   await applyButton.click();
   await expect(dialog).toBeHidden();
 });
+
+test('closes date picker on page scroll while preserving inner panel scrolling', async ({ page }) => {
+  const { releaseInitialTotals } = await mockStatistics(page);
+  releaseInitialTotals();
+
+  // 1. Short viewport: scrolling inside the picker panel must work without closing it
+  await page.setViewportSize({ width: 640, height: 150 });
+  await page.goto(`${FRONTEND_URL}/en/admin`);
+  const dashboard = page.locator('.dashboard');
+  await expect(dashboard).toHaveAttribute('aria-busy', 'false');
+
+  const timeRange = page.getByRole('button', { name: 'Time range', exact: true });
+  await timeRange.click();
+  const dialog = page.getByRole('dialog', { name: 'Time range' });
+  await expect(dialog).toBeVisible();
+
+  const innerScrollTop = await dialog.evaluate(el => {
+    el.scrollTop = 40;
+    el.dispatchEvent(new Event('scroll'));
+    return el.scrollTop;
+  });
+  expect(innerScrollTop).toBeGreaterThan(0);
+  await expect(dialog).toBeVisible();
+
+  // 2. Desktop viewport: scrolling the page closes the open picker
+  await page.setViewportSize({ width: 1220, height: 700 });
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await expect(dialog).toBeHidden();
+});

@@ -136,10 +136,22 @@ const onEditEnter = (e: KeyboardEvent) => {
   commitEdit()
 }
 
+const onEditEsc = (e: KeyboardEvent) => {
+  if (e.isComposing || isComposing.value || e.keyCode === 229) return
+  e.preventDefault()
+  cancelEdit()
+}
+
 const onAddEnter = (e: KeyboardEvent) => {
   if (e.isComposing || isComposing.value || e.keyCode === 229) return
   e.preventDefault()
   addItem(draftVal.value, true)
+}
+
+const onAddEsc = (e: KeyboardEvent) => {
+  if (e.isComposing || isComposing.value || e.keyCode === 229) return
+  e.preventDefault()
+  cancelAdd()
 }
 
 const onAddFocus = () => {
@@ -184,7 +196,7 @@ const onAddBlur = () => {
             @compositionend="isComposing = false"
             @blur="commitEdit"
             @keydown.enter="onEditEnter"
-            @keydown.esc.prevent="cancelEdit"
+            @keydown.esc="onEditEsc"
           />
           <div class="tw:inline-flex tw:shrink-0 tw:items-center tw:gap-1">
             <button
@@ -246,7 +258,7 @@ const onAddBlur = () => {
           @focus="onAddFocus"
           @blur="onAddBlur"
           @keydown.enter="onAddEnter"
-          @keydown.esc.prevent="cancelAdd"
+          @keydown.esc="onAddEsc"
         />
         <div class="tw:inline-flex tw:shrink-0 tw:items-center tw:gap-1">
           <button
