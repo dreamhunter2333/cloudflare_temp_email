@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Bei wenig Platz in der Desktop-Kopfzeile zuerst die Beschriftungen für Status und Sprache ausblenden, die der Hauptnavigation zuletzt.
 - fix: |Frontend| Einzelauswahl an die verfügbare Breite anpassen und in der Verwaltung vorzeitige Umbrüche des Mailfilters sowie das Springen der Seitenleiste beim Menüwechsel verhindern.
 - fix: |Frontend| Auf niedrigen Bildschirmen bleibt die Schaltfläche „Anwenden“ in der Datumsauswahl der Admin-Statistik vollständig erreichbar.
 - fix: |Frontend| Die ersten Sprachoptionen werden im mobilen Menü nicht mehr abgeschnitten.
