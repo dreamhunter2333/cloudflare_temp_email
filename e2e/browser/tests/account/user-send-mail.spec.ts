@@ -69,7 +69,7 @@ test.describe('User send mail page', () => {
       }, user.jwt);
       await page.goto(`${FRONTEND_URL}/en/user`);
 
-      await expect(page.getByText(user.email)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('header-user-menu-trigger')).toBeVisible({ timeout: 15_000 });
       const credentialResponse = page.waitForResponse((response) => (
         response.request().method() === 'GET'
         && new URL(response.url()).pathname
@@ -78,14 +78,15 @@ test.describe('User send mail page', () => {
       const addressRow = page.getByRole('row').filter({ hasText: address.address });
       await addressRow.getByRole('button', { name: 'Address Credential' }).click();
       expect((await credentialResponse).ok()).toBe(true);
-      await expect(page.getByRole('dialog')).toContainText(address.address);
-      await page.getByRole('button', { name: 'close' }).click();
+      await expect(page.getByRole('dialog').last()).toContainText(address.address);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
 
       const initialSettingsResponse = page.waitForResponse((response) => (
         new URL(response.url()).pathname
           === `/user_api/address/${secondAddress.address_id}/settings`
       ));
-      await page.getByText('Send Mail', { exact: true }).click();
+      await page.getByRole('tab', { name: 'Send Mail', exact: true }).click();
       expect((await initialSettingsResponse).ok()).toBe(true);
       await expect(page.locator('.composer-title h2')).toHaveText('Compose email');
 

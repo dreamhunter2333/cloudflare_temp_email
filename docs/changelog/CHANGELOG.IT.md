@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |UI| Unificazione della casella di posta e del centro utenti in un'unica pagina: rimozione del menu sinistro nell'intestazione, spostamento di Amministrazione e login/menu utente a destra (nascosto se il sistema utenti è disabilitato), barra degli indirizzi rinnovata con vista aggregata e schede moderne con supporto per tutte le posizioni.
 - feat: |UI| Completa la migrazione e il restyling moderno di tutte le viste della Console di Amministrazione (Utenti, Impostazioni, OAuth2, Ruoli, Impostazioni globali, Codici riscatto, Config Worker, Telegram, Webhook, Estrazione IA, Blacklist IP, Database, Manutenzione, Creazione/Blocco, Composizione, Statistiche e menu mobile) con componenti proprietari senza tag Naive UI.
 - feat: |Interfaccia| Apri Aspetto dalla barra superiore o dal menu mobile. Il pulsante del tema alterna le modalità automatica, chiara e scura. Sul desktop, il pulsante mostra la modalità selezionata.
 - feat: |Interfaccia| Modernizzato il layout della Console di Amministrazione con barra laterale raggruppata su desktop e menu mobile, rinnovando Statistiche, Caselle, Creazione/Creazione in blocco, Email/Inviate/Scrivi e Controllo accesso mittenti con schede, dialoghi e barre di ricerca adattati al tema.

@@ -129,6 +129,7 @@ export const arMessages = {
   "components.SendBox.showCode": "إظهار البيانات الوصفية أو إخفاؤها",
   "components.SendBox.success": "تم بنجاح",
   "components.SendBox.unselectAll": "إلغاء تحديد الكل",
+  "components.AddressSelect.allMailboxes": "جميع الصناديق",
   "components.AddressSelect.selectMailbox": "تحديد صندوق البريد",
   "components.AddressSelect.copied": "تم النسخ",
   "components.AddressSelect.copy": "نسخ",

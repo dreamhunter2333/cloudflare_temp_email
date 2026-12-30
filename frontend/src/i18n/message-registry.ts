@@ -346,6 +346,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.AddressSelect": {
+    "allMailboxes": {
+      "en": "All Mailboxes",
+      "zh": "全部邮箱"
+    },
     "selectMailbox": {
       "en": "Select Mailbox",
       "zh": "选择邮箱"

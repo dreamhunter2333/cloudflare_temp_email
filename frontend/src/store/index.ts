@@ -237,6 +237,10 @@ export const useGlobalState = createGlobalState(() => {
   const preferredLocale = useStorage('preferredLocale', '')
   const userTab = useSessionStorage('userTab', 'address_management')
   const indexTab = useSessionStorage('indexTab', 'mailbox')
+  const mailboxScope = useSessionStorage<'single' | 'all'>('mailboxScope', 'single')
+  const showUserAccountDrawer = ref(false)
+  const userAccountDrawerTab = ref<'settings' | 'bind'>('settings')
+  const showAddressManageModal = ref(false)
   const globalTabplacement = useStorage<'top' | 'left' | 'right' | 'bottom'>('globalTabplacement', 'top')
   const useSideMargin = useStorage('useSideMargin', true)
   const useUTCDate = useStorage('useUTCDate', false)
@@ -267,6 +271,8 @@ export const useGlobalState = createGlobalState(() => {
   const clearUserSession = () => {
     expiredUserToken = userJwt.value
     userJwt.value = ''
+    mailboxScope.value = 'single'
+    showUserAccountDrawer.value = false
     userSettings.value = { ...initialUserSettings, fetched: true }
   }
   const showUserSystem = computed(
@@ -333,6 +339,10 @@ export const useGlobalState = createGlobalState(() => {
     preferredLocale,
     userTab,
     indexTab,
+    mailboxScope,
+    showUserAccountDrawer,
+    userAccountDrawerTab,
+    showAddressManageModal,
     userOpenSettings,
     userSettings,
     clearUserSession,

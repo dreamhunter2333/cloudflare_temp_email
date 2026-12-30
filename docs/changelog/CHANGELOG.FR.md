@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |UI| Fusion de la boîte de réception et du centre utilisateur sur une seule page : suppression du menu gauche de l’en-tête, déplacement de l’administration et du menu utilisateur à droite (masqué si le système utilisateur est disactivé), refonte de la barre d’adresse avec vue agrégée et onglets modernes compatibles avec tous les placements.
 - feat: |UI| Achève la migration et la refonte moderne de toutes les vues de la Console d’Administration (Utilisateurs, Paramètres, OAuth2, Rôles, Paramètres globaux, Codes d’échange, Config Worker, Telegram, Webhook, Extraction IA, Liste noire IP, Base de données, Maintenance, Création/Lot, Rédaction, Statistiques et tiroir mobile) avec des composants maison sans balises Naive UI.
 - feat: |Interface| Ouvrez la page Apparence depuis la barre supérieure ou le menu mobile. Le bouton de thème alterne entre les modes automatique, clair et sombre. Sur ordinateur, le bouton affiche le mode sélectionné.
 - feat: |Interface| Modernisation de la mise en page de la console d'administration avec une barre latérale groupée sur bureau et un menu mobile, et refonte des pages Statistiques, Boîtes mail, Création/Création par lot, E-mails/Envoyés/Rédiger et Accès expéditeur avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.

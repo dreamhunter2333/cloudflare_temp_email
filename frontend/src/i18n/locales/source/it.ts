@@ -129,6 +129,7 @@ export const itMessages = {
   "components.SendBox.showCode": "Cambiare la vista Codice originale",
   "components.SendBox.success": "Successo",
   "components.SendBox.unselectAll": "Scelta Tutti",
+  "components.AddressSelect.allMailboxes": "Tutte le caselle",
   "components.AddressSelect.selectMailbox": "Selezionare Mailbox",
   "components.AddressSelect.copied": "Copiuto",
   "components.AddressSelect.copy": "Copia",

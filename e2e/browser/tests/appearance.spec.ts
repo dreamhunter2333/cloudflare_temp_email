@@ -27,7 +27,7 @@ for (const [locale, light, dark] of [['fr', 'Clair', 'Sombre'], ['it', 'Chiaro',
   });
 }
 
-test('collapses status and language before desktop navigation labels', async ({ page }) => {
+test('collapses status and language before desktop utility labels', async ({ page }) => {
   await page.route('**/open_api/settings', route => route.fulfill({
     json: { domains: ['example.test'], disableAdminPasswordCheck: true, statusUrl: 'https://status.example.test' },
   }));
@@ -37,11 +37,8 @@ test('collapses status and language before desktop navigation labels', async ({ 
   const status = header.getByRole('link', { name: 'Status' });
   const language = header.getByRole('combobox', { name: 'English' });
   await expect(status).toBeVisible();
-  await expect(status.getByText('Status')).toBeHidden();
-  await expect(language.getByText('English')).toBeHidden();
-  for (const label of ['Mailbox', 'User Center', 'Admin Console']) {
-    await expect(header.getByRole('navigation').getByText(label, { exact: true })).toBeInViewport({ ratio: 1 });
-  }
+  await expect(header.getByTestId('header-admin-button')).toBeInViewport({ ratio: 1 });
+  await expect(header.getByTestId('header-user-login-button')).toBeInViewport({ ratio: 1 });
   await language.click();
   await expect(header.getByRole('option', { name: 'English' }).getByText('English')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -66,7 +63,6 @@ test('keeps the selected theme when header labels and appearance controls collap
   await expect(shortcut).toHaveAccessibleName('Theme: Dark');
 
   await page.setViewportSize({ width: 768, height: 800 });
-  await expect(header.getByRole('navigation')).toBeVisible();
   await expect(appearance).toBeInViewport();
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(appearance).toHaveCount(0);

@@ -1,49 +1,62 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../store'
-import { useIsMobile } from '../utils/composables'
+import { api } from '../api'
+import { getRouterPathWithLang } from '../utils'
+import { resolveSupportedLocale } from '../i18n/utils'
+import UiCard from '@/components/ui/UiCard.vue'
 
-import AddressMangement from './user/AddressManagement.vue';
-import UserSettingsPage from './user/UserSettings.vue';
-import UserBar from './user/UserBar.vue';
-import BindAddress from './user/BindAddress.vue';
-import UserMailBox from './user/UserMailBox.vue';
-import UserSendBox from './user/UserSendBox.vue';
+const route = useRoute()
+const router = useRouter()
+const message = useMessage()
+const { locale } = useScopedI18n('views.User')
 
 const {
-    userTab, globalTabplacement, userSettings, openSettings, showUserSystem
+  userJwt, userSettings, userTab, indexTab, mailboxScope,
+  showUserAccountDrawer, userAccountDrawerTab, showAddressManageModal
 } = useGlobalState()
 
-const { t } = useScopedI18n('views.User')
-const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
-const isMobile = useIsMobile()
+onMounted(async () => {
+  const targetLocale = resolveSupportedLocale(route.path.split('/')[1]) || locale.value
+  await api.getUserOpenSettings(message)
+  if (userJwt.value && !userSettings.value.user_id) {
+    await api.getUserSettings(message)
+  }
 
+  if (!(userJwt.value && userSettings.value.user_email)) {
+    await router.replace(getRouterPathWithLang('/user/login', targetLocale))
+    return
+  }
+
+  mailboxScope.value = 'all'
+  if (userTab.value === 'user_settings') {
+    userAccountDrawerTab.value = 'settings'
+    showUserAccountDrawer.value = true
+  } else if (userTab.value === 'bind_address') {
+    userAccountDrawerTab.value = 'bind'
+    showUserAccountDrawer.value = true
+  } else if (userTab.value === 'user_sendbox') {
+    indexTab.value = 'sendbox'
+  } else if (userTab.value === 'user_send_mail') {
+    indexTab.value = 'sendmail'
+  } else if (userTab.value === 'address_management') {
+    indexTab.value = 'mailbox'
+    showAddressManageModal.value = true
+  } else {
+    indexTab.value = 'mailbox'
+  }
+
+  await router.replace(getRouterPathWithLang('/', targetLocale))
+})
 </script>
 
 <template>
-    <div v-if="showUserSystem">
-        <UserBar />
-        <n-tabs v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="globalTabplacement"
-            :tab-style="isMobile ? { paddingInline: '10px' } : undefined">
-            <n-tab-pane name="address_management" :tab="t('address_management')">
-                <AddressMangement />
-            </n-tab-pane>
-            <n-tab-pane name="user_mail_box_tab" :tab="t('user_mail_box_tab')">
-                <UserMailBox />
-            </n-tab-pane>
-            <n-tab-pane v-if="openSettings.enableSendMail" name="user_sendbox" :tab="userMailT('sendbox')">
-                <UserSendBox mode="sendbox" />
-            </n-tab-pane>
-            <n-tab-pane v-if="openSettings.enableSendMail" name="user_send_mail" :tab="t('send_mail')">
-                <UserSendBox mode="send_mail" @sent="userTab = 'user_sendbox'" />
-            </n-tab-pane>
-            <n-tab-pane name="user_settings" :tab="t('user_settings')">
-                <UserSettingsPage />
-            </n-tab-pane>
-            <n-tab-pane name="bind_address" :tab="t('bind_address')">
-                <BindAddress />
-            </n-tab-pane>
-        </n-tabs>
-    </div>
+  <div class="tw:my-3">
+    <UiCard>
+      <div class="tw:h-32 tw:w-full tw:animate-pulse tw:rounded-lg tw:bg-muted" />
+    </UiCard>
+  </div>
 </template>

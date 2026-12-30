@@ -93,7 +93,7 @@ test.describe('User address transfer dialog', () => {
       }, sourceUser.jwt);
       await page.goto(`${FRONTEND_URL}/en/user`);
 
-      await expect(page.getByText(sourceUser.email)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('header-user-menu-trigger')).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText(createdAddress.address)).toBeVisible({ timeout: 15_000 });
 
       const transferRequests: string[] = [];

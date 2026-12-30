@@ -129,6 +129,7 @@ export const zhHantMessages = {
   "components.SendBox.showCode": "切換檢視後設資料",
   "components.SendBox.success": "成功",
   "components.SendBox.unselectAll": "取消全選",
+  "components.AddressSelect.allMailboxes": "全部信箱",
   "components.AddressSelect.selectMailbox": "選擇郵箱",
   "components.AddressSelect.copied": "已複製",
   "components.AddressSelect.copy": "複製",

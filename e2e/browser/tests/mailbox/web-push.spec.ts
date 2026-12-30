@@ -130,14 +130,14 @@ test('blocked local storage does not interrupt mailbox initialization', async ({
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(FRONTEND_URL + '/en/user');
-  const mailbox = page.getByRole('button', { name: 'Mailbox', exact: true });
-  await expect(mailbox).toBeVisible();
+  const brand = page.locator('header button').first();
+  await expect(brand).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(window, 'localStorage', {
       get() { throw new DOMException('Storage blocked', 'SecurityError'); },
     });
   });
-  await mailbox.click();
+  await brand.click();
   await expect(page.getByRole('button', { name: 'Create Email Address', exact: true })).toBeVisible();
   await expect(page.getByText('New mail notifications')).toHaveCount(0);
   expect(errors).toEqual([]);

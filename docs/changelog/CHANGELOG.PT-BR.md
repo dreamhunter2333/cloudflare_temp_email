@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- feat: |UI| Unificação da caixa de entrada e da central do usuário em uma única página: remoção do menu esquerdo no cabeçalho, movimentação de Administração e login/menu do usuário para a direita (oculto quando o sistema de usuários está desativado), nova barra de endereços com visão agregada de todas as caixas e abas modernas com suporte a todas as posições.
 - feat: |UI| Conclui a migração e reformulação moderna de todas as telas do Painel Administrativo (Usuários, Configurações, OAuth2, Papéis, Configurações Globais, Códigos de Resgate, Worker Config, Telegram, Webhook, Extração IA, Lista Negra IP, Banco de Dados, Manutenção, Criação/Lote, Escrever, Estatísticas e Menu Móvel) com componentes próprios sem tags Naive UI.
 - feat: |Interface| Abra a página Aparência pela barra superior ou pelo menu do celular. O botão de tema alterna entre os modos automático, claro e escuro. No computador, o botão mostra o modo selecionado.
 - feat: |Interface| Modernização do layout do Painel Administrativo com barra lateral agrupada no desktop e menu móvel, atualizando Estatísticas, Caixas de Entrada, Criação/Criação em lote, E-mails/Enviados/Escrever e Controle de Acesso de Remetentes com cartões, diálogos e barras de pesquisa adaptados ao tema.
