@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { ref, h, onMounted, watch } from 'vue';
-import { NPopconfirm, NTag } from 'naive-ui'
+import { computed, ref, h, onMounted, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { Pencil, Search, Trash2 } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage, utcToLocalDate } from '../../utils';
+import { useIsMobile } from '../../utils/composables'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiCheckbox from '@/components/ui/UiCheckbox.vue'
 import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 import UiPagination from '@/components/ui/UiPagination.vue'
+import UiRowActions from '@/components/ui/UiRowActions.vue'
 
 interface SenderAccessRow {
   id: number
@@ -33,6 +36,7 @@ const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.SenderAccess')
 const { t: accountT } = useScopedI18n('views.index.AccountSettings')
+const isMobile = useIsMobile()
 const data = ref<SenderAccessRow[]>([])
 const count = ref(0)
 const page = ref(1)
@@ -88,7 +92,7 @@ const fetchData = async () => {
   }
 }
 
-const columns: UiTableColumn<SenderAccessRow>[] = [
+const columns = computed<UiTableColumn<SenderAccessRow>[]>(() => [
   {
     title: "ID",
     key: "id",
@@ -125,7 +129,7 @@ const columns: UiTableColumn<SenderAccessRow>[] = [
       if (!row.review_status) return '—';
       if (row.review_status === 'revoked') return t('revoked');
       const pending = row.review_status === 'pending';
-      return h(NTag, { type: pending ? 'warning' : 'success', size: 'small', bordered: false },
+      return h(UiBadge, { variant: pending ? 'warning' : 'brand' },
         { default: () => t(pending ? 'pending' : 'reviewed') });
     }
   },
@@ -141,46 +145,57 @@ const columns: UiTableColumn<SenderAccessRow>[] = [
   {
     title: t('action'),
     key: 'actions',
-    width: 96,
+    width: isMobile.value ? 60 : 150,
     fixed: 'right',
     align: 'center',
     render(row) {
-      return h('div', { class: 'tw:inline-flex tw:items-center tw:gap-1' }, [
-        h('button', {
-          type: 'button',
-          disabled: row.review_status === 'revoked',
-          'aria-label': t('modify'),
-          title: t('modify'),
-          class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-foreground tw:disabled:pointer-events-none tw:disabled:opacity-40',
-          onClick: () => {
-            if (updateLoading.value) return;
-            showModal.value = true;
-            curRow.value = row;
-            senderEnabled.value = row.enabled ? true : false;
-            senderBalance.value = row.balance;
-          }
-        }, [h(Pencil, { class: 'tw:h-3.5 tw:w-3.5' })]),
-        h(NPopconfirm,
+      return h(UiRowActions, {
+        actions: [
           {
-            onPositiveClick: async () => {
-              await api.fetch(`/admin/address_sender/${row.id}`, { method: 'DELETE' });
-              await fetchData();
-            }
+            key: 'modify',
+            label: t('modify'),
+            icon: Pencil,
+            variant: 'primary',
+            disabled: row.review_status === 'revoked',
+            onClick: () => {
+              if (updateLoading.value) return
+              showModal.value = true
+              curRow.value = row
+              senderEnabled.value = Boolean(row.enabled)
+              senderBalance.value = row.balance
+            },
           },
           {
-            trigger: () => h('button', {
-              type: 'button',
-              'aria-label': t('delete'),
-              title: t('delete'),
-              class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-destructive/30 tw:hover:bg-destructive/10 tw:hover:text-destructive',
-            }, [h(Trash2, { class: 'tw:h-3.5 tw:w-3.5' })]),
-            default: () => t('deleteTip')
-          }
-        ),
-      ])
+            key: 'delete',
+            label: t('delete'),
+            icon: Trash2,
+            variant: 'destructive',
+            onClick: () => {
+              if (deleteLoading.value) return
+              deleteTarget.value = row
+            },
+          },
+        ],
+      })
     }
   }
-]
+])
+
+const deleteTarget = ref<SenderAccessRow | null>(null)
+const deleteLoading = ref(false)
+const confirmDelete = async () => {
+  if (!deleteTarget.value || deleteLoading.value) return
+  deleteLoading.value = true
+  try {
+    await api.fetch(`/admin/address_sender/${deleteTarget.value.id}`, { method: 'DELETE' })
+    deleteTarget.value = null
+    await fetchData()
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    deleteLoading.value = false
+  }
+}
 
 watch([page, pageSize], async () => {
   await fetchData()
@@ -192,7 +207,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="tw:mt-2.5 tw:space-y-3">
+  <div class="tw:space-y-3">
     <UiDialog
       :show="showModal"
       :title="t('modify')"
@@ -204,20 +219,34 @@ onMounted(async () => {
           {{ curRow.address }}
         </UiBadge>
         <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('modalTip') }}</p>
-        <n-form-item :show-label="false" :show-feedback="false">
-          <n-checkbox v-model:checked="senderEnabled">
+        <div class="tw:pt-1">
+          <UiCheckbox v-model="senderEnabled">
             {{ t('enable') }}
-          </n-checkbox>
-        </n-form-item>
-        <n-form-item :show-label="false" :show-feedback="false">
-          <n-input-number v-model:value="senderBalance" :min="0" :max="1000" style="width: 100%;" />
-        </n-form-item>
+          </UiCheckbox>
+        </div>
+        <UiNumberInput v-model="senderBalance" :min="0" :max="1000" />
       </div>
       <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
         <UiButton variant="outline" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :disabled="updateLoading" @click="showModal = false">{{ accountT('cancel') }}</UiButton>
         <UiButton variant="brand" size="sm" class="tw:h-auto tw:min-h-8 tw:max-w-full tw:whitespace-normal tw:py-1.5 tw:text-center" :loading="loading || updateLoading" @click="updateData()">
           {{ t('ok') }}
         </UiButton>
+      </div>
+    </UiDialog>
+
+    <UiDialog
+      :show="deleteTarget !== null"
+      :title="t('delete')"
+      class="tw:max-w-[420px]"
+      @update:show="(val: boolean) => { if (!val && !deleteLoading) deleteTarget = null }"
+    >
+      <p class="tw:m-0 tw:text-sm tw:leading-relaxed tw:text-muted-foreground">{{ t('deleteTip') }}</p>
+      <UiBadge v-if="deleteTarget?.address" variant="outline" class="tw:mt-3 tw:max-w-full tw:whitespace-normal tw:wrap-anywhere tw:text-start tw:font-mono">
+        {{ deleteTarget.address }}
+      </UiBadge>
+      <div class="tw:mt-5 tw:flex tw:flex-wrap tw:justify-end tw:gap-2">
+        <UiButton variant="outline" size="sm" :disabled="deleteLoading" @click="deleteTarget = null">{{ accountT('cancel') }}</UiButton>
+        <UiButton variant="destructive" size="sm" :loading="deleteLoading" @click="confirmDelete">{{ t('delete') }}</UiButton>
       </div>
     </UiDialog>
 

@@ -223,13 +223,11 @@ test('Admin can batch-create, search, export, and display a redemption result', 
 
     const dialog = page.getByRole('dialog');
     await dialog.getByTestId('redeem-admin-count').locator('input').fill('1');
-    await dialog.getByTestId('redeem-admin-role').click();
-    await page.locator('.n-base-select-option').filter({ hasText: 'case-role' }).click();
+    await dialog.getByTestId('redeem-admin-role').getByRole('combobox').click();
+    await dialog.getByRole('option', { name: 'case-role' }).click();
     await dialog.getByRole('button', { name: 'Generate' }).click();
     await expect(page.getByText('Select a future expiration time')).toBeVisible();
-    const expirationInput = dialog.locator('.n-date-picker input');
-    await expirationInput.fill('2099-01-01 00:00:00');
-    await expirationInput.press('Enter');
+    await dialog.getByTestId('redeem-admin-expires-at').fill('2099-01-01T00:00');
     const createResponsePromise = page.waitForResponse((response) => (
       response.request().method() === 'POST'
       && new URL(response.url()).pathname === '/admin/redeem_codes/batch'
@@ -276,17 +274,17 @@ test('Admin requests one redemption code page per type change, page change or se
     sessionStorage.setItem('adminTab', 'redeemCodes');
   });
   await page.goto(`${FRONTEND_URL}/en/admin`);
-  const pageTwo = page.locator('.n-pagination').getByText('2', { exact: true });
-  const typeFilter = page.getByTestId('redeem-admin-filter-type');
+  const pageTwo = page.getByRole('button', { name: '2', exact: true });
+  const typeFilter = page.getByTestId('redeem-admin-filter-type').getByRole('combobox');
   await expect(page.getByText('role-0-all', { exact: true })).toBeVisible();
   await pageTwo.click();
   await expect(page.getByText('role-20-all', { exact: true })).toBeVisible();
 
   await typeFilter.click();
-  await page.locator('.n-base-select-option').filter({ hasText: 'Sending credits' }).click();
+  await page.getByRole('option', { name: 'Sending credits' }).click();
   await expect(page.getByText('send_balance-0-all', { exact: true })).toBeVisible();
   await typeFilter.click();
-  await page.locator('.n-base-select-option').filter({ hasText: 'Role benefits' }).click();
+  await page.getByRole('option', { name: 'Role benefits' }).click();
   await expect(page.getByText('role-0-all', { exact: true })).toBeVisible();
 
   await pageTwo.click();
@@ -362,8 +360,8 @@ test('Admin ignores a stale list response after switching redemption type', asyn
   await page.goto(`${FRONTEND_URL}/en/admin`);
   await roleRequested;
 
-  await page.getByTestId('redeem-admin-filter-type').click();
-  await page.locator('.n-base-select-option').filter({ hasText: 'Sending credits' }).click();
+  await page.getByTestId('redeem-admin-filter-type').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Sending credits' }).click();
   await expect(page.getByText('CURRENT-BALANCE-CODE', { exact: true })).toBeVisible();
 
   releaseRole();
@@ -402,9 +400,9 @@ for (const { locale, roleRequired, roleType, addressType, create, generate, pref
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: generate, exact: true }).click();
     await expect(page.getByText(roleRequired, { exact: true })).toBeVisible();
-    await dialog.getByRole('button', { name: 'close', exact: true }).click();
-    await page.getByTestId('redeem-admin-filter-type').click();
-    await page.locator('.n-base-select-option').filter({ hasText: addressType }).click();
+    await dialog.getByRole('button', { name: /Close|关闭/i }).click();
+    await page.getByTestId('redeem-admin-filter-type').getByRole('combobox').click();
+    await page.getByRole('option', { name: addressType }).click();
     await page.getByRole('button', { name: create, exact: true }).click();
     await dialog.locator('input[maxlength]').fill('bad-');
     await dialog.getByRole('button', { name: generate, exact: true }).click();

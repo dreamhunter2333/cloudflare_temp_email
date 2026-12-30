@@ -8,6 +8,7 @@ import { DEFAULT_RANDOM_NAME_LENGTH, generateRandomAddressName } from '../../uti
 import BatchExportModal from './BatchExportModal.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 
 interface BatchCreateOptions {
     enablePrefix?: boolean
@@ -34,7 +35,7 @@ const { t } = useScopedI18n('views.admin.BatchCreate')
 const { t: createAccountT } = useScopedI18n('views.admin.CreateAccount')
 const message = useMessage()
 const busy = ref(false)
-const batchCount = ref(5)
+const batchCount = ref<number | null>(5)
 const batchRows = ref<BatchAddressRow[]>([])
 const batchCompleted = ref(0)
 const batchRequested = ref(0)
@@ -43,15 +44,15 @@ const showExportModal = ref(false)
 let unmounted = false
 onBeforeUnmount(() => { unmounted = true })
 
-const validBatchCount = computed(() => Number.isInteger(batchCount.value)
+const validBatchCount = computed(() => typeof batchCount.value === 'number' && Number.isInteger(batchCount.value)
     && batchCount.value >= 1 && batchCount.value <= 100)
 
 const exceedsNameCapacity = computed(() => props.options.randomNameLength === 1
-    && !props.options.enableRandomSubdomain && batchCount.value > 26)
+    && !props.options.enableRandomSubdomain && typeof batchCount.value === 'number' && batchCount.value > 26)
 
 const createBatch = async () => {
     if (busy.value || props.disabled || exceedsNameCapacity.value) return
-    if (!validBatchCount.value) {
+    if (!validBatchCount.value || batchCount.value === null) {
         message.error(t('batchValidation'))
         return
     }
@@ -106,11 +107,18 @@ const clearBatch = () => {
 <template>
     <div class="tw:space-y-3">
         <BatchExportModal v-model:show="showExportModal" :rows="batchRows" />
-        <n-form-item-row :label="t('batchCount')" :validation-status="exceedsNameCapacity ? 'error' : undefined"
-            :feedback="t(exceedsNameCapacity ? 'oneLetterLimit' : 'randomNameTip')">
-            <n-input-number v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
-                :input-props="{ 'aria-label': t('batchCount') }" style="width: 100%;" />
-        </n-form-item-row>
+        <div class="tw:space-y-1.5">
+            <label class="tw:block tw:text-xs tw:font-medium tw:text-foreground">{{ t('batchCount') }}</label>
+            <UiNumberInput
+                v-model="batchCount"
+                :disabled="busy || disabled"
+                :show-buttons="false"
+                :aria-label="t('batchCount')"
+            />
+            <p class="tw:m-0 tw:text-xs" :class="exceedsNameCapacity ? 'tw:text-destructive' : 'tw:text-muted-foreground'">
+                {{ t(exceedsNameCapacity ? 'oneLetterLimit' : 'randomNameTip') }}
+            </p>
+        </div>
         <UiButton variant="brand" size="md" block :loading="busy"
             :disabled="busy || disabled || !validBatchCount || exceedsNameCapacity"
             @click="createBatch">

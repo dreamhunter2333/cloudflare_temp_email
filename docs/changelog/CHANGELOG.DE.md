@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |UI| Vollständige Migration und Modernisierung aller Admin-Konsolen-Ansichten (Benutzer, Einstellungen, OAuth2, Rollen, Globale Einstellungen, Einlösecodes, Worker-Konfiguration, Telegram, Webhook, KI-Extraktion, IP-Blacklist, Datenbank, Wartung, Erstellen/Stapel, Verfassen, Statistiken und mobiles Menü) auf eigene UI-Komponenten ohne Naive-UI-Tags.
 - feat: |Oberfläche| Öffne die Darstellung über die Kopfzeile oder das Mobilmenü. Die Design-Schaltfläche wechselt zwischen Automatisch, Hell und Dunkel.
 - feat: |Oberfläche| Modernisierung des Admin-Konsolen-Layouts mit gruppierter Desktop-Seitenleiste und mobilem Menü sowie Neugestaltung von Statistiken, Postfächern, Erstellen/Stapel-Erstellen, Admin-Mails/Gesendet/Verfassen und Absenderzugriff mit themenfähigen Karten, Dialogen und Suchleisten.
 - feat: |UI| Benutzercenter-Seiten (Adressverwaltung, Benutzer-Posteingang/-Gesendet/-Verfassen, Benutzereinstellungen & Passkey-Dialoge, Adresse verknüpfen und OAuth2-Callback) mit themenbewussten Karten, Dialogen und Suchleisten modernisiert.

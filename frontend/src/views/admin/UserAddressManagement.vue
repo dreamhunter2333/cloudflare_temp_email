@@ -1,95 +1,86 @@
 <script setup lang="ts">
-import { ref, h, onMounted } from 'vue';
+import { computed, h, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { NBadge, type DataTableColumns } from 'naive-ui'
 
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue'
 
 interface UserBindAddressRow {
-    name: string
-    mail_count: number
-    send_count: number
+  name: string
+  mail_count: number
+  send_count: number
 }
 
 interface UserBindAddressResponse {
-    results: UserBindAddressRow[]
+  results: UserBindAddressRow[]
 }
 
 const props = defineProps({
-    user_id: {
-        type: Number,
-        required: true
-    }
-});
+  user_id: {
+    type: Number,
+    required: true,
+  },
+})
 
 const message = useMessage()
-
 const { t } = useScopedI18n('views.admin.UserAddressManagement')
 
 const data = ref<UserBindAddressRow[]>([])
 
 const fetchData = async () => {
-    try {
-        const { results } = await api.fetch<UserBindAddressResponse>(
-            `/admin/users/bind_address/${props.user_id}`,
-        );
-        data.value = results;
-    } catch (error) {
-        console.log(error)
-        message.error(getErrorMessage(error));
-    }
+  try {
+    const { results } = await api.fetch<UserBindAddressResponse>(
+      `/admin/users/bind_address/${props.user_id}`,
+    )
+    data.value = results
+  } catch (error) {
+    console.log(error)
+    message.error(getErrorMessage(error))
+  }
 }
 
-const columns: DataTableColumns<UserBindAddressRow> = [
-    {
-        title: t('emailAddress'),
-        key: "name"
+const columns = computed<UiTableColumn<UserBindAddressRow>[]>(() => [
+  {
+    title: t('emailAddress'),
+    key: 'name',
+    render(row) {
+      return h('span', { class: 'tw:font-mono tw:text-xs tw:font-medium tw:text-foreground' }, row.name)
     },
-    {
-        title: t('mail_count'),
-        key: "mail_count",
-        render(row) {
-            return h(NBadge, {
-                value: row.mail_count,
-                'show-zero': true,
-                max: 99,
-                type: "success"
-            })
-        }
+  },
+  {
+    title: t('mail_count'),
+    key: 'mail_count',
+    align: 'center',
+    width: 120,
+    render(row) {
+      const display = row.mail_count > 99 ? '99+' : String(row.mail_count)
+      return h(UiBadge, { variant: 'success' }, () => display)
     },
-    {
-        title: t('send_count'),
-        key: "send_count",
-        render(row) {
-            return h(NBadge, {
-                value: row.send_count,
-                'show-zero': true,
-                max: 99,
-                type: "success"
-            })
-        }
-    }
-]
+  },
+  {
+    title: t('send_count'),
+    key: 'send_count',
+    align: 'center',
+    width: 120,
+    render(row) {
+      const display = row.send_count > 99 ? '99+' : String(row.send_count)
+      return h(UiBadge, { variant: 'success' }, () => display)
+    },
+  },
+])
 
 onMounted(async () => {
-    await fetchData()
+  await fetchData()
 })
 </script>
 
 <template>
-    <div class="address-table-scroll">
-        <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
-    </div>
+  <UiDataTable
+    :columns="columns"
+    :data="data"
+    :row-key="(row: UserBindAddressRow) => row.name"
+    :min-width="480"
+  />
 </template>
-
-<style scoped>
-.n-data-table {
-    min-width: 640px;
-}
-
-.address-table-scroll {
-    max-width: 100%;
-    overflow-x: auto;
-}
-</style>

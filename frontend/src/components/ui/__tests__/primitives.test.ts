@@ -7,6 +7,7 @@ import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
 import UiInput from '../UiInput.vue'
 import UiSelect from '../UiSelect.vue'
+import UiStringList from '../UiStringList.vue'
 import UiSwitch from '../UiSwitch.vue'
 import UiTabs from '../UiTabs.vue'
 
@@ -318,5 +319,101 @@ describe('UI primitives', () => {
 
     drawerOverlay.remove()
     toastOverlay.remove()
+  })
+
+  it('focuses inline edit input and commits edits on blur in UiStringList', async () => {
+    const items = ref(['alice@example.com', 'bob@example.com'])
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value,
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+
+    const editButtons = root.querySelectorAll('button[aria-label="Edit"]')
+    expect(editButtons).toHaveLength(2)
+    ;(editButtons[0] as HTMLButtonElement).click()
+    await nextTick()
+
+    const editInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    expect(editInput).not.toBeNull()
+    expect(document.activeElement).toBe(editInput)
+
+    editInput.value = 'updated@example.com'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('blur'))
+    await nextTick()
+
+    expect(items.value).toEqual(['updated@example.com', 'bob@example.com'])
+  })
+
+  it('ignores Enter during IME composition for Add and Edit in UiStringList, and submits on normal Enter', async () => {
+    const items = ref(['alice@example.com'])
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value,
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+
+    // Add flow: IME Enter must not submit prefix; normal Enter submits
+    const addBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.includes('Add')) as HTMLButtonElement
+    addBtn.click()
+    await nextTick()
+    const addInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    addInput.value = 'zhong'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new Event('compositionstart'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com'])
+    expect(root.querySelector('input[type="text"]')).toBe(addInput)
+
+    addInput.value = '中文.com'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new Event('compositionend'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: false, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com', '中文.com'])
+
+    // Edit flow: IME Enter must not submit prefix or close edit input; normal Enter commits
+    const editBtn = root.querySelector('button[aria-label="Edit"]') as HTMLButtonElement
+    editBtn.click()
+    await nextTick()
+    const editInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    editInput.value = 'xin'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('compositionstart'))
+    editInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com', '中文.com'])
+    expect(root.querySelector('input[type="text"]')).toBe(editInput)
+
+    editInput.value = '新地址.com'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('compositionend'))
+    editInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: false, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['新地址.com', '中文.com'])
+    expect(root.querySelector('input[type="text"]')).toBeNull()
+  })
+
+  it('handles null modelValue in UiStringList without throwing when adding the first item', async () => {
+    const items = ref<string[] | null>(null)
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value as unknown as string[],
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+    const addBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.includes('Add')) as HTMLButtonElement
+    addBtn.click()
+    await nextTick()
+    const addInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    addInput.value = 'first.example.com'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['first.example.com'])
   })
 })

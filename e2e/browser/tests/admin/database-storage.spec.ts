@@ -17,7 +17,7 @@ test('persists the selected D1 plan and restores it after reload', async ({ page
   await page.goto(`${FRONTEND_URL}/en/admin`);
 
   const storagePanel = page.locator('.storage-panel');
-  const planSelect = storagePanel.locator('.plan-select .n-select');
+  const planSelect = storagePanel.locator('.plan-select').getByRole('combobox');
 
   await expect(storagePanel.getByText('Current Database Size', { exact: true })).toBeVisible();
   await expect(storagePanel.getByText('Database Capacity Limit', { exact: true })).toBeVisible();
@@ -25,7 +25,7 @@ test('persists the selected D1 plan and restores it after reload', async ({ page
   await expect(planSelect).toContainText('Free');
 
   await planSelect.click();
-  await page.locator('.n-base-select-option').filter({ hasText: 'Workers Paid' }).click();
+  await page.getByRole('option', { name: 'Workers Paid' }).click();
 
   await expect(page.getByText('Workers plan saved')).toBeVisible();
   await expect(storagePanel).toContainText('10.0 GB');

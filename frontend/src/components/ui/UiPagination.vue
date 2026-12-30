@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch, type PropType } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import UiSelect from './UiSelect.vue'
 import { useUiLabel } from './useUiLabel'
 
 const props = defineProps({
@@ -52,7 +53,20 @@ watch([width, () => props.page, pageCount], async () => {
   compact.value = false
   await nextTick()
   const strip = pageStrip.value
-  if (strip) compact.value = strip.scrollWidth > strip.clientWidth
+  if (strip) {
+    compact.value = strip.scrollWidth > strip.clientWidth
+    await nextTick()
+    const activeBtn = strip.querySelector<HTMLElement>('[aria-current="page"]')
+    if (activeBtn) {
+      const stripRect = strip.getBoundingClientRect()
+      const buttonRect = activeBtn.getBoundingClientRect()
+      if (buttonRect.left < stripRect.left) {
+        strip.scrollLeft += buttonRect.left - stripRect.left
+      } else if (buttonRect.right > stripRect.right) {
+        strip.scrollLeft += buttonRect.right - stripRect.right
+      }
+    }
+  }
 })
 
 const goToPage = (target: number) => {
@@ -63,9 +77,16 @@ const goToPage = (target: number) => {
   }
 }
 
-const onPageSizeChange = (event: Event) => {
+const pageSizeOptions = computed(() =>
+  props.pageSizes.map((size) => ({
+    label: `${size} / ${uiLabel('page', 'page')}`,
+    value: size,
+  })),
+)
+
+const onPageSizeChange = (val: string | number | null) => {
   if (props.disabled) return
-  const next = Number((event.target as HTMLSelectElement).value)
+  const next = Number(val)
   if (Number.isFinite(next) && next > 0 && next !== props.pageSize) {
     const lastPage = Math.max(1, Math.ceil(props.itemCount / next))
     if (props.page > lastPage) {
@@ -85,18 +106,16 @@ const onPageSizeChange = (event: Event) => {
     </div>
 
     <div class="tw:contents tw:sm:flex tw:sm:min-w-0 tw:sm:items-center tw:sm:gap-2">
-      <select
+      <UiSelect
         v-if="pageSizes.length > 0"
-        :value="pageSize"
+        :model-value="pageSize"
+        :options="pageSizeOptions"
         :disabled="disabled"
         :aria-label="uiLabel('pageSize', 'Page size')"
-        class="tw:box-border tw:h-8 tw:cursor-pointer tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-2 tw:text-xs tw:text-foreground tw:outline-none tw:transition-colors tw:focus:border-ring tw:disabled:cursor-not-allowed tw:disabled:opacity-50"
-        @change="onPageSizeChange"
-      >
-        <option v-for="size in pageSizes" :key="size" :value="size">
-          {{ size }} / {{ uiLabel('page', 'page') }}
-        </option>
-      </select>
+        size="sm"
+        class="tw:w-auto tw:min-w-[92px]"
+        @update:model-value="onPageSizeChange"
+      />
 
       <div class="tw:flex tw:w-full tw:min-w-0 tw:items-center tw:gap-1 tw:sm:w-80">
         <button

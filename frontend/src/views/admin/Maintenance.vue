@@ -1,283 +1,339 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { CleaningServicesFilled, AddFilled, DeleteFilled } from '@vicons/material'
+import { Code, Plus, Sparkles, Terminal, Trash2 } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiNumberInput from '@/components/ui/UiNumberInput.vue'
+import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
+import UiSwitch from '@/components/ui/UiSwitch.vue'
 
 interface CustomSqlCleanupItem {
-    id: string
-    name: string
-    sql: string
-    enabled: boolean
+  id: string
+  name: string
+  sql: string
+  enabled: boolean
 }
 
 interface CleanupModel {
-    enableMailsAutoCleanup: boolean
-    cleanMailsDays: number
-    enableUnknowMailsAutoCleanup: boolean
-    cleanUnknowMailsDays: number
-    enableSendBoxAutoCleanup: boolean
-    cleanSendBoxDays: number
-    enableAddressAutoCleanup: boolean
-    cleanAddressDays: number
-    enableInactiveAddressAutoCleanup: boolean
-    cleanInactiveAddressDays: number
-    enableUnboundAddressAutoCleanup: boolean
-    cleanUnboundAddressDays: number
-    enableEmptyAddressAutoCleanup: boolean
-    cleanEmptyAddressDays: number
-    customSqlCleanupList: CustomSqlCleanupItem[]
+  enableMailsAutoCleanup: boolean
+  cleanMailsDays: number | null
+  enableUnknowMailsAutoCleanup: boolean
+  cleanUnknowMailsDays: number | null
+  enableSendBoxAutoCleanup: boolean
+  cleanSendBoxDays: number | null
+  enableAddressAutoCleanup: boolean
+  cleanAddressDays: number | null
+  enableInactiveAddressAutoCleanup: boolean
+  cleanInactiveAddressDays: number | null
+  enableUnboundAddressAutoCleanup: boolean
+  cleanUnboundAddressDays: number | null
+  enableEmptyAddressAutoCleanup: boolean
+  cleanEmptyAddressDays: number | null
+  customSqlCleanupList: CustomSqlCleanupItem[]
 }
 
-const { loading, openSettings } = useGlobalState()
+const { openSettings } = useGlobalState()
 const message = useMessage()
+const { t } = useScopedI18n('views.admin.Maintenance')
+const { t: adminT } = useScopedI18n('views.Admin')
+
+const activeTab = ref<'basic' | 'custom_sql'>('basic')
+const initialLoading = ref(true)
+const saving = ref(false)
+const runningCleanType = ref<string | null>(null)
+
 const cleanupModel = ref<CleanupModel>({
-    enableMailsAutoCleanup: false,
-    cleanMailsDays: 30,
-    enableUnknowMailsAutoCleanup: false,
-    cleanUnknowMailsDays: 30,
-    enableSendBoxAutoCleanup: false,
-    cleanSendBoxDays: 30,
-    enableAddressAutoCleanup: false,
-    cleanAddressDays: 30,
-    enableInactiveAddressAutoCleanup: false,
-    cleanInactiveAddressDays: 30,
-    enableUnboundAddressAutoCleanup: false,
-    cleanUnboundAddressDays: 30,
-    enableEmptyAddressAutoCleanup: false,
-    cleanEmptyAddressDays: 30,
-    customSqlCleanupList: []
+  enableMailsAutoCleanup: false,
+  cleanMailsDays: 30,
+  enableUnknowMailsAutoCleanup: false,
+  cleanUnknowMailsDays: 30,
+  enableSendBoxAutoCleanup: false,
+  cleanSendBoxDays: 30,
+  enableAddressAutoCleanup: false,
+  cleanAddressDays: 30,
+  enableInactiveAddressAutoCleanup: false,
+  cleanInactiveAddressDays: 30,
+  enableUnboundAddressAutoCleanup: false,
+  cleanUnboundAddressDays: 30,
+  enableEmptyAddressAutoCleanup: false,
+  cleanEmptyAddressDays: 30,
+  customSqlCleanupList: [],
 })
 
-const { t } = useScopedI18n('views.admin.Maintenance')
+type EnableKey =
+  | 'enableMailsAutoCleanup'
+  | 'enableUnknowMailsAutoCleanup'
+  | 'enableSendBoxAutoCleanup'
+  | 'enableAddressAutoCleanup'
+  | 'enableInactiveAddressAutoCleanup'
+  | 'enableUnboundAddressAutoCleanup'
+  | 'enableEmptyAddressAutoCleanup'
 
-const cleanup = async (cleanType: string, cleanDays: number) => {
-    try {
-        await api.fetch('/admin/cleanup', {
-            method: 'POST',
-            body: JSON.stringify({ cleanType, cleanDays })
-        });
-        message.success(t('cleanupSuccess'));
-    } catch (error) {
-        message.error(getErrorMessage(error));
-    }
+type DaysKey =
+  | 'cleanMailsDays'
+  | 'cleanUnknowMailsDays'
+  | 'cleanSendBoxDays'
+  | 'cleanAddressDays'
+  | 'cleanInactiveAddressDays'
+  | 'cleanUnboundAddressDays'
+  | 'cleanEmptyAddressDays'
+
+const basicCleanupCards = computed<Array<{
+  cleanType: string
+  label: string
+  enableKey: EnableKey
+  daysKey: DaysKey
+}>>(() => [
+  { cleanType: 'mails', label: t('mailBoxLabel'), enableKey: 'enableMailsAutoCleanup', daysKey: 'cleanMailsDays' },
+  { cleanType: 'mails_unknow', label: t('mailUnknowLabel'), enableKey: 'enableUnknowMailsAutoCleanup', daysKey: 'cleanUnknowMailsDays' },
+  { cleanType: 'sendbox', label: t('sendBoxLabel'), enableKey: 'enableSendBoxAutoCleanup', daysKey: 'cleanSendBoxDays' },
+  { cleanType: 'addressCreated', label: t('addressCreateLabel'), enableKey: 'enableAddressAutoCleanup', daysKey: 'cleanAddressDays' },
+  { cleanType: 'inactiveAddress', label: t('inactiveAddressLabel'), enableKey: 'enableInactiveAddressAutoCleanup', daysKey: 'cleanInactiveAddressDays' },
+  { cleanType: 'unboundAddress', label: t('unboundAddressLabel'), enableKey: 'enableUnboundAddressAutoCleanup', daysKey: 'cleanUnboundAddressDays' },
+  { cleanType: 'emptyAddress', label: t('emptyAddressLabel'), enableKey: 'enableEmptyAddressAutoCleanup', daysKey: 'cleanEmptyAddressDays' },
+])
+
+const cleanup = async (cleanType: string, cleanDays: number | null) => {
+  if (runningCleanType.value) return
+  if (cleanType !== 'expiredAddress' && (typeof cleanDays !== 'number' || !Number.isFinite(cleanDays) || cleanDays < 0)) {
+    message.error(t('tip'))
+    return
+  }
+  runningCleanType.value = cleanType
+  try {
+    await api.fetch('/admin/cleanup', {
+      method: 'POST',
+      body: JSON.stringify({ cleanType, cleanDays: cleanDays ?? 0 }),
+    })
+    message.success(t('cleanupSuccess'))
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    runningCleanType.value = null
+  }
 }
 
 const addCustomSql = () => {
-    if (!cleanupModel.value.customSqlCleanupList) {
-        cleanupModel.value.customSqlCleanupList = [];
-    }
-    cleanupModel.value.customSqlCleanupList.push({
-        id: Date.now().toString(),
-        name: '',
-        sql: '',
-        enabled: false
-    });
+  if (!cleanupModel.value.customSqlCleanupList) {
+    cleanupModel.value.customSqlCleanupList = []
+  }
+  cleanupModel.value.customSqlCleanupList.push({
+    id: Date.now().toString(),
+    name: '',
+    sql: '',
+    enabled: false,
+  })
 }
 
 const removeCustomSql = (index: number) => {
-    cleanupModel.value.customSqlCleanupList.splice(index, 1);
+  cleanupModel.value.customSqlCleanupList.splice(index, 1)
 }
 
 const fetchData = async () => {
-    try {
-        const res = await api.fetch<Partial<CleanupModel>>('/admin/auto_cleanup');
-        if (res) Object.assign(cleanupModel.value, res);
-        if (!cleanupModel.value.customSqlCleanupList) {
-            cleanupModel.value.customSqlCleanupList = [];
-        }
-    } catch (error) {
-        message.error(getErrorMessage(error));
+  try {
+    const res = await api.fetch<Partial<CleanupModel>>('/admin/auto_cleanup')
+    if (res) Object.assign(cleanupModel.value, res)
+    if (!cleanupModel.value.customSqlCleanupList) {
+      cleanupModel.value.customSqlCleanupList = []
     }
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    initialLoading.value = false
+  }
 }
 
 const save = async () => {
-    try {
-        await api.fetch('/admin/auto_cleanup', {
-            method: 'POST',
-            body: JSON.stringify(cleanupModel.value)
-        });
-        message.success(t('saveSuccess'));
-    } catch (error) {
-        message.error(getErrorMessage(error));
-    }
+  if (saving.value) return
+  const hasInvalidDays = basicCleanupCards.value.some(({ daysKey, enableKey }) => {
+    const value = cleanupModel.value[daysKey]
+    return cleanupModel.value[enableKey] && (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+  })
+  if (hasInvalidDays) {
+    message.error(t('tip'))
+    return
+  }
+  saving.value = true
+  try {
+    await api.fetch('/admin/auto_cleanup', {
+      method: 'POST',
+      body: JSON.stringify(cleanupModel.value),
+    })
+    message.success(t('saveSuccess'))
+  } catch (error) {
+    message.error(getErrorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 
 onMounted(async () => {
-    await fetchData();
+  await fetchData()
 })
 </script>
 
-
 <template>
-    <div class="center">
-        <n-card :bordered="false" embedded>
-            <n-alert :show-icon="false" :bordered="false" type="warning">
-                <span>{{ t('cronTip') }}</span>
-            </n-alert>
-            <n-flex justify="end">
-                <n-button @click="save" type="primary" :loading="loading">
-                    {{ t('save') }}
-                </n-button>
-            </n-flex>
-            <n-tabs type="segment" style="margin-top: 16px;">
-                <n-tab-pane name="basic" :tab="t('basicCleanup')">
-                    <n-form :model="cleanupModel">
-                        <n-form-item-row :label="t('mailBoxLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableMailsAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanMailsDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('mails', cleanupModel.cleanMailsDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('mailUnknowLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableUnknowMailsAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnknowMailsDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('mails_unknow', cleanupModel.cleanUnknowMailsDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('sendBoxLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableSendBoxAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanSendBoxDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('sendbox', cleanupModel.cleanSendBoxDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('addressCreateLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableAddressAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('addressCreated', cleanupModel.cleanAddressDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('inactiveAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableInactiveAddressAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanInactiveAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('inactiveAddress', cleanupModel.cleanInactiveAddressDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('unboundAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableUnboundAddressAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnboundAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('unboundAddress', cleanupModel.cleanUnboundAddressDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row :label="t('emptyAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableEmptyAddressAutoCleanup">
-                                {{ t('autoCleanup') }}
-                            </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanEmptyAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('emptyAddress', cleanupModel.cleanEmptyAddressDays)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                        <n-form-item-row v-if="openSettings.enableAddressExpiry" :label="t('expiredAddressLabel')">
-                            <n-button @click="cleanup('expiredAddress', 0)">
-                                <template #icon>
-                                    <n-icon :component="CleaningServicesFilled" />
-                                </template>
-                                {{ t('cleanupNow') }}
-                            </n-button>
-                        </n-form-item-row>
-                    </n-form>
-                </n-tab-pane>
-                <n-tab-pane name="custom_sql" :tab="t('customSqlCleanup')">
-                    <n-alert :show-icon="false" :bordered="false" type="info" style="margin-bottom: 16px;">
-                        <span>{{ t('customSqlTip') }}</span>
-                    </n-alert>
-                    <n-space vertical>
-                        <n-card v-for="(item, index) in cleanupModel.customSqlCleanupList" :key="item.id" size="small">
-                            <n-space vertical>
-                                <n-space align="center">
-                                    <n-checkbox v-model:checked="item.enabled">
-                                        {{ t('autoCleanup') }}
-                                    </n-checkbox>
-                                    <n-input v-model:value="item.name" :placeholder="t('sqlNamePlaceholder')" style="width: 200px;" />
-                                    <n-button @click="removeCustomSql(index)" type="error" quaternary>
-                                        <template #icon>
-                                            <n-icon :component="DeleteFilled" />
-                                        </template>
-                                        {{ t('deleteCustomSql') }}
-                                    </n-button>
-                                </n-space>
-                                <n-input
-                                    v-model:value="item.sql"
-                                    type="textarea"
-                                    :placeholder="t('sqlPlaceholder')"
-                                    :autosize="{ minRows: 2 }"
-                                    class="sql-input"
-                                />
-                            </n-space>
-                        </n-card>
-                        <n-button @click="addCustomSql">
-                            <template #icon>
-                                <n-icon :component="AddFilled" />
-                            </template>
-                            {{ t('addCustomSql') }}
-                        </n-button>
-                    </n-space>
-                </n-tab-pane>
-            </n-tabs>
-        </n-card>
+  <UiSettingsCard
+    :title="adminT('maintenance')"
+    :save-label="t('save')"
+    :saving="saving"
+    :loading="initialLoading"
+    @save="save"
+  >
+    <UiAlert variant="warning">
+      {{ t('cronTip') }}
+    </UiAlert>
+
+    <!-- Segmented Tabs -->
+    <div class="tw:inline-flex tw:rounded-lg tw:border tw:border-border tw:bg-muted/40 tw:p-0.5">
+      <button
+        type="button"
+        :aria-pressed="activeTab === 'basic'"
+        class="tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:rounded-md tw:border-0 tw:px-3 tw:py-1.5 tw:text-xs tw:font-medium tw:transition-colors"
+        :class="activeTab === 'basic'
+          ? 'tw:bg-card tw:text-foreground tw:shadow-2xs'
+          : 'tw:bg-transparent tw:text-muted-foreground tw:hover:text-foreground'"
+        @click="activeTab = 'basic'"
+      >
+        <Sparkles class="tw:h-3.5 tw:w-3.5" />
+        <span>{{ t('basicCleanup') }}</span>
+      </button>
+      <button
+        type="button"
+        :aria-pressed="activeTab === 'custom_sql'"
+        class="tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:rounded-md tw:border-0 tw:px-3 tw:py-1.5 tw:text-xs tw:font-medium tw:transition-colors"
+        :class="activeTab === 'custom_sql'
+          ? 'tw:bg-card tw:text-foreground tw:shadow-2xs'
+          : 'tw:bg-transparent tw:text-muted-foreground tw:hover:text-foreground'"
+        @click="activeTab = 'custom_sql'"
+      >
+        <Code class="tw:h-3.5 tw:w-3.5" />
+        <span>{{ t('customSqlCleanup') }}</span>
+      </button>
     </div>
+
+    <!-- Basic Cleanup Cards Grid -->
+    <div v-if="activeTab === 'basic'" class="tw:grid tw:grid-cols-1 tw:gap-3 tw:md:grid-cols-2">
+      <div
+        v-for="item in basicCleanupCards"
+        :key="item.cleanType"
+        class="tw:flex tw:flex-col tw:justify-between tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-background tw:p-4"
+      >
+        <div class="tw:flex tw:items-start tw:justify-between tw:gap-3">
+          <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ item.label }}</div>
+          <UiSwitch
+            :model-value="cleanupModel[item.enableKey]"
+            :aria-label="`${item.label} - ${t('autoCleanup')}`"
+            @update:model-value="(val) => { cleanupModel[item.enableKey] = val }"
+          />
+        </div>
+        <div class="tw:flex tw:items-center tw:gap-2">
+          <UiNumberInput
+            :model-value="cleanupModel[item.daysKey]"
+            size="sm"
+            :aria-label="item.label"
+            :placeholder="t('tip')"
+            class="tw:flex-1"
+            @update:model-value="(val) => { cleanupModel[item.daysKey] = val }"
+          />
+          <UiButton
+            variant="outline"
+            size="sm"
+            :loading="runningCleanType === item.cleanType"
+            :disabled="runningCleanType !== null || cleanupModel[item.daysKey] === null || (cleanupModel[item.daysKey] ?? 0) < 0"
+            @click="cleanup(item.cleanType, cleanupModel[item.daysKey])"
+          >
+            <Sparkles class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('cleanupNow') }}</span>
+          </UiButton>
+        </div>
+      </div>
+
+      <!-- Expired Address Cleanup Card -->
+      <div
+        v-if="openSettings.enableAddressExpiry"
+        class="tw:flex tw:flex-col tw:justify-between tw:gap-3 tw:rounded-xl tw:border tw:border-border tw:bg-background tw:p-4"
+      >
+        <div class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('expiredAddressLabel') }}</div>
+        <div class="tw:flex tw:justify-end">
+          <UiButton
+            variant="destructive-outline"
+            size="sm"
+            :loading="runningCleanType === 'expiredAddress'"
+            :disabled="runningCleanType !== null"
+            @click="cleanup('expiredAddress', 0)"
+          >
+            <Sparkles class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ t('cleanupNow') }}</span>
+          </UiButton>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom SQL Cleanup -->
+    <div v-else class="tw:space-y-3">
+      <UiAlert variant="info">
+        {{ t('customSqlTip') }}
+      </UiAlert>
+
+      <div
+        v-if="cleanupModel.customSqlCleanupList.length === 0"
+        class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-3 tw:rounded-xl tw:border tw:border-dashed tw:border-border tw:bg-muted/15 tw:px-6 tw:py-10 tw:text-center"
+      >
+        <span class="tw:grid tw:h-12 tw:w-12 tw:place-items-center tw:rounded-2xl tw:bg-muted tw:text-muted-foreground">
+          <Terminal class="tw:h-6 tw:w-6" />
+        </span>
+        <p class="tw:m-0 tw:text-sm tw:font-medium tw:text-muted-foreground">{{ t('customSqlCleanup') }}</p>
+        <UiButton variant="brand" size="sm" @click="addCustomSql">
+          <Plus class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+          <span>{{ t('addCustomSql') }}</span>
+        </UiButton>
+      </div>
+
+      <template v-else>
+        <div
+          v-for="(item, index) in cleanupModel.customSqlCleanupList"
+          :key="item.id"
+          class="tw:space-y-3 tw:rounded-xl tw:border tw:border-border tw:bg-background tw:p-4"
+        >
+          <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2.5">
+            <div class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:gap-2.5">
+              <UiSwitch v-model="item.enabled" :aria-label="t('autoCleanup')" />
+              <UiInput
+                v-model="item.name"
+                size="sm"
+                :placeholder="t('sqlNamePlaceholder')"
+                class="tw:max-w-[260px] tw:flex-1"
+              />
+            </div>
+            <UiButton
+              variant="destructive-outline"
+              size="xs"
+              @click="removeCustomSql(index)"
+            >
+              <Trash2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+              <span>{{ t('deleteCustomSql') }}</span>
+            </UiButton>
+          </div>
+          <textarea
+            v-model="item.sql"
+            rows="2"
+            :placeholder="t('sqlPlaceholder')"
+            class="tw:box-border tw:w-full tw:rounded-lg tw:border tw:border-border tw:bg-muted/20 tw:px-3 tw:py-2 tw:font-mono tw:text-xs tw:text-foreground tw:outline-none tw:transition-colors tw:focus:border-ring"
+          />
+        </div>
+
+        <UiButton variant="outline" size="sm" @click="addCustomSql">
+          <Plus class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+          <span>{{ t('addCustomSql') }}</span>
+        </UiButton>
+      </template>
+    </div>
+  </UiSettingsCard>
 </template>
-
-<style scoped>
-.n-card {
-    max-width: 800px;
-}
-
-.center {
-    display: flex;
-    text-align: center;
-    place-items: center;
-    justify-content: center;
-}
-
-.n-alert {
-    margin-bottom: 20px;
-}
-
-.sql-input {
-    text-align: start;
-}
-</style>

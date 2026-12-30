@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
-import { useAsyncState } from '@vueuse/core'
-import { useThemeVars } from 'naive-ui'
+import { onClickOutside, useAsyncState, useEventListener } from '@vueuse/core'
 import { CalendarRange, ChevronDown, RefreshCw } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 import { api } from '../../api'
@@ -57,7 +56,6 @@ const presets: PresetOption[] = [{ days: 1, label: 'today' }, { days: 7, label: 
 const { t, locale } = useScopedI18n('views.admin.Statistics')
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
 const format = (value: number): string => numberFormat.value.format(value)
-const theme = useThemeVars()
 const utcDay = (): string => new Date().toISOString().slice(0, 10)
 const presetRange = (days: number, today = utcDay()): DateRangeTuple => [
     new Date(Date.parse(today) - (days - 1) * DAY).toISOString().slice(0, 10),
@@ -66,19 +64,62 @@ const presetRange = (days: number, today = utcDay()): DateRangeTuple => [
 const range = ref<DateRangeTuple>(presetRange(7))
 const preset = ref<PresetOption | null>(presets[1])
 const showTime = ref(false)
-const draftRange = ref<DateRangeTuple>([...range.value])
+const pickerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+const panelStyle = ref<Record<string, string>>({})
+onClickOutside(pickerRef, () => { showTime.value = false })
+
+const updatePanelPosition = () => {
+    const el = pickerRef.value
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const margin = 12
+    const spaceBelow = window.innerHeight - rect.bottom - margin
+    const spaceAbove = rect.top - margin
+    const style: Record<string, string> = {}
+    if (spaceBelow >= 220) {
+        style.top = `${rect.bottom + 8}px`
+        style.maxHeight = `${window.innerHeight - rect.bottom - 20}px`
+    } else if (spaceAbove >= 220) {
+        style.bottom = `${window.innerHeight - rect.top + 8}px`
+        style.maxHeight = `${rect.top - 20}px`
+    } else {
+        style.top = `${margin}px`
+        style.maxHeight = `${Math.max(120, window.innerHeight - margin * 2)}px`
+    }
+    if (window.innerWidth >= 640) {
+        const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(el).direction === 'rtl'
+        if (isRtl) {
+            style.left = `${Math.max(margin, Math.min(rect.left, window.innerWidth - 320 - margin))}px`
+        } else {
+            style.right = `${Math.max(margin, window.innerWidth - rect.right)}px`
+        }
+    }
+    panelStyle.value = style
+}
+useEventListener(window, 'resize', () => {
+    if (showTime.value) updatePanelPosition()
+})
+useEventListener(window, 'scroll', (e: Event) => {
+    if (!showTime.value) return
+    if (panelRef.value && e.target instanceof Node && panelRef.value.contains(e.target)) return
+    showTime.value = false
+}, { capture: true, passive: true })
+
+const draftFrom = ref(range.value[0])
+const draftTo = ref(range.value[1])
 const from = computed(() => range.value[0])
 const to = computed(() => range.value[1])
 const validRange = (dates: DateRangeTuple | null | undefined): dates is DateRangeTuple => Boolean(
-    dates && Date.parse(dates[1]) - Date.parse(dates[0]) < 30 * DAY
+    dates && dates[0] && dates[1] && dates[0] <= dates[1] && dates[1] <= utcDay() && Date.parse(dates[1]) - Date.parse(dates[0]) < 30 * DAY
 )
-const draftError = computed(() => validRange(draftRange.value) ? '' : t('rangeLimit'))
+const draftError = computed(() => validRange([draftFrom.value, draftTo.value]) ? '' : t('rangeLimit'))
 const rangeLabel = computed(() => preset.value ? t(preset.value.label) : range.value.join(' – '))
 const panels = computed(() => [
-    { metric: 'mailCount', title: t('received'), color: theme.value.primaryColor },
-    { metric: 'sendMailCount', title: t('sent'), color: theme.value.warningColorPressed },
-    { metric: 'userCount', title: t('newUsers'), color: theme.value.textColor2 },
-    { metric: 'addressCount', title: t('newAddresses'), color: theme.value.infoColor },
+    { metric: 'mailCount', title: t('received'), color: '#10b981' },
+    { metric: 'sendMailCount', title: t('sent'), color: '#f59e0b' },
+    { metric: 'userCount', title: t('newUsers'), color: '#64748b' },
+    { metric: 'addressCount', title: t('newAddresses'), color: '#3b82f6' },
 ])
 
 const fetchDashboard = async (params: StatisticsParams, previousTotals?: StatisticsTotals): Promise<DashboardData> => {
@@ -129,14 +170,21 @@ const selectPreset = (option: PresetOption) => {
     range.value = presetRange(option.days)
     showTime.value = false
 }
-const applyRange = (_: unknown, dates: DateRangeTuple | null) => {
+const applyDraftRange = () => {
+    const dates: DateRangeTuple = [draftFrom.value, draftTo.value]
     if (!validRange(dates)) return
     showTime.value = false
     if (dates[0] === from.value && dates[1] === to.value) return
     preset.value = null
     range.value = dates
 }
-watch(showTime, value => { if (value) draftRange.value = [...range.value] })
+watch(showTime, value => {
+    if (value) {
+        draftFrom.value = range.value[0]
+        draftTo.value = range.value[1]
+        updatePanelPosition()
+    }
+})
 watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undefined, undefined, undefined]) => {
     if (!syncPresetRange()) fetchStatistics(version !== previousVersion)
 }, { immediate: true })
@@ -145,46 +193,72 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
 <template>
     <section class="dashboard tw:space-y-5 tw:text-start tw:tabular-nums tw:text-foreground" :aria-busy="loading">
         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-2 tw:border-b tw:border-border tw:pb-4">
-            <n-popover v-model:show="showTime" trigger="click" placement="bottom-end" :show-arrow="false" :style="{ padding: 0 }">
-                <template #trigger>
-                    <UiButton
-                        variant="outline"
-                        size="sm"
-                        :disabled="loading"
-                        :aria-label="t('dateRange')"
-                        :aria-expanded="showTime"
-                        aria-haspopup="dialog"
-                        :title="`${from} – ${to}`"
-                    >
-                        <CalendarRange class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
-                        <span>{{ rangeLabel }}</span>
-                        <ChevronDown class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:opacity-70" />
-                    </UiButton>
-                </template>
-                <div class="time-panel" role="dialog" :aria-label="t('dateRange')" @keydown.esc="showTime = false">
-                    <n-scrollbar style="max-height: 60vh">
-                        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:border-b tw:border-border tw:px-4 tw:py-3">
-                            <UiButton
-                                v-for="option in presets"
-                                :key="option.days"
-                                :variant="preset?.days === option.days ? 'brand' : 'outline'"
-                                size="sm"
-                                @click="selectPreset(option)"
-                            >
-                                {{ t(option.label) }}
-                            </UiButton>
-                            <UiBadge variant="default">UTC</UiBadge>
-                        </div>
-                        <n-date-picker v-model:formatted-value="draftRange" value-format="yyyy-MM-dd" panel type="daterange" :actions="['confirm']"
-                            :is-date-disabled="(timestamp: number) => timestamp > new Date(`${utcDay()}T00:00:00`).getTime()" @confirm="applyRange">
-                            <template #footer><span class="tw:text-xs tw:text-muted-foreground">{{ draftError || t('rangeHelp') }}</span></template>
-                            <template #confirm="{ onConfirm, disabled }">
-                                <UiButton variant="brand" size="sm" :disabled="disabled || !!draftError" @click="onConfirm">{{ t('applyRange') }}</UiButton>
-                            </template>
-                        </n-date-picker>
-                    </n-scrollbar>
+            <div ref="pickerRef" class="tw:relative" @keydown.esc="showTime = false">
+                <UiButton
+                    variant="outline"
+                    size="sm"
+                    :disabled="loading"
+                    :aria-label="t('dateRange')"
+                    :aria-expanded="showTime"
+                    aria-haspopup="dialog"
+                    :title="`${from} – ${to}`"
+                    @click="showTime = !showTime"
+                >
+                    <CalendarRange class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                    <span>{{ rangeLabel }}</span>
+                    <ChevronDown class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:opacity-70" />
+                </UiButton>
+
+                <div
+                    v-if="showTime"
+                    ref="panelRef"
+                    role="dialog"
+                    :aria-label="t('dateRange')"
+                    class="tw:fixed tw:inset-x-3 tw:z-30 tw:w-auto tw:overflow-y-auto tw:overscroll-contain tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:shadow-lg tw:space-y-3.5 tw:sm:inset-x-auto tw:sm:w-[320px]"
+                    :style="panelStyle"
+                    @keydown.esc="showTime = false"
+                >
+                    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
+                        <UiButton
+                            v-for="option in presets"
+                            :key="option.days"
+                            :variant="preset?.days === option.days ? 'brand' : 'outline'"
+                            size="sm"
+                            @click="selectPreset(option)"
+                        >
+                            {{ t(option.label) }}
+                        </UiButton>
+                        <UiBadge variant="default" class="tw:ms-auto">UTC</UiBadge>
+                    </div>
+
+                    <div class="tw:grid tw:grid-cols-2 tw:gap-2 tw:border-t tw:border-border tw:pt-3">
+                        <input
+                            v-model="draftFrom"
+                            type="date"
+                            :max="utcDay()"
+                            aria-label="Start date"
+                            class="tw:box-border tw:h-8 tw:w-full tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-2 tw:text-xs tw:text-foreground tw:outline-none tw:focus:border-ring"
+                        />
+                        <input
+                            v-model="draftTo"
+                            type="date"
+                            :max="utcDay()"
+                            aria-label="End date"
+                            class="tw:box-border tw:h-8 tw:w-full tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-2 tw:text-xs tw:text-foreground tw:outline-none tw:focus:border-ring"
+                        />
+                    </div>
+
+                    <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+                        <span class="tw:text-xs" :class="draftError ? 'tw:text-destructive' : 'tw:text-muted-foreground'">
+                            {{ draftError || t('rangeHelp') }}
+                        </span>
+                        <UiButton variant="brand" size="sm" :disabled="!!draftError" @click="applyDraftRange">
+                            {{ t('applyRange') }}
+                        </UiButton>
+                    </div>
                 </div>
-            </n-popover>
+            </div>
+
             <UiButton variant="outline" size="sm" :loading="loading" :disabled="loading" @click="refresh">
                 <RefreshCw v-if="!loading" class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
                 <span>{{ t('refresh') }}</span>
@@ -204,26 +278,21 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = [undef
                 <div class="tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t(key) }}</div>
                 <div class="tw:mt-2 tw:text-2xl tw:font-semibold tw:tracking-tight tw:text-foreground tw:tabular-nums">
                     <template v-if="totals?.[key] != null">{{ format(totals[key]) }}</template>
-                    <n-skeleton v-else-if="loading" height="30px" width="90px" />
+                    <div v-else-if="loading" class="tw:h-[30px] tw:w-[90px] tw:animate-pulse tw:rounded-md tw:bg-muted" />
                     <span v-else class="tw:text-muted-foreground">—</span>
                 </div>
             </div>
         </div>
 
         <div v-if="loading" class="tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
-            <n-skeleton v-for="panel in panels" :key="panel.metric" height="322px" style="border-radius: 12px;" />
+            <div
+                v-for="panel in panels"
+                :key="panel.metric"
+                class="tw:h-[322px] tw:animate-pulse tw:rounded-xl tw:border tw:border-border tw:bg-muted/60"
+            />
         </div>
         <div v-else-if="!loadError && statistics?.daily.length" class="tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
             <StatisticsTrend v-for="panel in panels" :key="panel.metric" v-bind="panel" :points="statistics.daily" :group="chartGroup" />
         </div>
     </section>
 </template>
-
-<style scoped>
-.time-panel { max-width: calc(100vw - 24px); }
-.time-panel :deep(.n-scrollbar-container) { overscroll-behavior: contain; }
-@media (max-width: 650px) {
-    .time-panel :deep(.n-date-panel--daterange) { grid-template-areas: "left-calendar" "right-calendar" "footer" "action"; }
-    .time-panel :deep(.n-date-panel__vertical-divider) { display: none; }
-}
-</style>
