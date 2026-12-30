@@ -47,8 +47,12 @@ const menuPos = ref<{ top?: number; bottom?: number; left?: number; right?: numb
 const closeMenu = () => {
   menuOpen.value = false
   window.removeEventListener('keydown', onMenuKeydown)
-  window.removeEventListener('scroll', closeMenu, true)
+  window.removeEventListener('scroll', onScroll, true)
   window.removeEventListener('resize', closeMenu)
+}
+
+const onScroll = (event: Event) => {
+  if (event.target instanceof Node && event.target.contains(triggerRef.value)) closeMenu()
 }
 
 const onMenuKeydown = (e: KeyboardEvent) => {
@@ -83,7 +87,7 @@ const toggleMenu = async () => {
     }
   }
   window.addEventListener('keydown', onMenuKeydown)
-  window.addEventListener('scroll', closeMenu, true)
+  window.addEventListener('scroll', onScroll, true)
   window.addEventListener('resize', closeMenu)
 }
 

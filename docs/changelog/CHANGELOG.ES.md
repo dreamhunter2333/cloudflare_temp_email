@@ -44,6 +44,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Los resultados y la paginación de los permisos de envío respetan la última búsqueda enviada. El menú de acciones se abre al primer toque en móviles.
 - fix: |Frontend| Mantiene visibles los estados de los permisos de envío y pone el total a cero si no hay resultados.
 - fix: |Frontend| Mostrar los permisos de envío revocados con una insignia gris en el panel de administración.
 - fix: |Frontend| El título y el botón para contraer la barra lateral permanecen visibles al desplazarse por el menú de administración en escritorio.
