@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Mostrare le autorizzazioni di invio revocate con un badge grigio nel pannello di amministrazione.
 - fix: |Frontend| Il titolo e il pulsante per comprimere la barra laterale restano visibili durante lo scorrimento del menu di amministrazione su desktop.
 - fix: |Frontend| Se lo spazio nella barra superiore su desktop è limitato, nascondere prima le etichette di stato e lingua e per ultime quelle della navigazione principale.
 - fix: |Frontend| Adattare i controlli a scelta singola allo spazio disponibile ed evitare che il filtro della posta vada a capo troppo presto e che la barra laterale si sposti al cambio di menu nel pannello di amministrazione.

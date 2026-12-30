@@ -127,7 +127,7 @@ const columns = computed<UiTableColumn<SenderAccessRow>[]>(() => [
     width: 110,
     render(row) {
       if (!row.review_status) return '—';
-      if (row.review_status === 'revoked') return t('revoked');
+      if (row.review_status === 'revoked') return h(UiBadge, { variant: 'default' }, () => t('revoked'));
       const pending = row.review_status === 'pending';
       return h(UiBadge, { variant: pending ? 'warning' : 'brand' },
         { default: () => t(pending ? 'pending' : 'reviewed') });
