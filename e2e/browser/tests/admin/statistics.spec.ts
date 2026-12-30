@@ -109,21 +109,45 @@ test('closes date picker on page scroll while preserving inner panel scrolling',
   await page.goto(`${FRONTEND_URL}/en/admin`);
   const dashboard = page.locator('.dashboard');
   await expect(dashboard).toHaveAttribute('aria-busy', 'false');
+  await expect(dashboard.locator('.totals').getByText('9', { exact: true })).toBeVisible();
 
-  await page.setViewportSize({ width: 640, height: 150 });
+  // Resize the content viewport only: a 150px outer Chrome window clips the input surface.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 640, height: 150, deviceScaleFactor: 1, mobile: false });
+  await page.waitForFunction(() => innerHeight === 150);
   const timeRange = page.getByRole('button', { name: 'Time range', exact: true });
   await timeRange.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await timeRange.click();
   const dialog = page.getByRole('dialog', { name: 'Time range' });
-  await expect(dialog).toBeVisible();
-
   const before = await page.evaluate(() => window.scrollY);
-  await dialog.hover();
-  await page.mouse.wheel(0, 240);
-  await expect(dialog.getByRole('button', { name: 'Apply' })).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  for (const input of ['wheel', 'touch']) {
+    await timeRange.click();
+    await expect(dialog).toBeVisible();
+    const apply = dialog.getByRole('button', { name: 'Apply' });
+    await expect(apply).not.toBeInViewport({ ratio: 1 });
+    const scrolled = dialog.evaluate(el => new Promise<number>(resolve => {
+      el.addEventListener('scrollend', () => resolve(el.scrollTop), { once: true });
+    }));
+    if (input === 'wheel') {
+      await dialog.hover();
+      await page.mouse.wheel(0, 240);
+    } else {
+      const { x, y } = (await dialog.boundingBox())!;
+      const point = (offset: number) => [{ x: x + 16, y: y + offset }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(98) });
+      for (const offset of [78, 58, 38, 18]) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(offset) });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    expect(await scrolled).toBeGreaterThan(0);
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await apply.click();
+    await expect(dialog).toBeHidden();
+  }
 
   // 2. Desktop viewport: scrolling the page closes the open picker
+  await timeRange.click();
   await page.setViewportSize({ width: 1220, height: 700 });
   await expect(dialog).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 240));
