@@ -18,7 +18,6 @@ import UiSettingsCard from '@/components/ui/UiSettingsCard.vue'
 import UiStringList from '@/components/ui/UiStringList.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
 import UiTagInput from '@/components/ui/UiTagInput.vue'
-import { useUiLabel } from '@/components/ui/useUiLabel'
 
 type MatchMode = 'any' | 'all'
 
@@ -261,7 +260,6 @@ const emailForwardingColumns = computed<UiTableColumn<EmailForwardingRule>[]>(()
 ])
 
 const pendingDeleteRuleIndex = ref<number | null>(null)
-const uiLabel = useUiLabel()
 
 const confirmDeleteRule = () => {
   const index = pendingDeleteRuleIndex.value
@@ -609,7 +607,7 @@ onMounted(async () => {
         <p class="tw:m-0 tw:text-sm tw:text-muted-foreground">{{ t('delete_rule_confirm') }}</p>
         <div class="tw:flex tw:justify-end tw:gap-2">
           <UiButton variant="outline" size="sm" @click="pendingDeleteRuleIndex = null">
-            {{ uiLabel('cancel', 'Cancel') }}
+            {{ t('cancel') }}
           </UiButton>
           <UiButton variant="destructive" size="sm" @click="confirmDeleteRule">
             {{ t('delete_rule') }}
