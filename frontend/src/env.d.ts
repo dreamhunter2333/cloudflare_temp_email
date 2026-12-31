@@ -5,7 +5,6 @@ import type { TelegramWebApp } from './models'
 
 declare global {
   const useMessage: typeof import('naive-ui')['useMessage']
-  const useNotification: typeof import('naive-ui')['useNotification']
   const NButton: typeof import('naive-ui')['NButton']
   const NPopconfirm: typeof import('naive-ui')['NPopconfirm']
   const NIcon: typeof import('naive-ui')['NIcon']

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useMessage, useNotification } from 'naive-ui'
+import { useMessage } from 'naive-ui'
 import { ArrowLeft, ExternalLink, Mail, Megaphone, MessageSquare } from '@lucide/vue'
 import { GithubAlt, Discord, Telegram } from '@vicons/fa'
 import { useScopedI18n } from '@/i18n/app'
@@ -14,7 +14,6 @@ import UiButton from '@/components/ui/UiButton.vue'
 
 const router = useRouter()
 const message = useMessage()
-const notification = useNotification()
 const { openSettings, announcement, showAdminPage } = useGlobalState()
 
 const { t: headerT, locale } = useScopedI18n('views.Header')
@@ -71,7 +70,7 @@ const goBack = () => {
 
 onMounted(async () => {
   if (!openSettings.value.fetched) {
-    await api.getOpenSettings(message, notification)
+    await api.getOpenSettings(message)
   }
 })
 </script>

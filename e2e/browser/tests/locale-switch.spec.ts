@@ -121,7 +121,7 @@ test.describe('Locale switching', () => {
         json: { domains: ['example.test'], announcement: 'Site announcement<br>'.repeat(9) },
       }));
       await page.goto(`${FRONTEND_URL}/en/`);
-      const announcement = page.locator('.n-notification').filter({ hasText: 'Site announcement' });
+      const announcement = page.getByTestId('site-announcement').filter({ hasText: 'Site announcement' });
       await expect(announcement).toBeVisible();
 
       if (name === 'mobile') await page.getByRole('button', { name: 'Menu', exact: true }).click();
