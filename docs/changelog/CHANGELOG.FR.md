@@ -44,7 +44,7 @@
 
 ### Corrections des bugs
 
-- fix: |Interface| Masquer les publicités latérales sous 1200 px et afficher les annonces en bas de l’écran des tablettes sur six lignes maximum avec défilement.
+- fix: |Interface| Masquer les publicités latérales sous 1200 px et afficher les annonces sur tablette sur six lignes maximum avec défilement.
 - fix: |Interface| Masquer les publicités latérales du panneau d’administration sous 1440 px pour laisser plus de place aux tableaux.
 - fix: |Interface| Les résultats et la pagination des autorisations d’envoi suivent la dernière recherche validée. Sur mobile, le menu d’actions s’ouvre dès le premier appui.
 - fix: |Interface| Aligner l’icône et le bouton de fermeture de l’annonce sur la première ligne de texte.
@@ -77,7 +77,7 @@
 - fix: |Telegram| Lors du blocage ou du déblocage du bot, le changement de statut est confirmé sans envoyer de message à l’utilisateur afin d’éviter les erreurs et les nouvelles tentatives de livraison du webhook.
 - fix: |Transmission des courriels| Si une destination de `FORWARD_ADDRESS_LIST` échoue (par exemple parce qu’elle n’est pas vérifiée), le transfert continue vers les autres adresses.
 - fix: |Interface| Le menu des langues reste accessible lorsqu’une annonce du site est affichée.
-- fix: |Interface| Les annonces du site avec un mégaphone gris s’affichent en bas lorsque la fenêtre fait moins de 1200 px de large et en haut à droite à partir de 1200 px.
+- fix: |Interface| Les annonces du site avec un mégaphone gris s’affichent en bas lorsque la fenêtre fait moins de 768 px de large et en haut à droite à partir de 768 px.
 - fix: |Interface| Les longs libellés de liens et les URL extraits par l’IA passent à la ligne dans la vue mobile des messages.
 - fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, le chargement est relancé 1, 3 et 8 secondes après le premier échec, au maximum trois fois par minute.
 - fix: |Interface| Cloudflare Pages renvoie le code HTTP 404 pour les fichiers introuvables sous `/assets/`.

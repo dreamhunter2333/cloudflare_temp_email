@@ -156,11 +156,11 @@ onMounted(async () => {
     :rtl="rtlConfig"
   >
     <n-global-style />
-    <SiteAnnouncement />
     <n-spin description="loading..." :show="loading">
       <n-message-provider container-style="margin-top: 20px;">
         <div class="tw:min-h-screen tw:flex tw:flex-col tw:bg-background tw:text-foreground">
           <Header />
+          <SiteAnnouncement />
 
           <div class="tw:flex-1 tw:flex tw:min-w-0">
             <aside v-if="showAd" class="tw:w-44 tw:shrink-0 tw:px-2 tw:pt-4">

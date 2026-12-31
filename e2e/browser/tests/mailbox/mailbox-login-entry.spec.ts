@@ -194,19 +194,15 @@ test('long desktop announcements scroll to the last link without moving the clos
   expect((await close.boundingBox())!.y).toBe(top);
 });
 
-test('tablets show a taller bottom announcement without covering the creation tab', async ({ page }) => {
+test('tablets show the announcement at the top right without covering the creation tab', async ({ page }) => {
   await page.route('**/open_api/settings', route => route.fulfill({
     json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: 'Site announcement<br>'.repeat(50) },
   }));
   await page.setViewportSize({ width: 767, height: 900 });
   await page.goto(`${FRONTEND_URL}/en/`);
   const announcement = page.getByTestId('site-announcement');
-  const expectTablet = async () => {
-    await expect(announcement).toBeInViewport({ ratio: 1 });
-    const box = (await announcement.boundingBox())!;
-    expect(box.y).toBeGreaterThan(450);
-    expect(box.height).toBeGreaterThan(140);
-  };
+  await expect(announcement).toBeInViewport({ ratio: 1 });
+  expect((await announcement.boundingBox())!.y).toBeGreaterThan(450);
 
   const expectTopRight = async () => {
     await expect(announcement).toBeInViewport({ ratio: 1 });
@@ -214,21 +210,26 @@ test('tablets show a taller bottom announcement without covering the creation ta
     expect(box.y).toBeLessThan(100);
     expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(24);
   };
-  await expectTablet();
-  await page.setViewportSize({ width: 768, height: 900 });
-  await expectTablet();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expectTopRight();
+  expect((await announcement.boundingBox())!.height).toBeGreaterThan(140);
   const createTab = page.getByRole('tab', { name: 'Create Email Address' });
+  await createTab.click({ trial: true });
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expectTopRight();
   await createTab.click({ trial: true });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
   await page.setViewportSize({ width: 800, height: 900 });
-  await expectTablet();
+  await expect.poll(() => createTab.evaluate(el => el.getAnimations().length)).toBe(0);
+  await expectTopRight();
   await createTab.click();
   await expect(page.getByTestId('register-form')).toBeVisible();
   await expect(announcement).toBeVisible();
   await page.setViewportSize({ width: 1199, height: 900 });
-  await expectTablet();
+  await expectTopRight();
   await page.setViewportSize({ width: 1200, height: 900 });
   await expectTopRight();
 });
