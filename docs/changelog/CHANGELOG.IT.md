@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Nascondere le pubblicità laterali sotto i 1200 px e mostrare gli avvisi scorrevoli in fondo allo schermo sui tablet, fino a sei righe.
 - fix: |Frontend| Nascondere gli annunci laterali nel pannello di amministrazione quando la finestra è larga meno di 1440 px per lasciare più spazio alle tabelle.
 - fix: |Frontend| I risultati e la paginazione dei permessi di invio seguono l’ultima ricerca confermata. Su dispositivi mobili il menu delle azioni si apre al primo tocco.
 - fix: |Frontend| Allineare l’icona e il pulsante di chiusura dell’avviso alla prima riga di testo.
@@ -76,7 +77,7 @@
 - fix: |Telegram| Quando un utente blocca o sblocca il bot, il cambio di stato viene confermato senza inviare messaggi, evitando errori e nuovi tentativi di consegna del webhook.
 - fix: |Inoltro di posta| Se una destinazione di `FORWARD_ADDRESS_LIST` non riesce (ad esempio perché non è verificata), l’inoltro prosegue verso gli altri indirizzi.
 - fix: |Frontend| Il menu delle lingue resta accessibile quando è visibile un avviso del sito.
-- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso sui telefoni e in alto a destra su tablet e computer.
+- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso se la finestra è più stretta di 1200 px e in alto a destra da 1200 px in su.
 - fix: |Frontend| I testi dei link e gli URL lunghi estratti dall’IA vanno a capo nella vista mobile dei messaggi.
 - fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, il caricamento viene ritentato dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto.
 - fix: |Frontend| Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.

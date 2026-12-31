@@ -23,7 +23,7 @@ async function openSenderAccess(page: Page) {
   return page.getByPlaceholder('邮箱地址');
 }
 
-test('side ads require 1440px only in the admin portal', async ({ page }) => {
+test('side ads require 1200px on regular pages and 1440px in the admin portal', async ({ page }) => {
   await page.route('**/open_api/settings', route =>
     route.fulfill({ json: { domains: ['example.test'], disableAdminPasswordCheck: false } }));
   await page.route('https://pagead2.googlesyndication.com/**', route =>
@@ -37,12 +37,18 @@ test('side ads require 1440px only in the admin portal', async ({ page }) => {
     await route.fulfill({ response, body });
   });
 
-  await page.setViewportSize({ width: 1056, height: 920 });
+  await page.setViewportSize({ width: 768, height: 920 });
   const ads = page.locator('ins.adsbygoogle');
   await page.goto(`${FRONTEND_URL}/zh/admin-portal/login`);
   await expect(page.getByTestId('admin-login-page')).toBeVisible();
+  await expect(ads).toHaveCount(0);
+  expect((await page.locator('.app-main').boundingBox())!.width).toBe(768);
+  await page.setViewportSize({ width: 1199, height: 920 });
+  await expect(ads).toHaveCount(0);
+  await page.setViewportSize({ width: 1200, height: 920 });
   await expect(ads).toHaveCount(2);
 
+  await page.setViewportSize({ width: 1056, height: 920 });
   await openSenderAccess(page);
   await expect(ads).toHaveCount(0);
   expect(await page.locator('.ui-table-scroll').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);

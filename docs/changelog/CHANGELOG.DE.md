@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Unter 1200 px Breite seitliche Werbung ausblenden und auf Tablets am unteren Rand bis zu sechs Zeilen der scrollbaren Ankündigung anzeigen.
 - fix: |Frontend| Unter 1440 px Fensterbreite werden seitliche Anzeigen im Adminbereich ausgeblendet, damit Tabellen mehr Platz haben.
 - fix: |Frontend| Ergebnisse und Seitenwechsel bei den Sendeberechtigungen richten sich nach der zuletzt bestätigten Suche. Das Aktionsmenü öffnet sich auf Mobilgeräten beim ersten Tippen.
 - fix: |Frontend| Das Symbol und die Schließen-Schaltfläche der Ankündigung an der ersten Textzeile ausrichten.
@@ -76,7 +77,7 @@
 - fix: |Telegram| Beim Blockieren oder Entsperren des Bots werden Statusänderungen ohne Nachricht an den Nutzer bestätigt. Das verhindert Webhook-Fehler und erneute Zustellversuche.
 - fix: |E-Mail-Weiterleitung| Schlägt ein Ziel in `FORWARD_ADDRESS_LIST` fehl (etwa weil es nicht verifiziert ist), wird weiterhin an die übrigen Adressen weitergeleitet.
 - fix: |Frontend| Die Sprachauswahl bleibt auch bei eingeblendeter Website-Mitteilung bedienbar.
-- fix: |Frontend| Website-Ankündigungen mit grauem Megafon erscheinen auf Smartphones unten und auf Tablets und Desktops oben rechts.
+- fix: |Frontend| Website-Ankündigungen mit grauem Megafon erscheinen bei einer Fensterbreite unter 1200 px unten und ab 1200 px oben rechts.
 - fix: |Frontend| Lange, von der KI extrahierte Linktexte und URLs werden in der mobilen Mailansicht umgebrochen.
 - fix: |Frontend| Wenn ein Frontend-Modul nach der Bereitstellung nicht geladen werden kann, wird der Ladevorgang 1, 3 und 8 Sekunden nach dem ersten Fehler erneut versucht, höchstens dreimal pro Minute.
 - fix: |Frontend| Cloudflare Pages gibt für fehlende Dateien unter `/assets/` HTTP 404 zurück.

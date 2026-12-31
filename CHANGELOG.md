@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Hide side ads below 1200px and show up to six lines of scrollable announcements at the bottom on tablets.
 - fix: |Frontend| Hide side ads in the admin portal below 1440px to give tables more room.
 - fix: |Frontend| Keep sender access results and pagination in sync with the latest submitted search and open mobile row actions on the first tap.
 - fix: |Frontend| Align the announcement icon and close button with the first line of text.
@@ -76,7 +77,7 @@
 - fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.
 - fix: |Mail Forwarding| Keep forwarding to the remaining `FORWARD_ADDRESS_LIST` addresses when one destination fails, for example because it is not verified.
 - fix: |Frontend| Keep the language menu accessible while a site announcement is open.
-- fix: |Frontend| Show site announcements with a muted megaphone at the bottom on phones and at the top right on tablets and desktops.
+- fix: |Frontend| Site announcements use a muted megaphone icon and appear at the bottom below 1200px, or at the top right from 1200px.
 - fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
 - fix: |Frontend| If a frontend module fails to load after deployment, retry after 1, 3 and 8 seconds, up to three times per minute.
 - fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
