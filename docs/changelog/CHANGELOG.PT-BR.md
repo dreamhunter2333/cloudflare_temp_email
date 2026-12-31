@@ -77,7 +77,7 @@
 - fix: |Telegram| Ao bloquear ou desbloquear o bot, a mudança de status é confirmada sem enviar mensagens ao usuário, evitando erros e novas tentativas de entrega do webhook.
 - fix: |Reenvio de E-mails| Se um destino de `FORWARD_ADDRESS_LIST` falhar (por exemplo, por não estar verificado), o reenvio continua para os demais endereços.
 - fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.
-- fix: |Frontend| Os avisos do site com ícone de megafone cinza aparecem na parte inferior em celulares e no canto superior direito em tablets e computadores.
+- fix: |Frontend| Os avisos do site com ícone de megafone cinza aparecem na parte inferior em janelas com menos de 1200 px de largura e no canto superior direito a partir de 1200 px.
 - fix: |Frontend| Os textos de links e URLs longos extraídos pela IA agora ocupam várias linhas na leitura de e-mails no celular.
 - fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, o carregamento será repetido 1, 3 e 8 segundos após a primeira falha, no máximo três vezes por minuto.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
