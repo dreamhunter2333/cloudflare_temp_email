@@ -98,6 +98,7 @@
 - fix: |Frontend| Das Sprachmenü der arabischen Oberfläche bleibt auf Desktop- und Mobilgeräten im sichtbaren Bereich.
 - fix: |Konfiguration| Bei ungültigen oder nicht endlichen Zahlenwerten (etwa einer leeren Zeichenfolge, `12abc` oder `Infinity`) wird der Standardwert verwendet. Numerische Zeichenfolgen wie `1e3` behalten ihren bisherigen Ganzzahlwert.
 - fix: |Telegram| Telegram-E-Mail-Benachrichtigungen weiterhin an andere Empfänger senden, wenn der Versand an einen Chat fehlschlägt.
+- fix: |Webhook| Auf den HTML-Text zurückfallen, wenn eine E-Mail keinen Textteil hat, damit `${parsedText}` bei reinen HTML-E-Mails nicht mehr leer ist; Link-URLs beim Umwandeln von HTML in Text erhalten.
 
 ### Verbesserungen
 

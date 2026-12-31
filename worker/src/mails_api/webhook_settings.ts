@@ -1,7 +1,7 @@
 import { Context } from "hono";
 import { CONSTANTS } from "../constants";
 import { AdminWebhookSettings, WebhookSettings, RawMailRow } from "../models";
-import { sendWebhook, compileWebhookFilter } from "../common";
+import { sendWebhook, compileWebhookFilter, resolveWebhookParsedText } from "../common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { getWebhookAttachments } from '../utils/webhook';
@@ -114,7 +114,7 @@ async function testWebhookSettings(c: Context<HonoCustomType>): Promise<Response
         to: address,
         subject: parsedEmail?.subject || "test subject",
         raw: raw || "test raw email",
-        parsedText: parsedEmail?.text || "test parsed text",
+        parsedText: resolveWebhookParsedText(parsedEmail) || "test parsed text",
         parsedHtml: parsedEmail?.html || "test parsed html",
         aiExtract: null,
         aiExtractType: "",
