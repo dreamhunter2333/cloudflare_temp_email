@@ -44,6 +44,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Masquer les publicités latérales du panneau d’administration sous 1440 px pour laisser plus de place aux tableaux.
 - fix: |Interface| Les résultats et la pagination des autorisations d’envoi suivent la dernière recherche validée. Sur mobile, le menu d’actions s’ouvre dès le premier appui.
 - fix: |Interface| Les états des autorisations d’envoi restent visibles et le total revient à zéro si la recherche ne donne aucun résultat.
 - fix: |Interface| Afficher les autorisations d’envoi révoquées avec un badge gris dans le panneau d’administration.

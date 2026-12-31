@@ -2,6 +2,8 @@
 import { darkTheme } from 'naive-ui'
 import { computed, nextTick, onMounted, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { useMediaQuery } from '@vueuse/core'
 import { useGlobalState } from './store'
 import { useIsMobile } from './utils/composables'
 import Header from './views/Header.vue'
@@ -41,8 +43,13 @@ const themeOverrides = computed(() => getNaiveThemeOverrides(
   activePalette.value,
 ))
 const isMobile = useIsMobile()
+const route = useRoute()
+const isWideScreen = useMediaQuery('(min-width: 1440px)')
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
-const showAd = computed(() => showSideMargin.value && Boolean(adClient && adSlot))
+const showAd = computed(() =>
+  showSideMargin.value && Boolean(adClient && adSlot)
+  && (!route.meta.wideLayout || isWideScreen.value),
+)
 
 let adScriptPromise: Promise<boolean> | null = null
 

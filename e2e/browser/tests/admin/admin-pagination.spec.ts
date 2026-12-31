@@ -23,6 +23,38 @@ async function openSenderAccess(page: Page) {
   return page.getByPlaceholder('邮箱地址');
 }
 
+test('side ads require 1440px only in the admin portal', async ({ page }) => {
+  await page.route('**/open_api/settings', route =>
+    route.fulfill({ json: { domains: ['example.test'], disableAdminPasswordCheck: false } }));
+  await page.route('https://pagead2.googlesyndication.com/**', route =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route(`${FRONTEND_URL}/zh/admin-portal**`, async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      '<script id="app-config" type="application/json">{}</script>',
+      '<script id="app-config" type="application/json">{"GOOGLE_AD_CLIENT":"test","GOOGLE_AD_SLOT":"test"}</script>',
+    );
+    await route.fulfill({ response, body });
+  });
+
+  await page.setViewportSize({ width: 1056, height: 920 });
+  const ads = page.locator('ins.adsbygoogle');
+  await page.goto(`${FRONTEND_URL}/zh/admin-portal/login`);
+  await expect(page.getByTestId('admin-login-page')).toBeVisible();
+  await expect(ads).toHaveCount(2);
+
+  await openSenderAccess(page);
+  await expect(ads).toHaveCount(0);
+  expect(await page.locator('.ui-table-scroll').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+
+  await page.setViewportSize({ width: 1440, height: 920 });
+  await expect(ads).toHaveCount(2);
+  await page.setViewportSize({ width: 1439, height: 920 });
+  await expect(ads).toHaveCount(0);
+  await page.getByRole('button', { name: '外观', exact: true }).click();
+  await expect(ads).toHaveCount(2);
+});
+
 test('sender access keeps statuses visible and resets the total for an empty search', async ({ page }) => {
   await page.setViewportSize({ width: 1056, height: 920 });
   const query = await openSenderAccess(page);

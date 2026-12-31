@@ -44,6 +44,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Ocultar os anúncios laterais no painel de administração em janelas com menos de 1440 px de largura para dar mais espaço às tabelas.
 - fix: |Frontend| Os resultados e a paginação das permissões de envio seguem a última pesquisa enviada. No celular, o menu de ações abre no primeiro toque.
 - fix: |Frontend| Mantém visíveis os estados das permissões de envio e zera o total quando a pesquisa não encontra endereços.
 - fix: |Frontend| Exibir as permissões de envio revogadas com um selo cinza no painel de administração.
