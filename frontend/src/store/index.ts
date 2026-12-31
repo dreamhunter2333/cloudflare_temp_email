@@ -144,6 +144,7 @@ export const useGlobalState = createGlobalState(() => {
   const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
   const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')
   const loading = ref(false)
+  const showAnnouncement = ref(false)
   const announcement = useLocalStorage('announcement', '')
   const useSimpleIndex = useLocalStorage('useSimpleIndex', false)
   const openSettings = ref<OpenSettings>({
@@ -312,6 +313,7 @@ export const useGlobalState = createGlobalState(() => {
     settings,
     sendMailModel,
     announcement,
+    showAnnouncement,
     openSettings,
     showAuth,
     showAddressCredential,

@@ -24,7 +24,6 @@ import { getRouterPathWithLang } from '../utils'
 
 const router = useRouter()
 const message = useMessage()
-const notification = useNotification()
 const { locale, t } = useScopedI18n('views.Redeem')
 const {
     jwt,
@@ -169,7 +168,7 @@ watch(() => settings.value.address, (address) => {
 
 const loadContext = async () => {
     if (!openSettings.value.fetched) {
-        await api.getOpenSettings(message, notification)
+        await api.getOpenSettings(message)
     }
     if (!openSettings.value.enableRedeemCode) {
         await router.replace(getRouterPathWithLang('/', locale.value))

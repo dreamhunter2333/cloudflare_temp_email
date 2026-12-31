@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useMessage, useNotification } from 'naive-ui'
+import { useMessage } from 'naive-ui'
 import { ShieldCheck } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -15,7 +15,6 @@ import UiInput from '@/components/ui/UiInput.vue'
 
 const router = useRouter()
 const message = useMessage()
-const notification = useNotification()
 
 const {
   adminAuth, showAdminAuth, loading, showAdminPage,
@@ -71,7 +70,7 @@ const authFunc = async () => {
 }
 
 onMounted(async () => {
-  if (!openSettings.value.fetched) await api.getOpenSettings(message, notification)
+  if (!openSettings.value.fetched) await api.getOpenSettings(message)
   if (!userSettings.value.fetched) await api.getUserSettings(message)
   await redirectIfAuthenticated()
 })

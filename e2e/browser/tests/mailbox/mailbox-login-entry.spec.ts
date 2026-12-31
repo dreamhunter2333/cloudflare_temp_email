@@ -119,7 +119,7 @@ test('mobile users can switch to mailbox creation with the announcement open', a
     json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: '<a href="/help">Help</a><br>' + 'Site announcement<br>'.repeat(50) },
   }));
   await page.goto(`${FRONTEND_URL}/en/`);
-  const announcement = page.locator('.n-notification');
+  const announcement = page.getByTestId('site-announcement');
   await expect(announcement).toBeVisible();
   await expect(announcement.locator('.lucide-megaphone')).toBeVisible();
   await expect(announcement.getByRole('link')).not.toHaveCSS('color', 'rgb(0, 0, 238)');
@@ -129,9 +129,69 @@ test('mobile users can switch to mailbox creation with the announcement open', a
   await expect(form).toBeInViewport();
   await expect(announcement).toBeVisible();
   const top = (await form.boundingBox())!.y;
-  await announcement.locator('.n-notification__close').click();
+  await announcement.getByRole('button', { name: 'Close' }).click();
   await expect(announcement).toBeHidden();
   expect((await form.boundingBox())!.y).toBe(top);
+});
+
+test('announcement paragraphs keep their spacing next to plain text', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], announcement: 'Notice<p>Details</p>End' },
+  }));
+  await page.goto(`${FRONTEND_URL}/en/`);
+  const paragraph = page.getByTestId('site-announcement').locator('p');
+  await expect(paragraph).toHaveText('Details');
+  await expect(paragraph).not.toHaveCSS('margin-top', '0px');
+  await expect(paragraph).not.toHaveCSS('margin-bottom', '0px');
+});
+
+test('announcements preserve preformatted whitespace', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], announcement: '<pre>  <b>Notice</b>  </pre>' },
+  }));
+  await page.goto(`${FRONTEND_URL}/en/`);
+  await expect(page.getByTestId('site-announcement').locator('pre')).toHaveJSProperty('textContent', '  Notice  ');
+});
+
+for (const [tag, content] of [
+  ['p', '<p>Welcome</p><p>Details</p>'],
+  ['h1', '<h1>Welcome</h1><p>Details</p>'],
+  ['section h1', '<section><h1 style="line-height:40px"><span style="line-height:20px">Welcome</span></h1><p>Details</p></section>'],
+  ['div p', '<div><p>Welcome</p><p>Details</p></div>'],
+  ['div h1', '<div>\n  <section><h1>Welcome</h1><p>Details</p></section>\n</div>'],
+]) {
+  test(`announcement controls align with a leading ${tag} despite surrounding whitespace`, async ({ page }) => {
+    await page.route('**/open_api/settings', route => route.fulfill({
+      json: { domains: ['example.test'], announcement: `\n  ${content}  \n` },
+    }));
+    await page.goto(`${FRONTEND_URL}/en/`);
+    const centers = await page.getByTestId('site-announcement').evaluate((notice, tag) =>
+      ['.lucide-megaphone', tag, 'button'].map(selector => {
+        const { top, height } = notice.querySelector(selector)!.getBoundingClientRect();
+        return top + height / 2;
+      }), tag);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
+    await expect(page.getByTestId('site-announcement').locator('p').last()).toHaveCSS('margin-bottom', '0px');
+  });
+}
+
+test('long desktop announcements scroll to the last link without moving the close button', async ({ page }) => {
+  await page.route('**/open_api/settings', route => route.fulfill({
+    json: { domains: ['example.test'], announcement: 'Site announcement\n'.repeat(60) + '<a href="/help">Help</a>' },
+  }));
+  await page.setViewportSize({ width: 1200, height: 720 });
+  await page.goto(`${FRONTEND_URL}/en/`);
+  const announcement = page.getByTestId('site-announcement');
+  const link = announcement.getByRole('link', { name: 'Help' });
+  const close = announcement.getByRole('button', { name: 'Close' });
+  await expect(close).toBeVisible();
+  const top = (await close.boundingBox())!.y;
+  await expect(link).not.toBeInViewport();
+  await announcement.getByText('Site announcement').hover();
+  await page.mouse.wheel(0, 2000);
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await link.click({ trial: true });
+  expect((await close.boundingBox())!.y).toBe(top);
 });
 
 test('the announcement moves to the top right at the tablet breakpoint', async ({ page }) => {
@@ -140,17 +200,25 @@ test('the announcement moves to the top right at the tablet breakpoint', async (
   }));
   await page.setViewportSize({ width: 767, height: 900 });
   await page.goto(`${FRONTEND_URL}/en/`);
-  await expect(page.locator('.n-notification-container--bottom')).toBeVisible();
+  const announcement = page.getByTestId('site-announcement');
+  await expect(announcement).toBeInViewport({ ratio: 1 });
+  expect((await announcement.boundingBox())!.y).toBeGreaterThan(450);
+  const expectTopRight = async () => {
+    await expect(announcement).toBeInViewport({ ratio: 1 });
+    const box = (await announcement.boundingBox())!;
+    expect(box.y).toBeLessThan(100);
+    expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(24);
+  };
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(page.locator('.n-notification-container--top-right')).toBeVisible();
+  await expectTopRight();
   const createTab = page.getByRole('tab', { name: 'Create Email Address' });
   await createTab.click({ trial: true });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
   await page.setViewportSize({ width: 800, height: 900 });
-  await expect(page.locator('.n-notification-container--top-right')).toBeVisible();
+  await expectTopRight();
   await createTab.click();
   await expect(page.getByTestId('register-form')).toBeVisible();
-  await expect(page.locator('.n-notification')).toBeVisible();
+  await expect(announcement).toBeVisible();
 });

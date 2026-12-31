@@ -5,16 +5,12 @@ import {
   type UserOpenSettings,
   type UserSettings,
 } from '../store'
-import { h } from 'vue'
-import { Megaphone } from '@lucide/vue'
 import axios, { type AxiosResponse, type Method } from 'axios'
 import type { MessageApiInjection } from 'naive-ui/es/message/src/MessageProvider'
-import type { NotificationApiInjection } from 'naive-ui/es/notification/src/NotificationProvider'
 
 import i18n from '../i18n'
 import { getFingerprint } from '../utils/fingerprint'
 import { safeBearerHeader, safeHeaderValue } from '../utils/headers'
-import { sanitizeHtml } from '../utils/sanitize-html'
 import { APP_CONFIG } from '../config'
 import { createUserAccessTokenInterceptor } from './user-access-token-interceptor'
 import { ErrorCode } from './error-codes'
@@ -57,7 +53,7 @@ const getResponseErrorMessage = (data: unknown): string => {
 const API_BASE = APP_CONFIG.API_BASE || ''
 const {
   loading, auth, jwt, settings, openSettings,
-  userOpenSettings, userSettings, clearUserSession, announcement,
+  userOpenSettings, userSettings, clearUserSession, announcement, showAnnouncement,
   showAuth, adminAuth, showAdminAuth, userJwt, showUserSystem,
 } = useGlobalState()
 
@@ -172,10 +168,7 @@ const proxyMailProcessing = async (
   return response.json() as Promise<ProxyMailProcessingResult>
 }
 
-const getOpenSettings = async (
-  message: MessageApiInjection,
-  notification: NotificationApiInjection,
-): Promise<void> => {
+const getOpenSettings = async (message: MessageApiInjection): Promise<void> => {
   try {
     const res = await api.fetch<OpenSettingsResponse>('/open_api/settings')
     const domains = Array.isArray(res.domains) ? res.domains : []
@@ -229,17 +222,7 @@ const getOpenSettings = async (
         || openSettings.value.alwaysShowAnnouncement)
     ) {
       announcement.value = openSettings.value.announcement
-      notification.info({
-        avatar: () => h(Megaphone, {
-          class: 'tw:box-border tw:size-7 tw:rounded-lg tw:bg-muted tw:p-1.5 tw:text-muted-foreground',
-        }),
-        content: () =>
-          h('div', {
-            class: 'tw:max-[768px]:max-h-[min(24dvh,6lh)] tw:min-[768px]:max-[1200px]:max-h-[2lh] tw:max-[1200px]:overflow-auto tw:[&_a]:text-brand',
-            tabindex: 0,
-            innerHTML: sanitizeHtml(announcement.value),
-          }),
-      })
+      showAnnouncement.value = true
     }
   } catch (error) {
     message.error((error as Error).message || 'error')

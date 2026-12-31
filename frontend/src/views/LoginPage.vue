@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useMessage, useNotification } from 'naive-ui'
+import { useMessage } from 'naive-ui'
 import { User } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -16,7 +16,6 @@ import UiSeparator from '@/components/ui/UiSeparator.vue'
 
 const router = useRouter()
 const message = useMessage()
-const notification = useNotification()
 
 const { jwt, settings, openSettings, isTelegram, showUserSystem, showUserMailboxes } = useGlobalState()
 const { locale, t } = useScopedI18n('views.index.AddressBar')
@@ -47,7 +46,7 @@ watch(
 
 onMounted(async () => {
   if (!openSettings.value.fetched) {
-    await api.getOpenSettings(message, notification)
+    await api.getOpenSettings(message)
   }
   if (!settings.value.fetched) {
     await api.getSettings()

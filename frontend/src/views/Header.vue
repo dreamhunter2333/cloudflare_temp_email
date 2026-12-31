@@ -21,7 +21,6 @@ import UiButton from '../components/ui/UiButton.vue'
 import UiSelect from '../components/ui/UiSelect.vue'
 
 const message = useMessage()
-const notification = useNotification()
 
 const {
   themeMode, setThemeMode, isTelegram, showAdminPage, showUserSystem,
@@ -224,7 +223,7 @@ const logoClick = async () => {
 }
 
 onMounted(async () => {
-  await api.getOpenSettings(message, notification)
+  await api.getOpenSettings(message)
   if (showUserSystem.value && !userSettings.value.user_id) await api.getUserSettings(message)
 })
 </script>
