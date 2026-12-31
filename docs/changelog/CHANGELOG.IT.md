@@ -44,6 +44,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Nascondere le pubblicità laterali sotto i 1200 px e mostrare gli avvisi scorrevoli in fondo allo schermo sui tablet, fino a sei righe.
 - fix: |Frontend| Nascondere gli annunci laterali nel pannello di amministrazione quando la finestra è larga meno di 1440 px per lasciare più spazio alle tabelle.
 - fix: |Frontend| I risultati e la paginazione dei permessi di invio seguono l’ultima ricerca confermata. Su dispositivi mobili il menu delle azioni si apre al primo tocco.
 - fix: |Frontend| Allineare l’icona e il pulsante di chiusura dell’avviso alla prima riga di testo.

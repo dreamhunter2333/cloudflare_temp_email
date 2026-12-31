@@ -44,6 +44,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Masquer les publicités latérales sous 1200 px et afficher les annonces en bas de l’écran des tablettes sur six lignes maximum avec défilement.
 - fix: |Interface| Masquer les publicités latérales du panneau d’administration sous 1440 px pour laisser plus de place aux tableaux.
 - fix: |Interface| Les résultats et la pagination des autorisations d’envoi suivent la dernière recherche validée. Sur mobile, le menu d’actions s’ouvre dès le premier appui.
 - fix: |Interface| Aligner l’icône et le bouton de fermeture de l’annonce sur la première ligne de texte.

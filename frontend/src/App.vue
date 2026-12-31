@@ -45,11 +45,11 @@ const themeOverrides = computed(() => getNaiveThemeOverrides(
 ))
 const isMobile = useIsMobile()
 const route = useRoute()
-const isWideScreen = useMediaQuery('(min-width: 1440px)')
+const hasRoomForAds = useMediaQuery(() => `(min-width: ${route.meta.wideLayout ? 1440 : 1200}px)`)
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value)
 const showAd = computed(() =>
   showSideMargin.value && Boolean(adClient && adSlot)
-  && (!route.meta.wideLayout || isWideScreen.value),
+  && hasRoomForAds.value,
 )
 
 let adScriptPromise: Promise<boolean> | null = null

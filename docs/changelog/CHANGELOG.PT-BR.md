@@ -44,6 +44,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Ocultar anúncios laterais abaixo de 1200 px e exibir avisos na parte inferior dos tablets com até seis linhas e rolagem.
 - fix: |Frontend| Ocultar os anúncios laterais no painel de administração em janelas com menos de 1440 px de largura para dar mais espaço às tabelas.
 - fix: |Frontend| Os resultados e a paginação das permissões de envio seguem a última pesquisa enviada. No celular, o menu de ações abre no primeiro toque.
 - fix: |Frontend| Alinhar o ícone e o botão de fechar do aviso com a primeira linha do texto.

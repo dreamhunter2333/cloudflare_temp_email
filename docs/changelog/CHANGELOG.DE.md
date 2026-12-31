@@ -44,6 +44,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Unter 1200 px Breite seitliche Werbung ausblenden und auf Tablets am unteren Rand bis zu sechs Zeilen der scrollbaren Ankündigung anzeigen.
 - fix: |Frontend| Unter 1440 px Fensterbreite werden seitliche Anzeigen im Adminbereich ausgeblendet, damit Tabellen mehr Platz haben.
 - fix: |Frontend| Ergebnisse und Seitenwechsel bei den Sendeberechtigungen richten sich nach der zuletzt bestätigten Suche. Das Aktionsmenü öffnet sich auf Mobilgeräten beim ersten Tippen.
 - fix: |Frontend| Das Symbol und die Schließen-Schaltfläche der Ankündigung an der ersten Textzeile ausrichten.

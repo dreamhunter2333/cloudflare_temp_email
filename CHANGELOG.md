@@ -44,6 +44,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Hide side ads below 1200px and show up to six lines of scrollable announcements at the bottom on tablets.
 - fix: |Frontend| Hide side ads in the admin portal below 1440px to give tables more room.
 - fix: |Frontend| Keep sender access results and pagination in sync with the latest submitted search and open mobile row actions on the first tap.
 - fix: |Frontend| Align the announcement icon and close button with the first line of text.

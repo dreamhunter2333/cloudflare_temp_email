@@ -41,8 +41,8 @@ const vAlignControls = (el: HTMLElement) => {
     data-testid="site-announcement"
     role="status"
     class="tw:fixed tw:z-[1999] tw:w-[365px] tw:max-w-[calc(100%-24px)] tw:p-4 tw:shadow-lg
-      tw:max-[768px]:inset-x-0 tw:max-[768px]:mx-auto tw:max-[768px]:bottom-[calc(12px+env(safe-area-inset-bottom))]
-      tw:min-[768px]:right-3 tw:min-[768px]:top-[calc(var(--app-header-height)+12px)]"
+      tw:max-[1200px]:inset-x-0 tw:max-[1200px]:mx-auto tw:max-[1200px]:bottom-[calc(12px+env(safe-area-inset-bottom))]
+      tw:min-[1200px]:right-3 tw:min-[1200px]:top-[calc(var(--app-header-height)+12px)]"
   >
     <div class="tw:flex tw:items-start tw:gap-3">
       <div class="tw:flex tw:items-center tw:shrink-0" :style="{ height: lineHeight }">
@@ -52,7 +52,7 @@ const vAlignControls = (el: HTMLElement) => {
         v-align-controls
         tabindex="0"
         class="tw:min-w-0 tw:flex-1 tw:text-sm tw:leading-relaxed tw:whitespace-pre-wrap tw:wrap-anywhere tw:[&_a]:text-brand
-          tw:overflow-auto tw:max-[768px]:max-h-[min(24dvh,6lh)] tw:min-[768px]:max-[1200px]:max-h-[2lh]
+          tw:overflow-auto tw:max-[1200px]:max-h-[min(24dvh,6lh)]
           tw:min-[1200px]:max-h-[calc(100dvh-var(--app-header-height)-4rem)]"
         v-html="content"
       />

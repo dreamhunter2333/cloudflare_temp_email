@@ -194,31 +194,41 @@ test('long desktop announcements scroll to the last link without moving the clos
   expect((await close.boundingBox())!.y).toBe(top);
 });
 
-test('the announcement moves to the top right at the tablet breakpoint', async ({ page }) => {
+test('tablets show a taller bottom announcement without covering the creation tab', async ({ page }) => {
   await page.route('**/open_api/settings', route => route.fulfill({
     json: { domains: ['example.test'], enableUserCreateEmail: true, announcement: 'Site announcement<br>'.repeat(50) },
   }));
   await page.setViewportSize({ width: 767, height: 900 });
   await page.goto(`${FRONTEND_URL}/en/`);
   const announcement = page.getByTestId('site-announcement');
-  await expect(announcement).toBeInViewport({ ratio: 1 });
-  expect((await announcement.boundingBox())!.y).toBeGreaterThan(450);
+  const expectTablet = async () => {
+    await expect(announcement).toBeInViewport({ ratio: 1 });
+    const box = (await announcement.boundingBox())!;
+    expect(box.y).toBeGreaterThan(450);
+    expect(box.height).toBeGreaterThan(140);
+  };
+
   const expectTopRight = async () => {
     await expect(announcement).toBeInViewport({ ratio: 1 });
     const box = (await announcement.boundingBox())!;
     expect(box.y).toBeLessThan(100);
     expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(24);
   };
+  await expectTablet();
   await page.setViewportSize({ width: 768, height: 900 });
-  await expectTopRight();
+  await expectTablet();
   const createTab = page.getByRole('tab', { name: 'Create Email Address' });
   await createTab.click({ trial: true });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20 } });
   await page.setViewportSize({ width: 800, height: 900 });
-  await expectTopRight();
+  await expectTablet();
   await createTab.click();
   await expect(page.getByTestId('register-form')).toBeVisible();
   await expect(announcement).toBeVisible();
+  await page.setViewportSize({ width: 1199, height: 900 });
+  await expectTablet();
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expectTopRight();
 });
