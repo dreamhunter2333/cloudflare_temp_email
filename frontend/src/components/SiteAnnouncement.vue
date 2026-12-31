@@ -40,9 +40,10 @@ const vAlignControls = (el: HTMLElement) => {
     :padded="false"
     data-testid="site-announcement"
     role="status"
-    class="tw:fixed tw:z-[1999] tw:w-[365px] tw:max-w-[calc(100%-24px)] tw:p-4 tw:shadow-lg
-      tw:max-[1200px]:inset-x-0 tw:max-[1200px]:mx-auto tw:max-[1200px]:bottom-[calc(12px+env(safe-area-inset-bottom))]
-      tw:min-[1200px]:right-3 tw:min-[1200px]:top-[calc(var(--app-header-height)+12px)]"
+    class="tw:w-[365px] tw:max-w-[calc(100%-24px)] tw:p-4 tw:shadow-lg
+      tw:max-[768px]:fixed tw:max-[768px]:z-[1999] tw:max-[768px]:inset-x-0 tw:max-[768px]:mx-auto tw:max-[768px]:bottom-[calc(12px+env(safe-area-inset-bottom))]
+      tw:min-[768px]:max-[1200px]:ml-auto tw:min-[768px]:max-[1200px]:mr-3 tw:min-[768px]:max-[1200px]:mt-3
+      tw:min-[1200px]:fixed tw:min-[1200px]:z-[1999] tw:min-[1200px]:right-3 tw:min-[1200px]:top-[calc(var(--app-header-height)+12px)]"
   >
     <div class="tw:flex tw:items-start tw:gap-3">
       <div class="tw:flex tw:items-center tw:shrink-0" :style="{ height: lineHeight }">

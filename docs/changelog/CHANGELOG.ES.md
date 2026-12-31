@@ -44,7 +44,7 @@
 
 ### Correcciones de errores
 
-- fix: |Frontend| Ocultar los anuncios laterales por debajo de 1200 px y mostrar los avisos en la parte inferior de las tabletas con hasta seis líneas y desplazamiento.
+- fix: |Frontend| Ocultar los anuncios laterales por debajo de 1200 px y mostrar los avisos en tabletas con hasta seis líneas y desplazamiento.
 - fix: |Frontend| Ocultar los anuncios laterales del panel de administración en ventanas de menos de 1440 px de ancho para dar más espacio a las tablas.
 - fix: |Frontend| Los resultados y la paginación de los permisos de envío respetan la última búsqueda enviada. El menú de acciones se abre al primer toque en móviles.
 - fix: |Frontend| Alinear el icono y el botón de cierre del anuncio con la primera línea de texto.
@@ -77,7 +77,7 @@
 - fix: |Telegram| Al bloquear o desbloquear el bot, se confirma el cambio de estado sin enviar mensajes al usuario para evitar errores y reintentos del webhook.
 - fix: |Reenvío de correos| Si falla un destino de `FORWARD_ADDRESS_LIST` (por ejemplo, porque no está verificado), se sigue reenviando a las demás direcciones.
 - fix: |Frontend| Evita que el aviso del sitio tape el menú de idiomas.
-- fix: |Frontend| Los avisos del sitio con el icono de megáfono gris aparecen abajo si la ventana mide menos de 1200 px de ancho y arriba a la derecha a partir de 1200 px.
+- fix: |Frontend| Los avisos del sitio con el icono de megáfono gris aparecen abajo si la ventana mide menos de 768 px de ancho y arriba a la derecha a partir de 768 px.
 - fix: |Frontend| Los textos de enlaces y las URL largas que extrae la IA se ajustan a varias líneas al leer correos en el móvil.
 - fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se reintenta la carga a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto.
 - fix: |Frontend| Cloudflare Pages devuelve HTTP 404 para los archivos que no existen en `/assets/`.
