@@ -965,6 +965,7 @@ export const arMessages = {
   "views.admin.Webhook.successTip": "تم بنجاح",
   "views.admin.Webhook.webhookAllowList": "قائمة السماح لـ Webhook (أدخل عنوان البريد الإلكتروني المسموح له باستخدام Webhook، ثم اضغط Enter)",
   "views.common.AdminContact.adminContact": "إذا احتجت إلى مساعدة، يرجى التواصل مع المسؤول ({msg})",
+  "components.ui.noData": "لا توجد بيانات",
   "components.ui.clear": "مسح",
   "components.ui.close": "إغلاق",
   "components.ui.dismiss": "إخفاء الإشعار",

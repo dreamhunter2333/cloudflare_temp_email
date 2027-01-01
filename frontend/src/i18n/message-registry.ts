@@ -3661,6 +3661,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.ui": {
+    "noData": { "en": "No data", "zh": "暂无数据" },
     "clear": {
       "en": "Clear",
       "zh": "清除"

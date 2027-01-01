@@ -14,6 +14,8 @@ export interface UiRowActionItem {
 
 defineProps<{
   actions: UiRowActionItem[]
+  menuOnly?: boolean
+  menuLabel?: string
 }>()
 
 const variantClass = (variant?: UiRowActionItem['variant']) => {
@@ -38,7 +40,6 @@ const menuVariantClass = (variant?: UiRowActionItem['variant']) => {
 
 const isMobile = useIsMobile()
 
-// Mobile "..." dropdown menu state
 const menuOpen = ref(false)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const menuRef = ref<HTMLDivElement | null>(null)
@@ -47,8 +48,14 @@ const menuPos = ref<{ top?: number; bottom?: number; left?: number; right?: numb
 const closeMenu = () => {
   menuOpen.value = false
   window.removeEventListener('keydown', onMenuKeydown)
+  window.removeEventListener('focusin', onFocusIn)
+  window.removeEventListener('blur', closeMenu)
   window.removeEventListener('scroll', onScroll, true)
   window.removeEventListener('resize', closeMenu)
+}
+
+const onFocusIn = (event: FocusEvent) => {
+  if (event.target instanceof Node && !menuRef.value?.contains(event.target)) closeMenu()
 }
 
 const onScroll = (event: Event) => {
@@ -56,10 +63,23 @@ const onScroll = (event: Event) => {
 }
 
 const onMenuKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') closeMenu()
+  if (e.key === 'Escape') {
+    closeMenu()
+    triggerRef.value?.focus({ preventScroll: true })
+    return
+  }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  const menu = menuRef.value
+  if (!menu || (e.target !== triggerRef.value && !menu.contains(document.activeElement))) return
+  const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('button:enabled'))
+  if (!items.length) return
+  e.preventDefault()
+  if (e.key === 'ArrowUp') items.reverse()
+  const current = items.findIndex(item => item === document.activeElement)
+  items[(current + 1) % items.length].focus()
 }
 
-const toggleMenu = async () => {
+const toggleMenu = async (event: MouseEvent) => {
   if (menuOpen.value) {
     closeMenu()
     return
@@ -85,8 +105,11 @@ const toggleMenu = async () => {
       const clampedLeft = Math.max(8, Math.min(menuRect.left, window.innerWidth - menuRect.width - 8))
       menuPos.value = { top: menuPos.value.top, bottom: menuPos.value.bottom, left: clampedLeft }
     }
+    if (event.detail === 0) menuEl.querySelector<HTMLButtonElement>('button:enabled')?.focus()
   }
   window.addEventListener('keydown', onMenuKeydown)
+  window.addEventListener('focusin', onFocusIn)
+  window.addEventListener('blur', closeMenu)
   window.addEventListener('scroll', onScroll, true)
   window.addEventListener('resize', closeMenu)
 }
@@ -94,6 +117,7 @@ const toggleMenu = async () => {
 const handleSelect = (action: UiRowActionItem) => {
   if (action.disabled) return
   closeMenu()
+  triggerRef.value?.focus({ preventScroll: true })
   action.onClick()
 }
 
@@ -103,12 +127,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Mobile: "..." dropdown with Icon + Text -->
-  <div v-if="isMobile" class="tw:inline-flex tw:items-center tw:justify-center">
+  <div v-if="isMobile || menuOnly" class="tw:inline-flex tw:items-center tw:justify-center">
     <button
       ref="triggerRef"
       type="button"
-      aria-label="Actions"
+      :aria-label="menuLabel || 'Actions'"
+      :title="menuLabel"
       :aria-expanded="menuOpen"
       aria-haspopup="menu"
       class="tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-foreground"
@@ -124,6 +148,7 @@ onBeforeUnmount(() => {
           role="menu"
           class="tw:fixed tw:max-h-[calc(100dvh-16px)] tw:min-w-[160px] tw:max-w-[240px] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-1 tw:shadow-lg"
           :style="{
+            maxHeight: menuOnly ? `calc(100dvh - ${(menuPos.bottom ?? menuPos.top ?? 0) + 8}px)` : undefined,
             top: menuPos.top !== undefined ? `${menuPos.top}px` : undefined,
             bottom: menuPos.bottom !== undefined ? `${menuPos.bottom}px` : undefined,
             left: menuPos.left !== undefined ? `${menuPos.left}px` : undefined,

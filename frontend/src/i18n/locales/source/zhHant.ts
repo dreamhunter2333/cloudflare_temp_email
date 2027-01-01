@@ -966,6 +966,7 @@ export const zhHantMessages = {
   "views.admin.Webhook.webhookAllowList": "Webhook 白名單(請輸入允許使用webhook 的郵箱地址, 回車增加)",
   "views.common.AdminContact.adminContact": "如果你需要幫助，請聯絡管理員 ({msg})",
 
+  "components.ui.noData": "暫無資料",
   "components.ui.clear": "清除",
   "components.ui.close": "關閉",
   "components.ui.dismiss": "關閉提示",

@@ -966,6 +966,7 @@ export const esMessages = {
   "views.Redeem.viewResult": "Ver el resultado del canje",
   "views.Redeem.userEmailPlaceholder": "Introduce el correo electrónico de la cuenta",
 
+  "components.ui.noData": "Sin datos",
   "components.ui.clear": "Limpiar",
   "components.ui.close": "Cerrar",
   "components.ui.dismiss": "Descartar",

@@ -19,7 +19,7 @@
 
 ### Funzionalità
 
-- feat: |Interfaccia| Uniformare accesso, casella, area utente e amministrazione con lettura a pannelli, intestazione fissa, barra laterale raggruppata e menu mobile a schermo intero.
+- feat: |Interfaccia| Uniformare accesso, casella, area utente e amministrazione con controlli condivisi, lettura a pannelli, intestazione fissa, barra laterale raggruppata e menu mobile a schermo intero.
 - feat: |Interfaccia| Aprire Aspetto dall’intestazione o dal menu mobile per scegliere tra cinque tavolozze. Il pulsante alterna automatico, chiaro e scuro. Informazioni e supporto sono riuniti in una pagina.
 - feat: |Frontend| Aggiungere il client opzionale Miuix a tre pannelli (`miuix_frontend`) e la guida alla distribuzione.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.
