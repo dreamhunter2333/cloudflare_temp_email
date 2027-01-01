@@ -19,92 +19,44 @@
 
 ### Fonctionnalités
 
-- feat: |UI| Achève la migration et la refonte moderne de toutes les vues de la Console d’Administration (Utilisateurs, Paramètres, OAuth2, Rôles, Paramètres globaux, Codes d’échange, Config Worker, Telegram, Webhook, Extraction IA, Liste noire IP, Base de données, Maintenance, Création/Lot, Rédaction, Statistiques et tiroir mobile) avec des composants maison sans balises Naive UI.
-- feat: |Interface| Ouvrez la page Apparence depuis la barre supérieure ou le menu mobile. Le bouton de thème alterne entre les modes automatique, clair et sombre. Sur ordinateur, le bouton affiche le mode sélectionné.
-- feat: |Interface| Modernisation de la mise en page de la console d'administration avec une barre latérale groupée sur bureau et un menu mobile, et refonte des pages Statistiques, Boîtes mail, Création/Création par lot, E-mails/Envoyés/Rédiger et Accès expéditeur avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
-- feat: |UI| Modernisation des pages du centre utilisateur (Gestion des adresses, Boîte/Envoyés/Rédaction utilisateur, Paramètres et dialogues Passkey, Liaison d’adresse et retour OAuth2) avec des cartes, boîtes de dialogue et barres de recherche adaptées au thème.
-- feat: |UI| Modernisation des pages de boîte aux lettres (Rédaction d’e-mail, Paramètres du compte, Web Push, Réponse automatique, Pièces jointes S3, Adresses locales et Mode simplifié) avec des cartes, boîtes de dialogue et contrôles adaptés au thème.
-- feat: |UI| Modernisation des composants principaux de messagerie (boîte de réception, envoyés, résumé, lecteur et sélecteur d’adresse) avec barres d’outils, panneaux scindés et boîtes de dialogue adaptés au thème.
-- feat: |UI| Modernise les vues d’entrée (Connexion, Barre d’adresse, Échange de code et À propos) avec des cartes adaptées au thème, un espacement soigné et des modales responsives.
-- feat: |UI| Modernise la barre supérieure, le pied de page et la structure avec en-tête fixe, bascule rapide du thème et tiroir plein écran sur mobile avec sélecteur de thème à trois états.
-- feat: |UI| Ajoute les modes de thème Automatique, Clair et Sombre ainsi que 5 thèmes prédéfinis clairs et sombres dans les paramètres d’Apparence.
-- feat: |E-mail| Permettre de limiter chaque relais Resend de secours à certains domaines d’expédition.
-- feat: |E-mail| Limitez le solde initial aux boîtes associées et suivez les demandes. La suppression de la boîte conserve la demande et désactive les envois.
-- feat: |E-mail| Enregistrez et réutilisez des modèles de courriel personnalisés dans ce navigateur pour chaque boîte mail (#790).
-- feat: |Web Push| Recevez les notifications de nouveaux messages même si la page est fermée.
-- feat: |Email| Ajoute un contrôle facultatif par IA pour bloquer les envois abusifs. Les e-mails de vérification du système comptent dans le quota global sans débiter le solde de l’adresse d’envoi.
-- feat: |Email| Ajouter un canal de secours facultatif via Resend ou SMTP et une liste déroulante à sélection multiple pour les expéditeurs de vérification de secours. Envoyer les e-mails de vérification dans la langue de l’utilisateur.
-- feat: |i18n| Ajouter le vietnamien (`vi`) à l’interface, aux messages du Worker, à Telegram ainsi qu’aux résumés et traductions d’e-mails par IA.
-- feat: |Frontend| Ajouter le frontend miuix_frontend.
+- feat: |Interface| Harmoniser la connexion, la boîte mail, l’espace utilisateur et l’administration : lecture en volets, en-tête fixe, barre latérale groupée et menu mobile plein écran.
+- feat: |Interface| Accéder aux cinq palettes depuis Apparence dans l’en-tête ou le menu mobile. Le bouton alterne entre automatique, clair et sombre. Les pages À propos et Assistance sont regroupées.
+- feat: |Interface| Ajouter le client facultatif Miuix à trois volets (`miuix_frontend`) et son guide de déploiement.
 - feat: |Administration| Définir la longueur du nom aléatoire et un préfixe personnalisé lors de la création individuelle ou par lot de boîtes aux lettres.
+- feat: |E-mail| Enregistrez et réutilisez des modèles de courriel personnalisés dans ce navigateur pour chaque boîte mail (#790).
+- feat: |E-mail| Permettre de réserver les crédits par défaut aux boîtes liées, d’examiner les demandes et de filtrer les envois abusifs par IA. Supprimer une boîte désactive l’envoi mais conserve la demande.
+- feat: |E-mail| Configurer un relais de secours Resend ou SMTP, limiter chaque relais Resend de secours par domaine et choisir plusieurs expéditeurs de secours pour les vérifications. Envoyer les codes dans la langue de l’utilisateur et les décompter uniquement du quota global, sans débiter le solde de l’expéditeur.
+- feat: |Web Push| Recevoir les notifications même après fermeture de la page. Un échec de révocation ne bloque plus la déconnexion. La mini-app Telegram masque les réglages push et préserve les abonnements du navigateur lors de la dissociation.
 - feat: |Webhook| Améliorer le modèle Bark pour utiliser POST `/push` avec `device_key` dans le corps JSON plutôt que dans l'URL ; le contenu du courrier n'est plus inclus par défaut et les configurations Webhook enregistrées restent inchangées.
-- feat: |i18n| Ajouter le chinois traditionnel, le français, le russe et l’italien à l’interface, au Worker, à Telegram et à la documentation.
-- feat: |i18n| Ajouter les erreurs Worker localisées, la sélection de langues Telegram et la documentation en arabe
-- feat: |Frontière| Ajouter une langue d'interface arabe ( `ar` ) avec une mise en page de droite à gauche, des polices compatibles avec l'arabe et une traduction complète; l'arabe est également disponible comme cible de traduction par courrier
+- feat: |i18n| Ajouter le chinois traditionnel, le français, le russe, l’italien, l’arabe (`ar`) et le vietnamien (`vi`), prendre en charge l’écriture de droite à gauche et étendre les traductions du Worker, de Telegram, des outils d’IA et de la documentation.
 
 ### Corrections des bugs
 
-- fix: |Interface| Masquer les publicités latérales sous 1200 px et afficher les annonces sur tablette sur six lignes maximum avec défilement.
-- fix: |Interface| Masquer les publicités latérales du panneau d’administration sous 1440 px pour laisser plus de place aux tableaux.
-- fix: |Interface| Les résultats et la pagination des autorisations d’envoi suivent la dernière recherche validée. Sur mobile, le menu d’actions s’ouvre dès le premier appui.
-- fix: |Interface| Aligner l’icône et le bouton de fermeture de l’annonce sur la première ligne de texte.
-- fix: |Interface| Les états des autorisations d’envoi restent visibles et le total revient à zéro si la recherche ne donne aucun résultat.
-- fix: |Interface| Afficher les autorisations d’envoi révoquées avec un badge gris dans le panneau d’administration.
-- fix: |Interface| Le titre et le bouton de repli du panneau latéral restent visibles lors du défilement du menu d’administration sur ordinateur.
-- fix: |Interface| Lorsque la barre supérieure manque de place sur ordinateur, masquer d’abord les libellés d’état et de langue, puis ceux de la navigation principale en dernier.
-- fix: |Interface| Le message sélectionné ne masque plus la barre de navigation lors du défilement.
-- fix: |Interface| Adapter les choix uniques à la largeur disponible et éviter le retour à la ligne prématuré du filtre de courrier et le décalage de la barre latérale lors des changements de menu dans l’administration.
-- fix: |Interface| Rendre le bouton Appliquer du sélecteur de dates des statistiques d’administration entièrement accessible sur les écrans de faible hauteur.
-- fix: |Interface| Corriger la coupure des premières langues en haut du menu sur mobile.
-- fix: |Interface| Sur mobile, ouvrir les messages reçus et envoyés juste sous la barre supérieure du site.
-- fix: |Interface| Éviter la troncature du badge de la console d’administration sur les écrans étroits.
-- fix: |Interface| Traduire les noms des thèmes, remplacer l’onglet « À propos » en double par la page d’aide et rediriger `/admin` vers `/admin-portal` pour éviter les conflits avec les routes de l’API.
-- fix: |Interface| Éviter la coupure des numéros de page au redimensionnement et inverser les flèches de pagination dans les interfaces de droite à gauche.
-- fix: |Interface| Permettre le défilement de la page sur les graphiques des statistiques d’administration tout en conservant le zoom avec Ctrl + molette.
-- fix: |Interface| Fixer les flèches de pagination sur une seule ligne, utiliser toute la largeur sous l’icône des annonces et retirer le bouton flottant de retour en haut.
-- fix: |E-mail| Les éléments vides et les espaces autour des virgules dans `BLACK_LIST` sont ignorés. Une virgule finale ne bloque plus tous les e-mails entrants.
-- fix: |Interface| Afficher les détails et les actions des clés d’accès sans défilement horizontal sur les écrans étroits.
-- fix: |Interface| Sur les écrans étroits, afficher les titres longs des boîtes de dialogue sur plusieurs lignes sans les tronquer.
-- fix: |Interface| Sur mobile, signaler les dossiers vides et afficher en entier l’onglet des paramètres de la boîte, même à 320 px de large. Retirer les boîtes supprimées de la liste locale.
-- fix: |Interface| Afficher le nom de la boîte et le domaine sur la même ligne si possible, centrer Turnstile et placer le bouton d’actualisation en haut à droite.
-- fix: |Interface| Revenir au formulaire de connexion lorsque la création de boîte mail devient indisponible et conserver la sélection au clavier au survol des options désactivées.
-- fix: |Interface| Conserver l’URL de destination lors d’une nouvelle tentative après l’échec du chargement différé d’une page.
-- fix: |Interface| Réessayer de charger la feuille de style principale jusqu’à trois fois sans recharger la page.
-- fix: |Interface| Afficher en entier les noms des modes et des thèmes prédéfinis sur les écrans étroits dans les paramètres d’apparence.
-- fix: |Interface| Aligner le texte de l’annonce sur la page « À propos » selon le sens de lecture.
-- fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.
-- fix: |i18n| Afficher le chinois simplifié en premier et l’anglais en deuxième dans les menus de langue sans modifier la détection de la langue du navigateur.
-- fix: |Telegram| Lors du blocage ou du déblocage du bot, le changement de statut est confirmé sans envoyer de message à l’utilisateur afin d’éviter les erreurs et les nouvelles tentatives de livraison du webhook.
-- fix: |Transmission des courriels| Si une destination de `FORWARD_ADDRESS_LIST` échoue (par exemple parce qu’elle n’est pas vérifiée), le transfert continue vers les autres adresses.
-- fix: |Interface| Le menu des langues reste accessible lorsqu’une annonce du site est affichée.
-- fix: |Interface| Les annonces du site avec un mégaphone gris s’affichent en bas lorsque la fenêtre fait moins de 768 px de large et en haut à droite à partir de 768 px.
-- fix: |Interface| Les longs libellés de liens et les URL extraits par l’IA passent à la ligne dans la vue mobile des messages.
-- fix: |Interface| Si un module de l’interface ne se charge pas après le déploiement, le chargement est relancé 1, 3 et 8 secondes après le premier échec, au maximum trois fois par minute.
-- fix: |Interface| Cloudflare Pages renvoie le code HTTP 404 pour les fichiers introuvables sous `/assets/`.
-- fix: |Administration| Évite les requêtes en double lors d’un changement de type ou d’une recherche de codes d’échange à partir de la deuxième page.
-- fix: |E-mail| Journaliser le motif du rejet d’une requête par `/user_api/verify_code` avec le statut HTTP 400.
-- fix: |E-mail| Journaliser le motif du rejet d’une requête par `/api/new_address` avec le statut HTTP 400.
-- fix: |E-mail| Si le chargement des crédits d’envoi échoue, les modèles locaux restent supprimables et les deux interfaces proposent de réessayer.
-- fix: |E-mail| Charger les crédits d’envoi séparément pour que la boîte de réception reste accessible avant la migration du statut de validation.
-- fix: |Web Push| L’échec de la révocation ne bloque plus la déconnexion de la boîte mail. La mini-app Telegram masque les paramètres Web Push et conserve les abonnements du navigateur lors de la dissociation d’une boîte mail.
-- fix: |Interface| À l’ouverture de la page d’envoi, les identifiants expirés du compte ne sont plus réutilisés et la boîte mail reste connectée.
-- fix: |Interface| Actualiser Turnstile en cas d’échec de la création d’une boîte mail et attendre un nouveau jeton avant de réessayer.
-- fix: |Proxy IMAP| Envoyer toute la chaîne de certificats de `imap_tls_cert` lors du STARTTLS, et plus seulement le certificat feuille, pour que les clients ne rejettent plus le certificat (« unable to get local issuer certificate ») avec un fichier fullchain.
+- fix: |Interface| Masquer les libellés d’état et de langue avant ceux du menu principal. Garder les langues à l’écran, chinois simplifié et anglais en tête, sans modifier la détection du navigateur.
+- fix: |Interface| Afficher les noms des thèmes, les titres des dialogues et les actions des clés d’accès sur petit écran. Garder la pagination sur une ligne et inverser les flèches en lecture de droite à gauche. Masquer les publicités latérales en dessous de 1200px sur les pages courantes et de 1440px dans l’administration.
+- fix: |Interface| Les annonces apparaissent en bas sous 768px, sinon en haut à droite, sans masquer le menu des langues. Le mégaphone gris et le bouton de fermeture s’alignent sur la première ligne. La suite occupe toute la largeur et défile au-delà de six lignes sur tablette.
+- fix: |Interface| Garder le message sélectionné et les volets mobiles sous l’en-tête. Afficher les dossiers vides, les liens longs et l’onglet des réglages de la boîte même à 320px.
+- fix: |Interface| Afficher le nom de la boîte et le domaine sur une ligne si possible. Centrer Turnstile avec le bouton d’actualisation en haut à droite. Après un échec de création, actualiser automatiquement le défi et attendre un nouveau jeton avant de réessayer.
+- fix: |Interface| Retirer les espaces autour des identifiants de la boîte. Préserver sa session quand celle du compte expire et retirer les boîtes supprimées de la liste locale.
+- fix: |Interface| Réessayer le chargement des modules 1, 3 et 8 secondes après le premier échec, au plus trois fois par minute, en conservant la destination. Réessayer le chargement de la feuille CSS principale jusqu’à trois fois sans recharger la page. Cloudflare Pages renvoie le code HTTP 404 pour les fichiers introuvables sous `/assets/`.
+- fix: |Administration| Rediriger `/admin` vers `/admin-portal` pour éviter les conflits avec l’API. Garder les commandes latérales visibles au défilement et au changement de page, et adapter filtres et sélecteurs à la largeur.
+- fix: |Administration| Synchroniser les droits d’envoi et le total avec la recherche validée, griser les droits révoqués et ouvrir les actions au premier appui. Éviter les requêtes en double pour les codes à échanger.
+- fix: |Administration| Permettre le défilement sur les graphiques statistiques tout en conservant le zoom avec Ctrl + molette. Le bouton Appliquer du sélecteur de dates reste accessible sur les écrans de faible hauteur.
+- fix: |E-mail| Ignorer les entrées vides et les espaces autour des virgules dans `BLACK_LIST` pour qu’une virgule finale ne bloque plus tous les messages. Poursuivre le transfert vers les autres adresses de `FORWARD_ADDRESS_LIST` en cas d’échec.
+- fix: |E-mail| Charger les crédits d’envoi séparément pour que la boîte de réception reste accessible avant la migration du statut de validation. Si le chargement des crédits d’envoi échoue, les modèles locaux restent supprimables et les deux interfaces proposent de réessayer.
+- fix: |Boîte aux lettres| Les boîtes autorisées peuvent utiliser leur propre modèle à la place du modèle par défaut du site. Le proxy pour les modèles personnalisés ne nécessite que `ENABLE_CUSTOM_MAIL_PROCESSING`, sans modifier le routage du Worker.
+- fix: |Webhook| Si la partie en texte brut est absente, vide ou composée uniquement de caractères blancs, `${parsedText}` utilise le texte extrait du corps HTML du message.
+- fix: |Webhook| N’accepter que les URL HTTP(S) publiques sans identifiants intégrés. Indiquer l’URL finale, les redirections ne sont plus suivies. Les anciens webhooks restent désactivables et un échec ne bloque pas les autres destinations.
+- fix: |Telegram| Accuser réception du blocage ou du déblocage du bot sans envoyer de réponse. Continuer à avertir les autres conversations si un envoi échoue.
+- fix: |Proxy IMAP| Envoyer toute la chaîne de certificats de `imap_tls_cert` lors de STARTTLS pour éviter les erreurs de validation côté client.
 - fix: |Authentification| Appliquer la limite de requêtes par IP configurée aux connexions par mot de passe aux boîtes mail et aux comptes utilisateur, et comparer les mots de passe en temps constant. La comparaison en temps constant s’applique aussi aux mots de passe d’administration et d’accès au site.
-- fix: |Interface| Supprimer les espaces et les sauts de ligne au début et à la fin du jeton avant la connexion à la boîte mail.
-- fix: |Boîte aux lettres| Les boîtes autorisées peuvent utiliser leur propre modèle à la place du modèle par défaut du site.
-- fix: |Boîte aux lettres| Le proxy pour les modèles personnalisés ne nécessite que `ENABLE_CUSTOM_MAIL_PROCESSING`, sans modifier le routage du Worker.
-- fix: |Webhook| Bloquer le SSRF via les URL de webhook configurées par l'utilisateur : lors de l'activation, du test et de la livraison, seules les URL http/https publiques sans identifiants intégrés sont acceptées, les redirections ne sont plus suivies (remplacez les URL qui redirigent par la destination finale), un ancien webhook désactivé peut toujours être éteint, et un échec de livraison ne supprime plus les autres.
-- fix: |Frontière| Gardez le menu langue à l'écran dans l'interface arabe sur le bureau et mobile.
+- fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé. Journaliser les causes des réponses HTTP 400 de `/user_api/verify_code` et `/api/new_address`.
 - fix: |Config| Utilisez la valeur par défaut pour les paramètres numériques malformés ou non finis (comme une chaîne vide, `12abc` , ou `Infinity` ) tout en préservant la valeur entière des chaînes numériques existantes telles que `1e3` .
-- fix: |Telegram| Continuer à envoyer les notifications de courrier via Telegram aux autres destinataires en cas d’échec de l’envoi à une discussion.
-- fix: |Webhook| Repli sur le corps HTML lorsqu'un e-mail n'a pas de partie texte, afin que `${parsedText}` ne soit plus vide pour les e-mails HTML uniquement ; conserver les URL des liens lors de la conversion HTML en texte.
 
 ### Améliorations
 
 - perf: |Boîte de réception| La boîte principale et le mode simple ne comptent pas les messages par défaut. Activez « Afficher le nombre total de pages » dans Apparence pour utiliser le total pour la pagination.
-- docs: |Docs| Ajouter une présentation et un guide de déploiement de l’interface Miuix à trois volets.
-- docs: |Docs| Ajouter une consigne de déploiement avec un agent IA à copier depuis le README et le guide de démarrage rapide.
+- docs: |Documentation| Ajouter une consigne de déploiement avec un agent IA à copier depuis le README et le guide de démarrage rapide.
 
 ## v1.15.0
 

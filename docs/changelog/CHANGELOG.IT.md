@@ -19,92 +19,44 @@
 
 ### Funzionalità
 
-- feat: |UI| Completa la migrazione e il restyling moderno di tutte le viste della Console di Amministrazione (Utenti, Impostazioni, OAuth2, Ruoli, Impostazioni globali, Codici riscatto, Config Worker, Telegram, Webhook, Estrazione IA, Blacklist IP, Database, Manutenzione, Creazione/Blocco, Composizione, Statistiche e menu mobile) con componenti proprietari senza tag Naive UI.
-- feat: |Interfaccia| Apri Aspetto dalla barra superiore o dal menu mobile. Il pulsante del tema alterna le modalità automatica, chiara e scura. Sul desktop, il pulsante mostra la modalità selezionata.
-- feat: |Interfaccia| Modernizzato il layout della Console di Amministrazione con barra laterale raggruppata su desktop e menu mobile, rinnovando Statistiche, Caselle, Creazione/Creazione in blocco, Email/Inviate/Scrivi e Controllo accesso mittenti con schede, dialoghi e barre di ricerca adattati al tema.
-- feat: |UI| Modernizzazione delle pagine del Centro utente (Gestione indirizzi, Posta/Inviati/Composizione utente, Impostazioni e dialoghi Passkey, Associa indirizzo e callback OAuth2) con card, dialoghi e barre di ricerca coerenti con il tema.
-- feat: |UI| Modernizzazione delle pagine della casella principale (Composizione email, Impostazioni casella, Web Push, Risposta automatica, Allegati S3, Indirizzi locali e Modalità semplice) con card, dialoghi e controlli coerenti con il tema.
-- feat: |UI| Modernizzazione dei componenti principali di posta (Posta in arrivo, Inviati, riepilogo, lettore e selettore indirizzi) con barre degli strumenti, pannelli divisi e finestre di dialogo coerenti con il tema.
-- feat: |UI| Rinnova le viste di ingresso (Accesso, Barra indirizzi, Riscatto e Info) con card adattate al tema, spaziatura più pulita e modali responsive.
-- feat: |UI| Rinnova la barra superiore, il piè di pagina e la struttura con intestazione fissa, cambio rapido del tema e drawer a schermo intero su mobile con selettore tema a tre stati.
-- feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
-- feat: |Email| Consenti di limitare ogni canale Resend di riserva a specifici domini del mittente.
-- feat: |Email| Limita il saldo iniziale alle caselle collegate e mostra lo stato delle richieste. Eliminando la casella si conserva la richiesta e si disattiva l’invio.
-- feat: |Email| Salva e riutilizza modelli di email personalizzati in questo browser per ciascuna casella di posta (#790).
-- feat: |Web Push| Ricevi notifiche per le nuove email anche a pagina chiusa.
-- feat: |Email| Aggiunge un controllo IA facoltativo per bloccare gli invii abusivi. Le email di verifica del sistema rientrano nel limite globale senza scalare il saldo dell’indirizzo mittente.
-- feat: |Email| Aggiunge un canale di riserva facoltativo tramite Resend o SMTP e un menu a discesa a selezione multipla per i mittenti di verifica di riserva. Invia le email di verifica nella lingua dell’utente.
-- feat: |i18n| Aggiungere il vietnamita (`vi`) all’interfaccia, ai messaggi del Worker, a Telegram e ai riepiloghi e alle traduzioni delle email con IA.
-- feat: |Frontend| Aggiungere il frontend miuix_frontend.
+- feat: |Interfaccia| Uniformare accesso, casella, area utente e amministrazione con lettura a pannelli, intestazione fissa, barra laterale raggruppata e menu mobile a schermo intero.
+- feat: |Interfaccia| Aprire Aspetto dall’intestazione o dal menu mobile per scegliere tra cinque tavolozze. Il pulsante alterna automatico, chiaro e scuro. Informazioni e supporto sono riuniti in una pagina.
+- feat: |Frontend| Aggiungere il client opzionale Miuix a tre pannelli (`miuix_frontend`) e la guida alla distribuzione.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.
+- feat: |Email| Salva e riutilizza modelli di email personalizzati in questo browser per ciascuna casella di posta (#790).
+- feat: |Email| Consentire di riservare i crediti predefiniti alle caselle collegate, esaminare le richieste e filtrare gli invii abusivi con l’IA. L’eliminazione disabilita l’invio ma conserva la richiesta.
+- feat: |Email| Configurare Resend o SMTP di riserva, limitare ciascun canale Resend di riserva per dominio e scegliere più mittenti alternativi per le verifiche. Inviare le verifiche nella lingua dell’utente e conteggiarle solo nel limite globale, senza scalare il saldo del mittente.
+- feat: |Web Push| Ricevere notifiche anche a pagina chiusa. Una revoca non riuscita non blocca la disconnessione. La mini app Telegram nasconde le impostazioni push e conserva le iscrizioni del browser quando si scollega la casella.
 - feat: |Webhook| Migliorare il modello Bark per usare POST `/push` con `device_key` nel corpo JSON invece che nell'URL; il contenuto della mail non è più incluso per impostazione predefinita e le configurazioni Webhook salvate restano invariate.
-- feat: |i18n| Aggiungere cinese tradizionale, francese, russo e italiano all’interfaccia, al Worker, a Telegram e alla documentazione.
-- feat: |i18n| Aggiungi errori Worker localizzati, selezione della lingua Telegram e documentazione araba
-- feat: |Fronte| Aggiungi un linguaggio di interfaccia arabo ( `ar` ) con un layout di destra a sinistra, caratteri arabi-capable e una traduzione completa; l'arabo è disponibile anche come destinazione di traduzione per posta
+- feat: |i18n| Aggiungere cinese tradizionale, francese, russo, italiano, arabo (`ar`) e vietnamita (`vi`), con layout da destra a sinistra e più traduzioni per Worker, Telegram, funzioni IA e documentazione.
 
 ### Correzioni di bug
 
-- fix: |Frontend| Nascondere le pubblicità laterali sotto i 1200 px e mostrare gli avvisi scorrevoli sui tablet, fino a sei righe.
-- fix: |Frontend| Nascondere gli annunci laterali nel pannello di amministrazione quando la finestra è larga meno di 1440 px per lasciare più spazio alle tabelle.
-- fix: |Frontend| I risultati e la paginazione dei permessi di invio seguono l’ultima ricerca confermata. Su dispositivi mobili il menu delle azioni si apre al primo tocco.
-- fix: |Frontend| Allineare l’icona e il pulsante di chiusura dell’avviso alla prima riga di testo.
-- fix: |Frontend| Mantiene visibili gli stati dei permessi di invio e azzera il totale se la ricerca non restituisce risultati.
-- fix: |Frontend| Mostrare le autorizzazioni di invio revocate con un badge grigio nel pannello di amministrazione.
-- fix: |Frontend| Il titolo e il pulsante per comprimere la barra laterale restano visibili durante lo scorrimento del menu di amministrazione su desktop.
-- fix: |Frontend| Se lo spazio nella barra superiore su desktop è limitato, nascondere prima le etichette di stato e lingua e per ultime quelle della navigazione principale.
-- fix: |Frontend| Il messaggio selezionato non copre più la barra di navigazione durante lo scorrimento.
-- fix: |Frontend| Adattare i controlli a scelta singola allo spazio disponibile ed evitare che il filtro della posta vada a capo troppo presto e che la barra laterale si sposti al cambio di menu nel pannello di amministrazione.
-- fix: |Frontend| Rendere interamente visibile il pulsante Applica nel selettore di date delle statistiche di amministrazione sugli schermi bassi.
-- fix: |Frontend| Evitare che le prime lingue dell’elenco vengano tagliate nel menu su dispositivi mobili.
-- fix: |Frontend| Sui dispositivi mobili, aprire i messaggi ricevuti e inviati subito sotto la barra superiore del sito.
-- fix: |Frontend| Evitare che il badge della console di amministrazione venga tagliato sugli schermi stretti.
-- fix: |Frontend| Tradurre i nomi dei temi, sostituire la scheda Informazioni duplicata con la pagina di supporto e reindirizzare `/admin` a `/admin-portal` per evitare conflitti con le API.
-- fix: |Frontend| Evitare che i numeri di pagina vengano tagliati al ridimensionamento e invertire le frecce di navigazione nei layout da destra a sinistra.
-- fix: |Frontend| Consentire lo scorrimento della pagina sui grafici delle statistiche di amministrazione mantenendo lo zoom con Ctrl + rotellina.
-- fix: |Frontend| Fissare le frecce di paginazione su una sola riga, usare tutta la larghezza sotto l’icona degli avvisi e rimuovere il pulsante mobile per tornare in alto.
-- fix: |Email| Gli elementi vuoti e gli spazi intorno alle virgole in `BLACK_LIST` vengono ignorati. Una virgola finale non blocca più tutta la posta in arrivo.
-- fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.
-- fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.
-- fix: |Frontend| Segnalare le cartelle vuote e mostrare per intero la scheda delle impostazioni della casella anche su schermi da 320 px. Rimuovere le caselle eliminate dall’elenco locale.
-- fix: |Frontend| Mostrare il nome della casella e il dominio sulla stessa riga se c’è spazio, centrare Turnstile e spostare il pulsante di aggiornamento in alto a destra.
-- fix: |Frontend| Tornare al modulo di accesso quando non è più possibile creare una casella e mantenere la selezione da tastiera al passaggio del mouse sulle opzioni disabilitate.
-- fix: |Frontend| Mantenere l’URL di destinazione quando si riprova a caricare una pagina dopo un errore di caricamento differito.
-- fix: |Frontend| Ritentare il caricamento del foglio di stile principale fino a tre volte senza ricaricare la pagina.
-- fix: |Frontend| Mostrare per intero i nomi delle modalità e dei temi predefiniti nella pagina Aspetto sugli schermi stretti.
-- fix: |Frontend| Allineare il testo dell’annuncio nella pagina Informazioni in base alla direzione di lettura.
-- fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido.
-- fix: |i18n| Mostra il cinese semplificato al primo posto e l’inglese al secondo nei menu delle lingue senza modificare il rilevamento della lingua del browser.
-- fix: |Telegram| Quando un utente blocca o sblocca il bot, il cambio di stato viene confermato senza inviare messaggi, evitando errori e nuovi tentativi di consegna del webhook.
-- fix: |Inoltro di posta| Se una destinazione di `FORWARD_ADDRESS_LIST` non riesce (ad esempio perché non è verificata), l’inoltro prosegue verso gli altri indirizzi.
-- fix: |Frontend| Il menu delle lingue resta accessibile quando è visibile un avviso del sito.
-- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso se la finestra è più stretta di 768 px e in alto a destra da 768 px in su.
-- fix: |Frontend| I testi dei link e gli URL lunghi estratti dall’IA vanno a capo nella vista mobile dei messaggi.
-- fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, il caricamento viene ritentato dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto.
-- fix: |Frontend| Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.
-- fix: |Amministrazione| Evita richieste duplicate quando si cambia tipo o si cercano codici di riscatto dalla seconda pagina in poi.
-- fix: |Email| Registra il motivo per cui `/user_api/verify_code` rifiuta una richiesta con HTTP 400.
-- fix: |Email| Registra il motivo per cui `/api/new_address` rifiuta una richiesta con HTTP 400.
-- fix: |Email| Se il caricamento dei crediti di invio non riesce, è ancora possibile eliminare i modelli locali e riprovare in entrambe le interfacce.
-- fix: |Email| Caricamento separato dei crediti di invio per mantenere accessibile la posta in arrivo prima della migrazione dello stato di approvazione.
-- fix: |Web Push| La mancata revoca delle notifiche non impedisce più di uscire dalla casella. La mini app di Telegram nasconde le impostazioni Web Push e mantiene gli abbonamenti del browser quando si scollega una casella.
-- fix: |Frontend| All’apertura della pagina di invio non vengono più riutilizzate le credenziali scadute dell’account. La sessione della casella di posta resta attiva.
-- fix: |Frontend| Aggiornare Turnstile se la creazione della casella di posta non riesce e attendere un nuovo token prima di riprovare.
-- fix: |IMAP Proxy| Inviare durante STARTTLS l'intera catena di certificati di `imap_tls_cert` e non solo il certificato foglia, così i client non falliscono più con "unable to get local issuer certificate" quando si usa un PEM fullchain.
+- fix: |Frontend| Nascondere le etichette di stato e lingua prima di quelle del menu principale. Mantenere il menu a schermo con cinese semplificato e inglese in testa, senza modificare il rilevamento del browser.
+- fix: |Frontend| Mostrare nomi dei temi, titoli delle finestre e azioni delle passkey sugli schermi stretti. Mantenere la paginazione su una riga e invertire le frecce nei layout da destra a sinistra. Nascondere gli annunci laterali sotto 1200px nelle pagine normali e sotto 1440px nell’amministrazione.
+- fix: |Frontend| Gli avvisi appaiono in basso sotto 768px, altrimenti in alto a destra, senza coprire il menu delle lingue. Il megafono grigio e il pulsante di chiusura si allineano alla prima riga. Il resto occupa tutta la larghezza e sui tablet scorre oltre le sei righe.
+- fix: |Frontend| Mantenere i messaggi selezionati e i pannelli mobili sotto l’intestazione. Mostrare cartelle vuote, link lunghi e scheda delle impostazioni della casella anche a 320px.
+- fix: |Frontend| Mostrare nome e dominio della casella sulla stessa riga quando c’è spazio. Centrare Turnstile con il pulsante di aggiornamento in alto a destra. Se la creazione fallisce, aggiornare automaticamente la verifica e attendere un nuovo token prima di riprovare.
+- fix: |Frontend| Rimuovere gli spazi alle estremità delle credenziali. Mantenere aperta la casella quando scade la sessione utente e rimuovere le caselle eliminate dall’elenco locale.
+- fix: |Frontend| Riprovare a caricare i moduli dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto, mantenendo la destinazione. Riprovare a caricare il CSS principale fino a tre volte senza ricaricare la pagina. Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.
+- fix: |Amministrazione| Reindirizzare `/admin` a `/admin-portal` per evitare conflitti con le API. Mantenere visibili i comandi laterali durante lo scorrimento e il cambio di pagina e adattare filtri e selettori alla larghezza.
+- fix: |Amministrazione| Sincronizzare permessi di invio e totale con la ricerca inviata, mostrare le revoche in grigio e aprire le azioni al primo tocco. Evitare richieste duplicate per i codici di riscatto.
+- fix: |Amministrazione| Consentire lo scorrimento sui grafici delle statistiche mantenendo lo zoom con Ctrl + rotellina. Il pulsante Applica del selettore di date resta accessibile sugli schermi di altezza ridotta.
+- fix: |Email| Ignorare voci vuote e spazi attorno alle virgole in `BLACK_LIST` affinché una virgola finale non blocchi tutta la posta. Un errore non impedisce l’inoltro agli altri indirizzi di `FORWARD_ADDRESS_LIST`.
+- fix: |Email| Caricamento separato dei crediti di invio per mantenere accessibile la posta in arrivo prima della migrazione dello stato di approvazione. Se il caricamento dei crediti di invio non riesce, è ancora possibile eliminare i modelli locali e riprovare in entrambe le interfacce.
+- fix: |Mailbox| Le caselle autorizzate possono usare un modello personalizzato al posto del modello predefinito del sito. Per usare il proxy con modelli personalizzati basta attivare `ENABLE_CUSTOM_MAIL_PROCESSING`, senza modificare le regole di instradamento del Worker.
+- fix: |Webhook| Se la parte in testo semplice è assente, vuota o composta solo da spazi bianchi, `${parsedText}` usa il testo estratto dal corpo HTML del messaggio.
+- fix: |Webhook| Accettare solo URL HTTP(S) pubblici senza credenziali incorporate. Usare l’URL finale perché i reindirizzamenti non vengono più seguiti. I vecchi webhook restano disattivabili e un errore non blocca le altre destinazioni.
+- fix: |Telegram| Confermare il blocco e lo sblocco del bot senza inviare risposte. Continuare a notificare le altre chat in caso di errore.
+- fix: |IMAP Proxy| Inviare l’intera catena di certificati di `imap_tls_cert` durante STARTTLS per evitare errori di verifica del client.
 - fix: |Autenticazione| Applicare il limite di richieste per IP configurato agli accessi con password alle caselle di posta e agli account utente e confrontare le password in tempo costante. Il confronto a tempo costante si applica anche alle password di amministrazione e di accesso al sito.
-- fix: |Frontend| Rimuovere gli spazi e gli a capo iniziali e finali dal token prima di accedere alla casella di posta.
-- fix: |Mailbox| Le caselle autorizzate possono usare un modello personalizzato al posto del modello predefinito del sito.
-- fix: |Mailbox| Per usare il proxy con modelli personalizzati basta attivare `ENABLE_CUSTOM_MAIL_PROCESSING`, senza modificare le regole di instradamento del Worker.
-- fix: |Webhook| Bloccare SSRF tramite URL webhook configurati dall'utente: all'attivazione, al test e alla consegna sono accettati solo URL http/https pubblici senza credenziali incorporate, i reindirizzamenti non vengono più seguiti (sostituire gli URL che reindirizzano con la destinazione finale), un vecchio webhook disattivato può ancora essere spento e una consegna fallita non sopprime più le altre.
-- fix: |Fronte| Tenere il menu di lingua sullo schermo nell'interfaccia araba sul desktop e sul mobile.
+- fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido. Registrare i motivi delle risposte HTTP 400 di `/user_api/verify_code` e `/api/new_address`.
 - fix: |Configurazione| Utilizzare l'impostazione predefinita per le impostazioni numeriche malformate o non-finite (come una stringa vuota, `12abc` , o `Infinity` ) preservando al contempo il valore intero delle stringhe numeriche esistenti come `1e3` .
-- fix: |Telegram| Continuare a inviare le notifiche delle email su Telegram agli altri destinatari se l’invio a una chat non riesce.
-- fix: |Webhook| Usare il corpo HTML come fallback quando l'e-mail non ha una parte di testo, così `${parsedText}` non è più vuoto per le e-mail solo HTML; mantenere gli URL dei link quando si converte l'HTML in testo.
 
 ### Miglioramenti
 
 - perf: |Casella di posta| La casella principale e la modalità semplice non contano i messaggi per impostazione predefinita. Per usare il conteggio nella paginazione, attiva «Mostra il numero totale di pagine» in Aspetto.
-- docs: |Docs| Aggiungere una panoramica e una guida alla distribuzione dell’interfaccia Miuix a tre riquadri.
-- docs: |Docs| Aggiungere al README e alla guida rapida una richiesta da copiare per la distribuzione con un agente IA.
+- docs: |Documentazione| Aggiungere al README e alla guida rapida una richiesta da copiare per la distribuzione con un agente IA.
 
 ## v1.15.0
 
