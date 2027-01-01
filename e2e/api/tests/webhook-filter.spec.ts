@@ -331,8 +331,11 @@ for (const variant of [
         for (const message of received.slice(count)) {
           expect(message.body).toMatchObject({
             from: sender, to: mailbox.address, subject: original.subject || '',
-            text: original.text || '', html: original.html || '',
+            html: original.html || '',
           });
+          if (original.text) expect(message.body.text).toBe(original.text);
+          else if (original.html) expect(message.body.text).toContain('正文');
+          else expect(message.body.text).toBe('');
           expect(message.body.attachments).toHaveLength(0);
         }
         const mail_id = Number(received.at(-1)!.body.id);

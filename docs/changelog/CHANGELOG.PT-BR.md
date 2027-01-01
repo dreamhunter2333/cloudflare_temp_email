@@ -98,6 +98,7 @@
 - fix: |Frontend| Manter o menu de idiomas da interface em árabe dentro da tela em computadores e celulares.
 - fix: |Configuração| Usa o valor padrão para configurações numéricas inválidas ou não finitas (como uma string vazia, `12abc` ou `Infinity`), mantendo o valor inteiro anterior de strings numéricas como `1e3`.
 - fix: |Telegram| Continuar enviando notificações de e-mail pelo Telegram aos outros destinatários quando o envio para um chat falha.
+- fix: |Webhook| Usar o corpo HTML como fallback quando o e-mail não tem parte de texto, para que `${parsedText}` não fique vazio em e-mails somente HTML; manter as URLs dos links ao converter HTML em texto.
 
 ### Melhorias
 

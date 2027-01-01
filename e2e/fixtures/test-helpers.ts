@@ -50,33 +50,44 @@ export async function createTestAddress(
 export async function seedTestMail(
   ctx: APIRequestContext,
   address: string,
-  opts: { subject?: string; html?: string; text?: string; from?: string }
+  // text: null seeds an HTML-only mail, undefined keeps the default text part.
+  opts: { subject?: string; html?: string; text?: string | null; from?: string }
 ): Promise<void> {
   const from = opts.from || `sender@${TEST_DOMAIN}`;
   const subject = opts.subject || 'Test Email';
   const boundary = `----E2E${Date.now()}`;
   const htmlPart = opts.html || `<p>${opts.text || 'Hello from E2E'}</p>`;
-  const textPart = opts.text || 'Hello from E2E';
+  const textPart = opts.text === undefined ? 'Hello from E2E' : opts.text;
   const messageId = `<e2e-${Date.now()}-${Math.random().toString(36).slice(2, 10)}@test>`;
-
-  const raw = [
+  const headers = [
     `From: ${from}`,
     `To: ${address}`,
     `Subject: ${subject}`,
     `Message-ID: ${messageId}`,
     `MIME-Version: 1.0`,
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    ``,
-    `--${boundary}`,
-    `Content-Type: text/plain; charset=utf-8`,
-    ``,
-    textPart,
-    `--${boundary}`,
-    `Content-Type: text/html; charset=utf-8`,
-    ``,
-    htmlPart,
-    `--${boundary}--`,
-  ].join('\r\n');
+  ];
+
+  const raw = textPart === null
+    ? [
+        ...headers,
+        `Content-Type: text/html; charset=utf-8`,
+        ``,
+        htmlPart,
+      ].join('\r\n')
+    : [
+        ...headers,
+        `Content-Type: multipart/alternative; boundary="${boundary}"`,
+        ``,
+        `--${boundary}`,
+        `Content-Type: text/plain; charset=utf-8`,
+        ``,
+        textPart,
+        `--${boundary}`,
+        `Content-Type: text/html; charset=utf-8`,
+        ``,
+        htmlPart,
+        `--${boundary}--`,
+      ].join('\r\n');
 
   const res = await ctx.post(`${WORKER_URL}/__test/receive_mail`, {
     data: { from, to: address, raw },

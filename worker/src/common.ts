@@ -3,7 +3,7 @@ import { prepareRevokeSender } from './mails_api/send_balance';
 import { createAddressToken } from './address_auth';
 import { WorkerMailerOptions } from 'worker-mailer';
 
-import { getBooleanValue, getDomains, getStringArray, getIntValue, getUserRoles, getDefaultDomains, getAnotherWorkerList, hashPassword, getJsonObjectValue, getDomainMapValue, isDomainOrSubdomain, normalizeDomains, trimLower } from './utils';
+import { getBooleanValue, getDomains, getStringArray, getIntValue, getUserRoles, getDefaultDomains, getAnotherWorkerList, hashPassword, getJsonObjectValue, getDomainMapValue, isDomainOrSubdomain, normalizeDomains, trimLower, htmlToText } from './utils';
 import { unbindTelegramByAddress } from './telegram_api/common';
 import { CONSTANTS } from './constants';
 import { AdminWebhookSettings, ExtractResult, WebhookMail, WebhookSettings } from './models';
@@ -765,6 +765,17 @@ export async function sendWebhook(
     return { success: true }
 }
 
+// Webhook `${parsedText}`: keep the plain text part untouched, and fall back to
+// the HTML body through the shared htmlToText when there is no usable plain text.
+export function resolveWebhookParsedText(
+    parsedEmail: { text?: string | null; html?: string | null } | null | undefined
+): string {
+    const text = parsedEmail?.text || "";
+    if (text.trim()) return text;
+    const html = parsedEmail?.html || "";
+    return html ? htmlToText(html) : "";
+}
+
 export async function triggerWebhook(
     c: Context<HonoCustomType>,
     address: string,
@@ -814,6 +825,7 @@ export async function triggerWebhook(
     const mailId = String(mailRow?.id || '');
 
     const needsAttachments = matchingWebhooks.some(settings => settings.body.includes('${attachment'));
+    const needsParsedText = matchingWebhooks.some(settings => settings.body.includes('${parsedText}'));
     const attachments = needsAttachments
         ? await getWebhookAttachments(c.env, mailRow, parsedEmail?.attachments) : [];
     const usableAiExtract = aiExtract?.type !== "none" && aiExtract?.result
@@ -827,7 +839,7 @@ export async function triggerWebhook(
         to: address,
         subject: parsedEmail?.subject || "",
         raw: parsedEmailContext.rawEmail || "",
-        parsedText: parsedEmail?.text || "",
+        parsedText: needsParsedText ? resolveWebhookParsedText(parsedEmail) : (parsedEmail?.text || ""),
         parsedHtml: parsedEmail?.html || "",
         aiExtract: usableAiExtract,
         aiExtractType: usableAiExtract?.type || "",

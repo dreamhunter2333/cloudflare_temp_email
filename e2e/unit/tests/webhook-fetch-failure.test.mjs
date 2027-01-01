@@ -31,17 +31,23 @@ const CONSTANTS = {
   WEBHOOK_KV_USER_SETTINGS_KEY: 'user-webhook',
 };
 
-const common = await loadTsModule('../../../worker/src/common.ts', {
-  CONSTANTS,
-  formatWebhookBody,
-  getBooleanValue: () => true,
-  getWebhookAttachments: async () => [],
-  commonParseMail: async () => ({
-    sender: 'sender@example.com', subject: 'subject',
-    text: 'text', html: 'html', attachments: [], headers: [],
-  }),
-  validateOutboundUrl,
-});
+const webhookTextCalls = { htmlToText: [] };
+
+const loadCommon = (parsedEmail, calls = { htmlToText: [] }) =>
+  loadTsModule('../../../worker/src/common.ts', {
+    CONSTANTS,
+    formatWebhookBody,
+    getBooleanValue: () => true,
+    getWebhookAttachments: async () => [],
+    commonParseMail: async () => parsedEmail,
+    validateOutboundUrl,
+    htmlToText: (html) => { calls.htmlToText.push(html); return 'converted html'; },
+  });
+
+const common = await loadCommon({
+  sender: 'sender@example.com', subject: 'subject',
+  text: 'text', html: 'html', attachments: [], headers: [],
+}, webhookTextCalls);
 
 const mail = {
   id: '1', from: 'sender@example.com', to: 'mailbox@example.com',
@@ -129,6 +135,7 @@ const handlerMocks = {
   WebhookSettings: class {},
   sendWebhook: common.sendWebhook,
   compileWebhookFilter: common.compileWebhookFilter,
+  resolveWebhookParsedText: common.resolveWebhookParsedText,
   commonParseMail: async () => null,
   resolveRawEmail: async () => '',
   getWebhookAttachments: async () => [],
@@ -163,3 +170,55 @@ for (const [name, api] of [['admin', adminApi], ['mailbox', mailboxApi]]) {
     assert.equal(puts.length, 1);
   });
 }
+
+
+const mailSettings = (url, body) => ({ ...settingsFor(url), body });
+const adminKv = (body) => ({
+  get: async (key) => key === CONSTANTS.WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY
+    ? mailSettings('https://admin.example.com/hook', body) : null,
+});
+const webhookContext = (body) => ({
+  env: { KV: adminKv(body), ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' },
+});
+
+test('triggerWebhook converts HTML once when text is blank and the template uses ${parsedText}', async (t) => {
+  const calls = { htmlToText: [] };
+  const blank = await loadCommon({
+    sender: 'sender@example.com', subject: 'subject',
+    text: '   ', html: '<p>HTML only</p>', attachments: [], headers: [],
+  }, calls);
+  const bodies = [];
+  withFetch(t, async (url, init) => { bodies.push(JSON.parse(init.body)); return new Response('ok'); });
+  await blank.triggerWebhook(webhookContext('{"text":"${parsedText}"}'), 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+  assert.deepEqual(calls.htmlToText, ['<p>HTML only</p>']);
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].text, 'converted html');
+});
+
+test('triggerWebhook skips the HTML conversion when the template omits ${parsedText}', async (t) => {
+  const calls = { htmlToText: [] };
+  const blank = await loadCommon({
+    sender: 'sender@example.com', subject: 'subject',
+    text: '   ', html: '<p>HTML only</p>', attachments: [], headers: [],
+  }, calls);
+  const bodies = [];
+  withFetch(t, async (url, init) => { bodies.push(JSON.parse(init.body)); return new Response('ok'); });
+  await blank.triggerWebhook(webhookContext('{"subject":"${subject}"}'), 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+  assert.equal(calls.htmlToText.length, 0);
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].subject, 'subject');
+  assert.equal('text' in bodies[0], false);
+});
+
+test('triggerWebhook keeps a non-blank plain text part as is', async (t) => {
+  const calls = { htmlToText: [] };
+  const plain = await loadCommon({
+    sender: 'sender@example.com', subject: 'subject',
+    text: 'plain body', html: '<p>HTML only</p>', attachments: [], headers: [],
+  }, calls);
+  const bodies = [];
+  withFetch(t, async (url, init) => { bodies.push(JSON.parse(init.body)); return new Response('ok'); });
+  await plain.triggerWebhook(webhookContext('{"text":"${parsedText}"}'), 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+  assert.equal(calls.htmlToText.length, 0);
+  assert.equal(bodies[0].text, 'plain body');
+});
