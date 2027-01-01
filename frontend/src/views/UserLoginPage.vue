@@ -29,7 +29,7 @@ const getPostLoginRedirect = () => {
   ) {
     return raw
   }
-  return getRouterPathWithLang('/user', locale.value)
+  return getRouterPathWithLang('/', locale.value)
 }
 
 let isActive = true

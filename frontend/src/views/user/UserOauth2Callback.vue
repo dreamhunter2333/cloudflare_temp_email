@@ -60,7 +60,7 @@ onMounted(async () => {
             && !savedRedirect.startsWith('//')
             && !savedRedirect.includes('\\')
             && !/[\u0000-\u001f\u007f]/.test(savedRedirect)
-        ) ? savedRedirect : '/user';
+        ) ? savedRedirect : '/';
         const navResult = await router.push(nextPath);
         if (navResult) {
             pendingRedirectPath.value = nextPath;

@@ -129,6 +129,7 @@ export const frMessages = {
   "components.SendBox.showCode": "Modifier le code d'origine de la vue",
   "components.SendBox.success": "Succès",
   "components.SendBox.unselectAll": "Tout désélectionner",
+  "components.AddressSelect.allMailboxes": "Toutes les boîtes",
   "components.AddressSelect.selectMailbox": "Sélectionner la boîte aux lettres",
   "components.AddressSelect.copied": "Copié",
   "components.AddressSelect.copy": "Copier",

@@ -161,7 +161,7 @@ test.describe('Locale switching', () => {
       (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = false;
       const checkText = () => {
         const text = document.getElementById('app')?.textContent || '';
-        if (text.includes('用户中心')) {
+        if (text.includes('管理后台') || text.includes('外观设置')) {
           (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback = true;
         }
       };
@@ -181,7 +181,7 @@ test.describe('Locale switching', () => {
     await page.goto(`${FRONTEND_URL}/ja/`);
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-    await expect(page.locator('.header-extra').getByRole('button', { name: 'ユーザーセンター', exact: true })).toBeVisible();
+    await expect(page.locator('.header-extra').getByTestId('header-user-login-button')).toBeVisible();
     expect(delayedRequests).toBeGreaterThan(0);
     const sawChineseFallback = await page.evaluate(
       () => (window as unknown as { __sawChineseFallback?: boolean }).__sawChineseFallback,
@@ -204,7 +204,7 @@ test.describe('Locale switching', () => {
 
     await expect.poll(() => failedRequests).toBeGreaterThan(0);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true })).toBeVisible();
+    await expect(page.locator('.header-extra').getByTestId('header-user-login-button')).toContainText('Login');
   });
 
   for (const { name, path } of [
@@ -233,12 +233,12 @@ test.describe('Locale switching', () => {
         await expect.poll(() => pendingRequests).toBeGreaterThan(0);
         await expect(page).toHaveURL(`${FRONTEND_URL}/de/login`, { timeout: 5_500 });
         await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 5_500 });
-        const userCenterButton = page.locator('.header-extra').getByRole('button', { name: 'User Center', exact: true });
-        await expect(userCenterButton).toBeVisible({ timeout: 5_500 });
+        const userLoginButton = page.locator('.header-extra').getByTestId('header-user-login-button');
+        await expect(userLoginButton).toBeVisible({ timeout: 5_500 });
         expect(Date.now() - firstRequestAt).toBeLessThan(5_500);
-        await userCenterButton.click();
+        await userLoginButton.click();
         await expect(page).toHaveURL(`${FRONTEND_URL}/en/user/login`, { timeout: 10_000 });
-        await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
+        await expect(page.getByTestId('user-login-page').getByRole('button', { name: 'Login', exact: true })).toBeVisible({ timeout: 10_000 });
       } finally {
         releasePending?.();
       }
@@ -306,9 +306,12 @@ test.describe('Locale switching', () => {
       });
 
       await expect.poll(() => pendingRequests).toBeGreaterThan(0);
-      await expect(page).toHaveURL(`${FRONTEND_URL}/user`, { timeout: 10_000 });
+      await expect(page).toHaveURL(`${FRONTEND_URL}/`, { timeout: 10_000 });
       await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
-      await expect(page.getByText('oauth2-pending-de@example.com')).toBeVisible({ timeout: 10_000 });
+      const userMenuTrigger = page.getByTestId('header-user-menu-trigger');
+      await expect(userMenuTrigger).toBeVisible({ timeout: 10_000 });
+      await userMenuTrigger.click();
+      await expect(page.getByTestId('header-user-menu')).toContainText('oauth2-pending-de@example.com');
     } finally {
       releasePending?.();
     }

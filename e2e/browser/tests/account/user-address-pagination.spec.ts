@@ -86,7 +86,7 @@ test.describe('User address pagination browser flow', () => {
       }, user.jwt);
       await page.goto(`${FRONTEND_URL}/en/user`);
 
-      await expect(page.getByText(user.email)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('header-user-menu-trigger')).toBeVisible({ timeout: 15_000 });
       const pagination = page.locator('.n-pagination').first();
       const addressRows = page.locator('.n-data-table-tbody .n-data-table-tr');
       await expect(pagination).toContainText(/Total:\s*21/);
@@ -114,7 +114,7 @@ test.describe('User address pagination browser flow', () => {
         return url.pathname === '/user_api/bind_address'
           && url.searchParams.get('limit') === '100';
       });
-      await page.getByText('Inbox', { exact: true }).click();
+      await page.getByRole('tab', { name: 'Inbox', exact: true }).click();
       const initialMailboxResponse = await initialMailboxAddressesResponse;
       expect(initialMailboxResponse.ok()).toBe(true);
       const mailboxAddressSelect = page.getByTestId('user-mailbox-address-filter').locator('.n-select').first();

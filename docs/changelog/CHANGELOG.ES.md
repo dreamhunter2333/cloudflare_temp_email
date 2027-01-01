@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |UI| Unificación del buzón y el centro de usuario en una sola página: se elimina el menú izquierdo del encabezado, se mueven Administración y el botón/menú de usuario a la derecha (oculto si el sistema de usuarios está desactivado), se rediseña la barra de direcciones con vista agregada de todos los buzones y se añaden pestañas modernas compatibles con todas las ubicaciones.
 - feat: |UI| Completa la migración y rediseño moderno de todas las vistas del Panel de Administración (Usuarios, Configuración, OAuth2, Roles, Configuración global, Códigos de canje, Worker Config, Telegram, Webhook, Extracción IA, Lista negra IP, Base de datos, Mantenimiento, Creación/Lote, Redactar, Estadísticas y Menú móvil) con componentes propios sin etiquetas Naive UI.
 - feat: |Interfaz| Abre Apariencia desde la barra superior o el menú móvil. El botón de tema alterna entre los modos automático, claro y oscuro. En el escritorio, el botón muestra el modo seleccionado.
 - feat: |Interfaz| Se modernizó el diseño del panel de administración con una barra lateral agrupada en escritorio y un menú móvil, renovando Estadísticas, Buzones, Creación/Creación masiva, Correos/Enviados/Redactar y Control de acceso de remitentes con tarjetas, diálogos y barras de búsqueda adaptadas al tema.

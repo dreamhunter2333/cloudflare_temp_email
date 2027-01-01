@@ -59,13 +59,17 @@ test.describe('Passkey Browser Flow', () => {
       await page.evaluate((jwt) => {
         localStorage.setItem('userJwt', jwt);
       }, userJwt);
-      await page.goto(`${FRONTEND_URL}/en/user`);
+      await page.reload();
 
-      // Wait for user settings to load (shows user email)
-      await expect(page.getByText(TEST_USER_EMAIL)).toBeVisible({ timeout: 15_000 });
+      // Open the top-right user menu and navigate to User Settings drawer
+      const userMenuTrigger = page.getByTestId('header-user-menu-trigger');
+      await expect(userMenuTrigger).toBeVisible({ timeout: 15_000 });
+      await userMenuTrigger.click();
+      await expect(page.getByTestId('header-user-menu')).toContainText(TEST_USER_EMAIL);
 
-      // === Step 2: Click "User Settings" tab ===
-      await page.getByText('User Settings').click();
+      // === Step 2: Click "User Settings" menu item ===
+      await page.getByTestId('user-menu-settings').click();
+      await expect(page.getByRole('tab', { name: 'User Settings', exact: true })).toHaveAttribute('aria-selected', 'true');
 
       // === Step 3: Create a passkey ===
       let registerRequestCount = 0;
@@ -167,8 +171,11 @@ test.describe('Passkey Browser Flow', () => {
       await passkeyBtn.click();
 
       // Virtual authenticator handles the WebAuthn ceremony automatically
-      // Wait for login to complete — user email should appear
-      await expect(page.getByText(TEST_USER_EMAIL)).toBeVisible({ timeout: 15_000 });
+      // Wait for login to complete — top-right user menu should appear with user email
+      const signedInTrigger = page.getByTestId('header-user-menu-trigger');
+      await expect(signedInTrigger).toBeVisible({ timeout: 15_000 });
+      await signedInTrigger.click();
+      await expect(page.getByTestId('header-user-menu')).toContainText(TEST_USER_EMAIL);
     } finally {
       await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
       await cdp.detach();

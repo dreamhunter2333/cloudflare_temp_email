@@ -238,7 +238,8 @@ export const useGlobalState = createGlobalState(() => {
   const preferredLocale = useStorage('preferredLocale', '')
   const userTab = useSessionStorage('userTab', 'address_management')
   const indexTab = useSessionStorage('indexTab', 'mailbox')
-  const globalTabplacement = useStorage<'top' | 'left' | 'right' | 'bottom'>('globalTabplacement', 'top')
+  const mailboxScope = useSessionStorage<'single' | 'all'>('mailboxScope', 'single')
+  const globalTabplacement = useStorage<'top' | 'left' | 'right' | 'bottom'>('globalTabplacement', 'left')
   const useSideMargin = useStorage('useSideMargin', true)
   const useUTCDate = useStorage('useUTCDate', false)
   const autoLoadRemoteImages = useStorage('autoLoadRemoteImages', true)
@@ -268,6 +269,7 @@ export const useGlobalState = createGlobalState(() => {
   const clearUserSession = () => {
     expiredUserToken = userJwt.value
     userJwt.value = ''
+    mailboxScope.value = 'single'
     userSettings.value = { ...initialUserSettings, fetched: true }
   }
   const showUserSystem = computed(
@@ -335,6 +337,7 @@ export const useGlobalState = createGlobalState(() => {
     preferredLocale,
     userTab,
     indexTab,
+    mailboxScope,
     userOpenSettings,
     userSettings,
     clearUserSession,

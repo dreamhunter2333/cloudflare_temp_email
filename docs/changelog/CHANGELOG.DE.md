@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |UI| Postfach und Benutzerbereich auf einer einheitlichen Seite zusammengeführt: linke Kopfzeilen-Navigation entfernt, Admin-Konsole und Benutzer-Login/-Menü nach rechts verschoben (ausgeblendet, wenn das Benutzersystem deaktiviert ist), Adressleiste mit Ansicht „Alle Postfächer“ modernisiert und moderne Tabs mit Unterstützung für alle Positionen eingeführt.
 - feat: |UI| Vollständige Migration und Modernisierung aller Admin-Konsolen-Ansichten (Benutzer, Einstellungen, OAuth2, Rollen, Globale Einstellungen, Einlösecodes, Worker-Konfiguration, Telegram, Webhook, KI-Extraktion, IP-Blacklist, Datenbank, Wartung, Erstellen/Stapel, Verfassen, Statistiken und mobiles Menü) auf eigene UI-Komponenten ohne Naive-UI-Tags.
 - feat: |Oberfläche| Öffne die Darstellung über die Kopfzeile oder das Mobilmenü. Die Design-Schaltfläche wechselt zwischen Automatisch, Hell und Dunkel. Auf dem Desktop zeigt die Schaltfläche den gewählten Modus an.
 - feat: |Oberfläche| Modernisierung des Admin-Konsolen-Layouts mit gruppierter Desktop-Seitenleiste und mobilem Menü sowie Neugestaltung von Statistiken, Postfächern, Erstellen/Stapel-Erstellen, Admin-Mails/Gesendet/Verfassen und Absenderzugriff mit themenfähigen Karten, Dialogen und Suchleisten.

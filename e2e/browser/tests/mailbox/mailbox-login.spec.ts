@@ -54,7 +54,7 @@ test('mobile mailbox shows both empty folders and the full settings tab', async 
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
     await expect(page.getByText('Your inbox is empty', { exact: true })).toBeVisible();
-    const tabs = page.locator('.n-tabs-tab');
+    const tabs = page.getByRole('tab');
     await expect(tabs.getByText('Inbox', { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(tabs.getByText('Mailbox Settings', { exact: true })).toBeInViewport({ ratio: 1 });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -75,7 +75,7 @@ test('deleting a mailbox removes only its cached address even when IDs match', a
     }
   }, [mailbox.jwt, other]);
   await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
-  await page.locator('.n-tabs-tab').getByText('Mailbox Settings', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Mailbox Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
   await expect(page.getByTestId('login-form')).toBeVisible();
@@ -87,7 +87,7 @@ test('mailbox deletion requires fresh confirmation after another tab switches ma
   const second = await createTestAddress(request, 'second');
   try {
     await page.goto(`${FRONTEND_URL}/en/?jwt=${first.jwt}`);
-    await page.locator('.n-tabs-tab').getByText('Mailbox Settings', { exact: true }).click();
+    await page.getByRole('tab', { name: 'Mailbox Settings', exact: true }).click();
     await page.getByRole('button', { name: 'Delete Mailbox', exact: true }).click();
 
     const other = await page.context().newPage();
@@ -154,7 +154,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
         await expect(expiry).toHaveCount(0);
       }
       await page.keyboard.press('Escape');
-      await page.locator('.n-tabs-tab').getByText('Mailbox Settings', { exact: true }).click();
+      await page.getByRole('tab', { name: 'Mailbox Settings', exact: true }).click();
       const showToken = page.getByRole('button', {
         name: passwordOnly ? 'View Session Token' : 'Credentials & Connection Methods', exact: true,
       });
@@ -188,7 +188,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
       await openPasswordOnlyMailbox(page, legacyToken);
       await expect(page.locator('.address-select')).toContainText(mailbox.address);
       await page.locator('.address-select').click();
-      await expect(page.locator('.n-base-select-menu:visible')).not.toContainText('Credential Login');
+      await expect(page.getByTestId('address-scope-listbox')).not.toContainText('Credential Login');
       await page.keyboard.press('Escape');
       await page.evaluate(() => localStorage.setItem('useSimpleIndex', 'true'));
       await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
@@ -303,9 +303,9 @@ test('renewal updates the current JWT; expired cached sessions require login', a
       }
     });
     await page.locator('.address-select').click();
-    const passwordOptions = page.locator('.n-base-select-menu:visible .n-base-select-option')
+    const passwordOptions = page.getByTestId('address-scope-listbox').getByRole('option')
       .filter({ hasText: mailbox.address })
-      .filter({ has: page.locator('.n-tag').getByText('Password Login', { exact: true }) });
+      .filter({ hasText: 'Password Login' });
     await passwordOptions.first().click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('jwt'))).not.toBe(passwordToken);
     await expect.poll(readCache).toEqual([
@@ -323,9 +323,10 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     expect(Number(renewedPayload.exp) - Number(renewedPayload.iat)).toBe(30 * 86400);
 
     await page.locator('.address-manage').click();
-    const rows = page.locator('.n-modal .n-data-table-tbody .n-data-table-tr');
+    const managePanel = page.getByTestId('inline-address-management');
+    const rows = managePanel.locator('.n-data-table-tbody .n-data-table-tr');
     await expect(rows).toHaveCount(5);
-    await expect(page.locator('.n-modal').getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
+    await expect(managePanel.getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
     await expect(rows.nth(0).getByRole('cell').nth(0)).toHaveText(mailbox.address);
     await expect(rows.nth(0).getByRole('cell').nth(1)).toHaveText('Credential Login');
     await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(mailbox.address);
@@ -338,14 +339,14 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     });
     await page.keyboard.press('Escape');
     await page.locator('.address-select').click();
-    const options = page.locator('.n-base-select-menu:visible');
+    const options = page.getByTestId('address-scope-listbox');
     await expect(options).toContainText('Credential Login');
     await expect(options).toContainText('Password Login');
-    await expect(options.locator('.n-tag').filter({ hasText: 'Password Login' }).first()).toBeInViewport({ ratio: 1 });
+    await expect(options.getByText('Password Login', { exact: true }).first()).toBeInViewport({ ratio: 1 });
     await testInfo.attach('Mailbox selector login-method tags', {
       body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png',
     });
-    await options.locator('.n-base-select-option').filter({ hasText: other.address }).click();
+    await options.getByRole('option').filter({ hasText: other.address }).click();
     await expect.poll(readCache).toEqual([
       mailbox.jwt, passwordToken, other.jwt, expiredPasswordToken, renewedToken,
     ]);
@@ -370,11 +371,11 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     await page.setExtraHTTPHeaders({ 'x-test-address-password-mode': 'password-only' });
     await openPasswordOnlyMailbox(page, renewedToken);
     await expect(page.locator('.address-select')).toContainText(mailbox.address);
-    await expect(page.locator('.address-select .n-tag')).toHaveCount(0);
+    await expect(page.locator('.address-select')).not.toContainText('Password Login');
     await page.locator('.address-select').click();
-    const passwordOnlyOptions = page.locator('.n-base-select-menu:visible');
-    await expect(passwordOnlyOptions.locator('.n-base-select-option')).toHaveCount(historicalCache.length - 2);
-    await expect(passwordOnlyOptions.locator('.n-tag')).toHaveCount(0);
+    const passwordOnlyOptions = page.getByTestId('address-scope-listbox');
+    await expect(passwordOnlyOptions.getByRole('option')).toHaveCount(historicalCache.length - 2);
+    await expect(passwordOnlyOptions).not.toContainText('Password Login');
     await expect(passwordOnlyOptions).not.toContainText('Credential Login');
     await page.keyboard.press('Escape');
     await page.locator('.address-manage').click();
@@ -418,11 +419,13 @@ test('login method hints hide when either token type is alone', async ({ page, r
     await page.reload();
     await expect(page.locator('.address-select')).toContainText('Password Login');
     await page.locator('.address-select').click();
-    const options = page.locator('.n-base-select-menu:visible');
-    await expect(options.locator('.n-tag')).toHaveCount(2);
+    const options = page.getByTestId('address-scope-listbox');
+    await expect(options.getByRole('option')).toHaveCount(2);
+    await expect(options).toContainText('Password Login');
+    await expect(options).toContainText('Credential Login');
     await page.keyboard.press('Escape');
     await page.locator('.address-manage').click();
-    const modal = page.locator('.n-modal');
+    const modal = page.getByTestId('inline-address-management');
     const methodColumn = modal.getByRole('columnheader', { name: 'Login Method', exact: true });
     await expect(methodColumn).toBeVisible();
     await modal.locator('.n-data-table-tr').filter({ hasText: 'Credential Login' })
@@ -432,11 +435,11 @@ test('login method hints hide when either token type is alone', async ({ page, r
     await testInfo.attach('Single token type hides the login method column', {
       body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png',
     });
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.address-select .n-tag')).toHaveCount(0);
+    await page.locator('.address-manage').click();
+    await expect(page.locator('.address-select')).not.toContainText('Password Login');
     await page.locator('.address-select').click();
-    await expect(options.locator('.n-base-select-option')).toHaveCount(1);
-    await expect(options.locator('.n-tag')).toHaveCount(0);
+    await expect(options.getByRole('option')).toHaveCount(1);
+    await expect(options).not.toContainText('Password Login');
     await page.keyboard.press('Escape');
     await page.evaluate(token => {
       localStorage.setItem('jwt', token);
@@ -444,9 +447,9 @@ test('login method hints hide when either token type is alone', async ({ page, r
     }, mailbox.jwt);
     await page.reload();
     await expect(page.locator('.address-select')).toContainText(mailbox.address);
-    await expect(page.locator('.address-select .n-tag')).toHaveCount(0);
+    await expect(page.locator('.address-select')).not.toContainText('Credential Login');
     await page.locator('.address-select').click();
-    await expect(options.locator('.n-tag')).toHaveCount(0);
+    await expect(options).not.toContainText('Credential Login');
     await page.keyboard.press('Escape');
     await page.locator('.address-manage').click();
     await expect(methodColumn).toHaveCount(0);
@@ -561,7 +564,7 @@ test('narrow-screen AccountSettings dialogs keep both actions visible and cancel
   try {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(`${FRONTEND_URL}/es/?jwt=${mailbox.jwt}`);
-    await page.locator('.n-tabs-tab').getByText('Configuración del buzón', { exact: true }).click();
+    await page.getByRole('tab', { name: 'Configuración del buzón', exact: true }).click();
 
     const logoutLabel = 'Cerrar sesión de la dirección de correo actual';
     await page.getByRole('button', { name: logoutLabel, exact: true }).click();

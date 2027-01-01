@@ -173,6 +173,7 @@ export const viMessages = {
   "views.admin.Maintenance.customSqlTip": "Thêm câu lệnh SQL DELETE tùy chỉnh cho việc dọn dẹp theo lịch. Mỗi mục chỉ cho phép một câu lệnh DELETE duy nhất.",
   "views.admin.Maintenance.addCustomSql": "Thêm SQL tùy chỉnh",
   "views.admin.UserOauth2Settings.addOauth2": "Thêm OAuth2",
+  "components.AddressSelect.allMailboxes": "Tất cả hộp thư",
   "components.AddressSelect.selectMailbox": "Chọn hộp thư",
   "views.user.AddressManagement.address": "Hộp thư",
   "views.index.TelegramAddress.address": "Địa chỉ",

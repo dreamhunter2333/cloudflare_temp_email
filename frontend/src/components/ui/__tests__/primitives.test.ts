@@ -416,4 +416,36 @@ describe('UI primitives', () => {
     await nextTick()
     expect(items.value).toEqual(['first.example.com'])
   })
+
+  it('supports underline variant and vertical placement keyboard navigation in UiTabs', async () => {
+    const active = ref('mailbox')
+    const root = mountComponent(() =>
+      h(UiTabs, {
+        modelValue: active.value,
+        'onUpdate:modelValue': (v: string) => { active.value = v },
+        variant: 'underline',
+        placement: 'left',
+        items: [
+          { value: 'mailbox', label: 'Inbox' },
+          { value: 'sendbox', label: 'Sent' },
+          { value: 'settings', label: 'Settings' },
+        ],
+      }),
+    )
+
+    const tablist = root.querySelector('[role="tablist"]')!
+    expect(tablist.getAttribute('aria-orientation')).toBe('vertical')
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]')) as HTMLButtonElement[]
+    expect(tabs).toHaveLength(3)
+    tabs[0].focus()
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(active.value).toBe('sendbox')
+    expect(document.activeElement).toBe(tabs[1])
+
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(active.value).toBe('mailbox')
+    expect(document.activeElement).toBe(tabs[0])
+  })
 })

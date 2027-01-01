@@ -129,6 +129,7 @@ export const ruMessages = {
   "components.SendBox.showCode": "Изменить вид оригинального кода",
   "components.SendBox.success": "Успех",
   "components.SendBox.unselectAll": "Неизбранные все",
+  "components.AddressSelect.allMailboxes": "Все ящики",
   "components.AddressSelect.selectMailbox": "Выберите Mailbox",
   "components.AddressSelect.copied": "Копирован",
   "components.AddressSelect.copy": "Копия",

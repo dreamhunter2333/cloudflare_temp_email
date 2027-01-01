@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUpdated, useTemplateRef } from 'vue'
-import { useResizeObserver } from '@vueuse/core'
+import { ref, computed, onMounted, onUpdated, watch, useTemplateRef } from 'vue'
+import { onClickOutside, useEventListener, useResizeObserver } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  Mail, User, ShieldCheck, Sun, Moon, Monitor, Globe,
-  Menu, Activity, ExternalLink, Lock, HelpCircle, Palette
+  Mail, ShieldCheck, Sun, Moon, Monitor, Globe,
+  Menu, Activity, ExternalLink, Lock, HelpCircle, Palette,
+  LogIn, LogOut, Settings, Link2, Layers, ChevronDown
 } from '@lucide/vue'
 
 import { useIsMobile } from '../utils/composables'
@@ -17,31 +18,42 @@ import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i
 import { getLocaleOptions } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
 import BrandTitle from '../components/BrandTitle.vue'
-import UiButton from '../components/ui/UiButton.vue'
-import UiSelect from '../components/ui/UiSelect.vue'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 
 const message = useMessage()
 
 const {
   themeMode, setThemeMode, isTelegram, showAdminPage, showUserSystem,
-  showAuth, auth, loading, openSettings, preferredLocale, userSettings, announcement
+  showAuth, auth, loading, openSettings, preferredLocale, userSettings, userJwt, announcement,
+  indexTab, mailboxScope, clearUserSession
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 
 const showMobileMenu = ref(false)
+const showUserMenu = ref(false)
 const headerBar = useTemplateRef('headerBar')
-const primaryNav = useTemplateRef('primaryNav')
+const userMenuRef = useTemplateRef('userMenuRef')
+
+onClickOutside(userMenuRef, () => {
+  showUserMenu.value = false
+})
+
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && showUserMenu.value) {
+    showUserMenu.value = false
+  }
+})
 
 const fitDesktopLabels = () => {
   const bar = headerBar.value
-  const nav = primaryNav.value
   if (!bar) return
   delete bar.dataset.compact
-  if (!nav) return
-  for (const group of ['utilities', 'tools', 'brand', 'navigation']) {
-    if (nav.scrollWidth <= nav.clientWidth) break
+  for (const group of ['utilities', 'tools', 'brand']) {
+    if (bar.scrollWidth <= bar.clientWidth) break
     bar.dataset.compact = group
   }
 }
@@ -50,12 +62,22 @@ useResizeObserver(headerBar, fitDesktopLabels)
 onUpdated(fitDesktopLabels)
 
 const activeNav = computed(() => {
-  if (route.path.includes('user')) return 'user'
   if (route.path.includes('admin')) return 'admin'
   if (route.path.endsWith('/support')) return 'support'
   if (route.path.endsWith('/appearance')) return 'appearance'
+  if (route.path.includes('/user/login')) return 'user-login'
+  if (route.path.endsWith('/login')) return 'login'
+  if (route.path.endsWith('/redeem')) return 'redeem'
   return 'home'
 })
+
+const isSignedInUser = computed(() => Boolean(showUserSystem.value && !isTelegram.value && userJwt.value && userSettings.value.user_email))
+const showUserEntry = computed(() => Boolean(showUserSystem.value && !isTelegram.value))
+const userDisplayName = computed(() => {
+  const email = userSettings.value.user_email || ''
+  return email.includes('@') ? email.split('@')[0] : email
+})
+const userAvatarInitial = computed(() => (userDisplayName.value[0] || 'U').toUpperCase())
 
 const cfToken = ref('')
 const turnstileRef = ref<InstanceType<typeof Turnstile> | null>(null)
@@ -84,6 +106,8 @@ const currentLocaleLabel = computed(() => {
 
 const { t, locale } = useScopedI18n('views.Header')
 const { t: adminT } = useScopedI18n('views.Admin')
+const { t: userT } = useScopedI18n('views.User')
+const { t: loginT } = useScopedI18n('views.user.UserLogin')
 const { t: appearanceT } = useScopedI18n('views.common.Appearance')
 
 const theme = computed(() => {
@@ -95,6 +119,39 @@ const theme = computed(() => {
 const openSupportPage = async () => {
   showMobileMenu.value = false
   await router.push(getRouterPathWithLang('/support', locale.value))
+}
+
+const openAdminPortal = async () => {
+  showUserMenu.value = false
+  showMobileMenu.value = false
+  loading.value = true
+  try {
+    await router.push(getRouterPathWithLang('/admin-portal', locale.value))
+  } finally {
+    loading.value = false
+  }
+}
+
+const openUserLogin = async () => {
+  showMobileMenu.value = false
+  await router.push(getRouterPathWithLang('/user/login', locale.value))
+}
+
+const openUserView = async (tab: 'user_settings' | 'bind_address' | 'address_management') => {
+  showUserMenu.value = false
+  showMobileMenu.value = false
+  mailboxScope.value = 'all'
+  indexTab.value = tab
+  if (activeNav.value !== 'home') {
+    await router.push(getRouterPathWithLang('/', locale.value))
+  }
+}
+
+const handleSignOut = () => {
+  showUserMenu.value = false
+  showMobileMenu.value = false
+  clearUserSession()
+  location.reload()
 }
 
 const changeLocale = async (lang: string | number) => {
@@ -144,7 +201,7 @@ const showSupportEntry = computed(() => {
   )
 })
 
-const navItems = computed(() => [
+const mobileNavItems = computed(() => [
   {
     key: 'home',
     label: t('mailbox'),
@@ -156,35 +213,17 @@ const navItems = computed(() => [
     },
   },
   {
-    key: 'user',
-    label: t('userCenter'),
-    icon: User,
-    show: showUserSystem.value && !isTelegram.value,
-    onClick: async () => {
-      await router.push(getRouterPathWithLang('/user', locale.value))
-      showMobileMenu.value = false
-    },
-  },
-  {
     key: 'admin',
     label: t('admin'),
     icon: ShieldCheck,
     show: showAdminPage.value,
-    onClick: async () => {
-      loading.value = true
-      try {
-        await router.push(getRouterPathWithLang('/admin-portal', locale.value))
-      } finally {
-        loading.value = false
-        showMobileMenu.value = false
-      }
-    },
+    onClick: openAdminPortal,
   },
   {
     key: 'appearance',
     label: adminT('appearance'),
     icon: Palette,
-    show: isMobile.value,
+    show: true,
     onClick: async () => {
       showMobileMenu.value = false
       await router.push(getRouterPathWithLang('/appearance', locale.value))
@@ -201,19 +240,15 @@ useHead({
 
 const logoClickCount = ref(0)
 const logoClick = async () => {
-  if (route.path.includes('admin')) {
+  if (activeNav.value !== 'home') {
     logoClickCount.value = 0
+    await router.push(getRouterPathWithLang('/', locale.value))
     return
   }
   if (logoClickCount.value >= 5) {
     logoClickCount.value = 0
     message.info('Change to admin Page')
-    loading.value = true
-    try {
-      await router.push(getRouterPathWithLang('/admin-portal', locale.value))
-    } finally {
-      loading.value = false
-    }
+    await openAdminPortal()
   } else {
     logoClickCount.value++
   }
@@ -221,6 +256,15 @@ const logoClick = async () => {
     message.info(`Click ${5 - logoClickCount.value + 1} times to enter the admin page`)
   }
 }
+
+watch(
+  () => [showUserSystem.value, userJwt.value],
+  async ([enabled, token]) => {
+    if (enabled && token && !userSettings.value.user_id) {
+      await api.getUserSettings(message)
+    }
+  }
+)
 
 onMounted(async () => {
   await api.getOpenSettings(message)
@@ -231,8 +275,8 @@ onMounted(async () => {
 <template>
   <header class="tw:box-border tw:sticky tw:top-0 tw:z-30 tw:h-(--app-header-height) tw:w-full tw:border-b tw:border-border tw:bg-card/90 tw:backdrop-blur-md">
     <div ref="headerBar" class="header-extra tw:box-border tw:mx-auto tw:flex tw:h-full tw:max-w-7xl tw:items-center tw:justify-between tw:gap-3 tw:px-4 tw:sm:px-6">
-      <!-- Brand + Primary Navigation -->
-      <div class="tw:flex tw:items-center tw:gap-3 tw:lg:gap-5 tw:min-w-0 tw:flex-1">
+      <!-- Left: Brand only (no left-side nav menu) -->
+      <div class="tw:flex tw:items-center tw:min-w-0">
         <button
           type="button"
           class="tw:flex tw:items-center tw:min-w-0 tw:shrink tw:sm:shrink-0 tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer tw:text-start"
@@ -242,34 +286,28 @@ onMounted(async () => {
         >
           <BrandTitle :showAdminBadge="activeNav === 'admin'" />
         </button>
-
-        <nav v-if="!isMobile" ref="primaryNav" class="header-primary-nav tw:flex tw:items-center tw:gap-1 tw:min-w-0 tw:overflow-x-auto" aria-label="Primary">
-          <button
-            v-for="item in navItems"
-            :key="item.key"
-            type="button"
-            :aria-current="activeNav === item.key ? 'page' : undefined"
-            :aria-label="item.label"
-            :title="item.label"
-            class="tw:box-border tw:inline-flex tw:items-center tw:gap-1.5 tw:shrink-0 tw:whitespace-nowrap tw:rounded-lg tw:px-3 tw:py-1.5 tw:text-sm tw:font-medium tw:transition-colors tw:duration-150 tw:cursor-pointer tw:border-0"
-            :class="activeNav === item.key
-              ? 'tw:bg-secondary tw:text-foreground'
-              : 'tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent/70 tw:hover:text-foreground'"
-            @click="item.onClick"
-          >
-            <component
-              :is="item.icon"
-              class="tw:h-4 tw:w-4 tw:shrink-0"
-              :class="activeNav === item.key ? 'tw:text-brand' : 'tw:text-muted-foreground'"
-            />
-            <span>{{ item.label }}</span>
-          </button>
-        </nav>
       </div>
 
-      <!-- Right Utility Actions -->
+      <!-- Right: Admin (if authorized), Status, Utilities, and User Account Entry -->
       <div class="tw:flex tw:items-center tw:gap-1.5 tw:shrink-0">
         <template v-if="!isMobile">
+          <button
+            v-if="showAdminPage"
+            type="button"
+            data-testid="header-admin-button"
+            :aria-current="activeNav === 'admin' ? 'page' : undefined"
+            :aria-label="t('admin')"
+            :title="t('admin')"
+            class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:px-2.5 tw:text-xs tw:font-medium tw:transition-colors tw:cursor-pointer"
+            :class="activeNav === 'admin'
+              ? 'tw:border-brand/30 tw:bg-brand-soft tw:text-brand'
+              : 'tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:hover:bg-accent tw:hover:text-foreground'"
+            @click="openAdminPortal"
+          >
+            <ShieldCheck class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
+            <span class="utility-label">{{ t('admin') }}</span>
+          </button>
+
           <a
             v-if="openSettings?.statusUrl"
             :href="openSettings.statusUrl"
@@ -361,7 +399,118 @@ onMounted(async () => {
           </a>
         </template>
 
-        <template v-else>
+        <!-- User Account Entry (hidden completely when backend disables user system) -->
+        <template v-if="showUserEntry">
+          <div v-if="!isMobile" class="tw:mx-0.5 tw:h-4 tw:w-px tw:bg-border" />
+
+          <div v-if="isSignedInUser" ref="userMenuRef" class="tw:relative">
+            <button
+              type="button"
+              data-testid="header-user-menu-trigger"
+              :aria-expanded="showUserMenu"
+              aria-haspopup="menu"
+              :title="userSettings.user_email"
+              class="tw:box-border tw:inline-flex tw:h-8 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-border tw:bg-background tw:ps-1 tw:pe-2.5 tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:border-brand/40 tw:hover:bg-accent/60"
+              @click="showUserMenu = !showUserMenu"
+            >
+              <span class="tw:grid tw:h-6 tw:w-6 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-brand tw:text-[11px] tw:font-bold tw:text-brand-foreground">
+                {{ userAvatarInitial }}
+              </span>
+              <span v-if="!isMobile" class="tw:max-w-[100px] tw:truncate">{{ userDisplayName }}</span>
+              <ChevronDown class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
+            </button>
+
+            <div
+              v-if="showUserMenu"
+              role="menu"
+              data-testid="header-user-menu"
+              class="tw:absolute tw:end-0 tw:top-full tw:z-50 tw:mt-2 tw:w-64 tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1.5 tw:text-popover-foreground tw:shadow-lg"
+            >
+              <div class="tw:border-b tw:border-border tw:px-2.5 tw:py-2 tw:mb-1">
+                <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:mb-0.5">
+                  <span class="tw:text-[11px] tw:font-medium tw:text-muted-foreground">{{ t('userCenter') }}</span>
+                  <UiBadge v-if="userSettings.user_role?.role" variant="brand">
+                    {{ userSettings.user_role.role }}
+                  </UiBadge>
+                </div>
+                <div class="tw:truncate tw:text-xs tw:font-semibold tw:text-foreground" :title="userSettings.user_email">
+                  {{ userSettings.user_email }}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="user-menu-settings"
+                class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
+                @click="openUserView('user_settings')"
+              >
+                <Settings class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
+                <span>{{ userT('user_settings') }}</span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="user-menu-bind"
+                class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
+                @click="openUserView('bind_address')"
+              >
+                <Link2 class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
+                <span>{{ userT('bind_address') }}</span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="user-menu-mailboxes"
+                class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
+                @click="openUserView('address_management')"
+              >
+                <Layers class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-muted-foreground" />
+                <span>{{ userT('address_management') }}</span>
+              </button>
+
+              <button
+                v-if="showAdminPage"
+                type="button"
+                role="menuitem"
+                class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-foreground tw:transition-colors tw:hover:bg-accent"
+                @click="openAdminPortal"
+              >
+                <ShieldCheck class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
+                <span>{{ t('admin') }}</span>
+              </button>
+
+              <div class="tw:my-1 tw:h-px tw:bg-border" />
+
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="user-menu-logout"
+                class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-start tw:text-xs tw:font-medium tw:text-destructive tw:transition-colors tw:hover:bg-destructive/10"
+                @click="handleSignOut"
+              >
+                <LogOut class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+                <span>{{ adminT('logout') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <UiButton
+            v-else
+            variant="brand"
+            size="sm"
+            data-testid="header-user-login-button"
+            class="tw:rounded-full tw:px-3"
+            @click="openUserLogin"
+          >
+            <LogIn class="tw:h-3.5 tw:w-3.5 tw:shrink-0" />
+            <span>{{ loginT('login') }}</span>
+          </UiButton>
+        </template>
+
+        <template v-if="isMobile">
           <button
             type="button"
             class="tw:box-border tw:inline-flex tw:h-8 tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-border tw:bg-background tw:px-2.5 tw:text-xs tw:font-medium tw:text-foreground tw:cursor-pointer"
@@ -382,7 +531,7 @@ onMounted(async () => {
         </template>
         <div class="tw:flex tw:flex-col tw:gap-1.5">
           <button
-            v-for="item in navItems"
+            v-for="item in mobileNavItems"
             :key="item.key"
             type="button"
             :aria-current="activeNav === item.key ? 'page' : undefined"
@@ -494,20 +643,12 @@ onMounted(async () => {
 .header-extra[data-compact] .utility-label,
 .header-extra[data-compact] .header-locale-dropdown :deep([role="combobox"] > span),
 .header-extra[data-compact]:not([data-compact="utilities"]) .tool-label,
-.header-extra:is([data-compact="brand"], [data-compact="navigation"]) :deep(h3),
-.header-extra[data-compact="navigation"] .header-primary-nav span {
+.header-extra[data-compact="brand"] :deep(h3) {
   display: none;
 }
 
-.header-primary-nav {
-  scrollbar-width: none;
-}
-
-.header-primary-nav::-webkit-scrollbar {
-  display: none;
-}
-
-header:has(.header-locale-dropdown [aria-expanded="true"]) {
+header:has(.header-locale-dropdown [aria-expanded="true"]),
+header:has([data-testid="header-user-menu"]) {
   z-index: 2000;
 }
 

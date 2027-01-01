@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const entry = /\/(?:src\/main\.ts|assets\/index-[\w-]+\.js)$/;
-const userChunk = /\/(?:src\/views\/User\.vue|assets\/User-[\w-]+\.js)$/;
+const userChunk = /\/(?:src\/views\/UserLoginPage\.vue|assets\/UserLoginPage-[\w-]+\.js)$/;
 const frenchLocale = /\/(?:src\/i18n\/locales\/source\/fr\.ts|assets\/fr-[\w-]+\.js)$/;
 const arabicFont = (weight: number) => new RegExp(`/(?:noto-sans-arabic/${weight}|assets/${weight}-[\\w-]+)\\.css(?:\\?.*)?$`);
 const ready = { contentType: 'application/javascript', body: "document.querySelector('#app').textContent = 'Ready'" };
@@ -41,26 +41,26 @@ for (const action of ['click', 'repeat click', 'back']) {
       await release.promise;
       await failUserChunk(route);
     });
-    await page.route('**/en/user', async route => {
+    await page.route('**/en/user/login', async route => {
       await page.unroute(userChunk);
       await route.continue();
     });
     if (action === 'back') {
-      // Seed a same-document history entry without preloading the User Center module.
+      // Seed a same-document history entry without preloading the User Login module.
       await page.addInitScript(() => {
         if (location.pathname !== '/en/login') return;
-        history.replaceState({ position: 0, current: '/en/user' }, '', '/en/user');
+        history.replaceState({ position: 0, current: '/en/user/login' }, '', '/en/user/login');
         history.pushState({ position: 1, current: '/en/login' }, '', '/en/login');
       });
     }
     await page.goto('/en/login');
     await expect(page.getByTestId('login-form')).toBeVisible();
-    const userCenter = page.locator('header').getByRole('button', { name: 'User Center', exact: true });
+    const userLogin = page.locator('header').getByTestId('header-user-login-button');
     const requested = page.waitForRequest(userChunk);
     if (action === 'back') await page.goBack();
-    else await userCenter.click();
+    else await userLogin.click();
     await requested;
-    if (action === 'repeat click') await userCenter.click();
+    if (action === 'repeat click') await userLogin.click();
     release.resolve();
     await expect(page).toHaveURL('/en/user/login', { timeout: 10_000 });
     await expect(page.getByTestId('user-login-page')).toBeVisible();
@@ -83,10 +83,10 @@ for (const destination of ['current mailbox', 'another language']) {
     await expect(page).toHaveURL('/en/');
     const requested = page.waitForRequest(userChunk);
     const header = page.locator('header');
-    await header.getByRole('button', { name: 'User Center', exact: true }).click();
+    await header.getByTestId('header-user-login-button').click();
     await requested;
     if (destination === 'current mailbox') {
-      await header.getByRole('button', { name: 'Mailbox', exact: true }).click();
+      await header.locator('button').first().click();
     } else {
       await header.getByRole('combobox', { name: 'English', exact: true }).click();
       await page.getByRole('option', { name: '简体中文', exact: true }).click();
@@ -112,7 +112,7 @@ test('cancels a pending route retry while the next language is still loading', a
   await page.goto('/en/login');
   const failed = page.waitForEvent('console', message =>
     message.type() === 'error' && /missing user chunk|dynamically imported module/i.test(message.text()));
-  await page.locator('header').getByRole('button', { name: 'User Center', exact: true }).click();
+  await page.locator('header').getByTestId('header-user-login-button').click();
   await failed;
   await page.locator('header').getByRole('combobox', { name: 'English', exact: true }).click();
   await page.getByRole('option', { name: 'Français', exact: true }).click();
