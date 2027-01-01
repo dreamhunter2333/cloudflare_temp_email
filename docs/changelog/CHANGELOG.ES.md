@@ -19,92 +19,44 @@
 
 ### Novedades
 
-- feat: |UI| Completa la migración y rediseño moderno de todas las vistas del Panel de Administración (Usuarios, Configuración, OAuth2, Roles, Configuración global, Códigos de canje, Worker Config, Telegram, Webhook, Extracción IA, Lista negra IP, Base de datos, Mantenimiento, Creación/Lote, Redactar, Estadísticas y Menú móvil) con componentes propios sin etiquetas Naive UI.
-- feat: |Interfaz| Abre Apariencia desde la barra superior o el menú móvil. El botón de tema alterna entre los modos automático, claro y oscuro. En el escritorio, el botón muestra el modo seleccionado.
-- feat: |Interfaz| Se modernizó el diseño del panel de administración con una barra lateral agrupada en escritorio y un menú móvil, renovando Estadísticas, Buzones, Creación/Creación masiva, Correos/Enviados/Redactar y Control de acceso de remitentes con tarjetas, diálogos y barras de búsqueda adaptadas al tema.
-- feat: |UI| Modernización de las páginas del Centro de usuario (Gestión de direcciones, Bandeja/Enviados/Redactar del usuario, Configuración y diálogos de Passkey, Vincular dirección y retorno OAuth2) con tarjetas, diálogos y barras de búsqueda adaptadas al tema.
-- feat: |UI| Modernización de las páginas del buzón principal (Redactar correo, Configuración del buzón, Web Push, Respuesta automática, Adjuntos S3, Direcciones locales y Modo simple) con tarjetas, diálogos y controles adaptados al tema.
-- feat: |UI| Modernización de los componentes principales de correo (Bandeja de entrada, Enviados, resumen, visor y selector de direcciones) con barras de herramientas, paneles divididos y diálogos adaptados al tema.
-- feat: |UI| Renueva las vistas de entrada (Inicio de sesión, Barra de direcciones, Canje y Acerca de) con tarjetas adaptadas al tema, mejor espaciado y modales responsivos.
-- feat: |UI| Renueva la barra superior, el pie de página y la estructura principal con cabecera fija, cambio rápido de tema y cajón de pantalla completa en móvil con selector de tema de tres estados.
-- feat: |UI| Añade los modos de tema Automático, Claro y Oscuro junto con 5 temas predefinidos claros y oscuros en la configuración de Apariencia.
-- feat: |Correo| Permitir que cada canal de respaldo de Resend se limite a determinados dominios del remitente.
-- feat: |Correo| Permite limitar el saldo inicial a buzones vinculados y ver el estado de revisión. Al eliminar el buzón se conserva la solicitud y se desactiva el envío.
-- feat: |Correo| Guarda y reutiliza plantillas de correo personalizadas en este navegador para cada buzón (#790).
-- feat: |Web Push| Recibe avisos de correo nuevo incluso con la página cerrada.
-- feat: |Email| Añade un control opcional con IA para bloquear envíos abusivos. Los correos de verificación del sistema cuentan para el límite global sin descontar saldo de la dirección remitente.
-- feat: |Email| Añade un canal de respaldo opcional con Resend o SMTP y una lista desplegable de selección múltiple para los remitentes de verificación de respaldo. Envía los correos de verificación en el idioma del usuario.
-- feat: |i18n| Añadir vietnamita (`vi`) a la interfaz, los mensajes del Worker, Telegram y los resúmenes y traducciones de correos con IA.
-- feat: |Frontend| Añadir el frontend miuix_frontend.
+- feat: |Interfaz| Unificar el acceso, el buzón, el centro de usuario y la administración con lectura en paneles, cabecera fija, barra lateral agrupada y menú móvil a pantalla completa.
+- feat: |Interfaz| Abrir Apariencia desde la cabecera o el menú móvil para elegir entre cinco paletas. El botón alterna entre automático, claro y oscuro. Se unifican Acerca de y Soporte.
+- feat: |Frontend| Añadir el cliente opcional Miuix de tres paneles (`miuix_frontend`) y su guía de despliegue.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.
+- feat: |Correo| Guarda y reutiliza plantillas de correo personalizadas en este navegador para cada buzón (#790).
+- feat: |Correo| Permitir limitar los créditos iniciales a buzones vinculados, revisar solicitudes y filtrar envíos abusivos con IA. Eliminar el buzón desactiva los envíos, pero conserva la solicitud.
+- feat: |Correo| Configurar Resend o SMTP de respaldo, limitar cada canal Resend de respaldo por dominio y elegir varios remitentes de verificación alternativos. Enviar las verificaciones en el idioma del usuario y contabilizarlas solo en el límite global, sin descontar saldo al remitente.
+- feat: |Web Push| Recibir avisos con el buzón cerrado. Un error al revocar la suscripción no bloquea el cierre de sesión. La miniaplicación de Telegram oculta los ajustes de notificaciones y conserva las suscripciones del navegador al desvincular.
 - feat: |Webhook| Mejorar la plantilla de Bark para usar POST `/push` con `device_key` en el cuerpo JSON en lugar de la URL; el contenido del correo ya no se incluye por defecto y las configuraciones de Webhook guardadas no cambian.
-- feat: |i18n| Añadir chino tradicional, francés, ruso e italiano a la interfaz, Worker, Telegram y la documentación.
-- feat: |i18n| Localizar los errores de Worker y la selección de idioma de Telegram, y añadir la documentación en árabe
-- feat: |Frontend| Añadir un idioma de interfaz en árabe (`ar`) con diseño de derecha a izquierda, fuentes compatibles con el árabe y una traducción completa; el árabe también está disponible como idioma de destino para la traducción de correos.
+- feat: |i18n| Añadir chino tradicional, francés, ruso, italiano, árabe (`ar`) y vietnamita (`vi`), admitir la escritura de derecha a izquierda y ampliar las traducciones de Worker, Telegram, las funciones de IA y la documentación.
 
 ### Correcciones de errores
 
-- fix: |Frontend| Ocultar los anuncios laterales por debajo de 1200 px y mostrar los avisos en tabletas con hasta seis líneas y desplazamiento.
-- fix: |Frontend| Ocultar los anuncios laterales del panel de administración en ventanas de menos de 1440 px de ancho para dar más espacio a las tablas.
-- fix: |Frontend| Los resultados y la paginación de los permisos de envío respetan la última búsqueda enviada. El menú de acciones se abre al primer toque en móviles.
-- fix: |Frontend| Alinear el icono y el botón de cierre del anuncio con la primera línea de texto.
-- fix: |Frontend| Mantiene visibles los estados de los permisos de envío y pone el total a cero si no hay resultados.
-- fix: |Frontend| Mostrar los permisos de envío revocados con una insignia gris en el panel de administración.
-- fix: |Frontend| El título y el botón para contraer la barra lateral permanecen visibles al desplazarse por el menú de administración en escritorio.
-- fix: |Frontend| En la cabecera de escritorio, ocultar primero las etiquetas de estado e idioma y, por último, las de navegación principal.
-- fix: |Frontend| El mensaje seleccionado ya no tapa la barra de navegación al desplazarse.
-- fix: |Frontend| Adaptar los controles de selección única al ancho disponible y evitar que el filtro de correo salte de línea antes de tiempo y la barra lateral se desplace al cambiar de menú en el panel de administración.
-- fix: |Frontend| Permitir ver completo el botón Aplicar del selector de fechas de las estadísticas de administración en pantallas de poca altura.
-- fix: |Frontend| Evitar que se recorten las primeras opciones de idioma en el menú móvil.
-- fix: |Frontend| Abrir los mensajes recibidos y enviados justo debajo de la barra superior del sitio en dispositivos móviles.
-- fix: |Frontend| Evitar que se recorte la insignia de la consola de administración en pantallas estrechas.
-- fix: |Frontend| Traducir los nombres de los temas, sustituir la pestaña «Acerca de» duplicada por la página de soporte y redirigir `/admin` a `/admin-portal` para evitar conflictos con la API.
-- fix: |Frontend| Evitar que se corten los números de página al cambiar el tamaño de la ventana e invertir las flechas de paginación en diseños de derecha a izquierda.
-- fix: |Frontend| Permitir desplazar la página sobre los gráficos de estadísticas del panel de administración y mantener el zoom con Ctrl + rueda.
-- fix: |Frontend| Fijar las flechas de paginación en una sola fila, aprovechar todo el ancho bajo el icono de avisos y quitar el botón flotante para volver arriba.
-- fix: |Correo| Se ignoran los elementos vacíos y los espacios alrededor de las comas en `BLACK_LIST`. Una coma al final ya no bloquea todo el correo entrante.
-- fix: |Frontend| Mostrar los datos y las acciones de las llaves de acceso sin desplazamiento horizontal en pantallas estrechas.
-- fix: |Frontend| Mostrar los títulos largos de los diálogos en varias líneas sin recortarlos en pantallas estrechas.
-- fix: |Frontend| Mostrar las carpetas vacías y la pestaña completa de ajustes del buzón incluso en pantallas de 320 px. Quitar los buzones eliminados de la lista local.
-- fix: |Frontend| Mostrar el nombre del buzón y el dominio en la misma línea si hay espacio, centrar Turnstile y mover el botón de actualización a la esquina superior derecha.
-- fix: |Frontend| Volver al formulario de inicio de sesión cuando ya no se pueda crear un buzón y conservar la selección del teclado al pasar el cursor sobre opciones deshabilitadas.
-- fix: |Frontend| Conservar la URL de destino al reintentar la carga diferida de una página.
-- fix: |Frontend| Reintentar la carga de la hoja de estilos principal hasta tres veces sin recargar la página.
-- fix: |Frontend| Mostrar completos los nombres de los modos y temas predefinidos en la página de apariencia en pantallas estrechas.
-- fix: |Frontend| Alinear el texto del anuncio en la página «Acerca de» según el sentido de lectura.
-- fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.
-- fix: |i18n| Mostrar primero el chino simplificado y después el inglés en los menús de idiomas sin cambiar la detección del idioma del navegador.
-- fix: |Telegram| Al bloquear o desbloquear el bot, se confirma el cambio de estado sin enviar mensajes al usuario para evitar errores y reintentos del webhook.
-- fix: |Reenvío de correos| Si falla un destino de `FORWARD_ADDRESS_LIST` (por ejemplo, porque no está verificado), se sigue reenviando a las demás direcciones.
-- fix: |Frontend| Evita que el aviso del sitio tape el menú de idiomas.
-- fix: |Frontend| Los avisos del sitio con el icono de megáfono gris aparecen abajo si la ventana mide menos de 768 px de ancho y arriba a la derecha a partir de 768 px.
-- fix: |Frontend| Los textos de enlaces y las URL largas que extrae la IA se ajustan a varias líneas al leer correos en el móvil.
-- fix: |Frontend| Si un módulo de la interfaz no se carga tras el despliegue, se reintenta la carga a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto.
-- fix: |Frontend| Cloudflare Pages devuelve HTTP 404 para los archivos que no existen en `/assets/`.
-- fix: |Administración| Evita solicitudes duplicadas al cambiar de tipo o buscar códigos de canje a partir de la segunda página.
-- fix: |Correo| Registrar el motivo por el que `/user_api/verify_code` rechaza una solicitud con HTTP 400.
-- fix: |Correo| Registrar el motivo por el que `/api/new_address` rechaza una solicitud con HTTP 400.
-- fix: |Correo| Si falla la carga de los créditos de envío, se pueden eliminar las plantillas locales y volver a intentarlo en ambas interfaces.
-- fix: |Correo| Consultar los créditos de envío por separado para poder abrir la bandeja de entrada antes de migrar el estado de aprobación.
-- fix: |Web Push| Un fallo al cancelar las notificaciones ya no impide cerrar la sesión del buzón. La miniaplicación de Telegram oculta los ajustes de Web Push y mantiene las suscripciones del navegador al desvincular un buzón.
-- fix: |Frontend| Al abrir «Enviar correo», no se vuelven a usar las credenciales de cuenta caducadas y se mantiene la sesión del buzón.
-- fix: |Frontend| Actualizar Turnstile si falla la creación del buzón y esperar un nuevo token antes de volver a intentarlo.
-- fix: |Proxy IMAP| Enviar en STARTTLS la cadena de certificados completa de `imap_tls_cert` y no solo el certificado final, para que los clientes ya no fallen con «unable to get local issuer certificate» al usar un PEM fullchain.
+- fix: |Frontend| Ocultar los textos de estado e idioma antes que el menú principal. Mantener el selector visible, con chino simplificado e inglés primero, sin cambiar la detección del navegador.
+- fix: |Frontend| Mostrar nombres de temas, títulos y acciones de claves de acceso en pantallas estrechas. Mantener la paginación en una fila e invertir las flechas en diseños de derecha a izquierda. Ocultar los anuncios laterales por debajo de 1200px en páginas normales y de 1440px en administración.
+- fix: |Frontend| Los avisos aparecen abajo si el ancho es inferior a 768px y arriba a la derecha en los demás casos, sin tapar el menú de idiomas. El megáfono gris y el botón de cierre se alinean con la primera línea. El resto usa todo el ancho y permite desplazarse tras seis líneas en tabletas.
+- fix: |Frontend| Mantener el correo seleccionado y los paneles móviles bajo la cabecera. Mostrar las carpetas vacías, los enlaces largos y la pestaña de ajustes del buzón incluso a 320px.
+- fix: |Frontend| Mostrar el nombre y el dominio del buzón en una fila si caben. Centrar Turnstile con el botón de actualización arriba a la derecha. Si falla la creación, actualizarlo automáticamente y esperar un token nuevo antes de reintentar.
+- fix: |Frontend| Quitar espacios al inicio y al final de las credenciales del buzón. Mantener la sesión del buzón si caduca la de usuario y quitar los buzones eliminados de la lista local.
+- fix: |Frontend| Reintentar la carga de módulos a los 1, 3 y 8 segundos del primer fallo, hasta tres veces por minuto, conservando el destino. Reintentar la carga del CSS principal hasta tres veces sin recargar la página. Cloudflare Pages devuelve HTTP 404 para los archivos que no existen en `/assets/`.
+- fix: |Administración| Redirigir `/admin` a `/admin-portal` para evitar conflictos con la API. Mantener los controles laterales visibles al desplazarse o cambiar de página y adaptar filtros y selectores al ancho disponible.
+- fix: |Administración| Sincronizar los permisos de envío y el total con la búsqueda enviada, mostrar las revocaciones en gris y abrir las acciones al primer toque. Evitar consultas duplicadas de códigos de canje.
+- fix: |Administración| Permitir el desplazamiento sobre los gráficos de estadísticas y mantener el zoom con Ctrl + rueda. El botón Aplicar del selector de fechas queda accesible en pantallas bajas.
+- fix: |Correo| Ignorar entradas vacías y espacios junto a las comas en `BLACK_LIST` para que una coma final no bloquee todo el correo. Un fallo no impide el reenvío al resto de `FORWARD_ADDRESS_LIST`.
+- fix: |Correo| Consultar los créditos de envío por separado para poder abrir la bandeja de entrada antes de migrar el estado de aprobación. Si falla la carga de los créditos de envío, se pueden eliminar las plantillas locales y volver a intentarlo en ambas interfaces.
+- fix: |Buzón| Los buzones de la lista de permitidos pueden usar un modelo personalizado en lugar del modelo predeterminado del sitio. Basta con activar `ENABLE_CUSTOM_MAIL_PROCESSING` para usar el proxy con modelos personalizados, sin cambiar las rutas del Worker.
+- fix: |Webhook| Si la parte de texto plano falta o está en blanco, `${parsedText}` usa el texto extraído del cuerpo HTML del correo.
+- fix: |Webhook| Aceptar solo URL HTTP(S) públicas sin credenciales incrustadas. Usar la URL final porque ya no se siguen redirecciones. Se pueden desactivar configuraciones antiguas y un fallo no bloquea otros destinos.
+- fix: |Telegram| Confirmar bloqueos y desbloqueos del bot sin responder. Seguir notificando a otros chats si falla una entrega.
+- fix: |Proxy IMAP| Enviar la cadena completa de certificados de `imap_tls_cert` en STARTTLS para evitar errores de validación en los clientes.
 - fix: |Autenticación| Aplicar el límite de solicitudes por IP configurado al inicio de sesión con contraseña de buzones y cuentas de usuario y comparar las contraseñas en tiempo constante. La comparación en tiempo constante también se aplica a las contraseñas de administración y de acceso al sitio.
-- fix: |Frontend| Eliminar los espacios y saltos de línea al principio y al final de la credencial antes de iniciar sesión en el buzón.
-- fix: |Buzón| Los buzones de la lista de permitidos pueden usar un modelo personalizado en lugar del modelo predeterminado del sitio.
-- fix: |Buzón| Basta con activar `ENABLE_CUSTOM_MAIL_PROCESSING` para usar el proxy con modelos personalizados, sin cambiar las rutas del Worker.
-- fix: |Webhook| Bloquear SSRF mediante URL de webhook configuradas por el usuario: al activar, probar y entregar solo se aceptan URL http/https públicas sin credenciales incrustadas, ya no se siguen redirecciones (sustituya las URL que redirigen por el destino final), un webhook antiguo desactivado aún puede apagarse y una entrega fallida ya no suprime las demás.
-- fix: |Frontend| Mantener visible el menú de idioma de la interfaz en árabe tanto en ordenadores como en móviles.
+- fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido. Registrar las causas de las respuestas HTTP 400 de `/user_api/verify_code` y `/api/new_address`.
 - fix: |Configuración| Se usa el valor predeterminado para ajustes numéricos no válidos o no finitos (como una cadena vacía, `12abc` o `Infinity`), y se conserva el valor entero anterior de cadenas numéricas como `1e3`.
-- fix: |Telegram| Seguir enviando notificaciones de correo por Telegram a los demás destinatarios cuando falla el envío a un chat.
-- fix: |Webhook| Usar el cuerpo HTML como respaldo cuando el correo no tiene parte de texto, para que `${parsedText}` no quede vacío en correos solo HTML; conservar las URL de los enlaces al convertir HTML a texto.
 
 ### Mejoras
 
 - perf: |Buzón| La bandeja principal y el modo simple omiten el recuento por defecto. Activa «Mostrar el total de páginas» en Apariencia para usar el recuento en la paginación.
-- docs: |Docs| Añadir una introducción y una guía de despliegue de la interfaz de tres paneles de Miuix.
-- docs: |Docs| Añadir una instrucción copiable para desplegar con un agente de IA al README y a la guía de inicio rápido.
+- docs: |Documentación| Añadir una instrucción copiable para desplegar con un agente de IA al README y a la guía de inicio rápido.
 
 ## v1.15.0
 

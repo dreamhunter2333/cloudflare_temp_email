@@ -19,92 +19,44 @@
 
 ### Neue Funktionen
 
-- feat: |UI| Vollständige Migration und Modernisierung aller Admin-Konsolen-Ansichten (Benutzer, Einstellungen, OAuth2, Rollen, Globale Einstellungen, Einlösecodes, Worker-Konfiguration, Telegram, Webhook, KI-Extraktion, IP-Blacklist, Datenbank, Wartung, Erstellen/Stapel, Verfassen, Statistiken und mobiles Menü) auf eigene UI-Komponenten ohne Naive-UI-Tags.
-- feat: |Oberfläche| Öffne die Darstellung über die Kopfzeile oder das Mobilmenü. Die Design-Schaltfläche wechselt zwischen Automatisch, Hell und Dunkel. Auf dem Desktop zeigt die Schaltfläche den gewählten Modus an.
-- feat: |Oberfläche| Modernisierung des Admin-Konsolen-Layouts mit gruppierter Desktop-Seitenleiste und mobilem Menü sowie Neugestaltung von Statistiken, Postfächern, Erstellen/Stapel-Erstellen, Admin-Mails/Gesendet/Verfassen und Absenderzugriff mit themenfähigen Karten, Dialogen und Suchleisten.
-- feat: |UI| Benutzercenter-Seiten (Adressverwaltung, Benutzer-Posteingang/-Gesendet/-Verfassen, Benutzereinstellungen & Passkey-Dialoge, Adresse verknüpfen und OAuth2-Callback) mit themenbewussten Karten, Dialogen und Suchleisten modernisiert.
-- feat: |UI| Startseiten- und Postfach-Unteransichten (E-Mail senden, Postfacheinstellungen, Web Push, Automatische Antwort, S3-Anhänge, Lokale Adressen und Einfachmodus) mit themenbewussten Karten, Dialogen und Steuerelementen modernisiert.
-- feat: |UI| Kern-Mail-Komponenten (Posteingang, Gesendet, Mail-Zusammenfassung, Mail-Renderer und Adressauswahl) mit Theme-Toolbars, Split-Ansichten, Dialogen und Marken-Auswahlhervorhebung modernisiert.
-- feat: |UI| Überarbeitet die Einstiegsansichten (Anmeldung, Adressleiste, Einlösen, Über) mit themenbewussten Karten, saubereren Abständen und responsiven Dialogen.
-- feat: |UI| Überarbeitet Kopfzeile, Fußzeile und Seitenrahmen mit fixierter Navigationsleiste, schnellem Hell/Dunkel-Umschalter und Vollbild-Navigations-Drawer mit dreistufiger Themenauswahl auf Mobilgeräten.
-- feat: |UI| Fügt in den Darstellungseinstellungen die drei Themenmodi Automatisch, Hell und Dunkel sowie 5 integrierte helle und dunkle Farbschemata hinzu.
-- feat: |E-Mail| Für jeden Resend-Ersatzeintrag lassen sich Absenderdomains festlegen.
-- feat: |E-Mail| Das Startguthaben lässt sich auf verknüpfte Postfächer beschränken. Der Prüfstatus ist sichtbar. Beim Löschen bleibt der Antrag erhalten und der Versand wird deaktiviert.
-- feat: |E-Mail| Eigene E-Mail-Vorlagen pro Postfach in diesem Browser speichern und wiederverwenden (#790).
-- feat: |Web Push| Benachrichtigungen über neue E-Mails auch bei geschlossener Seite empfangen.
-- feat: |Email| Optionale KI-Prüfung zum Blockieren missbräuchlicher Nutzermails hinzugefügt. Bestätigungsmails des Systems zählen zum globalen Versandlimit, ohne das Guthaben der Absenderadresse zu belasten.
-- feat: |Email| Optionalen Ausweichkanal über Resend oder SMTP und eine Dropdown-Liste mit Mehrfachauswahl für Ersatzabsender von Bestätigungscodes hinzufügen. Bestätigungsmails in der Sprache des Nutzers versenden.
-- feat: |i18n| Vietnamesisch (`vi`) für die Benutzeroberfläche, Worker-Meldungen, Telegram sowie KI-gestützte E-Mail-Zusammenfassungen und -Übersetzungen hinzufügen.
-- feat: |Frontend| Frontend miuix_frontend hinzufügen.
+- feat: |Oberfläche| Anmeldung, Postfach, Benutzerbereich und Verwaltung erhalten ein einheitliches Layout mit geteilter Leseansicht, fester Kopfzeile, gruppierter Seitenleiste und mobilem Vollbildmenü.
+- feat: |Oberfläche| Unter „Darstellung“ in Kopfzeile oder Mobilmenü stehen fünf Farbpaletten zur Wahl. Die Modustaste wechselt zwischen Automatisch, Hell und Dunkel. „Über“ und „Support“ sind zusammengeführt.
+- feat: |Frontend| Optionale dreispaltige Miuix-Oberfläche (`miuix_frontend`) samt Bereitstellungsanleitung hinzugefügt.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.
+- feat: |E-Mail| Eigene E-Mail-Vorlagen pro Postfach in diesem Browser speichern und wiederverwenden (#790).
+- feat: |E-Mail| Standardguthaben lässt sich auf verknüpfte Postfächer beschränken. Anträge können geprüft und ausgehende Mails per KI gefiltert werden. Löschen deaktiviert den Versand, erhält aber den Antrag.
+- feat: |E-Mail| Resend oder SMTP als Ersatz einrichten, Resend-Ersatzkanäle auf Absenderdomains beschränken und mehrere Ersatzabsender für Bestätigungscodes wählen. Bestätigungsmails folgen der Nutzersprache und zählen nur zum globalen Versandlimit, nicht zum Guthaben des Absenders.
+- feat: |Web Push| Benachrichtigungen auch bei geschlossenem Postfach erhalten. Ein fehlgeschlagener Widerruf blockiert die Abmeldung nicht. Die Telegram Mini App blendet Push-Einstellungen aus und behält beim Entkoppeln Browser-Abos bei.
 - feat: |Webhook| Die Bark-Vorlage auf POST `/push` verbessern, mit `device_key` im JSON-Text statt in der URL; der Mailinhalt wird standardmäßig nicht mehr mitgesendet, und gespeicherte Webhook-Konfigurationen bleiben unverändert.
-- feat: |i18n| Traditionelles Chinesisch, Französisch, Russisch und Italienisch für Oberfläche, Worker, Telegram und Dokumentation hinzufügen.
-- feat: |i18n| Worker-Fehlermeldungen und Telegram-Sprachauswahl übersetzen und die arabische Dokumentation ergänzen
-- feat: |Frontend| Fügen Sie eine arabische (`ar`) Oberflächensprache mit einem Layout von rechts nach links, arabisch-tauglichen Schriftarten und einer vollständigen Übersetzung hinzu; Arabisch steht auch als Zielsprache für die Mailübersetzung zur Verfügung.
+- feat: |i18n| Traditionelles Chinesisch, Französisch, Russisch, Italienisch, Arabisch (`ar`) und Vietnamesisch (`vi`) ergänzt, Rechts-nach-links-Layout unterstützt und Übersetzungen für Worker, Telegram, KI-Mailfunktionen und Dokumentation erweitert.
 
 ### Fehlerbehebungen
 
-- fix: |Frontend| Unter 1200 px Breite seitliche Werbung ausblenden und auf Tablets bis zu sechs Zeilen der scrollbaren Ankündigung anzeigen.
-- fix: |Frontend| Unter 1440 px Fensterbreite werden seitliche Anzeigen im Adminbereich ausgeblendet, damit Tabellen mehr Platz haben.
-- fix: |Frontend| Ergebnisse und Seitenwechsel bei den Sendeberechtigungen richten sich nach der zuletzt bestätigten Suche. Das Aktionsmenü öffnet sich auf Mobilgeräten beim ersten Tippen.
-- fix: |Frontend| Das Symbol und die Schließen-Schaltfläche der Ankündigung an der ersten Textzeile ausrichten.
-- fix: |Frontend| Die Statusspalten der Sendeberechtigungen bleiben sichtbar und eine erfolglose Suche setzt die Gesamtzahl auf null.
-- fix: |Frontend| Widerrufene Sendeberechtigungen im Adminbereich mit einem grauen Statusetikett anzeigen.
-- fix: |Frontend| Beim Scrollen im Admin-Menü auf dem Desktop bleiben Titel und Umschaltknopf der Seitenleiste sichtbar.
-- fix: |Frontend| Bei wenig Platz in der Desktop-Kopfzeile zuerst die Beschriftungen für Status und Sprache ausblenden, die der Hauptnavigation zuletzt.
-- fix: |Frontend| Die ausgewählte E-Mail verdeckt beim Scrollen nicht mehr die Navigationsleiste.
-- fix: |Frontend| Einzelauswahl an die verfügbare Breite anpassen und in der Verwaltung vorzeitige Umbrüche des Mailfilters sowie das Springen der Seitenleiste beim Menüwechsel verhindern.
-- fix: |Frontend| Auf niedrigen Bildschirmen bleibt die Schaltfläche „Anwenden“ in der Datumsauswahl der Admin-Statistik vollständig erreichbar.
-- fix: |Frontend| Die ersten Sprachoptionen werden im mobilen Menü nicht mehr abgeschnitten.
-- fix: |Frontend| Auf Mobilgeräten öffnen sich empfangene und gesendete Nachrichten direkt unter der Kopfzeile der Website.
-- fix: |Frontend| Das Abzeichen der Admin-Konsole wird auf schmalen Bildschirmen nicht mehr abgeschnitten.
-- fix: |Frontend| Farbschemata übersetzen, den doppelten Tab „Über“ durch die Supportseite ersetzen und `/admin` zur Vermeidung von API-Pfadkonflikten auf `/admin-portal` umleiten.
-- fix: |Frontend| Beim Ändern der Fenstergröße die Seitenzahlen vollständig anzeigen und in Rechts-nach-links-Layouts die Blätterpfeile spiegeln.
-- fix: |Frontend| Scrollen der Seite über den Statistikdiagrammen im Adminbereich erlauben und den Zoom mit Strg + Mausrad beibehalten.
-- fix: |Frontend| Blätterpfeile in einer Zeile fixieren, unter dem Hinweissymbol die volle Breite nutzen und die schwebende Schaltfläche „Nach oben“ entfernen.
-- fix: |E-Mail| Leere Einträge und Leerzeichen um Kommas in `BLACK_LIST` werden ignoriert. Ein Komma am Ende blockiert nicht mehr alle eingehenden E-Mails.
-- fix: |Frontend| Auf schmalen Bildschirmen Passkey-Details und Aktionen ohne horizontales Scrollen anzeigen.
-- fix: |Frontend| Lange Dialogtitel auf schmalen Bildschirmen umbrechen statt abschneiden.
-- fix: |Frontend| Auf Mobilgeräten leere Ordner kennzeichnen und den Tab für die Postfacheinstellungen auch bei 320 px Breite vollständig anzeigen. Gelöschte Postfächer aus der lokalen Liste entfernen.
-- fix: |Frontend| Bei genügend Platz Postfachname und Domain nebeneinander anzeigen, Turnstile zentrieren und die Schaltfläche zum Aktualisieren oben rechts platzieren.
-- fix: |Frontend| Zum Anmeldeformular zurückkehren, wenn kein Postfach mehr erstellt werden kann, und die Tastaturauswahl beim Überfahren deaktivierter Optionen beibehalten.
-- fix: |Frontend| Bei einem erneuten Ladeversuch nach fehlgeschlagenem Nachladen einer Seite bleibt die Ziel-URL erhalten.
-- fix: |Frontend| Das Haupt-Stylesheet bei einem Fehler bis zu dreimal erneut laden, ohne die Seite neu zu laden.
-- fix: |Frontend| In den Darstellungseinstellungen werden die Namen der Anzeigemodi und Designvorlagen auf schmalen Bildschirmen vollständig angezeigt.
-- fix: |Frontend| Den Ankündigungstext auf der Infoseite an der Leserichtung ausrichten.
-- fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.
-- fix: |i18n| Vereinfachtes Chinesisch steht in den Sprachmenüs an erster Stelle, Englisch an zweiter. Die Erkennung der Browsersprache bleibt unverändert.
-- fix: |Telegram| Beim Blockieren oder Entsperren des Bots werden Statusänderungen ohne Nachricht an den Nutzer bestätigt. Das verhindert Webhook-Fehler und erneute Zustellversuche.
-- fix: |E-Mail-Weiterleitung| Schlägt ein Ziel in `FORWARD_ADDRESS_LIST` fehl (etwa weil es nicht verifiziert ist), wird weiterhin an die übrigen Adressen weitergeleitet.
-- fix: |Frontend| Die Sprachauswahl bleibt auch bei eingeblendeter Website-Mitteilung bedienbar.
-- fix: |Frontend| Website-Ankündigungen mit grauem Megafon erscheinen bei einer Fensterbreite unter 768 px unten und ab 768 px oben rechts.
-- fix: |Frontend| Lange, von der KI extrahierte Linktexte und URLs werden in der mobilen Mailansicht umgebrochen.
-- fix: |Frontend| Wenn ein Frontend-Modul nach der Bereitstellung nicht geladen werden kann, wird der Ladevorgang 1, 3 und 8 Sekunden nach dem ersten Fehler erneut versucht, höchstens dreimal pro Minute.
-- fix: |Frontend| Cloudflare Pages gibt für fehlende Dateien unter `/assets/` HTTP 404 zurück.
-- fix: |Verwaltung| Ab der zweiten Seite der Einlösecodes lösen Typwechsel und Suchen keine doppelten Anfragen mehr aus.
-- fix: |E-Mail| Protokollieren, warum `/user_api/verify_code` eine Anfrage mit HTTP 400 ablehnt.
-- fix: |E-Mail| Protokollieren, warum `/api/new_address` eine Anfrage mit HTTP 400 ablehnt.
-- fix: |E-Mail| Bei einem Ladefehler des Sendeguthabens lassen sich lokale Vorlagen weiterhin löschen. Beide Webclients erlauben einen erneuten Versuch.
-- fix: |E-Mail| Das Sendeguthaben wird separat abgerufen, damit der Posteingang schon vor der Migration des Prüfstatus funktioniert.
-- fix: |Web Push| Ein fehlgeschlagener Widerruf blockiert die Abmeldung vom Postfach nicht mehr. Die Telegram Mini App blendet Web-Push-Einstellungen aus und lässt Browser-Abonnements beim Trennen eines Postfachs unverändert.
-- fix: |Frontend| Beim Öffnen des E-Mail-Versands abgelaufene Kontoanmeldedaten nicht erneut verwenden. Das Postfach bleibt angemeldet.
-- fix: |Frontend| Nach einem fehlgeschlagenen Versuch, ein Postfach zu erstellen, wird Turnstile aktualisiert. Ein erneuter Versuch ist erst mit einem neuen Token möglich.
-- fix: |IMAP Proxy| Bei STARTTLS die vollständige Zertifikatskette aus `imap_tls_cert` statt nur des Leaf-Zertifikats senden, damit Clients bei einer Fullchain-PEM-Datei nicht mehr mit „unable to get local issuer certificate“ scheitern.
+- fix: |Frontend| Status- und Sprachtext vor den Hauptmenüs ausblenden. Das Sprachmenü bleibt im Bild und zeigt vereinfachtes Chinesisch und Englisch zuerst. Die Browsererkennung bleibt unverändert.
+- fix: |Frontend| Auf schmalen Bildschirmen bleiben Farbnamen, Dialogtitel und Passkey-Aktionen sichtbar. Die Seitennavigation bleibt einzeilig und spiegelt Pfeile bei Rechts-nach-links-Layout. Seitliche Werbung auf normalen Seiten unter 1200px und im Verwaltungsbereich unter 1440px ausblenden.
+- fix: |Frontend| Ankündigungen erscheinen unter 768px unten, sonst rechts oben, ohne das Sprachmenü zu verdecken. Graues Megafon und Schließen-Schaltfläche sind an der ersten Zeile ausgerichtet. Darunter steht die volle Breite zur Verfügung, auf Tablets lässt sich ab sechs Zeilen scrollen.
+- fix: |Frontend| Ausgewählte Nachrichten und mobile Lesefenster bleiben unter der Kopfzeile. Leere Ordner, lange Links und der Reiter für Postfacheinstellungen sind auch bei 320px sichtbar.
+- fix: |Frontend| Postfachname und Domain bei ausreichend Platz nebeneinander anzeigen. Turnstile mit Aktualisierungsschaltfläche rechts oben zentrieren. Nach fehlgeschlagener Erstellung automatisch aktualisieren und vor dem nächsten Versuch auf ein neues Token warten.
+- fix: |Frontend| Leerraum um Postfach-Zugangsdaten entfernen. Abgelaufene Kontodaten beenden die Postfachsitzung nicht. Gelöschte Postfächer aus der lokalen Liste entfernen.
+- fix: |Frontend| Fehlgeschlagene Modulladevorgänge nach 1, 3 und 8 Sekunden unter Beibehaltung der Zieladresse wiederholen, höchstens dreimal pro Minute. Das Hauptstylesheet bis zu dreimal ohne Neuladen der Seite erneut laden. Cloudflare Pages gibt für fehlende Dateien unter `/assets/` HTTP 404 zurück.
+- fix: |Verwaltung| `/admin` leitet zur Vermeidung von API-Konflikten auf `/admin-portal` um. Die Seitenleistensteuerung bleibt beim Scrollen und Wechseln sichtbar, Filter und Auswahlelemente passen sich der Breite an.
+- fix: |Verwaltung| Versandberechtigungen und Trefferzahl folgen der letzten Suche. Widerrufe erscheinen grau, mobile Aktionen öffnen beim ersten Tippen. Doppelte Anfragen für Einlösecodes entfallen.
+- fix: |Verwaltung| Über Statistikdiagrammen die Seite scrollen und mit Strg + Mausrad zoomen. In der Datumsauswahl bleibt „Übernehmen“ auch bei geringer Bildschirmhöhe erreichbar.
+- fix: |E-Mail| `BLACK_LIST` ignoriert leere Einträge und Leerzeichen an Kommas. Ein abschließendes Komma blockiert nicht mehr alle Mails. Bei Fehlern wird an die übrigen Adressen in `FORWARD_ADDRESS_LIST` weitergeleitet.
+- fix: |E-Mail| Das Sendeguthaben wird separat abgerufen, damit der Posteingang schon vor der Migration des Prüfstatus funktioniert. Bei einem Ladefehler des Sendeguthabens lassen sich lokale Vorlagen weiterhin löschen. Beide Webclients erlauben einen erneuten Versuch.
+- fix: |Postfach| Postfächer auf der Freigabeliste können statt des Standardmodells der Instanz ein eigenes Modell verwenden. Für den Proxy für eigene Modelle reicht `ENABLE_CUSTOM_MAIL_PROCESSING` aus. Das Routing des Workers bleibt unverändert.
+- fix: |Webhook| Fehlt der Klartextteil, ist er leer oder enthält er nur Leerraum, verwendet `${parsedText}` den aus dem HTML-Teil extrahierten Text.
+- fix: |Webhook| Nur öffentliche HTTP(S)-URLs ohne eingebettete Zugangsdaten zulassen. Da Weiterleitungen entfallen, die endgültige URL angeben. Alte Webhooks bleiben deaktivierbar, einzelne Fehler blockieren andere Ziele nicht.
+- fix: |Telegram| Sperren und Entsperren des Bots ohne Nachricht bestätigen. Bei einem Zustellfehler weiterhin andere Chats benachrichtigen.
+- fix: |IMAP Proxy| Bei STARTTLS die vollständige Zertifikatskette aus `imap_tls_cert` senden, damit Clients das Zertifikat prüfen können.
 - fix: |Authentifizierung| Die konfigurierte Ratenbegrenzung pro IP gilt jetzt auch für die Passwortanmeldung bei Postfächern und Benutzerkonten. Passwörter werden zeitkonstant verglichen. Dies gilt auch für Admin- und Website-Passwörter.
-- fix: |Frontend| Beim Anmelden am Postfach werden Leerzeichen und Zeilenumbrüche am Anfang und Ende des Zugangstokens automatisch entfernt.
-- fix: |Postfach| Postfächer auf der Freigabeliste können statt des Standardmodells der Instanz ein eigenes Modell verwenden.
-- fix: |Postfach| Für den Proxy für eigene Modelle reicht `ENABLE_CUSTOM_MAIL_PROCESSING` aus. Das Routing des Workers bleibt unverändert.
-- fix: |Webhook| SSRF über benutzerkonfigurierte Webhook-URLs blockieren: Beim Aktivieren, Testen und Zustellen werden nur öffentliche http/https-URLs ohne eingebettete Zugangsdaten akzeptiert, Weiterleitungen werden nicht mehr gefolgt (ersetzen Sie weiterleitende URLs durch das endgültige Ziel), ein deaktivierter alter Webhook kann weiterhin ausgeschaltet werden, und eine fehlgeschlagene Zustellung unterdrückt die anderen nicht mehr.
-- fix: |Frontend| Das Sprachmenü der arabischen Oberfläche bleibt auf Desktop- und Mobilgeräten im sichtbaren Bereich.
+- fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben. Gründe für HTTP 400 bei `/user_api/verify_code` und `/api/new_address` protokollieren.
 - fix: |Konfiguration| Bei ungültigen oder nicht endlichen Zahlenwerten (etwa einer leeren Zeichenfolge, `12abc` oder `Infinity`) wird der Standardwert verwendet. Numerische Zeichenfolgen wie `1e3` behalten ihren bisherigen Ganzzahlwert.
-- fix: |Telegram| Telegram-E-Mail-Benachrichtigungen weiterhin an andere Empfänger senden, wenn der Versand an einen Chat fehlschlägt.
-- fix: |Webhook| Auf den HTML-Text zurückfallen, wenn eine E-Mail keinen Textteil hat, damit `${parsedText}` bei reinen HTML-E-Mails nicht mehr leer ist; Link-URLs beim Umwandeln von HTML in Text erhalten.
 
 ### Verbesserungen
 
 - perf: |Postfach| Der Hauptposteingang und der einfache Modus zählen E-Mails standardmäßig nicht. Unter „Darstellung“ lässt sich „Gesamtzahl der Seiten anzeigen“ einschalten.
-- docs: |Docs| Übersicht und Bereitstellungsanleitung für das dreispaltige Miuix-Frontend ergänzen.
-- docs: |Docs| Einen kopierbaren Prompt für die Bereitstellung mit einem KI-Agenten in README und Schnellstart ergänzen.
+- docs: |Dokumentation| Einen kopierbaren Prompt für die Bereitstellung mit einem KI-Agenten in README und Schnellstart ergänzen.
 
 ## v1.15.0
 

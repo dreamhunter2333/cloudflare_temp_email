@@ -19,91 +19,43 @@
 
 ### Features
 
-- feat: |UI| Complete migration and modern redesign of all Admin Console views (Users, Settings, OAuth2, Role Config, Global Mailbox Settings, Redeem Codes, Worker Config, Telegram, Webhook, AI Extract, IP Blacklist, Database, Maintenance, Create/Batch Create, Compose, Statistics, Sender Access, and Mobile Drawer) using self-owned UI components with zero Naive UI tags.
-- feat: |UI| Open Appearance from the header or mobile menu. Click the theme button to cycle through Auto, Light and Dark. The desktop button shows the selected mode.
-- feat: |UI| Modernize Admin Console layout with a grouped desktop sidebar and mobile drawer, and refresh Statistics, Mailboxes, Create/Batch Create, Admin Mail/Sent/Compose, and Sender Access pages with theme-aware cards, dialogs, and search toolbars.
-- feat: |UI| Modernize User Center pages (Address Management, User Inbox/Sent/Compose, User Settings & Passkey dialogs, Bind Address, and OAuth2 callback) with theme-aware cards, dialogs, and search toolbars.
-- feat: |UI| Modernize index mailbox pages (Send Mail composer, Mailbox Settings, Web Push, Auto Reply, S3 Attachments, Local Addresses, and Simple Mode) with theme-aware cards, dialogs, switches, and unified controls.
-- feat: |UI| Modernize core mail components (MailBox, SendBox, MailSummary, MailContentRenderer, AddressSelect) with theme-aware toolbars, split panes, dialogs, and brand-accented selection states.
-- feat: |UI| Refresh entry views (Login, Address Bar, Redeem, About) with theme-aware cards, cleaner spacing, and responsive modals.
-- feat: |UI| Refresh top navigation bar, footer, and page shell with sticky header, quick theme toggle, and fullscreen mobile drawer with tri-state theme switcher.
-- feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
-- feat: |Email| Allow each Resend fallback to be limited to specific sender domains.
-- feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.
-- feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).
-- feat: |Web Push| Enable new mail notifications even when the mailbox page is closed.
-- feat: |Email| Add optional AI screening to block abusive outgoing user mail. System verification emails count toward site-wide send limits without using the sender’s address balance.
-- feat: |Email| Add opt-in Resend or SMTP fallback and a multi-select dropdown for backup verification senders. Send verification emails in the user’s language.
-- feat: |i18n| Add Vietnamese (`vi`) to the interface, Worker messages, Telegram, and AI email summaries and translations.
-- feat: |Frontend| Add the miuix_frontend frontend.
+- feat: |UI| Unify sign-in, mailbox, User Center and admin views with split-pane reading, a sticky header, a grouped desktop sidebar and a full-screen mobile menu.
+- feat: |UI| Choose from five color presets in Appearance and cycle through Auto, Light and Dark from the header or mobile menu. Combine About and Support on one page.
+- feat: |Frontend| Add the optional three-pane Miuix frontend (`miuix_frontend`) and its deployment guide.
 - feat: |Admin| Set the random letter count and a custom prefix when creating one or multiple mailboxes.
+- feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).
+- feat: |Email| Restrict default credits to linked mailboxes if desired, review requests and optionally screen outgoing mail with AI. Deletion disables sending but keeps the request.
+- feat: |Email| Configure Resend or SMTP fallback, restrict each backup Resend channel by sender domain and select multiple backup verification senders. Send verification emails in the user’s language and count them against site limits only, not the sender’s balance.
+- feat: |Web Push| Receive mail notifications with the page closed. Failed revocation no longer blocks logout. The Telegram Mini App hides push settings and preserves browser subscriptions on unlink.
 - feat: |Webhook| Improve the Bark preset to POST to `/push` with `device_key` in the JSON body instead of the URL; mail content is no longer included by default, and saved Webhook configurations are unchanged.
-- feat: |i18n| Add Traditional Chinese, French, Russian, and Italian across the interface, Worker, Telegram, and documentation.
-- feat: |i18n| Add localized Worker errors, Telegram language selection, and Arabic documentation
-- feat: |Frontend| Add an Arabic (`ar`) interface language with a right-to-left layout, Arabic-capable fonts, and a complete translation; Arabic is also available as a mail translation target
+- feat: |i18n| Add Traditional Chinese, French, Russian, Italian, Arabic (`ar`) and Vietnamese (`vi`), support right-to-left layouts and expand localization for Worker, Telegram, AI mail tools and docs.
 
 ### Bug Fixes
 
-- fix: |Frontend| Hide side ads below 1200px and show up to six lines of scrollable announcements on tablets.
-- fix: |Frontend| Hide side ads in the admin portal below 1440px to give tables more room.
-- fix: |Frontend| Keep sender access results and pagination in sync with the latest submitted search and open mobile row actions on the first tap.
-- fix: |Frontend| Align the announcement icon and close button with the first line of text.
-- fix: |Frontend| Keep sender access statuses visible and reset the total when a search finds no addresses.
-- fix: |Frontend| Show revoked sending permissions with a neutral badge in the admin panel.
-- fix: |Frontend| Keep the admin sidebar title and toggle visible while scrolling the desktop menu.
-- fix: |Frontend| Collapse status and language labels before the main navigation on narrow desktop headers.
-- fix: |Frontend| Keep the selected email behind the navigation bar while scrolling.
-- fix: |Frontend| Adapt single-choice controls to the available width and prevent early wrapping of the admin mail filter and sidebar shifts when switching menus.
-- fix: |Frontend| Keep the Apply button fully reachable in the admin statistics date picker on short screens.
-- fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
-- fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.
-- fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
-- fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.
-- fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.
-- fix: |Frontend| Allow page scrolling over admin statistics charts while keeping Ctrl+wheel zoom.
-- fix: |Frontend| Keep pagination arrows fixed on a single row, let announcements use the full card width below the icon, and remove the floating back-to-top button.
-- fix: |Email| Ignore empty items and spaces around commas in `BLACK_LIST`. A trailing comma no longer blocks every incoming mail.
-- fix: |Frontend| Keep passkey details and actions visible on narrow screens.
-- fix: |Frontend| Wrap long dialog titles instead of truncating them on narrow screens.
-- fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.
-- fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.
-- fix: |Frontend| Return to sign-in when mailbox creation becomes unavailable and keep keyboard selection when hovering over disabled options.
-- fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
-- fix: |Frontend| Retry loading the main stylesheet up to three times without reloading the page.
-- fix: |Frontend| Show full theme mode and preset names on narrow screens in Appearance.
-- fix: |Frontend| Align announcement text on the About page with the reading direction.
-- fix: |API| Return HTTP 400 for malformed JSON request bodies.
-- fix: |i18n| List Simplified Chinese first and English second in language menus without changing browser language detection.
-- fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.
-- fix: |Mail Forwarding| Keep forwarding to the remaining `FORWARD_ADDRESS_LIST` addresses when one destination fails, for example because it is not verified.
-- fix: |Frontend| Keep the language menu accessible while a site announcement is open.
-- fix: |Frontend| Site announcements use a muted megaphone icon and appear at the bottom below 768px, or at the top right from 768px.
-- fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
-- fix: |Frontend| If a frontend module fails to load after deployment, retry after 1, 3 and 8 seconds, up to three times per minute.
-- fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
-- fix: |Admin| Avoid duplicate requests when changing the redemption code type or searching from a later page.
-- fix: |Email| Log why `/user_api/verify_code` rejects a request with HTTP 400.
-- fix: |Email| Log why `/api/new_address` rejects a request with HTTP 400.
-- fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
-- fix: |Email| Load send credits separately so the inbox works before the sender review migration.
-- fix: |Web Push| Failed push revocation no longer blocks mailbox logout. The Telegram Mini App hides Web Push settings and leaves browser subscriptions intact when unlinking a mailbox.
-- fix: |Frontend| Keep the mailbox signed in and stop retrying expired account credentials when opening Send Mail.
-- fix: |Frontend| Refresh Turnstile after a failed mailbox creation attempt and wait for a new token before retrying.
-- fix: |IMAP Proxy| Send the full certificate chain from `imap_tls_cert` on STARTTLS instead of only the leaf certificate, so clients no longer fail with "unable to get local issuer certificate" when it is a fullchain PEM.
+- fix: |Frontend| Collapse status and language labels before the main menu. Keep languages onscreen with Simplified Chinese and English first, without changing browser detection.
+- fix: |Frontend| Show full theme names, dialog titles and passkey actions on narrow screens. Keep pagination on one row with mirrored arrows for right-to-left layouts. Hide side ads below 1200px on regular pages and below 1440px in the admin portal.
+- fix: |Frontend| Show announcements at the bottom below 768px and at the top right otherwise, clear of the language menu. Align the gray megaphone and close button with the first line, use the full width below it and allow scrolling beyond six lines on tablets.
+- fix: |Frontend| Keep selected mail and mobile message drawers below the header. Show empty folders, long links and the Mailbox Settings tab even at 320px.
+- fix: |Frontend| Keep the mailbox name and domain together when space permits. Center Turnstile with Refresh at the top right and require a fresh token after a failed creation attempt.
+- fix: |Frontend| Trim mailbox credentials on sign-in. Keep mailbox sessions active when account credentials expire and remove deleted mailboxes from the local list.
+- fix: |Frontend| Retry failed module loads after 1, 3 and 8 seconds, at most three times per minute, preserving the destination. Retry the main stylesheet up to three times without reloading the page. Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
+- fix: |Admin| Redirect `/admin` to `/admin-portal` to avoid API conflicts. Keep sidebar controls visible when scrolling or switching pages and adapt filters and single-choice controls to available space.
+- fix: |Admin| Keep sender access results and totals in sync with the submitted search, show revoked status in gray and open mobile actions on the first tap. Avoid duplicate redemption code queries.
+- fix: |Admin| Allow scrolling over statistics charts while keeping Ctrl+wheel zoom. Keep Apply reachable in the date picker on short screens.
+- fix: |Email| Ignore empty entries and spaces around commas in `BLACK_LIST` so trailing commas no longer block all mail. Continue forwarding to other `FORWARD_ADDRESS_LIST` addresses after a failure.
+- fix: |Email| Load send credits separately so the inbox works before the sender review migration. Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
+- fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model. Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.
+- fix: |Webhook| When the plain-text part is missing or blank, `${parsedText}` uses text extracted from the HTML body.
+- fix: |Webhook| Require public HTTP(S) URLs without embedded credentials. Use the final URL as redirects are no longer followed. Legacy hooks can still be disabled and one failed delivery no longer blocks others.
+- fix: |Telegram| Acknowledge bot block and unblock events without replying. Continue notifying other chats if one delivery fails.
+- fix: |IMAP Proxy| Send the full certificate chain from `imap_tls_cert` during STARTTLS to fix client certificate verification failures.
 - fix: |Authentication| Apply the configured IP rate limit to mailbox and user password logins and use timing-safe password comparisons. Use timing-safe comparisons for admin and site passwords as well.
-- fix: |Frontend| Trim leading and trailing whitespace from mailbox credentials before login.
-- fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model.
-- fix: |Mailbox| Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.
-- fix: |Webhook| Block SSRF via user-configured webhook URLs: only public http/https URLs without embedded credentials are accepted on enable, test and delivery, redirects are no longer followed (replace redirecting URLs with the final endpoint), a disabled legacy webhook can still be turned off, and one failed delivery no longer suppresses the others.
-- fix: |Frontend| Keep the language menu onscreen in the Arabic interface on desktop and mobile.
+- fix: |API| Return HTTP 400 for malformed JSON request bodies. Log the reasons for HTTP 400 responses from `/user_api/verify_code` and `/api/new_address`.
 - fix: |Config| Use the default for malformed or non-finite numeric settings (such as an empty string, `12abc`, or `Infinity`) while preserving the integer value of existing numeric strings such as `1e3`.
-- fix: |Telegram| Continue sending Telegram mail notifications to other recipients when delivery to one chat fails.
-- fix: |Webhook| Fall back to the HTML body when a message has no text part, so `${parsedText}` is no longer empty for HTML-only emails; keep link URLs when converting HTML to text.
 
 ### Improvements
 
 - perf: |Mailbox| The main inbox and Simple Mode skip the email count by default. Enable **Show total pages** in Appearance to use the count for pagination.
-- docs: |Docs| Add an overview and deployment guide for the Miuix three-pane frontend.
 - docs: |Docs| Add a copyable AI agent deployment prompt to the README and Quick Start.
 
 ## v1.15.0
