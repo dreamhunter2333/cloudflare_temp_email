@@ -33,6 +33,7 @@
 
 ### Corrections des bugs
 
+- fix: |Interface| Afficher le nom complet du protocole sélectionné dans la fenêtre du modèle personnalisé sur les écrans étroits.
 - fix: |Interface| Masquer les libellés d’état et de langue avant ceux du menu principal. Garder les langues à l’écran, chinois simplifié et anglais en tête, sans modifier la détection du navigateur.
 - fix: |Interface| Afficher les noms des thèmes, les titres des dialogues et les actions des clés d’accès sur petit écran. Garder la pagination sur une ligne et inverser les flèches en lecture de droite à gauche. Masquer les publicités latérales en dessous de 1200px sur les pages courantes et de 1440px dans l’administration.
 - fix: |Interface| Les annonces apparaissent en bas sous 768px, sinon en haut à droite, sans masquer le menu des langues. Le mégaphone gris et le bouton de fermeture s’alignent sur la première ligne. La suite occupe toute la largeur et défile au-delà de six lignes sur tablette.

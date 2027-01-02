@@ -33,6 +33,7 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Mostrare il nome completo del protocollo selezionato nella finestra del modello personalizzato sugli schermi stretti.
 - fix: |Frontend| Nascondere le etichette di stato e lingua prima di quelle del menu principale. Mantenere il menu a schermo con cinese semplificato e inglese in testa, senza modificare il rilevamento del browser.
 - fix: |Frontend| Mostrare nomi dei temi, titoli delle finestre e azioni delle passkey sugli schermi stretti. Mantenere la paginazione su una riga e invertire le frecce nei layout da destra a sinistra. Nascondere gli annunci laterali sotto 1200px nelle pagine normali e sotto 1440px nell’amministrazione.
 - fix: |Frontend| Gli avvisi appaiono in basso sotto 768px, altrimenti in alto a destra, senza coprire il menu delle lingue. Il megafono grigio e il pulsante di chiusura si allineano alla prima riga. Il resto occupa tutta la larghezza e sui tablet scorre oltre le sei righe.

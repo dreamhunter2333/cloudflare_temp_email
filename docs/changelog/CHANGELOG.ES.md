@@ -33,6 +33,7 @@
 
 ### Correcciones de errores
 
+- fix: |Frontend| Mostrar el nombre completo del protocolo seleccionado en el diálogo del modelo personalizado en pantallas estrechas.
 - fix: |Frontend| Ocultar los textos de estado e idioma antes que el menú principal. Mantener el selector visible, con chino simplificado e inglés primero, sin cambiar la detección del navegador.
 - fix: |Frontend| Mostrar nombres de temas, títulos y acciones de claves de acceso en pantallas estrechas. Mantener la paginación en una fila e invertir las flechas en diseños de derecha a izquierda. Ocultar los anuncios laterales por debajo de 1200px en páginas normales y de 1440px en administración.
 - fix: |Frontend| Los avisos aparecen abajo si el ancho es inferior a 768px y arriba a la derecha en los demás casos, sin tapar el menú de idiomas. El megáfono gris y el botón de cierre se alinean con la primera línea. El resto usa todo el ancho y permite desplazarse tras seis líneas en tabletas.

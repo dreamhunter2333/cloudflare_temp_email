@@ -33,6 +33,30 @@ test('copies the raw code from the list and reader and dismisses only the reader
   await expect(badge).toBeVisible();
 });
 
+test('custom model protocols stay readable when switching between dropdown and radio buttons', async ({ page }) => {
+  await page.goto(`${FRONTEND_URL}/en/?jwt=settings-test`);
+  await page.getByText('Mailbox Settings', { exact: true }).click();
+  await page.getByText('Mail AI Assistant', { exact: true }).click();
+  await page.getByRole('button', { name: 'Configure model' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Custom model' });
+  const protocol = dialog.getByRole('combobox', { name: 'Protocol' });
+  const names = ['OpenAI Chat Completions', 'OpenAI Responses', 'Claude Messages'];
+  for (const width of [320, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of names) {
+      await protocol.click();
+      await dialog.getByRole('option', { name, exact: true }).click();
+      const label = protocol.getByText(name, { exact: true });
+      await expect(label).toBeVisible();
+      expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    expect(await dialog.getByRole('form').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(dialog.getByRole('radio', { name: 'Claude Messages' })).toBeChecked();
+  await expect(dialog.getByRole('radio')).toHaveCount(3);
+});
+
 test('searches translation languages and keeps the model draft on backdrop clicks', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${FRONTEND_URL}/en/?jwt=settings-test`);

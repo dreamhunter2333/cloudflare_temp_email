@@ -79,8 +79,11 @@ function clearModel() {
     <form method="post" :aria-label="t('customAiModel')" class="tw:space-y-4 tw:text-sm"
         @submit.prevent="saveModel" @input="status = ''">
         <div v-if="!draft.useProxy && !profile?.useProxy" class="tw:text-muted-foreground">{{ t('customAiNotice') }}</div>
-        <UiChoiceRow v-model="draft.protocol" :name="id + '-protocol'" :label="t('customAiProtocol')" :options="customProtocols"
-            @update:model-value="connectionChanged" />
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-3 tw:gap-y-1.5">
+            <span class="tw:font-medium">{{ t('customAiProtocol') }}</span>
+            <UiChoiceRow v-model="draft.protocol" :name="id + '-protocol'" :label="t('customAiProtocol')" :options="customProtocols"
+                hide-label class="tw:min-w-0 tw:grow tw:basis-56" @update:model-value="connectionChanged" />
+        </div>
         <div class="tw:space-y-1.5">
             <label :for="id + '-url'">API Base URL <span class="tw:text-destructive">*</span></label>
             <UiInput :id="id + '-url'" v-model="draft.baseUrl" placeholder="https://ai.example.com/v1"
