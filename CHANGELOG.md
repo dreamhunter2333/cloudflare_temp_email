@@ -33,6 +33,7 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Show the full selected protocol name in the custom model dialog on narrow screens.
 - fix: |Frontend| Collapse status and language labels before the main menu. Keep languages onscreen with Simplified Chinese and English first, without changing browser detection.
 - fix: |Frontend| Show full theme names, dialog titles and passkey actions on narrow screens. Keep pagination on one row with mirrored arrows for right-to-left layouts. Hide side ads below 1200px on regular pages and below 1440px in the admin portal.
 - fix: |Frontend| Show announcements at the bottom below 768px and at the top right otherwise, clear of the language menu. Align the gray megaphone and close button with the first line, use the full width below it and allow scrolling beyond six lines on tablets.

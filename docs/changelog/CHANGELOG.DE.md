@@ -33,6 +33,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Im Dialog für benutzerdefinierte Modelle wird der ausgewählte Protokollname auch auf schmalen Bildschirmen vollständig angezeigt.
 - fix: |Frontend| Status- und Sprachtext vor den Hauptmenüs ausblenden. Das Sprachmenü bleibt im Bild und zeigt vereinfachtes Chinesisch und Englisch zuerst. Die Browsererkennung bleibt unverändert.
 - fix: |Frontend| Auf schmalen Bildschirmen bleiben Farbnamen, Dialogtitel und Passkey-Aktionen sichtbar. Die Seitennavigation bleibt einzeilig und spiegelt Pfeile bei Rechts-nach-links-Layout. Seitliche Werbung auf normalen Seiten unter 1200px und im Verwaltungsbereich unter 1440px ausblenden.
 - fix: |Frontend| Ankündigungen erscheinen unter 768px unten, sonst rechts oben, ohne das Sprachmenü zu verdecken. Graues Megafon und Schließen-Schaltfläche sind an der ersten Zeile ausgerichtet. Darunter steht die volle Breite zur Verfügung, auf Tablets lässt sich ab sechs Zeilen scrollen.

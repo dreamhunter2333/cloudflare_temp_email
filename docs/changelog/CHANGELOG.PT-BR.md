@@ -33,6 +33,7 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Exibir o nome completo do protocolo selecionado na janela do modelo personalizado em telas estreitas.
 - fix: |Frontend| Ocultar os rótulos de status e idioma antes dos menus principais. Manter os idiomas na tela, com chinês simplificado e inglês primeiro, sem alterar a detecção do navegador.
 - fix: |Frontend| Exibir nomes dos temas, títulos de diálogos e ações das chaves de acesso em telas estreitas. Manter a paginação em uma linha e inverter as setas em layouts da direita para a esquerda. Ocultar anúncios laterais abaixo de 1200px nas páginas comuns e de 1440px na administração.
 - fix: |Frontend| Os avisos aparecem na parte inferior abaixo de 768px e no canto superior direito nas demais telas, sem cobrir o menu de idiomas. O megafone cinza e o botão de fechar se alinham à primeira linha. O restante usa toda a largura e permite rolagem após seis linhas em tablets.
