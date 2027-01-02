@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref, h, onMounted, watch, computed, useId } from 'vue';
-import {
-    NDropdown, useMessage,
-    type DropdownOption
-} from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import {
-    CheckSquare, Eraser, KeyRound, LockKeyhole, Mail, MoreHorizontal,
+    CheckSquare, Eraser, KeyRound, LockKeyhole, Mail,
     Search, SendHorizontal, Trash2
 } from '@lucide/vue'
 
@@ -21,6 +17,7 @@ import UiDataTable, { type UiTableColumn, type UiTableSortState } from '@/compon
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiPagination from '@/components/ui/UiPagination.vue'
+import UiRowActions, { type UiRowActionItem } from '@/components/ui/UiRowActions.vue'
 
 interface AddressRow {
     id: number
@@ -326,81 +323,73 @@ const handleSorterChange = (sorter: UiTableSortState) => {
     }
 }
 
-const handleRowAction = (key: string, row: AddressRow) => {
-    switch (key) {
-        case 'credential':
-            void showCredential(row)
-            break
-        case 'viewMails':
-            adminMailTabAddress.value = row.name
-            adminTab.value = 'mails'
-            break
-        case 'viewSendBox':
-            adminSendBoxTabAddress.value = row.name
-            adminTab.value = 'sendBox'
-            break
-        case 'clearInbox':
-            if (clearInboxLoading.value) return
-            curClearInboxAddressId.value = row.id
-            showClearInbox.value = true
-            break
-        case 'clearSentItems':
-            if (clearSentLoading.value) return
-            curClearSentItemsAddressId.value = row.id
-            showClearSentItems.value = true
-            break
-        case 'resetPassword':
-            if (resetPasswordLoading.value) return
-            curResetPasswordAddressId.value = row.id
-            showResetPassword.value = true
-            break
-        case 'delete':
-            if (deleteLoading.value) return
-            curDeleteAddressId.value = row.id
-            showDeleteAccount.value = true
-            break
-    }
-}
-
-const getRowActionOptions = (row: AddressRow): DropdownOption[] => [
+const getRowActionOptions = (row: AddressRow): UiRowActionItem[] => [
     {
         label: t('showCredential'),
         key: 'credential',
-        icon: () => h(KeyRound, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: KeyRound,
+        onClick: () => showCredential(row),
     },
     ...(row.mail_count > 0 ? [{
         label: t('viewMails'),
         key: 'viewMails',
-        icon: () => h(Mail, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: Mail,
+        onClick: () => {
+            adminMailTabAddress.value = row.name
+            adminTab.value = 'mails'
+        },
     }] : []),
     ...(row.send_count > 0 ? [{
         label: t('viewSendBox'),
         key: 'viewSendBox',
-        icon: () => h(SendHorizontal, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: SendHorizontal,
+        onClick: () => {
+            adminSendBoxTabAddress.value = row.name
+            adminTab.value = 'sendBox'
+        },
     }] : []),
     {
         label: t('clearInbox'),
         key: 'clearInbox',
         disabled: row.mail_count <= 0,
-        icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: Eraser,
+        onClick: () => {
+            if (clearInboxLoading.value) return
+            curClearInboxAddressId.value = row.id
+            showClearInbox.value = true
+        },
     },
     {
         label: t('clearSentItems'),
         key: 'clearSentItems',
         disabled: row.send_count <= 0,
-        icon: () => h(Eraser, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: Eraser,
+        onClick: () => {
+            if (clearSentLoading.value) return
+            curClearSentItemsAddressId.value = row.id
+            showClearSentItems.value = true
+        },
     },
     ...(openSettings.value?.enableAddressPassword ? [{
         label: t('resetPassword'),
         key: 'resetPassword',
-        icon: () => h(LockKeyhole, { class: 'tw:h-3.5 tw:w-3.5' }),
+        icon: LockKeyhole,
+        onClick: () => {
+            if (resetPasswordLoading.value) return
+            curResetPasswordAddressId.value = row.id
+            showResetPassword.value = true
+        },
     }] : []),
-    { type: 'divider', key: 'divider-delete' },
     {
         label: t('delete'),
         key: 'delete',
-        icon: () => h(Trash2, { class: 'tw:h-3.5 tw:w-3.5 tw:text-destructive' }),
-        props: { class: 'tw:text-destructive' },
+        icon: Trash2,
+        onClick: () => {
+            if (deleteLoading.value) return
+            curDeleteAddressId.value = row.id
+            showDeleteAccount.value = true
+        },
+        variant: 'destructive',
     },
 ]
 
@@ -542,18 +531,10 @@ const columns = computed<UiTableColumn<AddressRow>[]>(() => [
         fixed: 'right',
         align: 'center',
         render(row) {
-            return h(NDropdown, {
-                trigger: 'click',
-                placement: 'bottom-end',
-                options: getRowActionOptions(row),
-                onSelect: (key: string | number) => handleRowAction(String(key), row),
-            }, {
-                default: () => h('button', {
-                    type: 'button',
-                    'aria-label': t('actions'),
-                    title: t('actions'),
-                    class: 'tw:inline-flex tw:h-8 tw:w-8 tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-transparent tw:bg-transparent tw:text-muted-foreground tw:transition-colors tw:hover:border-border tw:hover:bg-accent tw:hover:text-foreground',
-                }, [h(MoreHorizontal, { class: 'tw:h-4 tw:w-4' })]),
+            return h(UiRowActions, {
+                actions: getRowActionOptions(row),
+                menuOnly: true,
+                menuLabel: t('actions'),
             })
         }
     }

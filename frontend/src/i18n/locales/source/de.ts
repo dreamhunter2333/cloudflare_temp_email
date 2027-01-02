@@ -966,6 +966,7 @@ export const deMessages = {
   "views.Redeem.viewResult": "Einlöseergebnis anzeigen",
   "views.Redeem.userEmailPlaceholder": "Gib die E-Mail-Adresse des Kontos ein",
 
+  "components.ui.noData": "Keine Daten",
   "components.ui.clear": "Leeren",
   "components.ui.close": "Schließen",
   "components.ui.dismiss": "Hinweis schließen",

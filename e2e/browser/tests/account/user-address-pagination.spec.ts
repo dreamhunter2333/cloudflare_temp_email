@@ -44,6 +44,27 @@ async function bindAddress(request: APIRequestContext, userJwt: string, addressJ
 }
 
 test.describe('User address pagination browser flow', () => {
+  test('shows an empty address filter in Inbox and Sent without bound mailboxes', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('userJwt', 'e2e');
+      sessionStorage.setItem('userTab', 'user_mail_box_tab');
+    });
+    await page.route('**/user_api/settings', route => route.fulfill({
+      json: { user_email: 'empty@example.com', user_id: 7 },
+    }));
+    await page.route(/\/user_api\/(bind_address|mails|sendbox)\?/, route =>
+      route.fulfill({ json: { count: 0, results: [] } }));
+    await page.goto(`${FRONTEND_URL}/en/user`);
+    for (const tab of ['Inbox', 'Sent']) {
+      await page.getByText(tab, { exact: true }).click();
+      const filter = page.getByRole('combobox', { name: /Leave blank/ });
+      await filter.click();
+      await expect(page.getByRole('option', { name: 'No data' })).toBeDisabled();
+      await filter.press('Escape');
+      await expect(page.getByRole('listbox')).toBeHidden();
+    }
+  });
+
   test('paginates addresses and filters mail', async ({ page }) => {
     test.setTimeout(120_000);
 
@@ -117,18 +138,37 @@ test.describe('User address pagination browser flow', () => {
       await page.getByText('Inbox', { exact: true }).click();
       const initialMailboxResponse = await initialMailboxAddressesResponse;
       expect(initialMailboxResponse.ok()).toBe(true);
-      const mailboxAddressSelect = page.getByTestId('user-mailbox-address-filter').locator('.n-select').first();
-      await mailboxAddressSelect.click();
+      const checkFilter = async (path: string, address: string) => {
+        const waitForFilter = (value: string | null) => page.waitForResponse(response => {
+          const url = new URL(response.url());
+          return url.pathname === path && url.searchParams.get('address') === value;
+        });
+        const filtered = waitForFilter(address);
+        await page.getByRole('option', { name: address, exact: true }).click();
+        expect((await filtered).ok()).toBe(true);
+        const cleared = waitForFilter(null);
+        await page.getByRole('button', { name: 'Clear', exact: true }).click();
+        expect((await cleared).ok()).toBe(true);
+      };
+      await page.setViewportSize({ width: 350, height: 760 });
+      await page.getByTestId('user-mailbox-address-filter').getByRole('combobox').click();
+      await expect(page.getByRole('listbox')).toBeInViewport({ ratio: 1 });
+      await checkFilter('/user_api/mails', selectedAddress.address);
 
-      const mailboxOptions = page.locator('.n-base-select-menu:visible');
-      await expect(mailboxOptions).toContainText(selectedAddress.address);
-      const filteredMailResponse = page.waitForResponse((response) => {
-        const url = new URL(response.url());
-        return url.pathname === '/user_api/mails'
-          && url.searchParams.get('address') === selectedAddress.address;
+      // Load a second page of addresses without creating 101 mailboxes.
+      await page.route('**/user_api/bind_address?*', route => {
+        const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
+        return route.fulfill({ json: {
+          count: 21, results: createdAddresses.slice(offset, offset + 20)
+            .map(({ address, address_id }) => ({ name: address, id: address_id })),
+        } });
       });
-      await mailboxOptions.getByText(selectedAddress.address, { exact: true }).click();
-      expect((await filteredMailResponse).ok()).toBe(true);
+      await page.getByText('Sent', { exact: true }).click();
+      await page.getByRole('combobox', { name: /Leave blank/ }).click();
+      const list = page.getByRole('listbox');
+      await expect(list.getByRole('option')).toHaveCount(20);
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await checkFilter('/user_api/sendbox', selectedAddress.address);
     } finally {
       try {
         try {

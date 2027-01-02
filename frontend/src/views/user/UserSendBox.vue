@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
-import type { SelectOption } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api'
@@ -9,6 +8,7 @@ import { getErrorMessage } from '../../utils'
 import { Search, Send } from '@lucide/vue'
 import SendBox from '../../components/SendBox.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 
 interface BindAddressItem {
     id: number
@@ -20,7 +20,7 @@ interface BindAddressResponse {
     count: number
 }
 
-interface AddressOption extends SelectOption {
+type AddressOption = {
     label: string
     value: number
     address: string
@@ -146,8 +146,9 @@ onMounted(fetchAddresses)
         <template v-else>
             <div class="tw:box-border tw:mb-3 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
                 <div class="tw:min-w-[200px] tw:flex-1">
-                    <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
-                        :loading="addressLoading" :placeholder="mailboxT('addressQueryTip')"
+                    <UiSelect v-model="addressFilter" :options="addressFilterOptions" clearable wrap-options
+                        :loading="addressLoading" :aria-label="mailboxT('addressQueryTip')"
+                        :placeholder="mailboxT('addressQueryTip')"
                         @scroll="handleAddressScroll" />
                 </div>
                 <UiButton variant="brand" size="sm" @click="querySendbox">

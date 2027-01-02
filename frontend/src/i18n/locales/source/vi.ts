@@ -966,6 +966,7 @@ export const viMessages = {
   "views.Redeem.viewResult": "Xem kết quả đổi thưởng",
   "views.Redeem.userEmailPlaceholder": "Nhập email tài khoản",
 
+  "components.ui.noData": "Không có dữ liệu",
   "components.ui.clear": "Xóa",
   "components.ui.close": "Đóng",
   "components.ui.dismiss": "Bỏ qua",

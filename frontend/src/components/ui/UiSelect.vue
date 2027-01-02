@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, type Component } from 'vue'
-import { Check, ChevronDown } from '@lucide/vue'
+import { computed, nextTick, ref, useId, watch, type Component } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { Check, ChevronDown, LoaderCircle, X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
+import { useUiLabel } from './useUiLabel'
 
 export interface UiSelectOption {
   label: string
@@ -15,6 +17,10 @@ const props = withDefaults(defineProps<{
   options: UiSelectOption[]
   triggerIcon?: Component
   flip?: boolean
+  clearable?: boolean
+  loading?: boolean
+  emptyText?: string
+  wrapOptions?: boolean
   placeholder?: string
   disabled?: boolean
   size?: 'sm' | 'md'
@@ -30,8 +36,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]
+  scroll: [event: Event]
 }>()
 
+const uiLabel = useUiLabel()
 const open = ref(false)
 const alignEnd = ref(false)
 const openAbove = ref(false)
@@ -60,6 +68,14 @@ const selectedOption = computed(() =>
 )
 
 const displayLabel = computed(() => selectedOption.value?.label || props.placeholder || '')
+const showClear = computed(() => props.clearable && !props.disabled && selectedOption.value)
+const showEmpty = computed(() => !props.options.length && !props.loading)
+
+watch(showEmpty, (visible) => {
+  if (!visible && listboxRef.value?.contains(document.activeElement)) {
+    triggerRef.value?.focus({ preventScroll: true })
+  }
+})
 
 const enabledIndices = computed(() =>
   props.options.reduce<number[]>((acc, opt, idx) => {
@@ -140,9 +156,13 @@ const onTriggerKeydown = (e: KeyboardEvent) => {
   } else if (e.key === 'Escape' && open.value) {
     e.preventDefault()
     closeMenu(true)
-  } else if (e.key === 'Tab' && open.value) {
+  } else if (e.key === 'Tab' && open.value && props.options.length) {
     closeMenu(false)
   }
+}
+
+const onFocusOut = (event: FocusEvent) => {
+  if (event.relatedTarget instanceof Node && !rootRef.value?.contains(event.relatedTarget)) closeMenu()
 }
 
 const onDocumentClick = (e: MouseEvent) => {
@@ -152,17 +172,12 @@ const onDocumentClick = (e: MouseEvent) => {
   }
 }
 
-onMounted(() => {
-  document.addEventListener('mousedown', onDocumentClick)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', onDocumentClick)
-})
+useEventListener(document, 'mousedown', onDocumentClick)
+useEventListener(window, 'blur', () => closeMenu())
 </script>
 
 <template>
-  <div ref="rootRef" :class="cn('tw:relative tw:w-full', props.class)">
+  <div ref="rootRef" :class="cn('tw:relative tw:w-full', props.class)" @focusout="onFocusOut">
     <button
       ref="triggerRef"
       type="button"
@@ -187,14 +202,24 @@ onBeforeUnmount(() => {
       <component v-if="triggerIcon || selectedOption?.icon" :is="triggerIcon || selectedOption?.icon" class="tw:size-3.5 tw:shrink-0 tw:text-brand" />
       <span
         class="tw:min-w-0 tw:flex-1 tw:truncate"
-        :class="selectedOption ? 'tw:text-foreground' : 'tw:text-muted-foreground'"
+        :class="[selectedOption ? 'tw:text-foreground' : 'tw:text-muted-foreground', showClear && 'tw:pe-6']"
       >
         {{ displayLabel }}
       </span>
-      <ChevronDown
+      <LoaderCircle v-if="loading" class="tw:size-4 tw:shrink-0 tw:animate-spin tw:text-muted-foreground" />
+      <ChevronDown v-else
         class="tw:h-4 tw:w-4 tw:shrink-0 tw:text-muted-foreground tw:transition-transform tw:duration-150"
         :class="open ? 'tw:rotate-180' : ''"
       />
+    </button>
+    <button
+      v-if="showClear"
+      type="button"
+      :aria-label="uiLabel('clear', 'Clear')"
+      class="tw:absolute tw:inset-y-0 tw:end-8 tw:grid tw:w-7 tw:place-items-center tw:cursor-pointer tw:border-0 tw:bg-transparent tw:text-muted-foreground tw:hover:text-foreground"
+      @click="emit('update:modelValue', ''); closeMenu(true)"
+    >
+      <X class="tw:size-3.5" />
     </button>
 
     <div
@@ -202,14 +227,23 @@ onBeforeUnmount(() => {
       ref="listboxRef"
       :id="listboxId"
       role="listbox"
+      :aria-busy="loading"
+      @keydown.esc="closeMenu(true)"
+      @scroll="emit('scroll', $event)"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
       :class="cn(
-        'tw:box-border tw:absolute tw:z-50 tw:max-h-60 tw:min-w-full tw:w-max tw:max-w-[min(320px,calc(100vw-24px))] tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg',
+        'tw:box-border tw:absolute tw:z-50 tw:max-h-60 tw:min-w-full tw:overflow-y-auto tw:rounded-xl tw:border tw:border-border tw:bg-popover tw:p-1 tw:text-popover-foreground tw:shadow-lg',
+        wrapOptions ? 'tw:w-full' : 'tw:w-max tw:max-w-[min(320px,calc(100vw-24px))]',
         openAbove ? 'tw:bottom-full tw:mb-1.5' : 'tw:mt-1.5',
         alignEnd ? 'tw:end-0' : 'tw:start-0'
       )"
     >
+      <slot v-if="showEmpty" name="empty" :close="() => closeMenu(true)">
+        <div role="option" aria-disabled="true" class="tw:px-3 tw:py-2 tw:text-center tw:text-sm tw:text-muted-foreground">
+          {{ emptyText || uiLabel('noData', 'No data') }}
+        </div>
+      </slot>
       <button
         v-for="(opt, idx) in options"
         :id="getOptionId(idx)"
@@ -231,7 +265,7 @@ onBeforeUnmount(() => {
         @mouseenter="!opt.disabled && (activeIndex = idx)"
       >
         <component v-if="opt.icon" :is="opt.icon" class="tw:size-3.5 tw:shrink-0" />
-        <span class="tw:truncate tw:flex-1">{{ opt.label }}</span>
+        <span class="tw:flex-1" :class="wrapOptions ? 'tw:wrap-anywhere' : 'tw:truncate'">{{ opt.label }}</span>
         <Check v-if="opt.value === modelValue" class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:text-brand" />
       </button>
     </div>

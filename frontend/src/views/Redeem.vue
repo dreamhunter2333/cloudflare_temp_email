@@ -17,6 +17,7 @@ import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
 import { useGlobalState } from '../store'
 import { useScopedI18n } from '../i18n/app'
@@ -563,8 +564,8 @@ onMounted(loadContext)
                                         <div class="tw:flex tw:items-center tw:gap-1.5 tw:w-full tw:sm:w-auto tw:sm:min-w-[160px]">
                                             <span class="tw:text-sm tw:font-medium tw:text-muted-foreground tw:select-none">@</span>
                                             <div class="tw:min-w-0 tw:flex-1">
-                                                <n-select v-model:value="emailDomain" :options="domainsOptions"
-                                                    :consistent-menu-width="false" />
+                                                <UiSelect v-model="emailDomain" :options="domainsOptions"
+                                                    :aria-label="t('address')" flip />
                                             </div>
                                         </div>
                                     </div>

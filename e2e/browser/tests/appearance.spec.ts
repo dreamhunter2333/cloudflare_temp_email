@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { FRONTEND_URL } from '../../fixtures/test-helpers';
 
+test('persists the UTC switch across reloads and viewport changes', async ({ page }) => {
+  await page.goto(`${FRONTEND_URL}/en/appearance`);
+  const toggle = page.getByRole('switch', { name: 'Use UTC Date' });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  await toggle.press('Space');
+  await expect(toggle).not.toBeChecked();
+});
+
 test('keeps the admin badge visible with a custom site name', async ({ page }) => {
   const title = 'Custom Mail Dashboard';
   await page.route('**/open_api/settings', route => route.fulfill({ json: { title, domains: ['example.com'] } }));

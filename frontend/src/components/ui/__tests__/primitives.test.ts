@@ -151,6 +151,68 @@ describe('UI primitives', () => {
     expect(tabs[1].getAttribute('tabindex')).toBe('0')
   })
 
+  it('shows custom empty text only after loading finishes', async () => {
+    const loading = ref(true)
+    const root = mountComponent(() => h(UiSelect, { options: [], loading: loading.value, emptyText: 'No results' }))
+    root.querySelector('button')!.click()
+    await nextTick()
+    expect(root.textContent).not.toContain('No results')
+    loading.value = false
+    await nextTick()
+    expect(root.textContent).toContain('No results')
+  })
+
+  it('closes an empty select when focus leaves the window, not on a null focus target alone', async () => {
+    const root = mountComponent(() => h(UiSelect, { options: [] }))
+    const trigger = root.querySelector('button')!
+    trigger.click()
+    await nextTick()
+    trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+    await nextTick()
+    expect(root.querySelector('[role="listbox"]')).not.toBeNull()
+    window.dispatchEvent(new Event('blur'))
+    await nextTick()
+    expect(root.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('allows a custom empty action to close the menu without selecting a value', async () => {
+    const update = vi.fn()
+    const root = mountComponent(() => h(UiSelect, { options: [], 'onUpdate:modelValue': update }, {
+      empty: ({ close }: { close: () => void }) => h('button', { onClick: () => close() }, 'Retry'),
+    }))
+    root.querySelector('button')!.click()
+    await nextTick()
+    const action = root.querySelector<HTMLButtonElement>('[role="listbox"] button')!
+    root.querySelector('button')!.focus()
+    action.focus()
+    await nextTick()
+    expect(document.activeElement).toBe(action)
+    action.click()
+    await nextTick()
+    expect(root.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.activeElement).toBe(root.querySelector('button'))
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('returns focus to the select when an empty action starts loading', async () => {
+    const loading = ref(false)
+    const root = mountComponent(() => h(UiSelect, { options: [], loading: loading.value }, {
+      empty: () => h('button', { onClick: () => { loading.value = true } }, 'Retry'),
+    }))
+    const trigger = root.querySelector('button')!
+    trigger.click()
+    await nextTick()
+    const retry = root.querySelector<HTMLButtonElement>('[role="listbox"] button')!
+    retry.focus()
+    retry.click()
+    await nextTick()
+    expect(document.activeElement).toBe(trigger)
+    expect(root.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true')
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(root.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('keeps the active option when hovering a disabled option', async () => {
     const update = vi.fn()
     const root = mountComponent(() => h(UiSelect, {

@@ -177,12 +177,15 @@ test('the special-address page shows and retrieves the same full credentials', a
     await expect(page.getByRole('heading', { name: 'Custom mailbox' })).toBeVisible();
     await expect(page.getByText('Unused', { exact: true })).toBeVisible();
     await page.getByTestId('redeem-address-name').locator('input').fill(name);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('combobox', { name: 'Email address', exact: true }).click();
+    await page.getByRole('option', { name: 'manual.example.com' }).click();
     await page.getByRole('button', { name: 'Redeem mailbox' }).click();
 
     const addressValue = page.getByTestId('address-credential-address');
     const passwordValue = page.getByTestId('address-credential-password');
     const jwtValue = page.getByTestId('address-credential-jwt');
-    await expect(addressValue).toHaveText(`ui${name}@test.example.com`);
+    await expect(addressValue).toHaveText(`ui${name}@manual.example.com`);
     const firstAddress = await addressValue.innerText();
     const firstPassword = await passwordValue.innerText();
     const firstJwt = await jwtValue.innerText();

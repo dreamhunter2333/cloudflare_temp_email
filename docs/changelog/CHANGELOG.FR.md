@@ -19,7 +19,7 @@
 
 ### Fonctionnalités
 
-- feat: |Interface| Harmoniser la connexion, la boîte mail, l’espace utilisateur et l’administration : lecture en volets, en-tête fixe, barre latérale groupée et menu mobile plein écran.
+- feat: |Interface| Harmoniser la connexion, la boîte mail, l’espace utilisateur et l’administration : composants partagés, lecture en volets, en-tête fixe, barre latérale groupée et menu mobile plein écran.
 - feat: |Interface| Accéder aux cinq palettes depuis Apparence dans l’en-tête ou le menu mobile. Le bouton alterne entre automatique, clair et sombre. Les pages À propos et Assistance sont regroupées.
 - feat: |Interface| Ajouter le client facultatif Miuix à trois volets (`miuix_frontend`) et son guide de déploiement.
 - feat: |Administration| Définir la longueur du nom aléatoire et un préfixe personnalisé lors de la création individuelle ou par lot de boîtes aux lettres.

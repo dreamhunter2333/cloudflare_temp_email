@@ -13,6 +13,7 @@ import {
 } from '../../theme/presets'
 import UiCard from '../../components/ui/UiCard.vue'
 import UiButton from '../../components/ui/UiButton.vue'
+import UiSwitch from '../../components/ui/UiSwitch.vue'
 import UiChoiceRow from '../../components/ui/UiChoiceRow.vue'
 
 const {
@@ -198,17 +199,17 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
 
         <div v-if="!isMobile" class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('mailListView') }}</span>
-          <n-switch v-model:value="mailListView" :aria-label="t('mailListView')" :round="false" />
+          <UiSwitch v-model="mailListView" :aria-label="t('mailListView')" />
         </div>
 
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useSimpleIndex') }}</span>
-          <n-switch v-model:value="useSimpleIndex" :aria-label="t('useSimpleIndex')" :round="false" />
+          <UiSwitch v-model="useSimpleIndex" :aria-label="t('useSimpleIndex')" />
         </div>
 
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('inboxShowTotal') }}</span>
-          <n-switch v-model:value="inboxShowTotal" :aria-label="t('inboxShowTotal')" :round="false" />
+          <UiSwitch v-model="inboxShowTotal" :aria-label="t('inboxShowTotal')" />
         </div>
 
         <div class="tw:px-5 tw:py-4 tw:space-y-2">
@@ -250,23 +251,23 @@ const activeDarkPresetId = computed(() => activeDarkBase.value.id)
       <div class="tw:divide-y tw:divide-border">
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('preferShowTextMail') }}</span>
-          <n-switch v-model:value="preferShowTextMail" :aria-label="t('preferShowTextMail')" :round="false" />
+          <UiSwitch v-model="preferShowTextMail" :aria-label="t('preferShowTextMail')" />
         </div>
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useIframeShowMail') }}</span>
-          <n-switch v-model:value="useIframeShowMail" :aria-label="t('useIframeShowMail')" :round="false" />
+          <UiSwitch v-model="useIframeShowMail" :aria-label="t('useIframeShowMail')" />
         </div>
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('autoLoadRemoteImages') }}</span>
-          <n-switch v-model:value="autoLoadRemoteImages" :aria-label="t('autoLoadRemoteImages')" :round="false" />
+          <UiSwitch v-model="autoLoadRemoteImages" :aria-label="t('autoLoadRemoteImages')" />
         </div>
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useUTCDate') }}</span>
-          <n-switch v-model:value="useUTCDate" :aria-label="t('useUTCDate')" :round="false" />
+          <UiSwitch v-model="useUTCDate" :aria-label="t('useUTCDate')" />
         </div>
         <div v-if="!isMobile" class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:px-5 tw:py-3.5">
           <span class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('useSideMargin') }}</span>
-          <n-switch v-model:value="useSideMargin" :aria-label="t('useSideMargin')" :round="false" />
+          <UiSwitch v-model="useSideMargin" :aria-label="t('useSideMargin')" />
         </div>
         <UiChoiceRow class="tw:px-5 tw:py-3.5" v-model="globalTabplacement" :label="t('globalTabplacement')" :options="placementOptions" />
       </div>
