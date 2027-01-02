@@ -505,16 +505,16 @@ onMounted(async () => {
 
 <template>
   <div class="tw:space-y-3">
-    <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
-      <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-wrap tw:items-center tw:gap-2">
-        <div class="tw:flex tw:items-center tw:gap-1.5">
+    <div data-testid="redeem-admin-toolbar" class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-2.5 tw:shadow-2xs">
+      <div class="tw:flex tw:flex-1 tw:flex-wrap tw:items-center tw:gap-2">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
           <span class="tw:whitespace-nowrap tw:text-xs tw:font-medium tw:text-muted-foreground">{{ t('typeFilter') }}</span>
           <UiSelect
             data-testid="redeem-admin-filter-type"
             :model-value="selectedType"
             :options="typeOptions"
             size="sm"
-            class="tw:min-w-[160px]"
+            class="tw:min-w-[160px] tw:flex-1"
             @update:model-value="(val) => { selectedType = val as RedeemType }"
           />
         </div>
