@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
 import AddressCredentialContent from './AddressCredentialContent.vue'
+import UiDialog from './ui/UiDialog.vue'
 
 const props = defineProps({
   show: {
@@ -34,8 +35,7 @@ const modalShow = computed({
 </script>
 
 <template>
-  <n-modal v-model:show="modalShow" preset="card" :title="t('title')"
-    style="width: min(760px, calc(100vw - 32px));">
+  <UiDialog v-model:show="modalShow" :title="t('title')" class="tw:max-w-[760px]">
     <AddressCredentialContent :address="address" :jwt="jwt" :address-password="addressPassword" />
-  </n-modal>
+  </UiDialog>
 </template>

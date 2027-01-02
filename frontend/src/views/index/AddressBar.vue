@@ -15,6 +15,7 @@ import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -88,11 +89,10 @@ onMounted(async () => {
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />
-        <n-modal v-model:show="showAddressManage" preset="card" :title="t('addressManage')"
-            style="width: min(720px, calc(100vw - 24px));">
+        <UiDialog v-model:show="showAddressManage" :title="t('addressManage')" class="tw:max-w-[720px]">
             <TelegramAddress v-if="isTelegram" />
             <AddressManagement v-else-if="showUserMailboxes" />
             <LocalAddress v-else />
-        </n-modal>
+        </UiDialog>
     </div>
 </template>

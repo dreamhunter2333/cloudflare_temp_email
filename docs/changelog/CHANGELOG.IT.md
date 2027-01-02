@@ -21,6 +21,7 @@
 
 - feat: |Interfaccia| Uniformare accesso, casella, area utente e amministrazione con controlli condivisi, lettura a pannelli, intestazione fissa, barra laterale raggruppata e menu mobile a schermo intero.
 - feat: |Interfaccia| Usare i componenti condivisi per l’assistente IA di posta, i codici di verifica e le regole di filtro dei webhook.
+- feat: |Interfaccia| Usare componenti condivisi per l’elenco delle passkey, le finestre di gestione delle caselle e delle credenziali, il numero di messaggi per pagina, il caricamento della risposta automatica e i dettagli dei messaggi in Telegram.
 - feat: |Interfaccia| Aprire Aspetto dall’intestazione o dal menu mobile per scegliere tra cinque tavolozze. Il pulsante alterna automatico, chiaro e scuro. Informazioni e supporto sono riuniti in una pagina.
 - feat: |Frontend| Aggiungere il client opzionale Miuix a tre pannelli (`miuix_frontend`) e la guida alla distribuzione.
 - feat: |Amministrazione| Imposta la lunghezza del nome casuale e un prefisso personalizzato nella creazione singola o in blocco delle caselle.

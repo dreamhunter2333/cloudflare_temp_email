@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useScopedI18n } from '@/i18n/app'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 
 defineProps({
   hasMore: Boolean,
@@ -11,10 +13,15 @@ defineProps({
 const page = defineModel('page', { type: Number, required: true })
 const pageSize = defineModel('pageSize', { type: Number, required: true })
 const { t: tPage } = useScopedI18n('views.index.SimpleIndex')
+const { t: uiT } = useScopedI18n('components.ui')
+const pageSizes = computed(() => [20, 50, 100].map(value => ({
+  label: `${value} / ${uiT('page')}`,
+  value,
+})))
 
-const changePageSize = (size: number) => {
+const changePageSize = (size: string | number) => {
   page.value = 1
-  pageSize.value = size
+  pageSize.value = Number(size)
 }
 </script>
 
@@ -42,7 +49,7 @@ const changePageSize = (size: number) => {
         <ChevronRight class="tw:h-3.5 tw:w-3.5 tw:shrink-0 tw:rtl:rotate-180" />
       </UiButton>
     </div>
-    <n-pagination v-if="!compact" :page-size="pageSize" :page-sizes="[20, 50, 100]" :display-order="['size-picker']"
-      :disabled="disabled" show-size-picker @update:page-size="changePageSize" />
+    <UiSelect v-if="!compact" :model-value="pageSize" :options="pageSizes" :aria-label="uiT('pageSize')"
+      size="sm" class="tw:w-auto tw:min-w-[92px]" :disabled="disabled" @update:model-value="changePageSize" />
   </div>
 </template>

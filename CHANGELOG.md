@@ -21,6 +21,7 @@
 
 - feat: |UI| Unify sign-in, mailbox, User Center and admin views with shared controls, split-pane reading, a sticky header, a grouped desktop sidebar and a full-screen mobile menu.
 - feat: |UI| Use shared controls for the mail AI assistant, verification codes and Webhook filter rules.
+- feat: |UI| Use shared components for Passkey lists, mailbox and credential dialogs, inbox page size, auto-reply loading and Telegram mail details.
 - feat: |UI| Choose from five color presets in Appearance and cycle through Auto, Light and Dark from the header or mobile menu. Combine About and Support on one page.
 - feat: |Frontend| Add the optional three-pane Miuix frontend (`miuix_frontend`) and its deployment guide.
 - feat: |Admin| Set the random letter count and a custom prefix when creating one or multiple mailboxes.

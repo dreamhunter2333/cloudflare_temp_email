@@ -27,6 +27,20 @@ async function openInbox(page: Page, legacyWorker = false) {
   return requests;
 }
 
+test('changing the inbox page size resets the offset and keeps simple pagination', async ({ page }) => {
+  const requests = await openInbox(page);
+  await page.getByRole('button', { name: 'Next', exact: true }).first().click();
+  await expect(page.locator('.mail-summary-subject').first()).toHaveText('Message 1');
+  const size = page.getByRole('combobox', { name: 'Page size' });
+  await size.click();
+  await page.getByRole('option', { name: '50 / page', exact: true }).click();
+  await expect(size).toHaveText('50 / page');
+  await expect(page.locator('.mail-summary-subject')).toHaveCount(21);
+  expect(requests.at(-1)).toEqual({ limit: 50, offset: 0, simple: true });
+  await page.setViewportSize({ width: 375, height: 844 });
+  await expect(size).toBeHidden();
+});
+
 test('Appearance switches inbox pagination modes across reloads', async ({ page }) => {
   const requests = await openInbox(page);
   const toggle = page.getByRole('switch', { name: 'Show total pages' });

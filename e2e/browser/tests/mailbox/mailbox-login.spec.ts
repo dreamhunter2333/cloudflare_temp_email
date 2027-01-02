@@ -66,6 +66,25 @@ test('mobile mailbox shows both empty folders and the full settings tab', async 
   }
 });
 
+test('auto reply shows a placeholder until the mailbox settings load', async ({ page, request }) => {
+  const mailbox = await createTestAddress(request, 'reply');
+  try {
+    const placeholder = page.locator('[aria-busy="true"]');
+    await page.route('**/api/auto_reply', async route => {
+      await expect(placeholder).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeHidden();
+      await route.fulfill({ json: { enabled: true, subject: 'Out of office' } });
+    }, { times: 1 });
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    await page.locator('.n-tabs-tab').getByText('Auto Reply', { exact: true }).click();
+    await expect(page.getByLabel('Subject', { exact: true })).toHaveValue('Out of office');
+    await expect(placeholder).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  } finally {
+    await deleteAddress(request, mailbox.jwt);
+  }
+});
+
 test('deleting a mailbox removes only its cached address even when IDs match', async ({ page, request }) => {
   const mailbox = await createTestAddress(request, 'deleted');
   const other = await sign({ address: 'kept@test.example.com', address_id: mailbox.address_id }, 'e2e-test-secret-key', 'HS256');
@@ -127,7 +146,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
       expect(created.ok()).toBe(true);
       const mailbox = await created.json();
       jwt = mailbox.jwt;
-      const modal = page.locator('.n-modal');
+      const modal = page.getByRole('dialog');
       await expect(modal.getByTestId('address-credential-address')).toHaveText(mailbox.address);
       if (mode === 'password-disabled') {
         await expect(modal.getByTestId('address-credential-password')).toHaveCount(0);
@@ -323,9 +342,9 @@ test('renewal updates the current JWT; expired cached sessions require login', a
     expect(Number(renewedPayload.exp) - Number(renewedPayload.iat)).toBe(30 * 86400);
 
     await page.locator('.address-manage').click();
-    const rows = page.locator('.n-modal .n-data-table-tbody .n-data-table-tr');
+    const rows = page.getByRole('dialog').locator('.n-data-table-tbody .n-data-table-tr');
     await expect(rows).toHaveCount(5);
-    await expect(page.locator('.n-modal').getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('columnheader', { name: 'Login Method', exact: true })).toBeVisible();
     await expect(rows.nth(0).getByRole('cell').nth(0)).toHaveText(mailbox.address);
     await expect(rows.nth(0).getByRole('cell').nth(1)).toHaveText('Credential Login');
     await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(mailbox.address);
@@ -422,7 +441,7 @@ test('login method hints hide when either token type is alone', async ({ page, r
     await expect(options.locator('.n-tag')).toHaveCount(2);
     await page.keyboard.press('Escape');
     await page.locator('.address-manage').click();
-    const modal = page.locator('.n-modal');
+    const modal = page.getByRole('dialog');
     const methodColumn = modal.getByRole('columnheader', { name: 'Login Method', exact: true });
     await expect(methodColumn).toBeVisible();
     await modal.locator('.n-data-table-tr').filter({ hasText: 'Credential Login' })
@@ -536,7 +555,7 @@ test('the original local mailbox list saves the current token when settings fail
     await expect.poll(() => page.evaluate(() => localStorage.getItem('LocalAddressCache'))).toBe(cache);
     await page.route('**/api/settings', route => route.fulfill({ status: 503, body: 'Settings temporarily unavailable' }));
     await page.locator('.address-manage').click();
-    const modal = page.locator('.n-modal');
+    const modal = page.getByRole('dialog');
     await modal.getByText('Create or Bind', { exact: true }).click();
     await modal.getByRole('button', { name: 'Credential Login', exact: true }).click();
     await modal.locator('textarea').fill(other.jwt);

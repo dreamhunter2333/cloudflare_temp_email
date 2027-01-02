@@ -6,6 +6,8 @@ import { api } from '../../api'
 import { onMounted, ref, watch } from 'vue';
 import { processItem, type MailItem } from '../../utils/email-parser'
 import { utcToLocalDate } from '../../utils';
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiCard from '@/components/ui/UiCard.vue'
 
 const props = withDefaults(defineProps<{
     showEMailTo?: boolean
@@ -52,22 +54,17 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :bordered="false" embedded v-if="curMail.message" style="max-width: 800px; height: 100%;">
-            <n-tag type="info">
-                ID: {{ curMail.id }}
-            </n-tag>
-            <n-tag type="info">
-                Date: {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-            </n-tag>
-            <n-tag type="info">
-                FROM: {{ curMail.source }}
-            </n-tag>
-            <n-tag v-if="showEMailTo" type="info">
-                TO: {{ curMail.address }}
-            </n-tag>
-            <iframe :srcdoc="curMail.message" style="margin-top: 10px;width: 100%; height: 100%;">
-            </iframe>
-        </n-card>
+        <UiCard v-if="curMail.message" :padded="false" class="tw:w-full tw:max-w-[800px] tw:border-0">
+            <div class="tw:box-border tw:flex tw:h-[80vh] tw:flex-col tw:gap-2.5 tw:p-5">
+                <div class="tw:flex tw:flex-wrap tw:gap-1 tw:wrap-anywhere">
+                    <UiBadge variant="brand">ID: {{ curMail.id }}</UiBadge>
+                    <UiBadge variant="brand">Date: {{ utcToLocalDate(curMail.created_at, useUTCDate) }}</UiBadge>
+                    <UiBadge variant="brand">FROM: {{ curMail.source }}</UiBadge>
+                    <UiBadge v-if="showEMailTo" variant="brand">TO: {{ curMail.address }}</UiBadge>
+                </div>
+                <iframe :srcdoc="curMail.message" class="tw:box-border tw:w-full tw:min-h-0 tw:flex-1"></iframe>
+            </div>
+        </UiCard>
     </div>
 </template>
 
@@ -78,6 +75,5 @@ onMounted(async () => {
     text-align: start;
     place-items: center;
     justify-content: center;
-    height: 80vh;
 }
 </style>
