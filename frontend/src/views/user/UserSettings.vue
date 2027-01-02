@@ -2,7 +2,6 @@
 import { h, ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
-import { NButton, type DataTableColumns } from 'naive-ui'
 import { KeyRound, LogOut, Plus } from '@lucide/vue'
 
 import { useGlobalState } from '../../store'
@@ -11,7 +10,9 @@ import { getErrorMessage } from '../../utils'
 import { useIsMobile } from '../../utils/composables'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import UiDataTable, { type UiTableColumn } from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
+import UiEmpty from '@/components/ui/UiEmpty.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiSeparator from '@/components/ui/UiSeparator.vue'
 
@@ -47,6 +48,7 @@ const deletePasskeyId = ref<string | null>(null)
 
 const { t } = useScopedI18n('views.user.UserSettings')
 const { t: accountT } = useScopedI18n('views.index.AccountSettings')
+const { t: uiT } = useScopedI18n('components.ui')
 const passkeyFieldPrefix = useId()
 const createPasskeyInputId = `${passkeyFieldPrefix}-create-passkey`
 const renamePasskeyInputId = `${passkeyFieldPrefix}-rename-passkey`
@@ -125,31 +127,17 @@ const passkeyFields = [
     }
 ] as const
 
-const passkeyColumns: DataTableColumns<PasskeyItem> = [
+const passkeyColumns: UiTableColumn<PasskeyItem>[] = [
     ...passkeyFields,
     {
         title: t('actions'),
         key: 'actions',
         render(row) {
-            return h('div', [
-                [
-                    h(NButton,
-                        {
-                            tertiary: true,
-                            type: "primary",
-                            onClick: () => openRenamePasskey(row)
-                        },
-                        { default: () => t('renamePasskey') }
-                    ),
-                    h(NButton,
-                        {
-                            tertiary: true,
-                            type: "error",
-                            onClick: () => openDeletePasskey(row)
-                        },
-                        { default: () => t('deletePasskey') }
-                    ),
-                ]
+            return h('div', { class: 'tw:flex tw:flex-wrap tw:gap-1' }, [
+                h(UiButton, { variant: 'outline', size: 'xs', onClick: () => openRenamePasskey(row) },
+                    () => t('renamePasskey')),
+                h(UiButton, { variant: 'destructive-outline', size: 'xs', onClick: () => openDeletePasskey(row) },
+                    () => t('deletePasskey')),
             ])
         }
     }
@@ -288,7 +276,7 @@ const deletePasskey = async () => {
 
         <UiDialog v-model:show="showPasskeyList" :title="t('showPasskeyList')" class="tw:max-w-[760px]">
             <div v-if="isMobile" class="tw:space-y-3">
-                <n-empty v-if="!passkeyData.length" />
+                <UiEmpty v-if="!passkeyData.length" :title="uiT('noData')" />
                 <div v-for="row in passkeyData" :key="row.passkey_id" class="tw:rounded-lg tw:border tw:border-border tw:p-3 tw:text-start">
                     <dl class="tw:m-0 tw:space-y-2 tw:wrap-anywhere">
                         <div v-for="field in passkeyFields" :key="field.key">
@@ -306,9 +294,8 @@ const deletePasskey = async () => {
                     </div>
                 </div>
             </div>
-            <div v-else class="tw:max-w-full tw:overflow-x-auto tw:rounded-lg tw:border tw:border-border">
-                <n-data-table :columns="passkeyColumns" :data="passkeyData" :bordered="false" embedded />
-            </div>
+            <UiDataTable v-else :columns="passkeyColumns" :data="passkeyData" :row-key="row => row.passkey_id"
+                :empty-text="uiT('noData')" class="tw:wrap-anywhere" />
         </UiDialog>
 
         <UiDialog

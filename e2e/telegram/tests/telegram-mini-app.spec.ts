@@ -25,6 +25,9 @@ test('opens a bound mailbox message in the Telegram Mini App', async ({ page, re
       Object.assign(window, { Telegram: { WebApp: { initData: data } } });
     }, initData);
     await page.goto(`/telegram_mail?mail_id=${mail.id}`);
+    await expect(page.getByText(`ID: ${mail.id}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(/^FROM:/)).toBeVisible();
+    await expect(page.getByText(/^TO:/)).toHaveCount(0);
     await expect(page.frameLocator('iframe').getByText(text)).toBeVisible();
   } finally {
     await deleteAddress(request, mailbox.jwt);

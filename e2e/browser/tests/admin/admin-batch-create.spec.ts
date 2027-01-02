@@ -171,8 +171,8 @@ test('single and batch share the custom prefix and random letter count', async (
   const generatedName = await preview.inputValue();
   expect(generatedName).toMatch(/^[a-z]{7}$/);
   await singleCreate.click();
-  await expect(page.locator('.n-modal')).toBeVisible();
-  await page.locator('.n-modal').getByRole('button', { name: 'close', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
 
   await page.getByRole('radio', { name: 'Batch creation', exact: true }).click();
   await expect(letters).toHaveValue('7');
@@ -303,8 +303,8 @@ test('switching modes retains shared settings, the single name and batch results
   await expect(form(page).getByTestId('address-input-group').locator('input').first()).toHaveValue('singlemailbox');
   await expect(page.getByRole('button', { name: 'Export CSV' })).toBeHidden();
   await form(page).getByRole('button', { name: 'Create Email Address', exact: true }).click();
-  await expect(page.locator('.n-modal')).toBeVisible();
-  await page.locator('.n-modal').getByRole('button', { name: 'close', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('radio', { name: 'Batch creation', exact: true }).click();
   await expect(countInput(page)).toHaveValue('1');
   await expect(page.getByText('Saved results: 1', { exact: true })).toBeVisible();
@@ -535,9 +535,9 @@ for (const locale of ['en', 'zh']) {
     await expect(count).toBeHidden();
     await card.getByTestId('address-input-group').locator('input').first().fill('singlemailbox');
     await card.getByRole('button', { name: chinese ? '创建邮箱' : 'Create Email Address', exact: true }).click();
-    await expect(page.locator('.n-modal')).toBeVisible();
-    await expect(page.locator('.n-modal')).toContainText(single.address);
-    await expect(page.locator('.n-modal')).toContainText(single.password);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText(single.address);
+    await expect(page.getByRole('dialog')).toContainText(single.password);
     expect(body).toEqual({ enablePrefix: true, enableRandomSubdomain: false, domain: 'test.example.com', name: 'singlemailbox' });
   });
 }

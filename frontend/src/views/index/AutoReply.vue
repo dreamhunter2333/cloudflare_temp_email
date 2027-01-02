@@ -8,6 +8,7 @@ import { api } from '../../api'
 import { getErrorMessage } from '../../utils'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
+import UiSkeleton from '@/components/ui/UiSkeleton.vue'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
 
 interface AutoReplyResponse {
@@ -87,7 +88,7 @@ onMounted(async () => {
                     <span>{{ t('save') }}</span>
                 </UiButton>
             </div>
-            <n-skeleton v-if="initialLoading" text :repeat="5" />
+            <UiSkeleton v-if="initialLoading" :lines="5" />
             <div v-else class="tw:space-y-4">
                 <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:rounded-lg tw:border tw:border-border tw:bg-muted/30 tw:px-3.5 tw:py-2.5">
                     <span :id="switchLabelId" class="tw:text-sm tw:font-medium tw:text-foreground">{{ t('enableAutoReply') }}</span>
