@@ -195,11 +195,11 @@ onMounted(async () => {
 <template>
   <div class="tw:mx-auto tw:w-full tw:space-y-3 tw:text-start">
     <div class="tw:box-border tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-xl tw:border tw:border-border tw:bg-card tw:px-4 tw:py-3 tw:shadow-xs">
-      <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-wrap tw:items-center tw:gap-2.5">
+      <div class="tw:flex tw:flex-1 tw:flex-wrap tw:items-center tw:gap-2.5">
         <h2 class="tw:m-0 tw:text-base tw:font-semibold tw:text-foreground">
           {{ adminT('workerconfig') }}
         </h2>
-        <UiBadge variant="outline">{{ filteredRows.length }} / {{ allRows.length }}</UiBadge>
+        <UiBadge variant="outline" class="tw:whitespace-nowrap">{{ filteredRows.length }} / {{ allRows.length }}</UiBadge>
         <UiInput
           v-if="viewMode === 'table'"
           v-model="filterQuery"

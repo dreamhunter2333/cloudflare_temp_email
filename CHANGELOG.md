@@ -42,6 +42,7 @@
 - fix: |Admin| Redirect `/admin` to `/admin-portal` to avoid API conflicts. Keep sidebar controls visible when scrolling or switching pages and adapt filters and single-choice controls to available space.
 - fix: |Admin| Keep sender access results and totals in sync with the submitted search, show revoked status in gray and open mobile actions on the first tap. Avoid duplicate redemption code queries. Localize pagination totals in admin lists. Keep redemption code filters and actions inside the toolbar on narrow screens.
 - fix: |Admin| Allow scrolling over statistics charts while keeping Ctrl+wheel zoom. Keep Apply reachable in the date picker on short screens.
+- fix: |Admin| Keep the Worker config count visible on narrow screens and stack basic cleanup cards in one column.
 - fix: |Email| Ignore empty entries and spaces around commas in `BLACK_LIST` so trailing commas no longer block all mail. Continue forwarding to other `FORWARD_ADDRESS_LIST` addresses after a failure.
 - fix: |Email| Load send credits separately so the inbox works before the sender review migration. Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
 - fix: |Mailbox| Let allowlisted mailboxes override the default site model with a custom model. Allow custom model proxying with `ENABLE_CUSTOM_MAIL_PROCESSING` alone, without changing the Worker’s routing settings.

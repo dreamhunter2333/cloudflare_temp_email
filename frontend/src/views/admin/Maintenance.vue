@@ -219,7 +219,7 @@ onMounted(async () => {
     </div>
 
     <!-- Basic Cleanup Cards Grid -->
-    <div v-if="activeTab === 'basic'" class="tw:grid tw:grid-cols-1 tw:gap-3 tw:md:grid-cols-2">
+    <div v-if="activeTab === 'basic'" class="tw:grid tw:grid-cols-1 tw:gap-3">
       <div
         v-for="item in basicCleanupCards"
         :key="item.cleanType"
@@ -233,13 +233,13 @@ onMounted(async () => {
             @update:model-value="(val) => { cleanupModel[item.enableKey] = val }"
           />
         </div>
-        <div class="tw:flex tw:items-center tw:gap-2">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
           <UiNumberInput
             :model-value="cleanupModel[item.daysKey]"
             size="sm"
             :aria-label="item.label"
             :placeholder="t('tip')"
-            class="tw:flex-1"
+            class="tw:min-w-32 tw:flex-1"
             @update:model-value="(val) => { cleanupModel[item.daysKey] = val }"
           />
           <UiButton
