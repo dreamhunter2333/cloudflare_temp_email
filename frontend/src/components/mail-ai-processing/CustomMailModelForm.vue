@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import UiButton from '@/components/ui/UiButton.vue'
+import UiCheckbox from '@/components/ui/UiCheckbox.vue'
+import UiInput from '@/components/ui/UiInput.vue'
 import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { ref, useId, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -73,47 +76,44 @@ function clearModel() {
 </script>
 
 <template>
-    <form method="post" :aria-label="t('customAiModel')" @submit.prevent="saveModel" @input="status = ''">
-        <n-space v-if="!draft.useProxy && !profile?.useProxy" vertical>
-            <n-text depth="2">{{ t('customAiNotice') }}</n-text>
-        </n-space>
+    <form method="post" :aria-label="t('customAiModel')" class="tw:space-y-4 tw:text-sm"
+        @submit.prevent="saveModel" @input="status = ''">
+        <div v-if="!draft.useProxy && !profile?.useProxy" class="tw:text-muted-foreground">{{ t('customAiNotice') }}</div>
         <UiChoiceRow v-model="draft.protocol" :name="id + '-protocol'" :label="t('customAiProtocol')" :options="customProtocols"
-            class="tw:mb-4" @update:model-value="connectionChanged" />
-        <n-form-item label="API Base URL" required :label-props="{ for: id + '-url' }"
-            :validation-status="invalidUrl ? 'error' : undefined">
-            <n-input v-model:value="draft.baseUrl" placeholder="https://ai.example.com/v1"
-                :input-props="{ id: id + '-url', name: 'baseUrl', inputmode: 'url', required: true,
-                    spellcheck: false, autocapitalize: 'none', 'aria-invalid': invalidUrl,
-                    'aria-describedby': invalidUrl ? id + '-url-error' : undefined }"
-                @update:value="connectionChanged" />
-            <template #feedback>
-                <span v-if="invalidUrl" :id="id + '-url-error'" role="alert">{{ t('customAiInvalidUrl') }}</span>
-            </template>
-        </n-form-item>
-        <n-form-item v-if="isHttps || draft.useProxy" :show-label="false">
-            <n-space vertical>
-                <n-checkbox v-model:checked="draft.useProxy" :aria-describedby="id + '-proxy-help'">{{ t('customAiUseProxy') }}</n-checkbox>
-                <n-text :id="id + '-proxy-help'" :type="isHttps ? 'default' : 'warning'" depth="2">
-                    {{ isHttps ? t('customAiProxyHelp') : aiT('customProxyUnavailable') }}
-                </n-text>
-            </n-space>
-        </n-form-item>
-        <n-form-item :label="t('customAiModelName')" required :label-props="{ for: id + '-model' }">
-            <n-input v-model:value="draft.model"
-                :input-props="{ id: id + '-model', name: 'model', required: true, pattern: '.*\\S.*', spellcheck: false, autocapitalize: 'none' }" />
-        </n-form-item>
-        <n-form-item label="API Key" required :label-props="{ for: id + '-key' }">
-            <n-input v-model:value="draft.apiKey" type="password" show-password-on="click"
-                :input-props="{ id: id + '-key', name: 'apiKey', required: true, pattern: '.*\\S.*', autocomplete: 'off' }" />
-        </n-form-item>
-        <n-form-item :label="t('customAiSummaryPrompt')" :label-props="{ for: id + '-prompt' }">
-            <n-input v-model:value="draft.summaryPrompt" type="textarea" :rows="2" maxlength="2000"
-                :input-props="{ id: id + '-prompt', name: 'summaryPrompt' }" />
-        </n-form-item>
-        <n-space align="center">
-            <n-button type="primary" attr-type="submit">{{ t('customAiSave') }}</n-button>
-            <n-button v-if="profile" attr-type="button" quaternary @click="clearModel">{{ t('customAiClear') }}</n-button>
-            <n-text role="status" depth="3">{{ status ? t(status) : '' }}</n-text>
-        </n-space>
+            @update:model-value="connectionChanged" />
+        <div class="tw:space-y-1.5">
+            <label :for="id + '-url'">API Base URL <span class="tw:text-destructive">*</span></label>
+            <UiInput :id="id + '-url'" v-model="draft.baseUrl" placeholder="https://ai.example.com/v1"
+                name="baseUrl" inputmode="url" required spellcheck="false" autocapitalize="none"
+                :aria-invalid="invalidUrl" :aria-describedby="invalidUrl ? id + '-url-error' : undefined"
+                :class="{ 'tw:border-destructive': invalidUrl }" @update:model-value="connectionChanged" />
+            <div v-if="invalidUrl" :id="id + '-url-error'" role="alert" class="tw:text-destructive">{{ t('customAiInvalidUrl') }}</div>
+        </div>
+        <div v-if="isHttps || draft.useProxy" class="tw:space-y-1">
+            <UiCheckbox v-model="draft.useProxy" :aria-describedby="id + '-proxy-help'" @update:model-value="status = ''">{{ t('customAiUseProxy') }}</UiCheckbox>
+            <div :id="id + '-proxy-help'" class="tw:text-xs" :class="isHttps ? 'tw:text-muted-foreground' : 'tw:text-amber-600'">
+                {{ isHttps ? t('customAiProxyHelp') : aiT('customProxyUnavailable') }}
+            </div>
+        </div>
+        <div class="tw:space-y-1.5">
+            <label :for="id + '-model'">{{ t('customAiModelName') }} <span class="tw:text-destructive">*</span></label>
+            <UiInput :id="id + '-model'" v-model="draft.model" name="model" required pattern=".*\S.*"
+                spellcheck="false" autocapitalize="none" />
+        </div>
+        <div class="tw:space-y-1.5">
+            <label :for="id + '-key'">API Key <span class="tw:text-destructive">*</span></label>
+            <UiInput :id="id + '-key'" v-model="draft.apiKey" type="password" show-password-toggle
+                name="apiKey" required pattern=".*\S.*" autocomplete="off" />
+        </div>
+        <div class="tw:space-y-1.5">
+            <label :for="id + '-prompt'">{{ t('customAiSummaryPrompt') }}</label>
+            <textarea :id="id + '-prompt'" v-model="draft.summaryPrompt" name="summaryPrompt" rows="2" maxlength="2000"
+                class="tw:box-border tw:block tw:w-full tw:rounded-lg tw:border tw:border-input tw:bg-background tw:px-3 tw:py-2 tw:text-sm tw:text-foreground tw:focus:border-brand tw:focus:outline-none tw:focus:ring-2 tw:focus:ring-ring/30" />
+        </div>
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+            <UiButton variant="brand" type="submit">{{ t('customAiSave') }}</UiButton>
+            <UiButton v-if="profile" variant="ghost" @click="clearModel">{{ t('customAiClear') }}</UiButton>
+            <span role="status" class="tw:text-muted-foreground">{{ status ? t(status) : '' }}</span>
+        </div>
     </form>
 </template>

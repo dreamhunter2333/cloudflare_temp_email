@@ -33,6 +33,7 @@ import { useUiLabel } from './useUiLabel'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
+  maskClosable: { type: Boolean, default: true },
   title: { type: String, default: '' },
   closeLabel: { type: String, default: '' },
   class: { type: [String, Array, Object] as PropType<string | unknown[] | Record<string, boolean>>, default: '' },
@@ -191,7 +192,7 @@ onBeforeUnmount(() => {
       :aria-labelledby="title ? titleId : undefined"
       :style="{ zIndex: dialogZIndex }"
       class="tw:fixed tw:inset-0 tw:flex tw:items-center tw:justify-center tw:overscroll-contain tw:bg-black/45 tw:backdrop-blur-[2px] tw:p-3"
-      @click.self="close"
+      @click.self="maskClosable && close()"
     >
       <div
         ref="panelRef"

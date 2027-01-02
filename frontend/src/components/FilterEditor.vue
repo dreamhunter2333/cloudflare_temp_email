@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiInput from '@/components/ui/UiInput.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { computed, ref, useId, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -70,25 +74,26 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
 
 <template>
     <div class="filter-editor" :class="{ nested: depth > 1 }" data-testid="filter-editor">
-        <n-flex v-if="depth === 1" justify="space-between" align="center" class="editor-toolbar">
-            <n-text depth="3">{{ t('hint') }}</n-text>
+        <div v-if="depth === 1" class="tw:mb-3 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+            <span class="tw:text-muted-foreground">{{ t('hint') }}</span>
             <UiChoiceRow :model-value="mode" :name="modeName" hide-label :label="t('hint')" class="tw:min-w-28 tw:flex-1"
                 :options="[{ value: 'visual', label: t('visual'), disabled: jsonError }, { value: 'json', label: 'JSON' }]"
                 @update:model-value="changeMode" />
-        </n-flex>
+        </div>
         <template v-if="depth === 1 && mode === 'json'">
-            <n-input :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"
-                :status="jsonError ? 'error' : undefined" :input-props="{ 'aria-label': 'JSON' }" @update:value="editJson" />
-            <n-text v-if="jsonError" type="error">{{ t('invalid') }}</n-text>
+            <textarea :value="json" rows="8" aria-label="JSON" :aria-invalid="jsonError"
+                class="tw:box-border tw:block tw:w-full tw:rounded-lg tw:border tw:border-input tw:bg-background tw:px-3 tw:py-2 tw:text-sm tw:text-foreground tw:focus:border-brand tw:focus:outline-none tw:focus:ring-2 tw:focus:ring-ring/30 tw:field-sizing-content tw:min-h-[8lh] tw:max-h-[24lh] tw:aria-invalid:border-destructive"
+                @input="editJson(($event.target as HTMLTextAreaElement).value)" />
+            <div v-if="jsonError" role="alert" class="tw:text-destructive">{{ t('invalid') }}</div>
         </template>
-        <n-alert v-else-if="depth > 8" type="error">{{ t('invalid') }}</n-alert>
+        <UiAlert v-else-if="depth > 8" variant="destructive">{{ t('invalid') }}</UiAlert>
         <template v-else>
-            <n-text v-if="!rulesValid" type="error">{{ t('invalid') }}</n-text>
-            <n-flex align="center" :wrap="true" class="node-toolbar">
-                <n-select class="group-select" :value="nodeType" :options="nodeOptions" :placeholder="t('logic')"
-                    :aria-label="t('logic')" @update:value="changeType" />
-                <n-button v-if="model" size="small" quaternary type="error" @click="update(null)">{{ t('remove') }}</n-button>
-            </n-flex>
+            <div v-if="!rulesValid" role="alert" class="tw:text-destructive">{{ t('invalid') }}</div>
+            <div class="node-toolbar tw:mb-3 tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                <UiSelect class="group-select tw:max-w-48" flip :model-value="nodeType" :options="nodeOptions" :placeholder="t('logic')"
+                    :aria-label="t('logic')" @update:model-value="changeType(String($event))" />
+                <UiButton v-if="model" size="sm" variant="ghost" class="tw:text-destructive" @click="update(null)">{{ t('remove') }}</UiButton>
+            </div>
             <template v-if="group && model">
                 <FilterEditor v-for="(child, index) in model.children" :key="index"
                     :model-value="child" :fields="fields" :operators="operators" :depth="depth + 1"
@@ -97,19 +102,19 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
             </template>
             <template v-else-if="model">
                 <div class="condition-inputs">
-                    <n-select :value="model.field" :options="fields" filterable :tag="allowCustomFields"
-                        :aria-label="t('field')" :placeholder="t('field')" @update:value="patch({ field: $event })" />
-                    <n-select :value="model.operator || null" :options="operators" :aria-label="t('operator')" :placeholder="t('operator')"
-                        @update:value="setOperator" />
-                    <n-input :value="model.value" :placeholder="t('value')" :input-props="{ 'aria-label': t('value') }"
-                        :maxlength="500" @update:value="patch({ value: $event })" />
+                    <UiSelect :model-value="model.field" :options="fields" filterable flip wrap-options :allow-custom="allowCustomFields"
+                        :aria-label="t('field')" :placeholder="t('field')" @update:model-value="patch({ field: String($event) })" />
+                    <UiSelect flip :model-value="model.operator || null" :options="operators" :aria-label="t('operator')" :placeholder="t('operator')"
+                        @update:model-value="setOperator(String($event))" />
+                    <UiInput :model-value="model.value" :placeholder="t('value')" :aria-label="t('value')"
+                        :maxlength="500" @update:model-value="patch({ value: $event })" />
                 </div>
-                <n-flex v-if="operatorOptions.length" align="center" class="condition-options">
-                    <n-input v-for="option in operatorOptions" :key="option.key"
-                        :value="String(model.options?.[option.key] || '')" size="small"
+                <div v-if="operatorOptions.length" class="tw:mt-2 tw:flex tw:flex-wrap tw:gap-2">
+                    <UiInput v-for="option in operatorOptions" :key="option.key"
+                        :model-value="String(model.options?.[option.key] || '')" size="sm"
                         :placeholder="option.placeholder || option.label" :aria-label="option.label"
-                        @update:value="setOption(option.key, $event)" />
-                </n-flex>
+                        @update:model-value="setOption(option.key, $event)" />
+                </div>
             </template>
         </template>
     </div>
@@ -117,11 +122,8 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
 
 <style scoped>
 .filter-editor { min-width: 0; width: 100%; box-sizing: border-box; }
-.editor-toolbar, .node-toolbar { margin-bottom: 12px; }
-.nested { border-inline-start: 2px solid var(--n-border-color, #8884); padding-inline-start: 14px; margin: 12px 0; }
-.group-select { width: 180px; }
+.nested { border-inline-start: 2px solid var(--border); padding-inline-start: 14px; margin: 12px 0; }
 .condition-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
-.condition-options { margin-top: 8px; }
 @media (max-width: 640px) {
     .condition-inputs { grid-template-columns: minmax(0, 1fr); }
     .nested { padding-inline-start: 8px; }

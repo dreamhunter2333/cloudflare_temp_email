@@ -20,6 +20,7 @@
 ### Neue Funktionen
 
 - feat: |Oberfläche| Anmeldung, Postfach, Benutzerbereich und Verwaltung erhalten ein einheitliches Layout mit gemeinsamen Bedienelementen, geteilter Leseansicht, fester Kopfzeile, gruppierter Seitenleiste und mobilem Vollbildmenü.
+- feat: |Oberfläche| Gemeinsame Bedienelemente für den KI-Mailassistenten, Bestätigungscodes und Webhook-Filterregeln verwenden.
 - feat: |Oberfläche| Unter „Darstellung“ in Kopfzeile oder Mobilmenü stehen fünf Farbpaletten zur Wahl. Die Modustaste wechselt zwischen Automatisch, Hell und Dunkel. „Über“ und „Support“ sind zusammengeführt.
 - feat: |Frontend| Optionale dreispaltige Miuix-Oberfläche (`miuix_frontend`) samt Bereitstellungsanleitung hinzugefügt.
 - feat: |Verwaltung| Lege beim Erstellen einzelner oder mehrerer Postfächer die Anzahl zufälliger Buchstaben und ein benutzerdefiniertes Präfix fest.
