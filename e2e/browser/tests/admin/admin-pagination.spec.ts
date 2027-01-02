@@ -87,6 +87,14 @@ test('sender access keeps statuses visible and resets the total for an empty sea
   await expect(page.getByText('总数: 21')).toBeVisible();
 });
 
+test('sender access keeps the total when switching languages', async ({ page }) => {
+  await openSenderAccess(page);
+  await expect(page.getByText('总数: 21', { exact: true })).toBeVisible();
+  await page.locator('header').getByRole('combobox', { name: '简体中文' }).click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(page.getByText('Total: 21', { exact: true })).toBeVisible();
+});
+
 test('sender access ignores a late response after a newer search', async ({ page }) => {
   const query = await openSenderAccess(page);
   const pending = Promise.withResolvers<Route>();

@@ -1885,7 +1885,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "确定要删除这个邮箱吗？"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "mail_count": {
@@ -2141,7 +2141,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "是否启用"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "modalTip": {
@@ -2455,7 +2455,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "用户邮箱"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "password": {

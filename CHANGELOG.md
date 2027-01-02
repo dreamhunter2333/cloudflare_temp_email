@@ -40,7 +40,7 @@
 - fix: |Frontend| Trim mailbox credentials on sign-in. Keep mailbox sessions active when account credentials expire and remove deleted mailboxes from the local list.
 - fix: |Frontend| Retry failed module loads after 1, 3 and 8 seconds, at most three times per minute, preserving the destination. Retry the main stylesheet up to three times without reloading the page. Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
 - fix: |Admin| Redirect `/admin` to `/admin-portal` to avoid API conflicts. Keep sidebar controls visible when scrolling or switching pages and adapt filters and single-choice controls to available space.
-- fix: |Admin| Keep sender access results and totals in sync with the submitted search, show revoked status in gray and open mobile actions on the first tap. Avoid duplicate redemption code queries.
+- fix: |Admin| Keep sender access results and totals in sync with the submitted search, show revoked status in gray and open mobile actions on the first tap. Avoid duplicate redemption code queries. Localize pagination totals in admin lists.
 - fix: |Admin| Allow scrolling over statistics charts while keeping Ctrl+wheel zoom. Keep Apply reachable in the date picker on short screens.
 - fix: |Email| Ignore empty entries and spaces around commas in `BLACK_LIST` so trailing commas no longer block all mail. Continue forwarding to other `FORWARD_ADDRESS_LIST` addresses after a failure.
 - fix: |Email| Load send credits separately so the inbox works before the sender review migration. Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
