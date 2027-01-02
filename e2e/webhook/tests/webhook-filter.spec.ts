@@ -45,11 +45,11 @@ test('Webhook configures the generic editor with server-supported fields and ope
     const labels = ['Equals', 'Contains', 'Starts with', 'Ends with'].flatMap(label => [label, `${label} (Case sensitive)`]);
     labels.push('Regular expression');
     await operator.click();
-    await expect(page.locator('.n-base-select-option__content:visible')).toHaveText(labels);
+    await expect(editor.getByRole('option')).toHaveText(labels);
     await page.keyboard.press('Escape');
     await field.click();
     const fieldLabels = ['Sender', 'Delivery address', 'Subject', 'Plain text', 'HTML body'];
-    await expect(page.locator('.n-base-select-option__content:visible')).toHaveText(fieldLabels);
+    await expect(editor.getByRole('option')).toHaveText(fieldLabels);
     await page.keyboard.press('Escape');
     const openCheck = page.locator('#app').getByRole('button', { name: 'Check only', exact: true });
     await openCheck.click();
@@ -67,12 +67,12 @@ test('Webhook configures the generic editor with server-supported fields and ope
       await expect(page.getByRole('dialog')).toHaveCount(0);
     };
     await operator.click();
-    await page.locator('.n-base-select-option:visible').getByText('Equals (Case sensitive)', { exact: true }).click();
+    await editor.getByRole('option', { name: 'Equals (Case sensitive)', exact: true }).click();
     await saveAndCheck();
     await operator.click();
-    await page.locator('.n-base-select-option:visible').getByText('Contains', { exact: true }).click();
+    await editor.getByRole('option', { name: 'Contains', exact: true }).click();
     await field.click();
-    await page.locator('.n-base-select-option:visible').getByText('Plain text', { exact: true }).click();
+    await editor.getByRole('option', { name: 'Plain text', exact: true }).click();
     await editor.getByRole('textbox', { name: 'Value', exact: true }).fill('Hello from E2E');
     await saveAndCheck();
   } finally {
@@ -99,11 +99,11 @@ for (const [operator, label] of [['equals', '等于'], ['contains', '包含'], [
     await save.click();
     await expect.poll(() => saved.at(-1)?.filter).toEqual(original);
     await selector.click();
-    await page.locator('.n-base-select-option').getByText(label, { exact: true }).click();
+    await editor.getByRole('option', { name: label, exact: true }).click();
     await save.click();
     await expect.poll(() => saved.at(-1)?.filter).toEqual({ field: 'subject', operator, value: 'DOWN' });
     await selector.click();
-    await page.locator('.n-base-select-option').getByText(sensitiveLabel, { exact: true }).click();
+    await editor.getByRole('option', { name: sensitiveLabel, exact: true }).click();
     await save.click();
     await expect.poll(() => saved.at(-1)?.filter).toEqual(original);
     await editor.getByRole('radio', { name: '可视化', exact: true }).press('ArrowRight');
@@ -132,19 +132,19 @@ test('Rule checking and legacy delivery use separate dialogs, requests and mail 
   await openAdminWebhook(page);
   const editor = page.getByTestId('filter-editor').first();
   await editor.locator('[aria-label="规则类型"]').click();
-  await page.locator('.n-base-select-option:visible').getByText('与：全部满足', { exact: true }).click();
+  await editor.getByRole('option', { name: '与：全部满足', exact: true }).click();
   const children = editor.locator(':scope > .filter-editor');
   await expect(children).toHaveCount(2);
   for (const child of await children.all()) {
-    await expect(page.locator('.n-base-select-option:visible')).toHaveCount(0);
+    await expect(editor.getByRole('option')).toHaveCount(0);
     await child.locator('[aria-label="规则类型"]').click();
-    await page.locator('.n-base-select-option:visible').getByText('匹配条件', { exact: true }).click();
-    await expect(page.locator('.n-base-select-option:visible')).toHaveCount(0);
+    await editor.getByRole('option', { name: '匹配条件', exact: true }).click();
+    await expect(editor.getByRole('option')).toHaveCount(0);
     await child.locator('[aria-label="字段"]').click();
-    await page.locator('.n-base-select-option:visible').getByText('发件人', { exact: true }).click();
-    await expect(page.locator('.n-base-select-option:visible')).toHaveCount(0);
+    await editor.getByRole('option', { name: '发件人', exact: true }).click();
+    await expect(editor.getByRole('option')).toHaveCount(0);
     await child.locator('[aria-label="操作符"]').click();
-    await page.locator('.n-base-select-option:visible').getByText('包含', { exact: true }).click();
+    await editor.getByRole('option', { name: '包含', exact: true }).click();
   }
   await editor.getByPlaceholder('匹配值', { exact: true }).first().fill('@example.com');
   expect(await editor.locator('input[placeholder="匹配值"]').count()).toBe(2);
@@ -206,6 +206,50 @@ test('Rule checking and legacy delivery use separate dialogs, requests and mail 
   expect(saved.at(-1).filter).toBeNull();
 });
 
+test('Filter field search accepts custom headers and preserves them through JSON', async ({ page }) => {
+  const filter = { field: 'subject', operator: 'contains', value: 'news' };
+  await page.route('**/admin/mail_webhook/settings', route => route.fulfill({ json: { ...settings, filter } }));
+  await openAdminWebhook(page, 'en');
+  const editor = page.getByTestId('filter-editor').first();
+  const field = editor.getByRole('combobox', { name: 'Field' });
+  await field.click();
+  await page.keyboard.type('send');
+  await expect(editor.getByRole('option', { name: 'Sender' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveText('Sender');
+  await field.click();
+  await page.keyboard.type('header.List-ID');
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveText('header.List-ID');
+  await field.click();
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveText('header.List-ID');
+  await field.click();
+  await page.keyboard.type('x');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  await editor.getByRole('radio', { name: 'JSON' }).check();
+  expect(JSON.parse(await editor.getByRole('textbox', { name: 'JSON' }).inputValue())).toEqual({ ...filter, field: 'header.List-ID' });
+  await editor.getByRole('radio', { name: 'Visual' }).check();
+  await expect(field).toHaveText('header.List-ID');
+});
+
+test('Long custom headers stay inside the filter editor on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.route('**/admin/mail_webhook/settings', route => route.fulfill({ json: { ...settings, filter: expression } }));
+  await openAdminWebhook(page, 'en');
+  const editor = page.getByTestId('filter-editor').first();
+  const field = editor.getByRole('combobox', { name: 'Field' }).first();
+  const header = 'header.X-MS-Exchange-Organization-AuthAs';
+  await field.click();
+  await page.keyboard.type(header);
+  const option = editor.getByRole('option', { name: header });
+  await expect(option).toBeVisible();
+  expect(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await option.click();
+  await expect(field).toHaveText(header);
+});
+
 test('Four node types share one selector with fixed slots and recursive nesting', async ({ page }) => {
   const saved: any[] = [];
   await page.route('**/admin/mail_webhook/settings', route => {
@@ -217,18 +261,18 @@ test('Four node types share one selector with fixed slots and recursive nesting'
   const save = page.getByRole('button', { name: '保存', exact: true });
   const choose = async (node: ReturnType<Page['locator']>, label: string) => {
     await node.locator(':scope > .node-toolbar [aria-label="规则类型"]').click();
-    await expect(page.locator('.n-base-select-option__content:visible')).toHaveText([
+    await expect(editor.getByRole('option')).toHaveText([
       '匹配条件', '与：全部满足', '或：任一满足', '非：取反',
     ]);
-    await page.locator('.n-base-select-option:visible').getByText(label, { exact: true }).click();
+    await editor.getByRole('option', { name: label, exact: true }).click();
   };
   const fill = async (node: ReturnType<Page['locator']>, field: string, value: string) => {
     await choose(node, '匹配条件');
     await expect(save).toBeDisabled();
     await node.locator('[aria-label="字段"]').click();
-    await page.locator('.n-base-select-option:visible').getByText(field, { exact: true }).click();
+    await editor.getByRole('option', { name: field, exact: true }).click();
     await node.locator('[aria-label="操作符"]').click();
-    await page.locator('.n-base-select-option:visible').getByText('包含', { exact: true }).click();
+    await editor.getByRole('option', { name: '包含', exact: true }).click();
     await node.getByPlaceholder('匹配值', { exact: true }).fill(value);
   };
   await fill(editor, '主题', 'DOWN');
@@ -579,8 +623,8 @@ test('Depth disables further grouping and node limits block saving without losin
   await editor.getByRole('textbox', { name: 'JSON', exact: true }).fill(JSON.stringify(deep));
   await editor.getByRole('radio', { name: '可视化', exact: true }).check();
   await editor.locator('[aria-label="规则类型"]').last().click();
-  await expect(page.locator('.n-base-select-option:visible')).toHaveCount(4);
-  await expect(page.locator('.n-base-select-option:visible.n-base-select-option--disabled')).toHaveCount(3);
+  await expect(editor.getByRole('option')).toHaveCount(4);
+  await expect(editor.getByRole('option', { disabled: true })).toHaveCount(3);
   await page.keyboard.press('Escape');
   const tree = (count: number): any => count === 1 ? leaf : { operator: 'and', children: [
     tree(Math.floor(count / 2)), tree(Math.ceil(count / 2)),
@@ -603,7 +647,7 @@ for (const [locale, labels] of Object.entries(adminLabels)) {
     await openAdminWebhook(page, locale);
     const editor = page.getByTestId('filter-editor').first();
     await editor.locator('.group-select').click();
-    await page.locator('.n-base-select-option:visible').getByText(labels.condition, { exact: true }).click();
+    await editor.getByRole('option', { name: labels.condition, exact: true }).click();
     await expect(editor.locator('.condition-inputs')).toBeVisible();
     expect(await editor.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   });

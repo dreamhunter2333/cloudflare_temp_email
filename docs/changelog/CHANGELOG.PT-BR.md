@@ -20,6 +20,7 @@
 ### Novos recursos
 
 - feat: |Interface| Unificar o acesso, a caixa de e-mail, a central do usuário e a administração com controles compartilhados, leitura em painéis, cabeçalho fixo, barra lateral agrupada e menu móvel em tela cheia.
+- feat: |Interface| Usar componentes compartilhados no assistente de e-mail com IA, nos códigos de verificação e nas regras de filtro de webhooks.
 - feat: |Interface| Abrir Aparência pelo cabeçalho ou menu móvel para escolher entre cinco paletas. O botão alterna entre automático, claro e escuro. Sobre e Suporte ficam na mesma página.
 - feat: |Frontend| Adicionar a interface opcional Miuix de três painéis (`miuix_frontend`) e o guia de implantação.
 - feat: |Administração| Defina a quantidade de letras aleatórias e um prefixo personalizado ao criar uma ou várias caixas de correio.

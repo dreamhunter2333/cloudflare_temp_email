@@ -20,6 +20,7 @@
 ### Novedades
 
 - feat: |Interfaz| Unificar el acceso, el buzón, el centro de usuario y la administración con controles compartidos, lectura en paneles, cabecera fija, barra lateral agrupada y menú móvil a pantalla completa.
+- feat: |Interfaz| Usar componentes comunes para el asistente de correo con IA, los códigos de verificación y las reglas de filtrado de webhooks.
 - feat: |Interfaz| Abrir Apariencia desde la cabecera o el menú móvil para elegir entre cinco paletas. El botón alterna entre automático, claro y oscuro. Se unifican Acerca de y Soporte.
 - feat: |Frontend| Añadir el cliente opcional Miuix de tres paneles (`miuix_frontend`) y su guía de despliegue.
 - feat: |Administración| Configura el número de letras aleatorias y un prefijo personalizado al crear uno o varios buzones.

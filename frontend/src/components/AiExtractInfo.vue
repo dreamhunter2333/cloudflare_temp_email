@@ -1,39 +1,14 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { useScopedI18n } from '@/i18n/app';
-import { ContentCopyOutlined, LinkRound, CodeRound } from '@vicons/material';
-import { useMessage } from 'naive-ui';
-import { useGlobalState } from '../store';
+import { Code, Copy, Link } from '@lucide/vue';
+import UiAlert from '@/components/ui/UiAlert.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { useIsMobile } from '../utils/composables';
 
 const message = useMessage();
-const { isDark } = useGlobalState();
 const isMobile = useIsMobile();
-
-// Dark mode: use Gmail's softer blue (#A8C7FA) for better readability
-const alertThemeOverrides = computed(() => {
-  if (isDark.value) {
-    return {
-      colorSuccess: 'rgba(168, 199, 250, 0.15)',
-      borderSuccess: '1px solid rgba(168, 199, 250, 0.3)',
-      iconColorSuccess: '#A8C7FA',
-      titleTextColorSuccess: '#A8C7FA',
-    }
-  }
-  return {}
-});
-
-const tagThemeOverrides = computed(() => {
-  if (isDark.value) {
-    return {
-      colorSuccess: 'rgba(168, 199, 250, 0.15)',
-      borderSuccess: '1px solid rgba(168, 199, 250, 0.3)',
-      textColorSuccess: '#A8C7FA',
-    }
-  }
-  return {}
-});
-
+const { t: addressT } = useScopedI18n('components.AddressSelect');
 const { t } = useScopedI18n('components.AiExtractInfo')
 
 const props = defineProps({
@@ -78,11 +53,11 @@ const typeLabel = computed(() => {
 const typeIcon = computed<Component | undefined>(() => {
   if (!aiExtract.value) return undefined;
   const iconMap: Record<string, Component> = {
-    auth_code: CodeRound,
-    auth_link: LinkRound,
-    service_link: LinkRound,
-    subscription_link: LinkRound,
-    other_link: LinkRound,
+    auth_code: Code,
+    auth_link: Link,
+    service_link: Link,
+    subscription_link: Link,
+    other_link: Link,
   };
   return iconMap[aiExtract.value.type];
 });
@@ -119,45 +94,25 @@ const openLink = () => {
 </script>
 
 <template>
-  <div v-if="aiExtract && aiExtract.result" class="ai-extract-info">
-    <n-alert v-if="!compact" type="success" closable :theme-overrides="alertThemeOverrides">
-      <template #icon>
-        <n-icon :component="typeIcon" />
-      </template>
-      <template #header>
+  <div v-if="aiExtract?.result" class="ai-extract-info tw:mb-2.5">
+    <UiAlert v-if="!compact" variant="info" closable>
+      <div class="tw:flex tw:items-center tw:gap-2 tw:text-sm tw:font-medium">
+        <component :is="typeIcon" class="tw:size-4 tw:text-brand" />
         {{ typeLabel }}
-      </template>
-      <n-space align="center">
-        <n-text v-if="aiExtract.type === 'auth_code'" strong style="font-size: 18px; font-family: monospace;">
-          {{ aiExtract.result }}
-        </n-text>
-        <span v-else-if="isMobile" style="overflow-wrap: anywhere;">{{ displayText }}</span>
-        <n-ellipsis v-else style="max-width: 400px;">
-          {{ displayText }}
-        </n-ellipsis>
-        <n-button size="small" @click="copyToClipboard" tertiary>
-          <template #icon>
-            <n-icon :component="ContentCopyOutlined" />
-          </template>
-        </n-button>
-        <n-button v-if="isLink" size="small" @click="openLink" tertiary type="primary">
-          {{ t('open') }}
-        </n-button>
-      </n-space>
-    </n-alert>
-    <n-tag v-else type="success" @click="copyToClipboard" style="cursor: pointer;" size="small" :theme-overrides="tagThemeOverrides">
-      <template #icon>
-        <n-icon :component="typeIcon" />
-      </template>
-      <n-ellipsis :tooltip="!isMobile" style="max-width: 150px;">
-        {{ typeLabel }}: {{ displayText }}
-      </n-ellipsis>
-    </n-tag>
+      </div>
+      <div class="tw:mt-1 tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+        <strong v-if="!isLink" class="tw:font-mono tw:text-lg">{{ displayText }}</strong>
+        <span v-else :class="isMobile ? 'tw:wrap-anywhere' : 'tw:truncate tw:max-w-[400px]'" :title="displayText">{{ displayText }}</span>
+        <UiButton size="icon-xs" variant="ghost" :aria-label="addressT('copy')" @click="copyToClipboard">
+          <Copy class="tw:size-4" />
+        </UiButton>
+        <UiButton v-if="isLink" size="xs" variant="outline" @click="openLink">{{ t('open') }}</UiButton>
+      </div>
+    </UiAlert>
+    <UiButton v-else size="xs" variant="ghost" class="tw:max-w-full tw:bg-brand-soft tw:text-brand"
+      :title="isMobile ? undefined : displayText" @click="copyToClipboard">
+      <component :is="typeIcon" class="tw:size-3.5 tw:shrink-0" />
+      <span class="tw:max-w-[150px] tw:truncate">{{ typeLabel }}: {{ displayText }}</span>
+    </UiButton>
   </div>
 </template>
-
-<style scoped>
-.ai-extract-info {
-  margin-bottom: 10px;
-}
-</style>

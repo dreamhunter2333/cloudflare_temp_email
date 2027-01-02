@@ -4,6 +4,7 @@ import { useEventListener } from '@vueuse/core'
 import { Check, ChevronDown, LoaderCircle, X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 import { useUiLabel } from './useUiLabel'
+import UiInput from './UiInput.vue'
 
 export interface UiSelectOption {
   label: string
@@ -18,6 +19,8 @@ const props = withDefaults(defineProps<{
   triggerIcon?: Component
   flip?: boolean
   clearable?: boolean
+  filterable?: boolean
+  allowCustom?: boolean
   loading?: boolean
   emptyText?: string
   wrapOptions?: boolean
@@ -48,6 +51,18 @@ const triggerRef = ref<HTMLButtonElement | null>(null)
 const listboxRef = ref<HTMLElement | null>(null)
 const listboxId = `${useId()}-listbox`
 const activeIndex = ref(-1)
+const query = ref('')
+const visibleOptions = computed(() => {
+  const term = query.value.trim()
+  const matches = term
+    ? props.options.filter(opt => opt.value === term || opt.label.toLowerCase().includes(term.toLowerCase()))
+    : props.options
+  const customValue = term || props.modelValue
+  if (props.allowCustom && customValue && !matches.some(opt => opt.value === customValue)) {
+    return matches.concat({ label: String(customValue), value: customValue })
+  }
+  return matches
+})
 
 const getOptionId = (idx: number) => `${listboxId}-option-${idx}`
 
@@ -67,9 +82,9 @@ const selectedOption = computed(() =>
   props.options.find((opt) => opt.value === props.modelValue)
 )
 
-const displayLabel = computed(() => selectedOption.value?.label || props.placeholder || '')
+const displayLabel = computed(() => selectedOption.value?.label || (props.allowCustom && props.modelValue) || props.placeholder || '')
 const showClear = computed(() => props.clearable && !props.disabled && selectedOption.value)
-const showEmpty = computed(() => !props.options.length && !props.loading)
+const showEmpty = computed(() => !visibleOptions.value.length && !props.loading)
 
 watch(showEmpty, (visible) => {
   if (!visible && listboxRef.value?.contains(document.activeElement)) {
@@ -78,18 +93,31 @@ watch(showEmpty, (visible) => {
 })
 
 const enabledIndices = computed(() =>
-  props.options.reduce<number[]>((acc, opt, idx) => {
+  visibleOptions.value.reduce<number[]>((acc, opt, idx) => {
     if (!opt.disabled) acc.push(idx)
     return acc
   }, [])
 )
 
+const resetActiveIndex = () => {
+  const currentIdx = query.value.trim()
+    ? -1
+    : visibleOptions.value.findIndex((opt) => opt.value === props.modelValue && !opt.disabled)
+  activeIndex.value = currentIdx >= 0 ? currentIdx : (enabledIndices.value[0] ?? -1)
+}
+
+watch(query, () => {
+  if (!open.value) return
+  resetActiveIndex()
+  scrollActiveOptionIntoView()
+})
+
 const openMenu = () => {
   if (props.disabled) return
   open.value = true
-  const currentIdx = props.options.findIndex((opt) => opt.value === props.modelValue && !opt.disabled)
-  activeIndex.value = currentIdx >= 0 ? currentIdx : (enabledIndices.value[0] ?? -1)
+  resetActiveIndex()
   nextTick(() => {
+    if (props.filterable) rootRef.value?.querySelector('input')?.focus({ preventScroll: true })
     if (rootRef.value && listboxRef.value && typeof window !== 'undefined') {
       const rect = rootRef.value.getBoundingClientRect()
       const menu = listboxRef.value.getBoundingClientRect()
@@ -107,6 +135,7 @@ const openMenu = () => {
 
 const closeMenu = (restoreFocus = false) => {
   open.value = false
+  query.value = ''
   activeIndex.value = -1
   if (restoreFocus) {
     nextTick(() => triggerRef.value?.focus())
@@ -137,7 +166,7 @@ const moveActive = (delta: 1 | -1) => {
 }
 
 const onTriggerKeydown = (e: KeyboardEvent) => {
-  if (props.disabled) return
+  if (props.disabled || e.isComposing) return
   if (e.key === 'ArrowDown') {
     e.preventDefault()
     if (!open.value) openMenu()
@@ -146,17 +175,17 @@ const onTriggerKeydown = (e: KeyboardEvent) => {
     e.preventDefault()
     if (!open.value) openMenu()
     else moveActive(-1)
-  } else if (e.key === 'Enter' || e.key === ' ') {
+  } else if (e.key === 'Enter' || (e.key === ' ' && !(e.target instanceof HTMLInputElement))) {
     e.preventDefault()
     if (!open.value) {
       openMenu()
-    } else if (activeIndex.value >= 0 && props.options[activeIndex.value]) {
-      selectOption(props.options[activeIndex.value])
+    } else if (activeIndex.value >= 0 && visibleOptions.value[activeIndex.value]) {
+      selectOption(visibleOptions.value[activeIndex.value])
     }
   } else if (e.key === 'Escape' && open.value) {
     e.preventDefault()
     closeMenu(true)
-  } else if (e.key === 'Tab' && open.value && props.options.length) {
+  } else if (e.key === 'Tab' && open.value && !props.filterable && props.options.length) {
     closeMenu(false)
   }
 }
@@ -178,7 +207,14 @@ useEventListener(window, 'blur', () => closeMenu())
 
 <template>
   <div ref="rootRef" :class="cn('tw:relative tw:w-full', props.class)" @focusout="onFocusOut">
+    <UiInput
+      v-if="filterable && open" v-model="query" :size="size" :placeholder="String(displayLabel)"
+      role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off"
+      :aria-controls="listboxId" :aria-activedescendant="activeDescendantId"
+      :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby" @keydown="onTriggerKeydown"
+    />
     <button
+      v-else
       ref="triggerRef"
       type="button"
       role="combobox"
@@ -227,6 +263,7 @@ useEventListener(window, 'blur', () => closeMenu())
       ref="listboxRef"
       :id="listboxId"
       role="listbox"
+      :tabindex="filterable ? -1 : undefined"
       :aria-busy="loading"
       @keydown.esc="closeMenu(true)"
       @scroll="emit('scroll', $event)"
@@ -245,11 +282,12 @@ useEventListener(window, 'blur', () => closeMenu())
         </div>
       </slot>
       <button
-        v-for="(opt, idx) in options"
+        v-for="(opt, idx) in visibleOptions"
         :id="getOptionId(idx)"
         :key="String(opt.value)"
         type="button"
         role="option"
+        :tabindex="filterable ? -1 : undefined"
         :aria-selected="opt.value === modelValue"
         :disabled="opt.disabled"
         :class="cn(

@@ -5,6 +5,7 @@ const props = withDefaults(defineProps<{
   modelValue?: boolean
   disabled?: boolean
   label?: string
+  ariaDescribedby?: string
 }>(), {
   modelValue: false,
   disabled: false,
@@ -29,6 +30,7 @@ const toggle = () => {
     <button
       type="button"
       role="checkbox"
+      :aria-describedby="ariaDescribedby"
       :aria-checked="modelValue ? 'true' : 'false'"
       :disabled="disabled"
       class="tw:inline-flex tw:h-4 tw:w-4 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-[4px] tw:border tw:p-0 tw:transition-colors tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring"
